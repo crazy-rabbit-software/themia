@@ -410,13 +410,7 @@ public sealed class ScaledArrangements
         var shown = work.On.Arrangement;
         var view = shown.View;
         view.Rest();
-        var was = (view.Design.Grid, Boxes: Boxes(view.Design));
         var how = ArrangementScaling.WriteBack(shown, work.Before, work.On.Target, work.On.Solution, work.On.Asked.Last);
-        if (state.Desktop.Fallbacks is { } records)
-        {
-            Follow(records, shown, was.Grid, was.Boxes, work.Before);
-        }
-
         if (how == WrittenBack.OnThatGrid)
         {
             // Every box is one of another grid now: they are what is there, not what was edited.
@@ -426,31 +420,6 @@ public sealed class ScaledArrangements
         return how;
     }
 
-    /// <summary>
-    /// [S-5560] A stand-in's record names its cell on the design: one the change made or moved with its record names its cell on
-    /// what the change worked on, and one the user left where it was may stand on another line of the design now; each follows.
-    /// One the user moved keeps the cell it had, so the widget is the user's own.
-    /// </summary>
-    private static void Follow(List<DesktopFallback> records, Arrangement shown, GridSpace grid, Dictionary<ViewWidget, FracRect> design, Dictionary<ViewWidget, FracRect> before)
-    {
-        var view = shown.View;
-        foreach (var record in records.Where(r => string.Equals(r.View, view.Id, StringComparison.Ordinal)))
-        {
-            if (view.Design.Find(record.Widget) is not { } placed || shown.Find(record.Widget) is not { } there)
-            {
-                continue;
-            }
-
-            var on = new GridSpace(record.Columns, record.Rows);
-            var stood = on == shown.Grid && Lattice.Same(there.Rect, record.Rect);
-            var left = on == grid && design.TryGetValue(placed.Widget, out var had) && Lattice.Same(had, record.Rect)
-                && before.TryGetValue(placed.Widget, out var rect) && Lattice.Same(rect, there.Rect);
-            if (stood || left)
-            {
-                (record.Columns, record.Rows, record.Rect) = (view.Design.Grid.Cols, view.Design.Grid.Rows, placed.Rect);
-            }
-        }
-    }
 }
 
 /// <summary>[S-20904] Where the widgets a gesture asked for come to stand (<see cref="ScaledArrangements.Settle(ViewState, SurfaceMetrics, IReadOnlyDictionary{string, FracRect}, FencePreview?)"/>), once <see cref="Search"/> is done.</summary>

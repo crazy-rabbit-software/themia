@@ -53,8 +53,7 @@ internal sealed partial class DesktopWindow
 
         /// <summary>
         /// [S-13048] The held icon's picture alone while a desktop icon holds the move; else null. [S-16460] Never shown while the move
-        /// stays on the desktop: it is the picture the shell's drag carries when the move becomes one ([S-13047], <see cref="HandedMove"/>),
-        /// and the one under the pointer over the open Unplaced icons page ([S-13713]).
+        /// stays on the desktop: it is the picture the shell's drag carries when the move becomes one ([S-13047], <see cref="HandedMove"/>).
         /// </summary>
         public Themia.Core.Files.DragPicture? Picture { get; init; }
 
@@ -64,17 +63,8 @@ internal sealed partial class DesktopWindow
         /// <summary>[S-20461] The same point in the widget layer's DIPs, which the layout's fractions are of.</summary>
         public Point PressOnLayer { get; init; }
 
-        /// <summary>
-        /// [S-13713] The desktop items the move takes off the view if let go over the open Unplaced icons page
-        /// (<see cref="Themia.Core.Desktop.UnplacedItems.Taken"/>); none for a move a desktop icon does not hold.
-        /// </summary>
-        public IReadOnlyList<string> Takes { get; init; } = [];
-
         /// <summary>[S-20461] Where the pointer is now, a fraction of the display, while a desktop icon holds the move; null before its first step.</summary>
         public (double X, double Y)? Pointer { get; set; }
-
-        /// <summary>[S-13713] Whether the last step had the pointer over the open Unplaced icons page with icons it takes.</summary>
-        public bool OverPage { get; set; }
     }
 
     private MoveSession? _move;
@@ -192,7 +182,6 @@ internal sealed partial class DesktopWindow
             Picture = heldByIcon ? DeskDragPicture(card, cards.Count(c => c.Card.View is IDesktopIconView), pressAt) : null,
             Press = pressAt,
             PressOnLayer = press,
-            Takes = heldByIcon && EditMode ? Themia.Core.Desktop.UnplacedItems.Taken(layout, cards.Select(c => c.Card.Model.Id)) : [],
         };
     }
 
@@ -313,7 +302,7 @@ internal sealed partial class DesktopWindow
 
         if (first || landed)
         {
-            StandMove(move, away: move.Leaving || move.OverPage);
+            StandMove(move, away: move.Leaving);
 
             // [S-2460] The selection's frame goes with the block ([S-14310]: on the locked desktop its corners).
             SyncFrame();
@@ -340,60 +329,30 @@ internal sealed partial class DesktopWindow
 
         var leaving = move.Payload is { } payload && _host.PreviewHandOff(this, payload);
 
-        // [S-13713] Over the open Unplaced icons page with icons it takes: let go there, they leave the view. The page is lit, and the
-        // cards here fade as for a hand-off, the local grid off: they would not land on the desktop.
-        // [S-19102] The travel back on the display, through the one door.
-        var (pressX, pressY) = GridGeometry.FractionAt(new DipPoint(move.Press.X, move.Press.Y), metrics);
-        var reached = GridGeometry.PointAt(pressX + dxFrac, pressY + dyFrac, metrics);
-        var pointer = new Point(reached.X, reached.Y);
-        var overPage = !leaving && move.Takes.Count > 0 && OverIconPage(pointer);
-        var away = leaving || overPage;
-        var leavingChanged = first || away != (move.Leaving || move.OverPage);
-        if (first || overPage != move.OverPage)
-        {
-            ShowIconDrop(overPage);
-        }
-
+        var leavingChanged = first || leaving != move.Leaving;
         move.Leaving = leaving;
-        move.OverPage = overPage;
         if (leavingChanged)
         {
             foreach (var (moving, _) in move.Cards)
             {
-                moving.SetLeaving(away);
+                moving.SetLeaving(leaving);
             }
 
             // [S-20220] Going elsewhere, no fence here makes room for them; back, it does.
-            StandMove(move, away);
-        }
-
-        // [S-16460] On the desktop the icons themselves move: nothing else under the pointer (owner, 2026-11-23: "when moving a
-        // folder on the desktop under the mouse there is an additional preview of the folder or item or items that are moved.
-        // this should not be."). [S-13713] Over the open Unplaced icons page alone, where the icons would not land on the desktop
-        // (its cards fade there), the held icon's picture is under the pointer, over every layer, the flyouts' included.
-        if (move.Picture is { } picture)
-        {
-            if (overPage)
-            {
-                _dragPicture.Show(picture, pointer);
-            }
-            else
-            {
-                _dragPicture.Hide();
-            }
+            StandMove(move, leaving);
         }
 
         DragProfile.Lap(DragStage.HandOff);
 
         if (first || leavingChanged || landed)
         {
-            ShowLanding(move, away);
+            ShowLanding(move, leaving);
         }
     }
 
     /// <summary>
     /// [S-11874] The local grid round where the block lands, not
-    /// while the block is going to another display or onto the Unplaced icons page (<paramref name="away"/>). [S-11881] On the
+    /// while the block is going to another display (<paramref name="away"/>). [S-11881] On the
     /// locked desktop the borders near it with it.
     /// </summary>
     private void ShowLanding(MoveSession move, bool away)
@@ -445,7 +404,7 @@ internal sealed partial class DesktopWindow
     {
         if (_move is { Moved: true } move && Metrics.IsUsable)
         {
-            StandMove(move, move.Leaving || move.OverPage);
+            StandMove(move, move.Leaving);
             LiftMoving(move);
         }
     }
@@ -460,14 +419,9 @@ internal sealed partial class DesktopWindow
         }
     }
 
-    /// <summary>[S-13046] The move is over (landed, handed off or undone): the picture goes (shown over the Unplaced icons page), the icons are whole again and every card back in the view's paint order.</summary>
+    /// <summary>[S-13046] The move is over (landed, handed off or undone): the icons are whole again and every card back in the view's paint order.</summary>
     private void EndMoveLook(MoveSession move)
     {
-        if (move.Picture is not null)
-        {
-            _dragPicture.Hide();
-        }
-
         foreach (var (moving, _) in move.Cards)
         {
             moving.SetGhost(false);
@@ -563,7 +517,6 @@ internal sealed partial class DesktopWindow
         HandedMove = (ToScreen(move.Press), move.Picture);
         CompositionTarget.Rendering -= OnMoveFrame;
         _host.EndHandOffPreview();
-        ShowIconDrop(false);
         ShowLocalGrid(null);
         HoldOver(null);
         PreviewFences([.. move.Cards.Select(c => c.Card)], null, null);
@@ -634,7 +587,6 @@ internal sealed partial class DesktopWindow
     private void LandMove(WidgetCard card, MoveSession move)
     {
         _host.EndHandOffPreview();
-        ShowIconDrop(false);
         ShowLocalGrid(null);
         foreach (var (moving, _) in move.Cards)
         {
@@ -642,20 +594,6 @@ internal sealed partial class DesktopWindow
         }
 
         EndMoveLook(move);
-
-        // [S-13713] Let go over the open Unplaced icons page: its desktop items leave the view (one undo step) and the page lists
-        // them; whatever else the move carried stays where it was.
-        if (move.Moved && move.OverPage && move.Takes.Count > 0)
-        {
-            foreach (var (moving, _) in move.Cards)
-            {
-                PositionCard(moving, Standing(moving));
-            }
-
-            JoinCards();
-            _host.UnplaceDesktopItems(CurrentViewId, move.Takes);
-            return;
-        }
 
         if (move.Payload is { } payload && TryHandOff(payload))
         {

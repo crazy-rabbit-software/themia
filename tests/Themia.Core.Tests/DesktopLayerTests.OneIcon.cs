@@ -61,7 +61,7 @@ public sealed partial class DesktopLayerTests
         var snapshot = new WidgetInstance { Id = moving.Id, Config = moving.Config.Clone(), Rect = new FracRect(0.2, 0.2, 0.03, 0.07) };
         state.ApplyPlacement(new PastePlan([snapshot], [moving.Id], [moving.Id]), work.Id, v => v.Design);
 
-        Assert.Empty(home.Widgets);
+        Assert.Equal([moving], home.Design.Widgets);
         Assert.Equal([there], work.Design.Widgets);
         Assert.Equal(new FracRect(0.2, 0.2, 0.03, 0.07), there.Rect);
     }
@@ -78,7 +78,7 @@ public sealed partial class DesktopLayerTests
     }
 
     [Fact]
-    public void S13015_items_laid_free_or_stood_in_for_never_give_a_view_a_second_icon()
+    public void S13015_items_laid_free_never_give_a_view_a_second_icon()
     {
         var view = ViewState.Create("Home");
         view.Add(Widget(Desk + "a.lnk", new FracRect(0, 0, 0.03, 0.07)));

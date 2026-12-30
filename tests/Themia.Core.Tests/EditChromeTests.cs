@@ -28,9 +28,6 @@ public sealed class EditChromeTests
 
         var held = EditChrome.Wanted(editing: true, holds: true);
         Assert.Equal(new EditChromeLook(Editing: 1, Bar: 0, Grid: 0, Centre: 1, Marks: 1, OtherMarks: 0), held);
-
-        // Add icon takes the icons moved onto it: it and its bar stay.
-        Assert.Equal(held with { Bar = 1 }, EditChrome.Wanted(editing: true, holds: true, barTakesDrop: true));
     }
 
     [Fact]
@@ -63,7 +60,7 @@ public sealed class EditChromeTests
     [InlineData(false)]
     [InlineData(true)]
     public void S23580_the_locked_desktop_shows_none_of_it_whatever_is_held(bool holds)
-        => Assert.Equal(EditChromeLook.None, EditChrome.Wanted(editing: false, holds, barTakesDrop: true));
+        => Assert.Equal(EditChromeLook.None, EditChrome.Wanted(editing: false, holds));
 
     [Fact]
     public void S23588_a_widget_near_the_held_one_shows_its_marks_as_strongly_as_the_local_grid_there()

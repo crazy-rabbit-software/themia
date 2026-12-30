@@ -52,6 +52,9 @@ public enum DesktopMenuCommand
     /// <summary>[S-5594] View › Auto arrange icons: once, now: the icons packed from the top-left corner in column order.</summary>
     AutoArrangeIcons,
 
+    /// <summary>[S-24803] View › Show desktop icons: all of them on this display, or none.</summary>
+    ShowIcons,
+
     /// <summary>The clipboard's files into the desktop folder, as Ctrl+V ([S-5545]).</summary>
     Paste,
 
@@ -127,20 +130,22 @@ public sealed record DesktopMenuEntry(DesktopMenuCommand? Command, DesktopMenuGr
 /// <param name="Sort">[S-5596] What the icons were last sorted by.</param>
 /// <param name="Undo">[S-13103] The desktop file step Ctrl+Z would take back, or null (<see cref="DesktopFileUndo.Offered"/>).</param>
 /// <param name="IconLayout">[S-13970] The view's icon layout.</param>
+/// <param name="IconsShown">[S-24803] The display shows the desktop's icons.</param>
 public readonly record struct DesktopBackgroundFacts(
     bool ClipboardHasFiles,
     bool HasTerminal,
     DesktopIconSize IconSize = DesktopIconSize.Medium,
     DesktopSortBy Sort = DesktopSortBy.Name,
     DesktopUndoName? Undo = null,
-    DesktopIconLayout IconLayout = DesktopIconLayout.Below)
+    DesktopIconLayout IconLayout = DesktopIconLayout.Below,
+    bool IconsShown = true)
 {
-    /// <summary>The facts of <paramref name="state"/> on <paramref name="view"/>, the one the menu opens on: how its icons are drawn ([S-24430]) and the last sort.</summary>
-    public static DesktopBackgroundFacts Of(AppState state, ViewState view, bool clipboardHasFiles, bool hasTerminal, DesktopUndoName? undo = null)
+    /// <summary>The facts of <paramref name="state"/> on the display <paramref name="displayId"/> the menu opens on, which shows <paramref name="view"/>: how its icons are drawn ([S-24430]) and the last sort.</summary>
+    public static DesktopBackgroundFacts Of(AppState state, ViewState view, string displayId, bool clipboardHasFiles, bool hasTerminal, DesktopUndoName? undo = null)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(view);
-        return new(clipboardHasFiles, hasTerminal, view.IconSize, state.Desktop.Sort, undo, view.IconLayout);
+        return new(clipboardHasFiles, hasTerminal, view.IconSize, state.Desktop.Sort, undo, view.IconLayout, DesktopViews.IconsOn(state, displayId));
     }
 }
 
@@ -157,8 +162,8 @@ public static class DesktopBackground
     /// [S-5548] [S-5551] [S-5554] [S-5557] The background menu, as Windows 11's desktop shows it:
     /// **View ›** ([S-5593], [S-5594]: Large, Medium and Small icons, the one in force carrying the dot; [S-13970] Text
     /// below icons, Text beside icons and Icons only, a set of their own after a separator, as File Explorer's View
-    /// lists its layouts after its sizes; Auto arrange icons, which packs the icons once, now: no setting, no check mark; the icons always
-    /// show and always stand on the icon grid, [S-5595]), **Sort by ›** (Name, Size, Item type, Date
+    /// lists its layouts after its sizes; Auto arrange icons, which packs the icons once, now: no setting, no check mark; [S-24803] Show desktop icons,
+    /// checked while this display shows them; the icons always stand on the icon grid, [S-5595]), **Sort by ›** (Name, Size, Item type, Date
     /// modified, the last sort carrying the dot, [S-5596]) and
     /// **Refresh**; **Paste** and **Paste shortcut** while the clipboard holds files, and **New ›**
     /// (Folder, Shortcut; the host appends the shell's file types); **Display settings**,
@@ -182,7 +187,8 @@ public static class DesktopBackground
                 DesktopMenuEntry.Radio(DesktopMenuCommand.TextBesideIcons, facts.IconLayout == DesktopIconLayout.Beside),
                 DesktopMenuEntry.Radio(DesktopMenuCommand.IconsOnly, facts.IconLayout == DesktopIconLayout.IconOnly),
                 DesktopMenuEntry.Separator,
-                DesktopMenuEntry.Of(DesktopMenuCommand.AutoArrangeIcons)),
+                DesktopMenuEntry.Of(DesktopMenuCommand.AutoArrangeIcons),
+                DesktopMenuEntry.Of(DesktopMenuCommand.ShowIcons) with { Checked = facts.IconsShown }),
             DesktopMenuEntry.Sub(
                 DesktopMenuGroup.SortBy,
                 DesktopMenuEntry.Radio(DesktopMenuCommand.SortByName, facts.Sort == DesktopSortBy.Name),
@@ -268,26 +274,4 @@ public static class DesktopBackground
     /// </summary>
     public static bool IsNewCommand(IReadOnlyList<string?>? siblingVerbs)
         => siblingVerbs is not null && siblingVerbs.Any(v => string.Equals(v, NewFolderVerb, StringComparison.OrdinalIgnoreCase));
-
-    /// <summary>
-    /// [S-5524] Whether edit mode's Delete for <paramref name="selection"/> takes widgets off this view
-    /// only ("Remove from this view"): every selected widget is a desktop item's, whose file stays.
-    /// A selection with any other widget (an own icon among them, which is gone with its widget) says Delete.
-    /// </summary>
-    public static bool RemovesFromView(IEnumerable<WidgetConfig?> selection)
-    {
-        ArgumentNullException.ThrowIfNull(selection);
-        var any = false;
-        foreach (var config in selection)
-        {
-            if (config is not IDesktopItemConfig { Item.Length: > 0 })
-            {
-                return false;
-            }
-
-            any = true;
-        }
-
-        return any;
-    }
 }

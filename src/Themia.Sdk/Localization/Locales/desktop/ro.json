@@ -19,13 +19,9 @@
   "desktop.menu.sort.type": "Tip element",
   "desktop.menu.sort.date": "Data modificării",
   "desktop.menu.refresh": "Reîmprospătează",
-  "desktop.delete.fromView": "Elimină din această vizualizare",
   "desktop.automation.list": "Desktop",
-  "desktop.viewIcons.placeNew": "Plasează pictogramele noi de pe desktop",
   "desktop.viewIcons.size": "Mărimea pictogramelor de pe desktop",
   "desktop.viewIcons.layout": "Aspectul pictogramelor de pe desktop",
-  "desktop.viewIcons.waiting": "Pictogramele noi așteaptă în galeria de widgeturi, la Lipsesc din {view}.",
-  "desktop.hideFromView": "Ascunde din această vizualizare",
   "desktop.restore.skipped": {
     "one": "{count} element nu a putut fi pus înapoi",
     "few": "{count} elemente nu au putut fi puse înapoi",

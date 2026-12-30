@@ -13,24 +13,23 @@ namespace Themia.App.Shell;
 /// so each is drawn exactly as the desktop draws it: the icon over its name in the desktop's cell at the icon size in
 /// force, the shell's icon with its overlay, the name on the wallpaper, the hover and the desktop icon's selection look.
 /// Its host is a preview's (it acts on nothing itself: the page takes the gestures), whose desktop is the page's: the
-/// listing is the page's items, and the selection it paints is the page's own (<see cref="ItemSelection"/>), never the
+/// selection it paints is the page's own (<see cref="ItemSelection"/>), never the
 /// desktop's.
 /// </summary>
 internal sealed partial class IconPageView
 {
     /// <summary>
-    /// [S-13707] The desktop as the page's icons read it: its items the page's (named and iconed as the shell has them),
-    /// a cut item faded as on the desktop, and the page's selection painted in the desktop icon's look. No gesture reaches
+    /// [S-13707] The desktop as the page's icons read it: none of the desktop's items, for the page offers none of them ([S-24800]), and the page's selection painted in the desktop icon's look. No gesture reaches
     /// it (the icons' host is a preview's); each says so.
     /// </summary>
     private sealed class IconDesk(IconPageView page, IDesktopItems desk) : IDesktopItems
     {
         private event Action? Painted;
 
-        public IReadOnlyList<DesktopItem> Items => [.. page._model.Icons.Select(i => i.Item).OfType<DesktopItem>()];
+        public IReadOnlyList<DesktopItem> Items => [];
 
         public DesktopItem? Find(string? key)
-            => key is null ? null : page._model.Icons.FirstOrDefault(i => DesktopItemKeys.Comparer.Equals(i.Key, key))?.Item ?? desk.Find(key);
+            => key is null ? null : desk.Find(key);
 
         /// <summary>The page painted its selection again, or the desktop's listing changed (a name, an icon).</summary>
         public event Action? Changed
@@ -133,7 +132,7 @@ internal sealed partial class IconPageView
 
         public bool TryIcon(DesktopItem item, int pixels, out ImageSource? image) => desk.TryIcon(item, pixels, out image);
 
-        public Task<ImageSource?> IconAsync(DesktopItem item, int pixels) => page._commands.Icon(item, pixels);
+        public Task<ImageSource?> IconAsync(DesktopItem item, int pixels) => desk.IconAsync(item, pixels);
 
         public Task<ImageSource?> PictureAsync(DesktopItem item, int pixels) => desk.PictureAsync(item, pixels);
     }

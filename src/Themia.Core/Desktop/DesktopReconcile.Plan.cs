@@ -9,22 +9,24 @@ namespace Themia.Core.Desktop;
 /// <param name="Gone">The ids of the item widgets whose item is no longer listed, in every view.</param>
 /// <param name="Arrivals">The listed items not known before, in <see cref="DesktopItemOrder"/>: each is to get a widget.</param>
 /// <param name="Known">The known set once applied: the listing's keys.</param>
+/// <param name="Missing">[S-24800] The listed items known already that some view does not show: each view gets them.</param>
 /// <param name="FenceGone">[S-13003] The keys fences hold (after the renames) that the desktop no longer lists: they leave every fence.</param>
 public sealed record DesktopPlan(
     IReadOnlyList<(string Old, string New)> Renames,
     IReadOnlySet<string> Gone,
     IReadOnlyList<DesktopItem> Arrivals,
     IReadOnlyList<string> Known,
+    IReadOnlyList<DesktopItem> Missing,
     IReadOnlySet<string>? FenceGone = null)
 {
     /// <summary>[S-13003] The fence entries to drop: none when the plan names none.</summary>
     public IReadOnlySet<string> FenceGoneKeys => FenceGone ?? new HashSet<string>(DesktopItemKeys.Comparer);
 
-    /// <summary>Nothing to do: no rename, no removal, no arrival, and the known set already is the listing.</summary>
+    /// <summary>Whether there is anything to do: a rename, a removal, an arrival, an item a view lacks, or a known set that is not the listing.</summary>
     public bool Changes(AppState state)
     {
         ArgumentNullException.ThrowIfNull(state);
-        return Renames.Count > 0 || Gone.Count > 0 || FenceGoneKeys.Count > 0 || Arrivals.Count > 0 || !Known.SequenceEqual(state.Desktop.Known, DesktopItemKeys.Comparer);
+        return Renames.Count > 0 || Gone.Count > 0 || FenceGoneKeys.Count > 0 || Arrivals.Count > 0 || Missing.Count > 0 || !Known.SequenceEqual(state.Desktop.Known, DesktopItemKeys.Comparer);
     }
 }
 
@@ -32,8 +34,8 @@ public static partial class DesktopReconcile
 {
     /// <summary>
     /// [S-5520] The reconcile of the state against a listing: (1) renames rewrite keys, (2) an item no
-    /// longer listed loses its widgets in every view, (3) a listed item not known is an arrival, (4) the
-    /// known set becomes the listing. Pure: nothing in <paramref name="state"/> changes.
+    /// longer listed loses its widgets in every view, (3) a listed item not known is an arrival, one known that a view does
+    /// not show is missing there ([S-24800]), (4) the known set becomes the listing. Pure: nothing in <paramref name="state"/> changes.
     /// [S-5597] <paramref name="expected"/>: items an undo is putting back from the Recycle Bin, not listed yet: their
     /// widgets (brought back by the undo where they stood) stay and they stay known, so they are no arrival when they come.
     /// </summary>
@@ -113,29 +115,58 @@ public static partial class DesktopReconcile
         // (3) and (4).
         var arrivals = DesktopItemOrder.Sort(listed.Values.Where(item => !known.Contains(item.Key)));
         var waiting = expected?.Where(key => !listed.ContainsKey(key)) ?? [];
-        return new DesktopPlan(applied, gone, arrivals, [.. listed.Keys, .. waiting], fenceGone);
+        var missing = Missing(state, [.. listed.Values.Where(item => known.Contains(item.Key))], renamedTo);
+        return new DesktopPlan(applied, gone, arrivals, [.. listed.Keys, .. waiting], missing, fenceGone);
     }
 
     /// <summary>
-    /// [S-5520] [S-5521] [S-5526] Carry out <paramref name="plan"/> on <paramref name="state"/>: keys rewritten
-    /// and gone widgets removed in every view; each arrival given a widget (<paramref name="create"/>) in every view
-    /// that places new icons (<see cref="DesktopViews.Receives"/>), on its one arrangement ([S-19610],
-    /// <see cref="DesktopArrivals"/>): at the first free spot of that layout's widget grid (<see cref="DesktopGrid.Arrive"/>,
-    /// [S-11876]: the icon's box, <paramref name="cellOf"/> the view in DIPs with the gap, in whole grid cells of the layout's
-    /// display, <paramref name="screenOf"/>, or of its own grid's screen for a layout no display shows, overlapping no
-    /// widget; a full layout at the relative place of its cell on the first layout that had room); never on a view
-    /// that leaves new icons off; the known set set. <paramref name="screen"/> (the primary display's) says a display is there at all, and
-    /// lays it out all the same when no <paramref name="screenOf"/> is given. Returns the arrivals left unplaced on some view because it had no free spot (known now,
-    /// reachable from Add widget). With no usable <paramref name="screen"/> (no display yet) the arrivals are left
-    /// unknown, so the next reconcile places them.
+    /// [S-24800] The items of <paramref name="listing"/> some view does not show, in <see cref="DesktopItemOrder"/>: the desktop's
+    /// files are on every view. <paramref name="renamedTo"/>: the renames not carried out yet.
+    /// </summary>
+    private static IReadOnlyList<DesktopItem> Missing(AppState state, IReadOnlyList<DesktopItem> listing, Dictionary<string, string> renamedTo)
+    {
+        if (listing.Count == 0)
+        {
+            return [];
+        }
+
+        var shown = state.Views.ConvertAll(view => new HashSet<string>(
+            DesktopViews.Shown(view).Select(key => renamedTo.GetValueOrDefault(key, key)), DesktopItemKeys.Comparer));
+        return DesktopItemOrder.Sort(listing.Where(item => shown.Exists(keys => !keys.Contains(item.Key))));
+    }
+
+    /// <summary>
+    /// [S-24800] What a change of the views left out (a view just made, an icon that left its view with something else), to be put
+    /// back in the same change: the listed items known already that some view does not show. An item not known yet is an arrival,
+    /// which the read that brought it places ([S-5591]). Null while every view shows them all.
+    /// </summary>
+    public static DesktopPlan? Fill(AppState state, IReadOnlyList<DesktopItem> listing)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(listing);
+        var known = new HashSet<string>(state.Desktop.Known, DesktopItemKeys.Comparer);
+        var missing = Missing(state, [.. listing.Where(item => known.Contains(item.Key))], []);
+        return missing.Count == 0 ? null : new DesktopPlan([], new HashSet<string>(StringComparer.Ordinal), [], state.Desktop.Known, missing);
+    }
+
+    /// <summary>
+    /// [S-5520] [S-5521] [S-24800] Carry out <paramref name="plan"/> on <paramref name="state"/>: keys rewritten and gone widgets
+    /// removed in every view; each arrival, and each item a view lacks, given a widget (<paramref name="create"/>) in every view, on
+    /// its one arrangement ([S-19610], <see cref="DesktopArrivals"/>): at the first free spot of that layout's widget grid
+    /// (<see cref="DesktopGrid.Arrive(Occupancy, ValueTuple{double, double}, double?, double?, ScreenMetrics)"/>, [S-11876]: the icon's
+    /// box, <paramref name="cellOf"/> the view in DIPs with the gap, in whole grid cells of the layout's display,
+    /// <paramref name="screenOf"/>, or of its own grid's screen for a layout no display shows, overlapping no widget), [S-24801] on a
+    /// full one at its last spot; the known set set. <paramref name="screen"/> (the primary display's) says a display is there at all,
+    /// and lays it out all the same when no <paramref name="screenOf"/> is given. With no usable <paramref name="screen"/> (no display
+    /// yet) the arrivals are left unknown, so the next reconcile places them.
     /// <para>
-    /// [S-5591] [S-5526] An arrival with a landing spot (<paramref name="spots"/>, by the arrival's position:
-    /// a drop, a paste, New ›) lands on that spot's view, centred on its point on the grid or at the free spot
-    /// nearest to it, on that view's display (<paramref name="screenOf"/>), whatever the view does with new icons;
-    /// every other view that places them gets it at its first free spot. A spot whose view or display is gone falls back to the rule above.
+    /// [S-5591] An arrival with a landing spot (<paramref name="spots"/>, by the arrival's position: a drop, a paste, New ›) lands
+    /// on that spot's view, centred on its point on the grid or at the free spot nearest to it, on that view's display
+    /// (<paramref name="screenOf"/>); every other view gets it at its first free spot. A spot whose view or display is gone falls
+    /// back to the rule above.
     /// </para>
     /// </summary>
-    public static IReadOnlyList<DesktopItem> Apply(
+    public static void Apply(
         AppState state,
         DesktopPlan plan,
         ScreenMetrics screen,
@@ -182,7 +213,6 @@ public static partial class DesktopReconcile
             }
         }
 
-        var unplaced = new List<DesktopItem>();
         var unknown = new HashSet<string>(DesktopItemKeys.Comparer);
 
         // [S-11876] One room per view for the whole pass, so two arrivals never share a spot. A view is laid out on the screen
@@ -230,9 +260,18 @@ public static partial class DesktopReconcile
             {
                 ShownOn(view).Add(item.Key);
             }
-            else if (!unplaced.Contains(item))
+        }
+
+        // [S-13004] [S-19610] Into the first of the view's fences whose rules take the item; [S-24800] else at the first free spot.
+        void Join(ViewState view, DesktopItem item)
+        {
+            if (DesktopFences.Route(view, item) is { } routed)
             {
-                unplaced.Add(item);
+                IntoFence(view, routed, item);
+            }
+            else
+            {
+                Land(view, item, null, null);
             }
         }
 
@@ -242,7 +281,7 @@ public static partial class DesktopReconcile
 
             // [S-5591] Its own spot first: the view of the display it was dropped on, at the drop point; a display that shows
             // the view otherwise than the change works on it (another grid), at the first free spot.
-            // [S-13005] A spot in a fence (a drop on it, a paste or New › there): into that fence, whatever the view does with new icons.
+            // [S-13005] A spot in a fence (a drop on it, a paste or New › there): into that fence.
             string? landedOn = null;
             if (spots is not null && i < spots.Count && spots[i] is { Fence: { } fenceId } fenced
                 && state.FindView(fenced.ViewId) is { } fenceView
@@ -273,42 +312,25 @@ public static partial class DesktopReconcile
                 continue;
             }
 
-            // [S-13004] Every other view: into the first of its fences whose rules take the item, whatever the view does with new icons;
-            // [S-5526] else, on a view that places new icons, at its first free spot.
+            foreach (var view in state.Views.Where(view => !string.Equals(view.Id, landedOn, StringComparison.Ordinal)))
+            {
+                Join(view, item);
+            }
+        }
+
+        // [S-24800] What a view lacks of the rest; one it shows keeps its place.
+        if (screen.IsUsable)
+        {
             foreach (var view in state.Views)
             {
-                if (string.Equals(view.Id, landedOn, StringComparison.Ordinal))
+                foreach (var item in plan.Missing.Where(item => !ShownOn(view).Contains(item.Key)))
                 {
-                    continue;
-                }
-
-                // [S-13004] [S-19610] A fence's rules are the view's: the first in the view's order takes it.
-                if (DesktopFences.Route(view, item) is { } routed)
-                {
-                    IntoFence(view, routed, item);
-                }
-                else if (DesktopViews.Receives(view))
-                {
-                    Land(view, item, null, null);
+                    Join(view, item);
                 }
             }
         }
 
         state.Desktop.Known = [.. plan.Known.Where(key => !unknown.Contains(key))];
-        return unplaced;
-    }
-
-    /// <summary>
-    /// [S-5523] The listed items with no widget in <paramref name="view"/>, in <see cref="DesktopItemOrder"/>:
-    /// what Add widget's "On the desktop" offers there.
-    /// </summary>
-    public static IReadOnlyList<DesktopItem> Unplaced(ViewState view, IReadOnlyList<DesktopItem> listing)
-    {
-        ArgumentNullException.ThrowIfNull(view);
-        ArgumentNullException.ThrowIfNull(listing);
-
-        var placed = DesktopViews.Shown(view);
-        return DesktopItemOrder.Sort(listing.Where(item => !placed.Contains(item.Key)));
     }
 
     /// <summary>[S-5520] The widgets of desktop items (a key), never an own icon's: the reconcile leaves those alone.</summary>

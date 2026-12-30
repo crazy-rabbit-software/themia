@@ -41,11 +41,25 @@ public sealed class DesktopDeleteTests
     }
 
     [Fact]
-    public void S14320_in_edit_mode_every_selected_widget_leaves_the_view_and_no_file_is_touched()
+    public void S24802_in_edit_mode_a_desktop_items_file_goes_too_beside_the_cards()
     {
-        // [S-5524] Edit mode's own Delete: a desktop item's file stays.
-        var removal = DesktopDelete.Of([File("f", "a.txt"), Card("clock"), Own("app"), Card("clock")], editMode: true);
+        // The owner, 2026-12-29: "if you delete one it gets deleted from the desktop folder as well".
+        var removal = DesktopDelete.Of([File("f", "a.txt"), Card("clock"), Own("app"), ThisPc("pc"), Card("clock")], editMode: true);
+        Assert.Equal([Desk + "a.txt"], removal.Files);
+        Assert.Equal(["clock", "app"], removal.Widgets);
+        Assert.False(removal.WindowsIcons);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void S24802_this_pc_and_the_bin_alone_ask_for_windows_own_icon_settings(bool editMode)
+    {
+        var removal = DesktopDelete.Of([ThisPc("pc"), ThisPc("bin")], editMode);
+        Assert.True(removal.WindowsIcons);
+        Assert.False(removal.IsEmpty);
         Assert.Empty(removal.Files);
-        Assert.Equal(["f", "clock", "app"], removal.Widgets);
+        Assert.Empty(removal.Widgets);
+        Assert.True(DesktopDelete.Of([], editMode).IsEmpty);
     }
 }

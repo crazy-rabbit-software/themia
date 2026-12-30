@@ -314,22 +314,6 @@ public sealed class AddPageTests
         Assert.Empty(Page.Find("zzqxv"));
     }
 
-    // ---- [S-13601] [S-13616] the layout -----------------------------------------------------------
-
-    [Fact]
-    public void S11707_the_page_hangs_flush_under_the_bar_as_wide_with_no_beak_and_at_most_70_percent_tall()
-    {
-        var bar = new DipRect(400, 8, 1100, 48);
-        var area = new DipRect(0, 0, 1920, 1032);
-
-        var low = FlyoutPlacement.Under(bar, area, 300);
-        Assert.Equal((400, 68, 1100, 300), (low.X, low.Y, low.Width, low.Height));
-        Assert.True(double.IsNaN(low.Tip));
-
-        var tall = FlyoutPlacement.Under(bar, area, 5000);
-        Assert.Equal(Math.Floor(1032 * 0.7), tall.Height);
-    }
-
     // ---- [S-13617] the keys -----------------------------------------------------------------------
 
 

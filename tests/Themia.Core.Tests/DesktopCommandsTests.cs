@@ -300,7 +300,7 @@ public sealed class DesktopCommandsTests
 
         Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Share, QuickCommand.Delete], Row(menu));
         Assert.Equal(
-            [FileCommand.Open, FileCommand.OpenWith, FileCommand.CompressToZip, FileCommand.CopyAsPath, FileCommand.Properties, Sep, FileCommand.CreateFence, FileCommand.HideFromView, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions],
+            [FileCommand.Open, FileCommand.OpenWith, FileCommand.CompressToZip, FileCommand.CopyAsPath, FileCommand.Properties, Sep, FileCommand.CreateFence, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions],
             List(menu));
         Assert.All(menu.Lines, line => Assert.True(line.Enabled));
         Assert.Equal([Desk + "a.txt"], menu.Classic);
@@ -315,7 +315,7 @@ public sealed class DesktopCommandsTests
         Assert.Equal(
             [
                 FileCommand.Open, FileCommand.OpenWith, FileCommand.OpenFileLocation, FileCommand.PinToStart, FileCommand.CompressToZip,
-                FileCommand.CopyAsPath, FileCommand.Properties, Sep, FileCommand.CreateFence, FileCommand.HideFromView, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions,
+                FileCommand.CopyAsPath, FileCommand.Properties, Sep, FileCommand.CreateFence, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions,
             ],
             List(menu));
     }
@@ -332,7 +332,7 @@ public sealed class DesktopCommandsTests
         Assert.Equal(
             [
                 FileCommand.Open, FileCommand.PinToQuickAccess, FileCommand.PinToStart, FileCommand.CompressToZip, FileCommand.CopyAsPath,
-                FileCommand.Properties, Sep, FileCommand.CreateFence, FileCommand.HideFromView, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions,
+                FileCommand.Properties, Sep, FileCommand.CreateFence, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions,
             ],
             List(menu));
 
@@ -348,7 +348,7 @@ public sealed class DesktopCommandsTests
 
         Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Share, QuickCommand.Delete], Row(files));
         Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Share, QuickCommand.Delete], On(files));
-        Assert.Equal([FileCommand.Open, FileCommand.CompressToZip, FileCommand.CopyAsPath, FileCommand.Properties, Sep, FileCommand.CreateFence, FileCommand.HideFromView, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions], List(files));
+        Assert.Equal([FileCommand.Open, FileCommand.CompressToZip, FileCommand.CopyAsPath, FileCommand.Properties, Sep, FileCommand.CreateFence, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions], List(files));
         Assert.Equal([Desk + "a.txt", Desk + "b.txt"], files.Classic);
         Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Delete], Row(withFolder));
         Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Delete], On(withFolder));
@@ -365,18 +365,18 @@ public sealed class DesktopCommandsTests
 
         Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Delete], Row(pc));
         Assert.Equal([], On(pc));
-        Assert.Equal([FileCommand.Open, FileCommand.Properties, Sep, FileCommand.CreateFence, FileCommand.HideFromView, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions], List(pc));
+        Assert.Equal([FileCommand.Open, FileCommand.Properties, Sep, FileCommand.CreateFence, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions], List(pc));
         Assert.Equal([ThisPcItem], pc.Classic);
 
         Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Delete], Row(bin));
         Assert.Equal([], On(bin));
-        Assert.Equal([FileCommand.Open, FileCommand.EmptyRecycleBin, FileCommand.Properties, Sep, FileCommand.CreateFence, FileCommand.HideFromView, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions], List(bin));
+        Assert.Equal([FileCommand.Open, FileCommand.EmptyRecycleBin, FileCommand.Properties, Sep, FileCommand.CreateFence, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions], List(bin));
         Assert.Equal(canEmpty, Enabled(bin, FileCommand.EmptyRecycleBin));
 
         // With a file beside it the bin's own line goes, and still nothing cuts, renames or deletes.
         Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Delete], Row(withFile));
         Assert.Equal([], On(withFile));
-        Assert.Equal([FileCommand.Open, FileCommand.Properties, Sep, FileCommand.CreateFence, FileCommand.HideFromView, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions], List(withFile));
+        Assert.Equal([FileCommand.Open, FileCommand.Properties, Sep, FileCommand.CreateFence, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions], List(withFile));
         Assert.Equal([Desk + "a.txt", DesktopCommands.RecycleBinItem], withFile.Classic);
     }
 

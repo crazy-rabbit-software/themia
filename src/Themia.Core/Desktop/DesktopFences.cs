@@ -15,8 +15,7 @@ public readonly record struct FenceOn(WidgetInstance Widget, IHoldsDesktopItems 
 /// (<see cref="DesktopItemKeys.Of"/>), by the same rules; it lives on one view. On that view each item it
 /// holds is a desktop icon like any other (its item widget, [S-13015]) that the fence lays on a cell of its own item size
 /// in its body ([S-19950], <see cref="Lay"/>, <see cref="FenceCells"/>): the fence groups and constrains those cells, it draws no
-/// item of its own. Which free icons a view shows (All, Chosen, None, [S-5525]) concerns the free desktop alone: an item in
-/// a fence is always shown with its fence. Nothing here touches a file.
+/// item of its own. Nothing here touches a file.
 /// </summary>
 public static partial class DesktopFences
 {

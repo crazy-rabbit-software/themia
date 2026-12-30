@@ -205,7 +205,7 @@ public sealed class DisplayMenuTests
     {
         var host = new FakeHost();
         Assert.Equal(
-            [DisplayMenu.Keys.On("a"), DisplayMenu.Keys.View("a"), DisplayMenu.Keys.Scale("a"), Bar("a")],
+            [DisplayMenu.Keys.On("a"), DisplayMenu.Keys.View("a"), DisplayMenu.Keys.Scale("a"), DisplayMenu.Keys.Icons("a"), Bar("a")],
             Card(host, "a").Lines.Where(l => !l.Inset && l is not SettingsSeparator).Select(l => l.Key));
 
         host.State.DisabledMonitors.Add("a");
@@ -232,7 +232,7 @@ public sealed class DisplayMenuTests
 
         Assert.Equal(3, groups.Count);
         Assert.Equal([DisplayMenu.Keys.On("a")], groups[0]);
-        Assert.Equal([DisplayMenu.Keys.View("a"), DisplayMenu.Keys.Scale("a")], groups[1]);
+        Assert.Equal([DisplayMenu.Keys.View("a"), DisplayMenu.Keys.Scale("a"), DisplayMenu.Keys.Icons("a")], groups[1]);
         Assert.Equal(DisplayMenu.Keys.ViewBar("a"), groups[2][0]);
     }
 
@@ -273,7 +273,7 @@ public sealed class DisplayMenuTests
         host.State.Views.RemoveAt(1);
 
         Assert.Equal(
-            [DisplayMenu.Keys.On("a"), DisplayMenu.Keys.Scale("a"), Bar("a"), Bar("a") + "/type", Bar("a") + "/labels", Bar("a") + "/position", Bar("a") + "/size"],
+            [DisplayMenu.Keys.On("a"), DisplayMenu.Keys.Scale("a"), DisplayMenu.Keys.Icons("a"), Bar("a"), Bar("a") + "/type", Bar("a") + "/labels", Bar("a") + "/position", Bar("a") + "/size"],
             Card(host, "a").Lines.Where(l => l is not SettingsSeparator).Select(l => l.Key));
         Assert.DoesNotContain(DisplayMenu.Root(host), l => l.Key == DisplayMenu.Keys.All || l.Key == DisplayMenu.Keys.NewDisplays);
     }
@@ -368,5 +368,18 @@ public sealed class DisplayMenuTests
         var last = In<SettingsToggle>(host, "a", DisplayMenu.Keys.On("a"));
         Assert.Equal((true, Str.Shell_Display_ShowLast.Text()), (last.Disabled, last.Why));
         Assert.Null(In<SettingsToggle>(host, "b", DisplayMenu.Keys.On("b")).Why);
+    }
+
+    [Fact]
+    public void S24803_a_displays_card_switches_all_of_the_desktops_icons_on_it_and_on_no_other()
+    {
+        var host = new FakeHost();
+        Assert.True(In<SettingsToggle>(host, "b", DisplayMenu.Keys.Icons("b")).On);
+
+        In<SettingsToggle>(host, "b", DisplayMenu.Keys.Icons("b")).Set(false);
+
+        Assert.False(In<SettingsToggle>(host, "b", DisplayMenu.Keys.Icons("b")).On);
+        Assert.True(In<SettingsToggle>(host, "a", DisplayMenu.Keys.Icons("a")).On);
+        Assert.Equal(["b"], host.State.DisplaysWithoutIcons);
     }
 }

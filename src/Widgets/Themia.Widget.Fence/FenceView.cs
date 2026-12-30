@@ -369,7 +369,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
             var count = _config.Items.Count;
             if (count == 0 || await ConfirmDialog.AskAsync(this, FenceStr.Fence_PutBack.Plural(count), FenceStr.Fence_PutBack_Action.Text()).ConfigureAwait(true))
             {
-                Fences.Remove(id, putBack: true);
+                Fences.Remove(id);
             }
         }
         catch (Exception ex)

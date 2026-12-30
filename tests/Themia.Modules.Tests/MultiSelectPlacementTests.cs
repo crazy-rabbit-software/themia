@@ -309,7 +309,7 @@ public sealed class MultiSelectPlacementTests
         // Owner, 2026-11-20: "when dragging a desktop item from the topbar of non placed items it should already look like
         // the ones on the desktop". The placement as the host builds it: one item widget per icon, laid as one block.
         string[] keys = [@"C:\Users\a\Desktop\a.txt", @"C:\Users\a\Desktop\b.txt", @"C:\Users\a\Desktop\c.txt"];
-        var block = Themia.Core.Desktop.UnplacedItems.Block(keys.Length, (0.08, 0.125));
+        var block = Themia.Core.Desktop.IconBlocks.Block(keys.Length, (0.08, 0.125));
         var holder = new ViewState
         {
             Id = "desktop-item",
@@ -337,7 +337,7 @@ public sealed class MultiSelectPlacementTests
     public void S24140_an_icon_taken_off_add_icon_stays_where_the_pointer_took_it()
     {
         // Two icons in a row, the second taken near its left edge: that point of it is where the pointer is, and what lands is what the ghost showed.
-        var block = Themia.Core.Desktop.UnplacedItems.Block(2, (0.08, 0.125));
+        var block = Themia.Core.Desktop.IconBlocks.Block(2, (0.08, 0.125));
         var holder = ViewState.Create(string.Empty, GridGeometry.GridDims(Screen));
         holder.AddRange(block.Select(rect => WidgetInstance.Create(new WidgetId("desktopItem"), rect)));
         var held = new Themia.Core.Desktop.IconGrip("b", 0.25, 0.5).In(block, ["a", "b"]);

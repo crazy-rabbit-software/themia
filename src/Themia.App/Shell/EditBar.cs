@@ -130,8 +130,8 @@ internal sealed partial class EditBar : Grid
         _row.Children.Clear();
         _pages.Clear();
 
-        // [S-16727] Every page's entry; Unplaced icons is a group of the icon gallery's page, no entry of the bar's.
-        foreach (var page in SettingsPages.Entries)
+        // [S-23460] Every page's entry.
+        foreach (var page in SettingsPages.Order)
         {
             var entry = new Entry(SettingsPages.Glyph(page), SettingsPages.Name(page)) { Tag = "page:" + page };
             entry.Click += (_, _) => commands.Page(page);
@@ -232,7 +232,7 @@ internal sealed partial class EditBar : Grid
         }
 
         var plan = EditBarLayout.Lay(
-            [.. SettingsPages.Entries.Select(p => Measure(SettingsPages.Name(p)))],
+            [.. SettingsPages.Order.Select(p => Measure(SettingsPages.Name(p)))],
             state.Selection is { } selection ? Measure(selection.Words) : null,
             state.Errors > 0,
             Measure(Str.Shell_Toolbar_AddWidget.Text()),
@@ -246,7 +246,7 @@ internal sealed partial class EditBar : Grid
 
         foreach (var (page, entry) in _pages)
         {
-            entry.Lay(plan.Of(BarPartKind.Page, SettingsPages.Entries.ToList().IndexOf(page))!.Value, state.Open == page);
+            entry.Lay(plan.Of(BarPartKind.Page, SettingsPages.Order.ToList().IndexOf(page))!.Value, state.Open == page);
         }
 
         if (plan.Of(BarPartKind.Divider) is { } divider)

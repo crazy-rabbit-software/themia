@@ -149,8 +149,7 @@ public static class DragGhost
     /// <paramref name="scale"/> pixels a DIP, whatever the number of icons moving (<paramref name="moving"/>, the held one
     /// among them): never the others stacked behind it, never a count badge. How many move and where shows where the block
     /// lands, each moving icon's whole ghost ([S-13046]). [S-16460] While the move stays on the desktop it is not drawn (the
-    /// icons themselves move, nothing else under the pointer); the shell's drag the move becomes carries it ([S-13047]), and
-    /// the move shows it over the Unplaced icons page ([S-13713]). Explorer's stack with its count stays a drag's that starts as the shell's elsewhere (a folder's rows, a
+    /// icons themselves move, nothing else under the pointer); the shell's drag the move becomes carries it ([S-13047]). Explorer's stack with its count stays a drag's that starts as the shell's elsewhere (a folder's rows, a
     /// search fence's files). Null when nothing moves or nothing can be shown.
     /// </summary>
     public static DragPicture? OfMove(GhostIcon held, int moving, double icon, double grabX, double grabY, double scale)

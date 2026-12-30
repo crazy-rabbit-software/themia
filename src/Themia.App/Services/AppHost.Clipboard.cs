@@ -52,16 +52,16 @@ internal sealed partial class AppHost
         }
     }
 
-    /// <summary>[S-1592] [S-5524] Edit mode's Delete: every selected widget off this view in one write (<see cref="DesktopDelete"/>; no file touched).</summary>
+    /// <summary>[S-1592] Edit mode's Delete: the selected widgets go in one write, [S-24802] the desktop icons among them as on the locked desktop (<see cref="DesktopDelete"/>: their files to the Recycle Bin).</summary>
     public void DeleteSelected()
     {
-        if (SelectionView is null)
+        if (SelectionLayout is not { } layout)
         {
             return;
         }
 
-        var removal = DesktopDelete.Of([.. Selection.Ids.Select(id => new DeskDeleting(id, null))], editMode: true);
-        RemoveWidgets(removal.Widgets);
+        List<DeskDeleting> picked = [.. Selection.Ids.Select(id => new DeskDeleting(id, layout.Find(id)?.Config is IDesktopItemConfig icon ? DeskIcon.Of(icon, PathExists) : null))];
+        CarryOut(DesktopDelete.Of(picked, editMode: true), [.. picked.Select(p => p.Icon).OfType<DeskIcon>()], permanent: false);
         Select(null);
     }
 

@@ -27,7 +27,6 @@ public static class ViewOps
         var copy = ViewState.Create($"{source.Name} (Copy)");
         copy.Icon = source.Icon;
         copy.Color = source.Color;
-        copy.NewIcons = source.NewIcons;
         copy.IconLook = source.IconLook;
         copy.BackgroundImage = source.BackgroundImage;
 

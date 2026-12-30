@@ -84,7 +84,7 @@ internal sealed partial class DesktopWindow
         var cards = _cards.Where(c => ids.Contains(c.Model.Id)).ToList();
         var from = cards.ConvertAll(c => (Rect: Standing(c), Shown: c.Visibility == Visibility.Visible));
         _fencing = next;
-        var hidden = HiddenByFences(Layout);
+        var hidden = UndrawnIcons(Layout);
         for (var i = 0; i < cards.Count; i++)
         {
             var card = cards[i];
@@ -191,13 +191,19 @@ internal sealed partial class DesktopWindow
     }
 
     /// <summary>[S-13042] The icons no card draws now: the ones their fences do not show, [S-20220] as a held move would leave them.</summary>
-    private HashSet<string> HiddenByFences(Themia.Core.Model.Arrangement layout)
+    private HashSet<string> UndrawnIcons(Themia.Core.Model.Arrangement layout)
     {
         var hidden = _host.FenceHidden(layout, Metrics);
         if (_fencing is { } fencing)
         {
             hidden.ExceptWith(fencing.Rects.Keys);
             hidden.UnionWith(fencing.Hidden);
+        }
+
+        // [S-24803] This display shows none of the desktop's icons: their cards are there, drawn by none.
+        if (!Themia.Core.Desktop.DesktopViews.IconsOn(_host.State, _monitor.Id))
+        {
+            hidden.UnionWith(layout.Widgets.Where(w => Themia.Core.Desktop.DesktopViews.IsOfIcons(w.Config)).Select(w => w.Id));
         }
 
         return hidden;
@@ -297,7 +303,7 @@ internal sealed partial class DesktopWindow
         var back = _cards.Where(c => _dragged.Contains(c.Model.Id)).ToList();
         PreviewFences(back, null, null);
         EndDeskDrag();
-        var hidden = HiddenByFences(Layout);
+        var hidden = UndrawnIcons(Layout);
         foreach (var card in back)
         {
             card.Visibility = hidden.Contains(card.Model.Id) ? Visibility.Collapsed : Visibility.Visible;

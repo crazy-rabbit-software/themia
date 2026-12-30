@@ -22,13 +22,12 @@ public sealed class EditBarLayoutTests
         => EditBarLayout.Lay(Pages, selection, errors, 80, 60, 20, widest);
 
     [Fact]
-    public void S23460_add_widget_then_add_icon_stand_before_done_no_gallery_nor_unplaced_entry()
+    public void S23460_add_widget_then_add_icon_stand_before_done_no_gallery_entry()
     {
         // Owner, 2026-11-23: "not on home should be a tab in the widget gallery now. it should be removed from the topbar root.
         // the normal Add widget page should also be removed. the widget gallery will be the new add widget page"; 2026-12-25: "there should be a
         // new add entry in the menu topbar ... create a separate top menu entry for those, same gallery style though". The five
-        // pages, then Add widget and Add icon (each opens its gallery), then Done: no gallery button, no Unplaced icons entry, at every width.
-        Assert.DoesNotContain(Settings.SettingsPageId.DesktopItems, Settings.SettingsPages.Entries);
+        // pages, then Add widget and Add icon (each opens its gallery), then Done: no gallery button, at every width.
         Assert.Equal(["Page", "Divider", "Selection", "Errors", "Add", "AddIcon", "Done"], Enum.GetNames<BarPartKind>());
 
         foreach (var plan in new[] { Lay(), Lay(selection: 100, errors: true), Lay(selection: 100, widest: Lay(selection: 100).Width - 1) })

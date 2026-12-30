@@ -53,25 +53,11 @@ internal static partial class DeskFilesCheck
         var display = $"display {on + 1}: ";
         var before = Files(desk);
 
-        // An icon the view does not show.
-        desk.Host.UnplaceDesktopItems(desk.View.Id, [desk.Key("README")]);
-        await Desk.TurnsAsync().ConfigureAwait(true);
-        report.Expect(desk.WidgetOf("README") is null, display + "README is off the view");
-        var said = Let(desk, on, 0.45, 0.8, SurfaceDrops.KeyLeftButton, desk.Key("README"));
-        report.Expect(said == (DropEffect.Move, DropEffect.None) && Near(desk.RectOf("README", on), 0.45, 0.8) && Files(desk) == before,
-            $"{display}a file of the desktop folder the view does not show gets its icon where it was dropped, no file touched, the source told nothing was moved ({said})");
-        await UndoAsync(desk, on).ConfigureAwait(true);
-        report.Expect(desk.WidgetOf("README") is null && Files(desk) == before, display + "Ctrl+Z takes the icon off again");
         var (fx, fy) = FenceSpot(desk, on);
-        said = Let(desk, on, fx, fy, SurfaceDrops.KeyLeftButton, desk.Key("README"));
-        report.Expect(said == (DropEffect.Move, DropEffect.None) && desk.Held().Contains("README") && Files(desk) == before, $"{display}on the fence it is the fence's ([{string.Join(", ", desk.Held())}])");
-        await UndoAsync(desk, on).ConfigureAwait(true);
-        await UndoAsync(desk, on).ConfigureAwait(true);
-        report.Expect(desk.Free().Contains("README") && !desk.Held().Contains("README"), display + "undone, README stands free as at first");
 
-        // One it shows, named another way.
+        // Named another way.
         var home = desk.RectOf("Notes.txt", on);
-        said = Let(desk, on, 0.45, 0.8, SurfaceDrops.KeyLeftButton, desk.Key("NOTES.TXT"));
+        var said = Let(desk, on, 0.45, 0.8, SurfaceDrops.KeyLeftButton, desk.Key("NOTES.TXT"));
         report.Expect(said.Done == DropEffect.None && Near(desk.RectOf("Notes.txt", on), 0.45, 0.8) && Files(desk) == before, display + "an icon the view shows moves there");
         await UndoAsync(desk, on).ConfigureAwait(true);
         report.Expect(desk.RectOf("Notes.txt", on) == home, display + "Ctrl+Z puts it back");
@@ -158,15 +144,12 @@ internal static partial class DeskFilesCheck
     {
         var report = desk.Report;
         var before = Files(desk);
-        desk.Host.UnplaceDesktopItems(desk.View.Id, [desk.Key("README")]);
         HostFileClipboard.Instance.SetFiles([desk.Key("README"), desk.Key("Letter.txt")], cut: true);
-        var letter = desk.RectOf("Letter.txt");
+        var (letter, readme) = (desk.RectOf("Letter.txt"), desk.RectOf("README"));
         desk.ClickEmpty();
         await Desk.PressAsync(VirtualKey.V, ctrl: true).ConfigureAwait(true);
-        report.Expect(await desk.UntilAsync(() => Near(desk.RectOf("README"), 0.8, 0.8) && !HostFileClipboard.Instance.HasFiles).ConfigureAwait(true) && desk.RectOf("Letter.txt") == letter && Files(desk) == before,
-            $"cut there and pasted here: what the view lacked stands at the press, what it showed stays, no file touched ({desk.RectOf("README")})");
-        await UndoAsync(desk, 0).ConfigureAwait(true);
-        report.Expect(desk.WidgetOf("README") is null, "Ctrl+Z takes it off again");
+        await Desk.TurnsAsync().ConfigureAwait(true);
+        report.Expect(desk.RectOf("README") == readme && desk.RectOf("Letter.txt") == letter && Files(desk) == before, "cut there and pasted here: both are here already and stay where they stand, no file touched");
 
         HostFileClipboard.Instance.SetFiles([desk.Key("Letter.txt"), desk.Key("README")], cut: true);
         var surface = desk.Surfaces[0];
@@ -174,7 +157,6 @@ internal static partial class DeskFilesCheck
         desk.Host.DesktopBackgroundMenu(surface, new Point(x * surface.Metrics.Width, y * surface.Metrics.Height), classic: false);
         await desk.ChooseAsync(0, Str.CtxMenu_Paste.Text()).ConfigureAwait(true);
         report.Expect(await desk.UntilAsync(() => desk.Held().Contains("README") && desk.Held().Contains("Letter.txt")).ConfigureAwait(true) && Files(desk) == before, $"a fence's Paste puts both into the fence ([{string.Join(", ", desk.Held())}])");
-        await UndoAsync(desk, 0).ConfigureAwait(true);
         await UndoAsync(desk, 0).ConfigureAwait(true);
         report.Expect(desk.Free().Contains("README") && desk.RectOf("Letter.txt") == letter, "undone, both are back");
     }

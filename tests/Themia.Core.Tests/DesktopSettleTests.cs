@@ -86,7 +86,7 @@ public sealed class DesktopSettleTests(ITestOutputHelper output)
         // Regression (owner, 2026-11-15): the Home view's seven icons, a clean column at x = 60 of 48 × 64 boxes
         // 84 apart, came out of the first start on the widget grid at 80 × 100 boxes 70 apart, overlapping, at
         // the work area's very edge (x = 42), and This PC thrown to (570, 0). Each icon was fitted at its own
-        // corner, none looking at the others. Through the settle pass the start runs (DesktopDisplays.Plan).
+        // corner, none looking at the others. Through the settle pass the start runs (DesktopDisplays.Settle).
         var home = ViewState.Create("Home");
         var state = new AppState { Views = [home], ActiveViewId = home.Id };
         state.MonitorViews["main"] = home.Id;
@@ -94,8 +94,10 @@ public sealed class DesktopSettleTests(ITestOutputHelper output)
         home.AddRange(HomeIcons.Select(i => new WidgetInstance { Id = i.Id, Config = new DeskIconFake { Target = "shell:" + i.Id }, Rect = Dip(60, i.Y, 48, 64) }));
 
         var shown = new DesktopShownView(home.Design, Owner);
-        var plan = DesktopDisplays.Plan(state, ["main"], [shown], shown, [], _ => new SizeDip(76, 100));
-        DesktopDisplays.Apply(state, plan, (_, _) => throw new InvalidOperationException("no stand-in here"));
+        foreach (var (widget, rect) in DesktopDisplays.Settle(state, [shown], _ => new SizeDip(76, 100)))
+        {
+            widget.Rect = rect;
+        }
 
         // One column at x = 60, in the order the icons stood, each 100 under the one above.
         var column = home.Design.Widgets.Where(w => w.Config is IDesktopItemConfig).OrderBy(w => w.Rect.Y).ToList();
@@ -108,7 +110,7 @@ public sealed class DesktopSettleTests(ITestOutputHelper output)
         Valid([.. column.Select(w => w.Rect)], HomeWidgets, Owner, Box);
 
         // Settled: the next start writes nothing.
-        Assert.False(DesktopDisplays.Plan(state, ["main"], [shown], shown, [], _ => new SizeDip(76, 100)).Changes(state));
+        Assert.Empty(DesktopDisplays.Settle(state, [shown], _ => new SizeDip(76, 100)));
     }
 
     [Fact]

@@ -19,13 +19,9 @@
   "desktop.menu.sort.type": "आइटम प्रकार",
   "desktop.menu.sort.date": "संशोधन दिनांक",
   "desktop.menu.refresh": "रीफ़्रेश करें",
-  "desktop.delete.fromView": "इस व्यू से हटाएँ",
   "desktop.automation.list": "डेस्कटॉप",
-  "desktop.viewIcons.placeNew": "नए डेस्कटॉप आइकन रखें",
   "desktop.viewIcons.size": "डेस्कटॉप आइकन का आकार",
   "desktop.viewIcons.layout": "डेस्कटॉप आइकन का लेआउट",
-  "desktop.viewIcons.waiting": "नए आइकन विजेट गैलरी में “{view} पर नहीं” के नीचे रहते हैं।",
-  "desktop.hideFromView": "इस व्यू से छिपाएँ",
   "desktop.restore.skipped": {
     "one": "{count} आइटम वापस नहीं रखा जा सका",
     "other": "{count} आइटम वापस नहीं रखे जा सके"

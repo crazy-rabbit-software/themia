@@ -95,8 +95,8 @@ internal sealed class DragPictureView(Canvas layer)
 
     private Image MakeDragImage()
     {
-        // Never hit-testable: the drop is found under it. [S-13713] Over every layer, the bar's flyouts too, as the system's
-        // drag picture is over every window: a desktop icon moved onto the Unplaced icons page stays under the pointer there.
+        // Never hit-testable: the drop is found under it. Over every layer, the bar's flyouts too, as the system's
+        // drag picture is over every window.
         var image = new Image { IsHitTestVisible = false, Stretch = Stretch.Fill, Visibility = Visibility.Collapsed };
         layer.Children.Add(image);
         return image;

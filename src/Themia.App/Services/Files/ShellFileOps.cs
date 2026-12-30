@@ -382,6 +382,24 @@ internal static unsafe partial class ShellFileOps
         }
     }
 
+    /// <summary>[S-24802] Windows' own Desktop Icon Settings, where This PC, the Recycle Bin and the others are switched on and off.</summary>
+    public static bool OpenDesktopIconSettings()
+    {
+        try
+        {
+            var start = new ProcessStartInfo { FileName = Path.Combine(Environment.SystemDirectory, "rundll32.exe"), UseShellExecute = false };
+            start.ArgumentList.Add("shell32.dll,Control_RunDLL");
+            start.ArgumentList.Add("desk.cpl,,0");
+            using var process = Process.Start(start);
+            return true;
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
+        {
+            Log.Warn(Scope, "Windows' desktop icon settings did not open", ex);
+            return false;
+        }
+    }
+
     /// <summary>[S-5548] "Open in Terminal": Windows Terminal started in <paramref name="folder"/>. Never throws; false (logged) when it did not start.</summary>
     public static bool OpenTerminal(string folder)
     {

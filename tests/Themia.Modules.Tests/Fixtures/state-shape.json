@@ -98,7 +98,6 @@
           }
         ]
       },
-      "newIcons": "Unplaced",
       "iconSize": "Large",
       "iconLayout": "Beside",
       "backgroundImage": "C:\\Pictures\\Sea.jpg"
@@ -185,6 +184,9 @@
     "runAtStartup": false
   },
   "disabledMonitors": [],
+  "displaysWithoutIcons": [
+    "DISPLAY2"
+  ],
   "monitorScales": {},
   "viewBars": {},
   "desktop": {

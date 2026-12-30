@@ -20,7 +20,7 @@ public static class PlacementHint
             return Str.Shell_Place_PlaceOne.Format(("name", group.Name.Text()));
         }
 
-        // [S-13710] Unplaced desktop icons: placing one on this view copies no file. One is named by its own name, several
+        // [S-13710] Icons of Add icon's page. One is named by its own name, several
         // counted as icons (2026-11-20: "Click to place Report.docx", "Click to place 2 icons"), never "a copy of".
         if (payload.IconNames is { Count: > 0 } icons)
         {

@@ -11,12 +11,6 @@ public enum SettingsPageId
     Display,
     Views,
     Appearance,
-
-    /// <summary>
-    /// [S-13700] The desktop's icons the view shown on the bar's display does not place. [S-13701] Its entry stands beside
-    /// Add widget, not among the pages' (<see cref="SettingsPages.Entries"/>).
-    /// </summary>
-    DesktopItems,
 }
 
 /// <summary>
@@ -40,10 +34,9 @@ public sealed record SettingsPage(SettingsPageId Id, IReadOnlyList<SettingsSecti
 public sealed record SettingsTab(string Key, string Title, IReadOnlyList<string> Sections);
 
 /// <summary>
-/// [S-2300]..[S-2306] [S-13700] The edit bar's six pages over the settings' lines, after Karpo's edit bar
+/// [S-2300]..[S-2306] The edit bar's five pages over the settings' lines, after Karpo's edit bar
 /// (karpo-app, docs/widgets.md §575): <b>General</b> ([S-2315]), <b>Accounts</b> ([S-2312]), <b>Display</b>
-/// (every display a card, [S-2314]), <b>Views</b> (every view a card, [S-2313]) and <b>Appearance</b> ([S-2316]), the
-/// pages' entries; and <b>Unplaced icons</b> ([S-13700]), a tab of the icon gallery ([S-23460]).
+/// (every display a card, [S-2314]), <b>Views</b> (every view a card, [S-2313]) and <b>Appearance</b> ([S-2316]).
 /// The lines stay what they are (<see cref="SettingsMenu"/>, <see cref="DisplayMenu"/>,
 /// <see cref="ViewsMenu"/>): a page only groups them, one rule for all ([S-2301]), so every setting
 /// has exactly one home ([S-2306]).
@@ -53,12 +46,6 @@ public static class SettingsPages
     /// <summary>[S-2300] The pages in the bar's order.</summary>
     public static IReadOnlyList<SettingsPageId> Order { get; } = Enum.GetValues<SettingsPageId>();
 
-    /// <summary>
-    /// [S-2320] The pages whose entries stand at the bar's start, in its order: every page but Unplaced icons, a tab of the
-    /// icon gallery Add icon opens ([S-23460]).
-    /// </summary>
-    public static IReadOnlyList<SettingsPageId> Entries { get; } = [.. Order.Where(p => p != SettingsPageId.DesktopItems)];
-
     /// <summary>[S-2300] A page's entry words.</summary>
     public static string Name(SettingsPageId page) => page switch
     {
@@ -66,7 +53,6 @@ public static class SettingsPages
         SettingsPageId.Accounts => Str.Shell_Settings_Nav_Accounts.Text(),
         SettingsPageId.Display => Str.BarMenus_Display.Text(),
         SettingsPageId.Views => Str.Shell_ViewBar_Name.Text(),
-        SettingsPageId.DesktopItems => Str.Unplaced_Page_Name.Text(),
         SettingsPageId.Appearance => Str.Settings_Section_Appearance.Text(),
         _ => throw new ArgumentOutOfRangeException(nameof(page), page, "not a page"),
     };
@@ -78,7 +64,6 @@ public static class SettingsPages
         SettingsPageId.Accounts => Glyphs.Contact,
         SettingsPageId.Display => Glyphs.Display,
         SettingsPageId.Views => Glyphs.View,
-        SettingsPageId.DesktopItems => Glyphs.AddIcon,
         SettingsPageId.Appearance => Glyphs.Palette,
         _ => throw new ArgumentOutOfRangeException(nameof(page), page, "not a page"),
     };
@@ -136,24 +121,6 @@ public static class SettingsPages
         ArgumentNullException.ThrowIfNull(host);
         return new SettingsPage(SettingsPageId.Views, Sectioned(ViewsMenu.Root(host), null));
     }
-
-    /// <summary>
-    /// [S-13707] Whether <paramref name="page"/>'s flyout is as wide as the bar, as the add page's ([S-11707]), rather than the
-    /// pages' 580: the Unplaced icons page, whose icons stand in rows across it as on the desktop (owner, 2026-11-19: "the on
-    /// desktop not on home view should be as wide as the edit bar").
-    /// </summary>
-    public static bool BarWide(SettingsPageId page) => page == SettingsPageId.DesktopItems;
-
-    /// <summary>[S-13700] The Unplaced icons page's one line: the list of the view's unplaced desktop icons.</summary>
-    public const string UnplacedKey = "unplaced";
-
-    /// <summary>
-    /// [S-13700] Unplaced icons: one live part, the page host's (the list of the desktop's icons the view shown on its
-    /// display does not place, its search and its actions, <see cref="Desktop.UnplacedItems"/>), as the Appearance's
-    /// preview is ([S-2311]). It sets nothing.
-    /// </summary>
-    public static SettingsPage DesktopItems()
-        => new(SettingsPageId.DesktopItems, Sectioned([new SettingsPreview(UnplacedKey) { Name = Str.Unplaced_Page_Name.Text() }], null));
 
     /// <summary>
     /// [S-20128] A page of tabs: each tab its lines parted by the one rule (<see cref="Sectioned"/>), so what was a folded

@@ -19,13 +19,9 @@
   "desktop.menu.sort.type": "Typ elementu",
   "desktop.menu.sort.date": "Data modyfikacji",
   "desktop.menu.refresh": "Odśwież",
-  "desktop.delete.fromView": "Usuń z tego widoku",
   "desktop.automation.list": "Pulpit",
-  "desktop.viewIcons.placeNew": "Umieszczaj nowe ikony pulpitu",
   "desktop.viewIcons.size": "Rozmiar ikon pulpitu",
   "desktop.viewIcons.layout": "Układ ikon pulpitu",
-  "desktop.viewIcons.waiting": "Nowe ikony czekają w galerii widżetów, w sekcji „Brak w: {view}”.",
-  "desktop.hideFromView": "Ukryj w tym widoku",
   "desktop.restore.skipped": {
     "one": "Nie udało się przywrócić {count} elementu",
     "few": "Nie udało się przywrócić {count} elementów",

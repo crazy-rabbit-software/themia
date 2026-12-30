@@ -14,22 +14,19 @@ public readonly record struct DeskDeleting(string WidgetId, DeskIcon? Icon);
 /// one history, their places and config kept by the step). Never both for one item: a
 /// desktop item's widget goes with its file, by the listing.
 /// </summary>
-public sealed record DeskRemoval(IReadOnlyList<string> Files, IReadOnlyList<string> Widgets)
+/// <param name="WindowsIcons">[S-24802] The selection is This PC, the Recycle Bin or another of Windows' own alone: no file, so
+/// Windows' own desktop icon settings are opened, where they are switched off.</param>
+public sealed record DeskRemoval(IReadOnlyList<string> Files, IReadOnlyList<string> Widgets, bool WindowsIcons = false)
 {
     /// <summary>Whether it does nothing.</summary>
-    public bool IsEmpty => Files.Count == 0 && Widgets.Count == 0;
+    public bool IsEmpty => Files.Count == 0 && Widgets.Count == 0 && !WindowsIcons;
 }
 
 /// <summary>
-/// [S-14320] [S-5524] [S-5583] [S-12950] What Delete (and Shift+Delete, and a menu's Delete line) does to which selected
-/// items, given edit mode. Pure: the host carries it out.
-/// <list type="bullet">
-/// <item>Edit mode ([S-5524]): every selected widget leaves this view, a desktop item's too (its file stays; it is listed as
-/// unplaced); no file is touched.</item>
-/// <item>Outside edit mode, desktop icons alone (<see cref="WidgetLock"/>): the desktop items' files go to the shell's delete
-/// and the own icons' widgets are removed (<see cref="DesktopCommands.Delete"/>, the icons' one rule, [S-5583]). Any other
-/// widget is held: it is removed in edit mode.</item>
-/// </list>
+/// [S-14320] [S-5583] [S-12950] [S-24802] What Delete (and Shift+Delete, and a menu's Delete line) does to which selected
+/// items. Pure: the host carries it out. An icon goes the same way in edit mode and outside it: a desktop item's file to the
+/// shell's delete, an own icon's widget off the desktop (<see cref="DesktopCommands.Delete"/>, the icons' one rule). Any other
+/// widget is removed in edit mode and held outside it (<see cref="WidgetLock"/>).
 /// </summary>
 public static class DesktopDelete
 {
@@ -37,17 +34,12 @@ public static class DesktopDelete
     public static DeskRemoval Of(IReadOnlyList<DeskDeleting> selection, bool editMode)
     {
         ArgumentNullException.ThrowIfNull(selection);
-        if (editMode)
-        {
-            return new DeskRemoval([], [.. selection.Select(s => s.WidgetId).Distinct(StringComparer.Ordinal)]);
-        }
-
         var icons = DesktopCommands.Delete([.. selection.Select(s => s.Icon).OfType<DeskIcon>()]);
         var own = new HashSet<string>(icons.OwnKeys, DesktopItemKeys.Comparer);
         List<string> widgets = [.. selection
-            .Where(s => s.Icon is { } icon && own.Contains(icon.Key))
+            .Where(s => s.Icon is { } icon ? own.Contains(icon.Key) : editMode)
             .Select(s => s.WidgetId)
             .Distinct(StringComparer.Ordinal)];
-        return new DeskRemoval(icons.Files, widgets);
+        return new DeskRemoval(icons.Files, widgets, selection.Count > 0 && selection.All(s => s.Icon?.Kind == DeskIconKind.ShellItem));
     }
 }

@@ -40,11 +40,10 @@ public interface IDesktopFences
     void Search(string fenceId, string query);
 
     /// <summary>
-    /// [S-13009] Take the fence away, never a file: with <paramref name="putBack"/> its items stay on the free desktop of
-    /// its view where it showed them (the ones it did not show at free spots nearest its corner), else their icons leave
-    /// that view (Add widget lists them). One undo step that brings the fence back with its items.
+    /// [S-13009] Take the fence away, never a file: its items stay on the free desktop of its view where it
+    /// showed them (the ones it did not show at free spots nearest its corner). One undo step that brings the fence back with its items.
     /// </summary>
-    void Remove(string fenceId, bool putBack);
+    void Remove(string fenceId);
 
     /// <summary>
     /// [S-13005] Files from outside over the fence, whose title is <paramref name="title"/>: what letting go would do, and the

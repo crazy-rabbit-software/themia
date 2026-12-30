@@ -9,6 +9,20 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ## [Unreleased]
 
+### Added
+
+- Show desktop icons: a switch for each display, in Display settings and when you right-click the desktop, under View. Off, that display shows none of them; on again, they stand where they stood.
+
+### Changed
+
+- Your desktop icons are on every view now, each view with its own places for them. Icons you add yourself stay on the view you put them on.
+- Deleting a desktop icon in edit mode deletes the file, as on the desktop itself: it goes to the Recycle Bin, and Ctrl+Z brings it back.
+- A display that showed no desktop icons keeps showing none after the update, until you switch them on.
+
+### Removed
+
+- "Not on" your view in Add icon, Hide from this view, Remove from this view and Place new desktop icons: every view shows every desktop icon.
+
 ## [2.2.0] - 2026-12-29
 
 Themia is here for Windows 10 too.

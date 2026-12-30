@@ -279,15 +279,14 @@ per display, one width, at the top, in one place, sliding in and out with edit m
 `DesktopWindow.EditChrome.cs` draws it; a move, a resize or a placement leaves the local grid, the centre lines and the
 held widgets' corners alone; a selected widget under its page is behind it, as anything else, [S-23421]): the pages'
 entries (General, Accounts, Display, Views, Appearance;
-`SettingsPages.Entries`), the divider and the selection's entry in its kept room, no toggle (the grid is always on,
+`SettingsPages.Order`), the divider and the selection's entry in its kept room, no toggle (the grid is always on,
 no Snap to grid, [S-06]; widgets always go over the screen edge, no Over the edge, [S-2330]; widgets may always
 overlap, no Keep widgets from overlapping, [S-11959] retired), the problems' room,
 Add widget (it opens
 the widget gallery, [S-16728]), Add icon (the icon gallery, [S-23460]), Done. Each entry opens
 its own flyout hung from it by a beak (580 wide, at most 70 % of the work area, Windows' ground and cards,
-never the widgets' look), one at a time; the icon gallery takes desktop icons moved onto it off the view
-(`UnplacedItems.Unplace`, [S-13713]). A click away closes every one of them, the galleries too ([S-23751]); Add icon only
-a click, never a drag ([S-23752]). No trail, no Undo/Redo buttons (the keys stay). Layout rules are Core's (`EditBarLayout`, `FlyoutPlacement`), metrics
+never the widgets' look), one at a time. A click away closes every one of them, the galleries too ([S-23751]).
+No trail, no Undo/Redo buttons (the keys stay). Layout rules are Core's (`EditBarLayout`, `FlyoutPlacement`), metrics
 `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`. **One setting, one level** ([S-3590]..[S-3592]): a setting
 is a widget's (its page), a view's (Views), a display's (Display) or Themia's (General, Accounts,
 Appearance), and that page alone sets it; a lower level that follows it just follows it: no copy and no
@@ -412,10 +411,10 @@ sections and search); a widget places itself in the tree through its descriptor;
 
 ## The icon gallery
 
-**The icon gallery** ([S-23460]..[S-23463]; owner, 2026-12-25): Add icon opens the same window (`WidgetGalleryView.ForIcons`) on one page
-([S-24145]), an `IconPageView` of the desktop's own icon views: first the desktop's icons **not on the view**, counted, then a new shortcut and each
+**The icon gallery** ([S-23460]..[S-23463]; owner, 2026-12-25): Add icon opens the same window (`WidgetGalleryView.ForIcons`) on one page,
+an `IconPageView` of the desktop's own icon views: a new shortcut and each
 drive, Bluetooth device, saved Wi-Fi network and adapter by itself, each type a column under its heading (`IconOffers.Lay`, [S-24150]; Core's
-`IconOffers.ThisPc` over `AppHost.Things`); what the view has is marked. Icons let go anywhere on it leave the view. Its head's switch shows them in each icon layout, a preview only: an icon lands in the view's ([S-24040], [S-24041]).
+`IconOffers.ThisPc` over `AppHost.Things`); what the view has is marked. Its head's switch shows them in each icon layout, a preview only: an icon lands in the view's ([S-24040], [S-24041]).
 Desktop icons are never in Add widget (`WidgetDescriptor.IsDesktopIcon`). Renders and checks read
 `SampleThings`, never this PC's names.
 
@@ -490,9 +489,9 @@ a Bluetooth or battery device, a saved Wi-Fi network, a network adapter; [S-2176
 ([S-5540], keys by `DesktopItemKeys.Of`), drawn in the SDK's one cell (`DesktopCell`, at its view's icon size and layout, [S-24430]: `ViewState.IconLook`,
 which the host writes on every icon as `IDesktopItemConfig.ViewLook`; never an icon's own, and nothing in force app-wide) with the highlight
 behind the whole cell in its own palette (`SelectionLook.DesktopIcon`); what a command does to a selection
-of both is the SDK's `DesktopCommands` ([S-5580]..[S-5587]). A view shows the desktop items placed on it; its setting
-**Place new desktop icons** (on by default, in its card on the Views page), says whether a new item is placed there or waits in the gallery's Not on tab
-(Core's `DesktopViews`, [S-5525]..[S-5529]; owner, 2026-12-25). A new view is added in **add-view mode** ([S-24390]..[S-24399]): the edit bar away, the bar of views at the foot (`AddViewBar`, its rules Core's `AddViewMode`, its pictures `ViewPictures`, [S-23465]), the chosen one's widgets shown for real on a preview's host (`DesktopWindow.ViewPreview`; its icons and fence only once it is added, [S-24440]); it is made by Core's `NewViews` (a prefilled `ViewTemplates` one, data only, [S-22971], every widget in the size it reads best at and one gap between all, never larger on a larger desktop, [S-24450]..[S-24455], or the empty one, with every item of the desktop folder on it) and Add stores that very view. A view may stand on a **picture of its own**
+of both is the SDK's `DesktopCommands` ([S-5580]..[S-5587]). **Every view shows every desktop item**, each at
+a place of its own, an own icon only where it was placed; a display shows its view's icons or none (**Show desktop icons**), and Delete deletes the file,
+in edit mode too (Core's `DesktopViews`, `DesktopDelete`, [S-24800]..[S-24804]; owner, 2026-12-29). A new view is added in **add-view mode** ([S-24390]..[S-24399]): the edit bar away, the bar of views at the foot (`AddViewBar`, its rules Core's `AddViewMode`, its pictures `ViewPictures`, [S-23465]), the chosen one's widgets shown for real on a preview's host (`DesktopWindow.ViewPreview`; its icons and fence only once it is added, [S-24440]); it is made by Core's `NewViews` (a prefilled `ViewTemplates` one, data only, [S-22971], every widget in the size it reads best at and one gap between all, never larger on a larger desktop, [S-24450]..[S-24455], or the empty one, with every item of the desktop folder on it) and Add stores that very view. A view may stand on a **picture of its own**
 ([S-24433]..[S-24436], `ViewState.BackgroundImage`): content at the foot of the surface (`DesktopWindow.Background`), never its backdrop, and
 whatever pictures or frosts the desktop asks the surface's `Backdrop`, which is that picture's while it is drawn. The kind states
 `WidgetTraits.StartsTransparent` to start on no card.

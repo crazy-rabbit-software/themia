@@ -338,25 +338,12 @@ public sealed class StateUpgradeTests : IDisposable
     }
 
     [Fact]
-    public void S24052_the_visible_area_and_whether_new_icons_are_placed_come_from_the_view()
+    public void S24052_the_visible_area_comes_from_the_view()
     {
         var views = Upgraded().State!.Views.ToDictionary(v => v.Id);
 
         Assert.Equal(new GridSpace(192, 103), views["every-1"].Design.KnownArea);
         Assert.Null(views["home"].Design.KnownArea);
-        Assert.Equal(NewDesktopIcons.Placed, views["desktop-0"].NewIcons);
-        Assert.Equal(NewDesktopIcons.Unplaced, views["desktop-1"].NewIcons);
-        Assert.Equal(NewDesktopIcons.Unplaced, views["desktop-2"].NewIcons);
-    }
-
-    [Fact]
-    public void S24052_an_icon_the_desktop_laid_itself_is_still_the_desktops()
-    {
-        var state = Upgraded().State!;
-        var fallback = Assert.Single(state.Desktop.Fallbacks!);
-
-        Assert.Equal((192, 108), (fallback.Columns, fallback.Rows));
-        Assert.Equal(Widget(state, fallback.Widget).Rect, fallback.Rect);
     }
 
     [Fact]
@@ -563,5 +550,37 @@ public sealed class StateUpgradeTests : IDisposable
         await store.FlushAsync();
 
         Assert.Equal([path], Directory.GetFiles(_folder));
+    }
+
+    /// <summary>
+    /// [S-24805] <c>Fixtures/state-2.2.0.json</c> is frozen: never edit or regenerate it. Written on 2026-12-30 by the code of the tag
+    /// v2.2.0 itself, checked out and built. Display 1 shows a view with a desktop icon, display 2 one with a clock alone that leaves
+    /// new icons off, a third view is on no display, and one icon stands in for an unplugged display's.
+    /// </summary>
+    private static string Fixture220([CallerFilePath] string here = "")
+        => File.ReadAllText(Path.Combine(Path.GetDirectoryName(here)!, "Fixtures", "state-2.2.0.json"));
+
+    [Fact]
+    public void S24805_a_display_whose_view_had_no_desktop_icon_starts_with_its_icons_off()
+    {
+        var parsed = StateDocument.Parse(Fixture220());
+
+        Assert.Equal(["DISPLAY2"], parsed.State!.DisplaysWithoutIcons);
+        Assert.Single(parsed.Repairs, r => r.Contains("switched off on 1 display", StringComparison.Ordinal));
+
+        // Written by this version it says so itself: read again, nothing is done a second time, also with every icon switched on.
+        parsed.State.DisplaysWithoutIcons.Clear();
+        var again = StateDocument.Parse(JsonSerializer.Serialize(parsed.State, StateJson.AppState));
+        Assert.Empty(again.State!.DisplaysWithoutIcons);
+        Assert.Empty(again.Repairs);
+    }
+
+    [Fact]
+    public void S24805_with_nothing_known_on_the_desktop_no_display_is_switched_off()
+    {
+        var file = JsonNode.Parse(Fixture220())!;
+        file["desktop"]!["known"] = new JsonArray();
+
+        Assert.Empty(StateDocument.Parse(file.ToJsonString()).State!.DisplaysWithoutIcons);
     }
 }

@@ -133,8 +133,7 @@ internal static class SelectionRows
             tools.Add(Tool("cut", Glyphs.Cut, Verb(Str.CtxMenu_Cut, Str.Shell_Card_CutMany), KeyChord.Ctrl(ChordKey.X), commands.Cut, Str.Common_CutDone.Text()));
             tools.Add(Tool("copy", Glyphs.Copy, Verb(Str.CtxMenu_Copy, Str.Shell_Card_CopyMany), KeyChord.Ctrl(ChordKey.C), commands.Copy, Str.Common_Copied.Text()));
 
-            // [S-5524] Desktop items' widgets leave this view only: the files stay on the desktop.
-            tools.Add(Tool("remove", Glyphs.Delete, offer.RemovesFromView ? Str.Desktop_Delete_FromView.Text() : Verb(Str.Common_Delete, Str.Shell_Card_DeleteMany), KeyChord.Plain(ChordKey.Delete), commands.Delete));
+            tools.Add(Tool("remove", Glyphs.Delete, Verb(Str.Common_Delete, Str.Shell_Card_DeleteMany), KeyChord.Plain(ChordKey.Delete), commands.Delete));
         }
 
         var kind = offer.TitleKind ?? offer.CommonKind;

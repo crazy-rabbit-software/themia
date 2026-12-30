@@ -219,9 +219,6 @@ internal sealed partial class AppHost
             case FileCommand.EditMode:
                 SetEditMode(true);
                 break;
-            case FileCommand.HideFromView:
-                HideDesktopIcons(icons);
-                break;
             case FileCommand.CreateFence:
                 // [S-13008] A fence round the selected desktop items, which move into it.
                 CreateFenceFromSelection();
@@ -405,7 +402,7 @@ internal sealed partial class AppHost
 
         // [S-23884] Known now: once the menu is open it covers the place.
         var landing = LandingAt(surface, dip, []);
-        var facts = DesktopBackgroundFacts.Of(State, State.FindView(surface.CurrentViewId) ?? State.ActiveView(), HostFileClipboard.Instance.HasFiles, ShellFileOps.TerminalPath() is not null, DeskUndo.Offered());
+        var facts = DesktopBackgroundFacts.Of(State, State.FindView(surface.CurrentViewId) ?? State.ActiveView(), surface.Monitor.Id, HostFileClipboard.Instance.HasFiles, ShellFileOps.TerminalPath() is not null, DeskUndo.Offered());
         var templates = ShellNewTemplates.GetAsync() is { IsCompletedSuccessfully: true } read ? read.Result : [];
         return DesktopBackgroundEntries(
             onWidget ? DesktopBackground.OnWidget(facts) : DesktopBackground.Menu(facts),
@@ -490,6 +487,7 @@ internal sealed partial class AppHost
 
                 // [S-5594] A one-shot: it arranges now, no check mark.
                 DesktopMenuCommand.AutoArrangeIcons => new(null, Str.Desktop_Icons_AutoArrange.Text(), Run),
+                DesktopMenuCommand.ShowIcons => new(null, Str.Desktop_Icons_Show.Text(), Run, Checked: line.Checked),
                 DesktopMenuCommand.SortByName => new(null, Str.Desktop_Menu_Sort_Name.Text(), Run, Checked: line.Chosen, Group: SortGroup),
                 DesktopMenuCommand.SortBySize => new(null, Str.Desktop_Menu_Sort_Size.Text(), Run, Checked: line.Chosen, Group: SortGroup),
                 DesktopMenuCommand.SortByItemType => new(null, Str.Desktop_Menu_Sort_Type.Text(), Run, Checked: line.Chosen, Group: SortGroup),
@@ -568,6 +566,10 @@ internal sealed partial class AppHost
             case DesktopMenuCommand.AutoArrangeIcons:
                 // [S-5594] Packs the icons once, now: one undo step, no setting.
                 AutoArrangeDesktopIcons();
+                break;
+            case DesktopMenuCommand.ShowIcons:
+                // [S-24803] This display's, all or none.
+                ShowDesktopIcons(surface.Monitor.Id, !DesktopViews.IconsOn(State, surface.Monitor.Id));
                 break;
             case DesktopMenuCommand.Refresh:
                 // [S-5554] Reads the desktop again, as F5.

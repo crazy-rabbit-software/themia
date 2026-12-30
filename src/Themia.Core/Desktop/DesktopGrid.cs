@@ -97,6 +97,12 @@ public static class DesktopGrid
         return null;
     }
 
+    /// <summary>[S-24801] The last spot in reading order, free or not: where icons stand over each other once a desktop is full.</summary>
+    public static FracRect LastSpot((double W, double H) size, ScreenMetrics screen)
+        => Range(size, screen) is var (_, c1, _, r1, cols, rows)
+            ? new FracRect((double)c1 / cols, (double)r1 / rows, size.W, size.H)
+            : new FracRect(0, 0, size.W, size.H);
+
     /// <summary>
     /// [S-11876] The free spot for a box of <paramref name="size"/> nearest to the corner
     /// (<paramref name="x"/>, <paramref name="y"/>): that corner on its nearest grid line when the box is free

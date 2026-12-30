@@ -105,7 +105,6 @@ public static class FileMenuEntries
         FileCommand.OpenSettings => (Glyphs.Settings, Str.Desktop_Thing_OpenSettings.Text()),
         FileCommand.RemoveFromDesktop => (Glyphs.Delete, Str.Desktop_Thing_Remove.Text()),
         FileCommand.EditMode => (Glyphs.Edit, Str.Shell_Menu_EditMode.Text()),
-        FileCommand.HideFromView => (Glyphs.Hide, Str.Desktop_HideFromView.Text()),
         FileCommand.CreateFence => (Glyphs.Group, Str.Desktop_Fence_FromSelection.Text()),
         FileCommand.ShowMoreOptions => (Glyphs.OpenExternal, Str.WidgetsB_Folder_MoreOptions.Text()),
         FileCommand.New => (Glyphs.Add, Str.WidgetsB_Folder_New.Text()),

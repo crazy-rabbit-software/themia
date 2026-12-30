@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 4,
+  "views": [
+    {
+      "id": "v-icons",
+      "name": "Icons",
+      "widgets": [
+        {
+          "id": "w-clock",
+          "background": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "clock",
+            "style": "digital",
+            "hiddenParts": [
+              "seconds"
+            ],
+            "offsetMode": "None"
+          }
+        },
+        {
+          "id": "w-a",
+          "background": {
+            "kind": "Transparent",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "desktopItem",
+            "item": "C:\\Users\\a\\Desktop\\a.txt",
+            "itemId": "5a39e6befec544e48d5496035d3954fe",
+            "label": "",
+            "target": "",
+            "labelLines": 2,
+            "clickMode": "Double"
+          }
+        },
+        {
+          "id": "w-b",
+          "background": {
+            "kind": "Transparent",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "desktopItem",
+            "item": "C:\\Users\\a\\Desktop\\b.txt",
+            "itemId": "e3fa509083774c84b093862a7447be6c",
+            "label": "",
+            "target": "",
+            "labelLines": 2,
+            "clickMode": "Double"
+          }
+        }
+      ],
+      "arrangement": {
+        "grid": {
+          "columns": 200,
+          "rows": 100
+        },
+        "boxes": [
+          {
+            "id": "w-clock",
+            "column": 20,
+            "row": 10,
+            "columns": 40,
+            "rows": 20
+          },
+          {
+            "id": "w-a",
+            "column": 20,
+            "row": 60,
+            "columns": 10,
+            "rows": 12
+          },
+          {
+            "id": "w-b",
+            "column": 60,
+            "row": 60,
+            "columns": 10,
+            "rows": 12
+          }
+        ]
+      }
+    },
+    {
+      "id": "v-bare",
+      "name": "Bare",
+      "widgets": [
+        {
+          "id": "w-clock-2",
+          "background": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "clock",
+            "style": "digital",
+            "hiddenParts": [
+              "seconds"
+            ],
+            "offsetMode": "None"
+          }
+        }
+      ],
+      "arrangement": {
+        "grid": {
+          "columns": 200,
+          "rows": 100
+        },
+        "boxes": [
+          {
+            "id": "w-clock-2",
+            "column": 20,
+            "row": 10,
+            "columns": 40,
+            "rows": 20
+          }
+        ]
+      },
+      "newIcons": "Unplaced"
+    },
+    {
+      "id": "v-spare",
+      "name": "Spare",
+      "widgets": [],
+      "arrangement": {
+        "grid": {
+          "columns": 256,
+          "rows": 144
+        },
+        "boxes": []
+      },
+      "newIcons": "Unplaced"
+    }
+  ],
+  "activeViewId": "v-icons",
+  "monitorViews": {
+    "DISPLAY1": "v-icons",
+    "DISPLAY2": "v-bare"
+  },
+  "design": {
+    "theme": "System",
+    "fontFamily": "system",
+    "fontScale": 1,
+    "cornerRadiusPx": 8,
+    "background": {
+      "kind": "Default",
+      "colours": {
+        "light": "",
+        "dark": ""
+      },
+      "opacity": 1
+    },
+    "blurBehind": true,
+    "itemBackground": {
+      "kind": "Default",
+      "colours": {
+        "light": "",
+        "dark": ""
+      },
+      "opacity": 1
+    },
+    "itemTextColours": {
+      "light": "",
+      "dark": ""
+    },
+    "accentColours": {
+      "light": "",
+      "dark": ""
+    },
+    "borderStyle": "Solid",
+    "borderWidthPx": 1,
+    "borderColours": {
+      "light": "",
+      "dark": ""
+    },
+    "borderOpacity": 1,
+    "introAnimation": "Scale",
+    "introAnimationMs": 500,
+    "transitionAnimation": "Scale",
+    "transitionAnimationMs": 500,
+    "unlockAnimation": "Scale",
+    "unlockAnimationMs": 500,
+    "smoothGraphs": false,
+    "animations": true
+  },
+  "preferences": {
+    "language": "System",
+    "gameModeSuspend": false,
+    "region": {
+      "clock": "System",
+      "weekStart": "System",
+      "temperature": "System"
+    },
+    "refresh": {
+      "weather": 30,
+      "markets": 5,
+      "feeds": 30,
+      "accounts": 2
+    },
+    "recentColours": [],
+    "runAtStartup": false
+  },
+  "disabledMonitors": [],
+  "monitorScales": {},
+  "viewBars": {},
+  "desktop": {
+    "known": [
+      "C:\\Users\\a\\Desktop\\a.txt",
+      "C:\\Users\\a\\Desktop\\b.txt"
+    ],
+    "fallbacks": [
+      {
+        "widget": "w-b",
+        "view": "v-icons",
+        "columns": 200,
+        "rows": 100,
+        "item": "C:\\Users\\a\\Desktop\\b.txt",
+        "rect": {
+          "x": 0.3,
+          "y": 0.6,
+          "w": 0.05,
+          "h": 0.12,
+          "right": 0.35,
+          "bottom": 0.72,
+          "isFinite": true
+        }
+      }
+    ],
+    "sort": "Name"
+  }
+}

@@ -208,7 +208,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _categories = WidgetGallery.Of(page);
         ArgumentNullException.ThrowIfNull(design);
         _backdrop = backdrop;
-        _search = new SearchBox((ForIcons ? Str.Unplaced_Page_Search : Str.Shell_Picker_Search).Text()) { Width = G.Search, VerticalAlignment = VerticalAlignment.Center };
+        _search = new SearchBox((ForIcons ? Str.IconGallery_Search : Str.Shell_Picker_Search).Text()) { Width = G.Search, VerticalAlignment = VerticalAlignment.Center };
         var dispatcher = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread() ?? throw new InvalidOperationException("the gallery is built on the UI thread");
 
         // [S-22452] Its cards are samples: they stand at the sample moment however long the page is open.
@@ -287,7 +287,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _switch.Margin = new Thickness(G.Pad, 0, 0, 0);
         SyncSwitch();
 
-        // [S-24145] The icon gallery has no tabs: its hint stands where they would.
+        // [S-23460] The icon gallery has no tabs: its hint stands where they would.
         SetColumn(_hint, ForIcons ? 0 : 1);
         _hint.Margin = new Thickness(ForIcons ? Fluent.Space1 : G.Pad, 0, 0, 0);
         SetColumn(_switch, 2);
@@ -751,7 +751,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
 
     /// <summary>
     /// [S-23460] The icon gallery's page in the well, narrowed by the words in the search. Icons are
-    /// dragged off it onto the desktop; desktop icons let go on it leave the view ([S-13713]).
+    /// dragged off it onto the desktop.
     /// </summary>
     internal void ShowIcons()
     {
@@ -789,7 +789,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     /// </summary>
     private void SyncGrid(bool well = true) => _grid.Visibility = well && EditorOn ? Visibility.Visible : Visibility.Collapsed;
 
-    /// <summary>[S-13706] The state or the desktop's listing changed: the icon gallery's page follows.</summary>
+    /// <summary>[S-13706] The state changed: the icon gallery's page follows.</summary>
     internal void SyncIcons()
     {
         if (!_disposed && ForIcons)
@@ -1419,7 +1419,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     /// [S-14913] [S-16407] The gallery's keys: the arrows move the pick from piece to piece (the sheet scrolled to show it),
     /// Enter places the pick, Page Up/Down scroll by a page, Home and End to the top and the foot, Ctrl+A picks every piece,
     /// Escape lets the pick go, then empties the search (with nothing of that it is not the gallery's: it closes). While the
-    /// search box has the keys they are its own but Escape. [S-16727] In the icon gallery the keys are its page's.
+    /// search box has the keys they are its own but Escape. [S-23460] In the icon gallery the keys are its page's.
     /// </summary>
     public bool HandleKey(VirtualKey key, bool ctrl)
     {

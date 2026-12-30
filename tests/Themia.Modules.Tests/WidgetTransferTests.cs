@@ -1,5 +1,6 @@
 using Themia.Core.Geometry;
 using Themia.Core.Model;
+using Themia.Sdk;
 using Xunit;
 
 namespace Themia.Core.Tests;
@@ -176,5 +177,32 @@ public class WidgetTransferTests
         var repairs = Themia.Core.Storage.StateRepair.Repair(state);
 
         Assert.Empty(repairs);
+    }
+
+    [Fact]
+    public void S24800_a_desktop_items_icon_moved_to_another_view_moves_there_and_stays_where_it_was_taken()
+    {
+        var (state, left, right, _) = TwoViews();
+        WidgetInstance Icon(string item, double x)
+        {
+            var icon = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(x, 0.1, 0.05, 0.1));
+            ((IDesktopItemConfig)icon.Config).Item = item;
+            return icon;
+        }
+
+        var (from, there, own) = (Icon("a.txt", 0.2), Icon("a.txt", 0.7), Icon(string.Empty, 0.3));
+        left.AddRange([from, own]);
+        right.Add(there);
+
+        state.ApplyPlacement(MovePlan(left, from.Id), right.Id, view => view.Design);
+        Assert.Equal(new FracRect(0.2, 0.1, 0.05, 0.1), left.Design.Find(from.Id)!.Rect);
+        var icon = Assert.Single(right.Design.Widgets, w => w.Config is IDesktopItemConfig);
+        Assert.NotEqual(from.Id, icon.Id);
+        Assert.NotEqual(0.7, icon.Rect.X, 3);
+
+        // An own icon is on one view alone: it goes.
+        state.ApplyPlacement(MovePlan(left, own.Id, 0.2, 0.7), right.Id, view => view.Design);
+        Assert.Null(left.Design.Find(own.Id));
+        Assert.NotNull(right.Design.Find(own.Id));
     }
 }

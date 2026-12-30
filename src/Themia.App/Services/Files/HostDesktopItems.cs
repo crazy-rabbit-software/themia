@@ -734,7 +734,7 @@ internal sealed class NoFences : IDesktopFences
         // ignore: a picture's fence searches its own items
     }
 
-    public void Remove(string fenceId, bool putBack)
+    public void Remove(string fenceId)
     {
         // ignore: a render writes no state
     }

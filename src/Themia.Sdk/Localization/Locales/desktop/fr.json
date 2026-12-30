@@ -19,13 +19,9 @@
   "desktop.menu.sort.type": "Type d’élément",
   "desktop.menu.sort.date": "Date de modification",
   "desktop.menu.refresh": "Actualiser",
-  "desktop.delete.fromView": "Retirer de cette vue",
   "desktop.automation.list": "Bureau",
-  "desktop.viewIcons.placeNew": "Placer les nouvelles icônes du Bureau",
   "desktop.viewIcons.size": "Taille des icônes du Bureau",
   "desktop.viewIcons.layout": "Disposition des icônes du Bureau",
-  "desktop.viewIcons.waiting": "Les nouvelles icônes attendent dans la galerie de widgets, sous « Absentes de {view} ».",
-  "desktop.hideFromView": "Masquer de cette vue",
   "desktop.restore.skipped": {
     "one": "{count} élément n’a pas pu être remis en place",
     "other": "{count} éléments n’ont pas pu être remis en place"

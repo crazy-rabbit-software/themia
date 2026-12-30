@@ -128,7 +128,7 @@ internal static class MenuRender
             new SurfaceMenuActions(noop, noop, noop, noop, noop, noop, noop, noop));
         await RenderAsync(root, surface, System.IO.Path.Combine(outDir, "surface.png")).ConfigureAwait(true);
 
-        // [S-5524] A desktop item's card in edit mode: its Delete takes the widget off this view only.
+        // [S-24802] A desktop item's card in edit mode.
         var deskItem = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(0.6, 0.6, 0.1, 0.12));
         ScratchViews.Place(view, deskItem);
         var itemCard = new WidgetCard(host, deskItem) { Width = 90, Height = 110 };

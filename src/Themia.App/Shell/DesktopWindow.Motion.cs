@@ -157,7 +157,7 @@ internal sealed partial class DesktopWindow
     }
 
     /// <summary>[S-1002] [S-23510] The wave over the layout's widgets that draw something, before any card of it is built.</summary>
-    private IntroPlan PlanIntro(Arrangement layout, DipPoint from) => PlanIntro(layout, from, Metrics, HiddenByFences(layout));
+    private IntroPlan PlanIntro(Arrangement layout, DipPoint from) => PlanIntro(layout, from, Metrics, UndrawnIcons(layout));
 
     private IntroPlan PlanIntro(Arrangement layout, DipPoint from, ScreenMetrics screen, HashSet<string> hidden)
     {

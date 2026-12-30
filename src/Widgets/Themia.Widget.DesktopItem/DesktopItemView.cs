@@ -568,7 +568,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
         var dropTarget = _fixture.On ? _fixture.DropTarget : WidgetId is { } id && string.Equals(desk.DropTargetWidget, id, StringComparison.Ordinal);
 
         // [S-13709] The name and the highlight follow what the icon stands on: the wallpaper (Explorer's look), or a surface of
-        // Themia's (the fence that holds it, the Unplaced page), whose own words name it on a light one; its picture, cell
+        // Themia's (the fence that holds it, Add icon's page), whose own words name it on a light one; its picture, cell
         // and box never do.
         var ground = _held is { } over ? over.Ground : desk.GroundOf(WidgetId);
         var ink = SelectionLook.DesktopIconInk(ground?.Text is SolidColorBrush solid ? new RgbColor(solid.Color.R, solid.Color.G, solid.Color.B) : null);

@@ -363,12 +363,11 @@ internal sealed partial class AppHost : IDesktopFences
     }
 
     /// <summary>
-    /// [S-13009] A fence goes, never a file: with <paramref name="putBack"/> its items stay on its view's free desktop where
-    /// it showed them, the ones it did not show at the free spots nearest its corner ([S-11876]); else the desktop items' icons leave
-    /// the view ([S-21753] its own icons stay). One undo step whose undo brings the fence back with its items (its config, holding them, comes back with it,
+    /// [S-13009] A fence goes, never a file: its items stay on its view's free desktop where it showed them, the ones it did
+    /// not show at the free spots nearest its corner ([S-11876]). One undo step whose undo brings the fence back with its items (its config, holding them, comes back with it,
     /// [S-13010]).
     /// </summary>
-    public void Remove(string fenceId, bool putBack)
+    public void Remove(string fenceId)
     {
         if (DesktopFences.Find(State, fenceId) is not { } at)
         {
@@ -377,17 +376,8 @@ internal sealed partial class AppHost : IDesktopFences
 
         var (view, widget, fence) = (at.Layout.View, at.Fence.Widget, at.Fence.Fence);
         var count = fence.Items.Count;
-        Mutate(_ =>
-        {
-            if (!putBack)
-            {
-                DesktopViews.Hide(view, fence.Items);
-            }
-
-            // [S-21753] An own icon is on no list to be taken from again: it stays on the desktop whichever way the fence goes.
-            PutBackFenceItems(view, widget.Id);
-        }, undo: UndoAction.Delete);
-        OfferUndo(putBack && count > 0 ? Str.Desktop_Fence_Removed.Plural(count) : Str.Shell_Undo_DeletedWidgets.Plural(1));
+        Mutate(_ => PutBackFenceItems(view, widget.Id), undo: UndoAction.Delete);
+        OfferUndo(count > 0 ? Str.Desktop_Fence_Removed.Plural(count) : Str.Shell_Undo_DeletedWidgets.Plural(1));
     }
 
     /// <summary>
@@ -591,6 +581,9 @@ internal sealed partial class AppHost : IDesktopFences
             {
                 DesktopFences.MoveIn(layout, widget.Id, keys, 0, FenceIcon);
             }
+
+            // [S-24804] Made here, it is seen here.
+            DesktopViews.ShowFor(State, surface.Monitor.Id, [widget.Config]);
         }, undo: UndoAction.Add);
         Log.Info(Scope, $"a fence was made with {keys.Count} item(s)");
     }

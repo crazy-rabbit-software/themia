@@ -685,7 +685,19 @@ internal sealed partial class AppHost : IDesktopDesk
     {
         LayoutDesk();
         var icons = DeskIcons(_desk.Selected);
-        var removal = DeskRemovalNow();
+        CarryOut(DeskRemovalNow(), icons, permanent);
+    }
+
+    /// <summary>[S-14320] Carry out <paramref name="removal"/> of a selection whose desktop icons are <paramref name="icons"/>.</summary>
+    private void CarryOut(DeskRemoval removal, IReadOnlyList<DeskIcon> icons, bool permanent)
+    {
+        if (removal.WindowsIcons)
+        {
+            // [S-24802] This PC, the Recycle Bin: Windows itself says which of them the desktop has.
+            ShellFileOps.OpenDesktopIconSettings();
+            return;
+        }
+
         if (removal.Files.Count > 0)
         {
             // [S-5597] What goes to the Recycle Bin is undoable once it is seen gone; a delete for good is not.
@@ -1010,8 +1022,8 @@ internal sealed partial class AppHost : IDesktopDesk
     /// back on empty desktop of <paramref name="target"/> at <paramref name="dip"/>: the dragged widgets of
     /// the display it started on (icons of both sources, and any card selected with them) move there as one
     /// block, the held icon where its picture is, snapped to the widget grid as a move is
-    /// (<see cref="DesktopGrid.Drop"/>), to another display's view too (one widget per desktop item in a view:
-    /// one already there gives way). [S-13041] The held icon lands by the one drop computation: over a fence's body on
+    /// (<see cref="DesktopGrid.Drop"/>), to another display's view too ([S-24800] a desktop item's icon there, the one it was
+    /// taken from staying where it is). [S-13041] The held icon lands by the one drop computation: over a fence's body on
     /// its cell, and the icons land in a fence or out of one by where they stand (<see cref="DesktopFences.Land"/>), as a
     /// move on the desktop does. One undo step, never a file operation.
     /// </summary>
@@ -1029,7 +1041,7 @@ internal sealed partial class AppHost : IDesktopDesk
 
         var (sourceView, targetView, moving, held, spots) = at;
         var to = target.Metrics;
-        var ids = new HashSet<string>(moving.Select(w => w.Id), StringComparer.Ordinal);
+        var landed = moving.ConvertAll(w => w.Id);
         var pointer = GridGeometry.FractionAt(new DipPoint(dip.X, dip.Y), to);
 
         Mutate(state =>
@@ -1053,19 +1065,27 @@ internal sealed partial class AppHost : IDesktopDesk
                     continue;
                 }
 
-                var itemKey = widget.Config is IDesktopItemConfig item ? item.Item : string.Empty;
-                sourceView.Remove(widget.Id);
-                if (itemKey.Length > 0)
+                // [S-24800] A desktop item is on both views: its icon there moves, the one here stays.
+                if (widget.Config is IDesktopItemConfig { Item: { Length: > 0 } key })
                 {
-                    targetView.RemoveAll(w => w.Config is IDesktopItemConfig c && DesktopItemKeys.Comparer.Equals(c.Item, itemKey));
+                    if (layout.Widgets.FirstOrDefault(w => w.Config is IDesktopItemConfig c && DesktopItemKeys.Comparer.Equals(c.Item, key)) is not { } there)
+                    {
+                        there = widget.Clone();
+                        targetView.Add(there);
+                    }
+
+                    there.Rect = spots[i];
+                    landed[i] = there.Id;
+                    continue;
                 }
 
+                sourceView.Remove(widget.Id);
                 targetView.Add(new WidgetInstance(widget.Widget) { Rect = spots[i] });
             }
 
             // [S-13041] [S-16461] Into a fence or out of one, all of them by where the held icon lands; one that left its view
             // leaves its fence there.
-            DesktopFences.Land(layout, ids, moving[held].Id, to, DeskIconSize(targetView, to), searched: SearchedFences, pointer: pointer);
+            DesktopFences.Land(layout, [.. landed], landed[held], to, DeskIconSize(targetView, to), searched: SearchedFences, pointer: pointer);
         }, undo: UndoAction.Move);
     }
 

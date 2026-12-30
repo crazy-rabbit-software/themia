@@ -53,7 +53,6 @@ public static class StateRepair
 
             repairs.AddRange(view.Repair());
 
-            // [S-5525] What it does with new desktop icons: an unknown value is Placed.
             repairs.AddRange(Desktop.DesktopViews.Repair(view));
         }
 
@@ -104,6 +103,16 @@ public static class StateRepair
 
         state.DisabledMonitors = disabled;
 
+        // [S-24803] The displays that show no desktop icons, by the same rule.
+        state.DisplaysWithoutIcons ??= [];
+        var bare = state.DisplaysWithoutIcons.Where(id => !string.IsNullOrWhiteSpace(id)).Distinct(StringComparer.Ordinal).ToList();
+        if (bare.Count != state.DisplaysWithoutIcons.Count)
+        {
+            repairs.Add("the displays without desktop icons held blank or repeated ids");
+        }
+
+        state.DisplaysWithoutIcons = bare;
+
         state.MonitorScales ??= [];
         foreach (var monitorId in state.MonitorScales.Keys.ToList())
         {
@@ -145,7 +154,6 @@ public static class StateRepair
         repairs.AddRange(Desktop.DesktopFences.Repair(state));
 
         repairs.AddRange(state.Desktop.Repair());
-        repairs.AddRange(Desktop.DesktopDisplays.RepairFallbacks(state));
         return repairs;
     }
 }

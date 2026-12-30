@@ -132,7 +132,7 @@ internal sealed partial class AppHost
             return false;
         }
 
-        Mutate(state => state.ApplyPlacement(plan, viewId, view => EditArrangement(view, target.Surface)), undo: undo);
+        Mutate(state => Place(state, plan, viewId, target), undo: undo);
 
         var landedIn = State.FindView(viewId)?.Id ?? State.ActiveView().Id;
         SelectMany(landedIn, plan.Roots);
@@ -181,8 +181,15 @@ internal sealed partial class AppHost
             return [];
         }
 
-        Mutate(state => state.ApplyPlacement(plan, view.Id, shown => EditArrangement(shown, target.Surface)), undo: UndoAction.Add);
+        Mutate(state => Place(state, plan, view.Id, target), undo: UndoAction.Add);
         return ids;
+    }
+
+    /// <summary>[S-1586] A plan landed on the view a display shows; [S-24804] an icon among it is seen there.</summary>
+    private void Place(AppState state, PastePlan plan, string viewId, DesktopWindow target)
+    {
+        state.ApplyPlacement(plan, viewId, view => EditArrangement(view, target.Surface));
+        DesktopViews.ShowFor(state, target.Monitor.Id, plan.Added.Select(w => w.Config));
     }
 
     private PlacementKeyWatcher? PlacementKeys()

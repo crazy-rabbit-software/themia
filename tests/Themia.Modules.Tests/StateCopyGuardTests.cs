@@ -131,6 +131,7 @@ public sealed class StateCopyGuardTests
             Preferences = VariedPreferences(),
             DefaultViewForNewDisplays = view.Id,
             DisabledMonitors = ["DISPLAY2"],
+            DisplaysWithoutIcons = ["DISPLAY1"],
             MonitorScales = { ["DISPLAY1"] = 1.5 },
             ViewBars = { ["DISPLAY1"] = new ViewBarSettings { Hidden = true } },
             Desktop = new DesktopState { Known = ["c:\\desktop\\notes.txt"], Sort = DesktopSortBy.Size },
@@ -287,7 +288,6 @@ public sealed class StateCopyGuardTests
         var source = ViewState.Create("Imported");
         source.Icon = "";
         source.Color = "#336699";
-        source.NewIcons = NewDesktopIcons.Unplaced;
         source.IconLook = new DesktopLook(DesktopIconSize.Large, DesktopIconLayout.Beside);
         source.BackgroundImage = @"C:\Pictures\Sea.jpg";
         source.Design.MadeOn(GridBoxes.Of(new SizeDip(2560, 1440)));

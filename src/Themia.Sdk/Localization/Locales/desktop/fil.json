@@ -19,13 +19,9 @@
   "desktop.menu.sort.type": "Uri ng item",
   "desktop.menu.sort.date": "Petsa ng pagbago",
   "desktop.menu.refresh": "I-refresh",
-  "desktop.delete.fromView": "Alisin sa view na ito",
   "desktop.automation.list": "Desktop",
-  "desktop.viewIcons.placeNew": "Ilagay ang mga bagong icon sa desktop",
   "desktop.viewIcons.size": "Laki ng mga icon sa desktop",
   "desktop.viewIcons.layout": "Layout ng mga icon sa desktop",
-  "desktop.viewIcons.waiting": "Naghihintay ang mga bagong icon sa galeriya ng widget, sa ilalim ng Wala sa {view}.",
-  "desktop.hideFromView": "Itago sa view na ito",
   "desktop.restore.skipped": {
     "one": "Hindi maibalik ang {count} item",
     "other": "Hindi maibalik ang {count} item"

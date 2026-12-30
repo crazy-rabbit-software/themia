@@ -45,9 +45,6 @@ public sealed class FilesStateFixtureTests
         var configs = Assert.Single(state.Views).Widgets.Select(w => w.Config).ToList();
         Assert.Equal(9, configs.Count);
 
-        // [S-5525] The view leaves new desktop icons off.
-        Assert.Equal(NewDesktopIcons.Unplaced, state.Views[0].NewIcons);
-
         var details = Assert.IsType<FolderConfig>(configs[0]);
         Assert.Equal((@"D:\Projects\Themia", FolderStyle.Details, FolderNavigation.Navigate, ItemClickMode.Single, FolderSort.Modified, true, true, true),
             (details.Path, details.Style, details.Navigation, details.ClickMode, details.Sort, details.Descending, details.ShowHidden, details.ShowExtensions));

@@ -19,7 +19,7 @@ namespace Themia.App.Shell.Gallery;
 /// wallpaper, hung as the surface hangs them: <c>page-&lt;theme&gt;-views.png</c> (five views, every one a card),
 /// <c>-views-open</c> (Work's card opened), <c>-views-icon</c> (scrolled to its icon picker), <c>-views-colour</c>,
 /// <c>-views-icons</c> (its Desktop icons choice open: Work shows Chosen ones), <c>-views-chosen</c> (Work's list of the
-/// desktop's items, three of seven on, [S-5529]), <c>-views-delete</c> (its Delete's "are you sure?" in
+/// icons' size and layout), <c>-views-delete</c> (its Delete's "are you sure?" in
 /// place in its card, [S-2351]), <c>-views-many</c> (40 views: the page scrolls),
 /// <c>-views-many-end</c>; <c>page-&lt;theme&gt;-display.png</c> (three displays, one switched off, every one a card),
 /// <c>-display-open</c> (this display's card opened), <c>-display-bar</c> (scrolled to its view bar),
@@ -141,12 +141,6 @@ internal static partial class EditBarRender
                 }
 
                 State.Views.Add(view);
-            }
-
-            // [S-5529] Work leaves new desktop icons off.
-            if (State.FindView("work") is { } off)
-            {
-                off.NewIcons = NewDesktopIcons.Unplaced;
             }
 
             State.ActiveViewId = "work";

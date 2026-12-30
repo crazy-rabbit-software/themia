@@ -24,14 +24,11 @@ using P = Themia.Sdk.Kit.ShellMetrics.Page;
 
 namespace Themia.App.Shell;
 
-/// <summary>[S-13700] [S-23460] What a page of Add icon shows now: its icons, each group's together.</summary>
+/// <summary>[S-23460] What a page of Add icon shows now: its icons, each group's together.</summary>
 internal sealed record IconPageModel(IReadOnlyList<IconOffer> Icons)
 {
-    /// <summary>[S-24145] The name of the view the page's display shows: what the desktop's own icons listed here are not on.</summary>
-    public string View { get; init; } = string.Empty;
-
     /// <summary>
-    /// [S-13707] The box the desktop gives an icon on the page's display, in DIPs (<see cref="UnplacedItems.Dips"/> of the
+    /// [S-13707] The box the desktop gives an icon on the page's display, in DIPs (<see cref="IconBlocks.Dips"/> of the
     /// desktop's own box): the cell each icon is drawn in, as on the desktop.
     /// </summary>
     public SizeDip Box { get; init; }
@@ -46,16 +43,14 @@ internal sealed record IconPageModel(IReadOnlyList<IconOffer> Icons)
 /// [S-13705] [S-24140] These icons follow the pointer from where the grip took them: held by its button, landing where it lets go, or
 /// (<c>false</c>) clicked or taken by Enter, the next click landing them.
 /// </param>
-/// <param name="Icon">The shell's icon of a desktop item at so many physical pixels.</param>
 /// <param name="Things">[S-23460] What of this PC its icons stand for and show.</param>
 internal sealed record IconPageCommands(
     Func<IconPageModel> Read,
     Action<IReadOnlyList<string>, IconGrip, bool> Drag,
-    Func<DesktopItem, int, Task<ImageSource?>> Icon,
     ThingFeeds Things);
 
 /// <summary>
-/// [S-13700]..[S-13713] [S-23460]..[S-23462] A page of Add icon, in the gallery's well: the icons to place, each the desktop's own icon view (<c>.Icons.cs</c>)
+/// [S-13702]..[S-13714] [S-23460]..[S-23462] A page of Add icon, in the gallery's well: the icons to place, each the desktop's own icon view (<c>.Icons.cs</c>)
 /// at the desktop's icon size in the box the desktop gives it, box against box, each group a column of its own under its heading
 /// (<see cref="IconOffers.Lay"/>, [S-24150]), one that is selected or pointed at with the corner marks of edit mode (<see cref="IconMarks"/>): what is
 /// seen is what is placed (owner, 2026-11-19: "it should show the icons exactly how they would look like on the desktop"). One the
@@ -77,8 +72,6 @@ internal sealed partial class IconPageView : Grid, IDisposable
     /// <summary>[S-13714] The desktop's band while one is drawn from empty room of the icons' area.</summary>
     private readonly Border _band = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
 
-    /// <summary>[S-13713] The page lit as a drop target while desktop icons dragged over it would land on it.</summary>
-    private readonly Border _dropMark = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
     private readonly ItemSelection _selection = new(DesktopItemKeys.Comparer);
     private readonly IconGrid _icons = new();
 
@@ -142,12 +135,6 @@ internal sealed partial class IconPageView : Grid, IDisposable
         _iconHost = new IconPreviewHost(new CardWidgetHost(new PreviewCardHost(_ticker)), _iconDesk, commands.Things);
         Children.Add(_stack);
 
-        // [S-13713] Lit over the whole page while icons dragged onto it would leave the view: the one item look's drop target.
-        _dropMark.CornerRadius = new CornerRadius(P.CardRadius);
-        _dropMark.BorderThickness = new Thickness(SelectionLook.Rows.Border);
-        SelectionChrome.Paint(_dropMark, new SelectionCue(Selected: false, Hovered: false, DropTarget: true));
-        Children.Add(_dropMark);
-
         // [S-13707] The icons on the gallery's own ground, the desktop's wallpaper, their corner marks over them; [S-13714] the band over all.
         _icons.Arranged = DrawMarks;
         SelectionChrome.PaintBand(_band);
@@ -210,7 +197,7 @@ internal sealed partial class IconPageView : Grid, IDisposable
     /// <summary>[S-2327] The keyboard into the icons (Down from the search).</summary>
     public bool FocusIcons() => _shown.Count > 0 && _desk.Focus(FocusState.Keyboard);
 
-    /// <summary>[S-13706] The page is drawn again: the desktop and the view as they are now; the selection keeps what is still listed.</summary>
+    /// <summary>[S-13706] The page is drawn again: this PC's things and the view as they are now; the selection keeps what is still listed.</summary>
     public void Refresh()
     {
         if (_disposed)
@@ -231,18 +218,6 @@ internal sealed partial class IconPageView : Grid, IDisposable
         Draw();
     }
 
-    /// <summary>
-    /// [S-13713] Desktop icons dragged over the page would land on it (true), or not now: the page lit in the one item look's drop
-    /// target ([S-6627]), or not.
-    /// </summary>
-    public void DropOver(bool over)
-    {
-        if (!_disposed)
-        {
-            _dropMark.Visibility = over ? Visibility.Visible : Visibility.Collapsed;
-        }
-    }
-
 #if DEBUG
     /// <summary>The icons drawn now, in their order, and how many of them carry the check of one the view has, for a check.</summary>
     internal IReadOnlyList<string> KeysForCheck => [.. _shown.Select(c => c.Key)];
@@ -251,9 +226,6 @@ internal sealed partial class IconPageView : Grid, IDisposable
 
     /// <summary>The icons of <paramref name="group"/> drawn now, for a check.</summary>
     internal IReadOnlyList<string> KeysOf(IconGroup group) => [.. _shown.Zip(_icons.Groups).Where(c => c.Second == group).Select(c => c.First.Key)];
-
-    /// <summary>[S-24145] The heading over <paramref name="group"/> and its count, for a check; null: no such group is shown.</summary>
-    internal (string Words, string? Count)? HeadingOf(IconGroup group) => _headings.Find(h => h.Group == group) is { Label: { } label } ? label.Said : null;
 
     /// <summary>[S-23864] How many icons' views are drawn, for a check.</summary>
     internal int DrawnForCheck => _shown.Count(c => c.View is not null);
@@ -268,9 +240,6 @@ internal sealed partial class IconPageView : Grid, IDisposable
 
     /// <summary>[S-24040] A check's hand: a key pressed on the icons.</summary>
     internal bool DebugKey(WidgetKey key) => Move(key, shift: false);
-
-    /// <summary>[S-13713] Whether the page is lit as a drop target now (a check's question).</summary>
-    internal bool DropShown => _dropMark.Visibility == Visibility.Visible;
 
     /// <summary>A render's hand: these items selected as Ctrl+clicks select them.</summary>
     internal void DebugSelect(IReadOnlyList<string> keys)
@@ -319,7 +288,7 @@ internal sealed partial class IconPageView : Grid, IDisposable
             return;
         }
 
-        var icons = IconOffers.Matching(_model.Icons, _filter, _model.View);
+        var icons = IconOffers.Matching(_model.Icons, _filter);
         _selection.SetOrder([.. icons.Select(i => i.Key)]);
         SyncCells(icons);
 
@@ -405,8 +374,7 @@ internal sealed partial class IconPageView : Grid, IDisposable
 
         foreach (var (group, label) in _headings)
         {
-            // [S-24145] The desktop's own icons waiting here are counted.
-            label.Say(IconOffers.Heading(group, _model.View), group == IconGroup.Desktop ? groups.Count(g => g == group) : 0);
+            label.Say(IconOffers.Heading(group));
         }
 
         IReadOnlyList<UIElement> children = [.. _shown.Select(c => (UIElement)c.Root), .. _headings.Select(h => (UIElement)h.Label)];
@@ -602,7 +570,7 @@ internal sealed partial class IconPageView : Grid, IDisposable
     private void Take(IconGrip grip, bool held)
     {
         _selection.CancelPress();
-        var keys = UnplacedItems.Acting(_selection.Selected, grip.Key);
+        var keys = IconBlocks.Acting(_selection.Selected, grip.Key);
         if (!DispatcherQueue.TryEnqueue(() => Do(() => _commands.Drag(keys, grip, held))))
         {
             Log.Warn(Scope, "placing icons off Add icon could not be started");
@@ -858,14 +826,11 @@ internal sealed partial class IconPageView : Grid, IDisposable
         => new(Math.Clamp(at.X, 0, Math.Max(0, _icons.Area.Width)), Math.Clamp(at.Y, 0, Math.Max(0, _icons.Area.Height)));
 
     /// <summary>
-    /// [S-24150] A group's heading: it stands on the wallpaper, so it is drawn as the icons' names are; [S-24145] with a count beside it
-    /// where the group has one.
+    /// [S-24150] A group's heading: it stands on the wallpaper, so it is drawn as the icons' names are.
     /// </summary>
     private sealed partial class Heading : StackPanel
     {
         private readonly WallpaperLabel _words = new(FamilyType.BodyStrong) { Wraps = false, MaxLines = 1, Alignment = TextAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
-
-        private readonly CountPill _count = new() { VerticalAlignment = VerticalAlignment.Center };
 
         public Heading()
         {
@@ -875,18 +840,9 @@ internal sealed partial class IconPageView : Grid, IDisposable
             Margin = new Thickness(Fluent.Space1, 0, Fluent.Space1, Fluent.Space1);
             IsHitTestVisible = false;
             Children.Add(_words);
-            Children.Add(_count);
         }
 
-        public (string Words, string? Count) Said => (_words.Text, _count.Visibility == Visibility.Visible ? _count.Text : null);
-
-        public void Say(string words, int count)
-        {
-            _words.Text = words;
-            _count.Text = UnplacedItems.Badge(count);
-            _count.Visibility = count > 0 ? Visibility.Visible : Visibility.Collapsed;
-            AutomationProperties.SetName(_count, count > 0 ? Str.Unplaced_Badge.Plural(count) : string.Empty);
-        }
+        public void Say(string words) => _words.Text = words;
     }
 
     /// <summary>A page card: the cards' fill and rim, radius 4.</summary>

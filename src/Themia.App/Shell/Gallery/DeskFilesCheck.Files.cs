@@ -271,7 +271,7 @@ internal static partial class DeskFilesCheck
         }
     }
 
-    /// <summary>[S-5525]..[S-5529] [S-5593] What a view shows, and the icons' size and layout: nothing on disk changes, no icon is lost.</summary>
+    /// <summary>[S-24800] [S-24803] [S-5593] What a view shows, and the icons' size and layout: nothing on disk changes, no icon is lost.</summary>
     private static async Task ViewsAsync(Desk desk)
     {
         var report = desk.Report;
@@ -322,27 +322,31 @@ internal static partial class DeskFilesCheck
         desk.Host.SetDesktopIconLayout(desk.View.Id, default);
         await File.WriteAllTextAsync(desk.Key("Arrives.txt"), "x").ConfigureAwait(true);
         await desk.UntilAsync(() => desk.WidgetOf("Arrives.txt") is not null).ConfigureAwait(true);
-        report.Expect(desk.WidgetOf("Arrives.txt") is not null, "Place new desktop icons: a file that comes gets an icon by itself");
+        report.Expect(desk.WidgetOf("Arrives.txt") is not null, "[S-5520] a file that comes gets an icon by itself");
         File.Delete(desk.Key("Arrives.txt"));
         await desk.UntilAsync(() => desk.WidgetOf("Arrives.txt") is null).ConfigureAwait(true);
         report.Expect(desk.WidgetOf("Arrives.txt") is null, "a file deleted elsewhere loses its icon");
-        PlaceNew(NewDesktopIcons.Unplaced);
-        await File.WriteAllTextAsync(desk.Key("Not here.txt"), "x").ConfigureAwait(true);
-        await desk.UntilAsync(() => HostDesktopItems.Instance.Find(desk.Key("Not here.txt")) is not null).ConfigureAwait(true);
-        await Desk.TurnsAsync().ConfigureAwait(true);
-        report.Expect(desk.WidgetOf("Not here.txt") is null && desk.WidgetOf("Folder A") is not null, "new icons not placed: what was there stays, a file that comes gets none");
-        var waiting = desk.Key("Not here.txt");
-        _ = desk.Host.BeginPlacement([IconOffer.Of(HostDesktopItems.Instance.Find(waiting)!)], desk.View, desk.Surfaces[0].Metrics, IconGrip.Middle([waiting]));
-        _ = desk.Host.CompletePlacement(desk.Surfaces[0], 0.5, 0.5);
-        desk.Host.SetEditMode(false);
-        await desk.UntilAsync(() => desk.WidgetOf("Not here.txt") is not null).ConfigureAwait(true);
-        report.Expect(desk.WidgetOf("Not here.txt") is not null, "one that waits is placed by hand");
-        desk.Host.UnplaceDesktopItems(desk.View.Id, [desk.Key("Not here.txt")]);
-        PlaceNew(NewDesktopIcons.Placed);
-        await Desk.TurnsAsync().ConfigureAwait(true);
-        report.Expect(desk.WidgetOf("Not here.txt") is null && File.Exists(desk.Key("Not here.txt")), "taken off it stays off, its file untouched, also once new ones are placed again");
 
-        void PlaceNew(NewDesktopIcons what) => desk.Host.Mutate(state => state.Views.First(v => v.Id == desk.View.Id).NewIcons = what);
+        // [S-24800] A view just made has every file, and one taken in while it is not shown.
+        desk.Host.Mutate(state => state.Views.Add(new ViewState { Id = "blank", Name = "Blank" }));
+        await File.WriteAllTextAsync(desk.Key("Everywhere.txt"), "x").ConfigureAwait(true);
+        await desk.UntilAsync(() => desk.WidgetOf("Everywhere.txt") is not null).ConfigureAwait(true);
+        var blank = desk.Host.State.FindView("blank")!;
+        var missing = HostDesktopItems.Instance.Items.Where(i => !DesktopViews.Shown(blank).Contains(i.Key)).Select(i => i.Name).ToList();
+        report.Expect(missing.Count == 0, $"[S-24800] a new view shows every file of the desktop (missing [{string.Join(", ", missing)}])");
+        desk.Host.DeleteView("blank");
+        File.Delete(desk.Key("Everywhere.txt"));
+        await desk.UntilAsync(() => desk.WidgetOf("Everywhere.txt") is null).ConfigureAwait(true);
+
+        // [S-24803] The display's switch: none drawn, every place kept.
+        var places = desk.Surfaces[0].Layout.Widgets.Select(w => (w.Id, w.Rect)).ToList();
+        desk.Host.ShowDesktopIcons(monitor, false);
+        await Desk.TurnsAsync().ConfigureAwait(true);
+        var drawn = desk.View.Widgets.Count(w => DesktopViews.IsOfIcons(w.Config) && desk.Surfaces[0].CardFor(w.Id) is { Visibility: Microsoft.UI.Xaml.Visibility.Visible });
+        report.Expect(drawn == 0, $"[S-24803] desktop icons off on this display: {drawn} of them drawn");
+        desk.Host.ShowDesktopIcons(monitor, true);
+        await Desk.TurnsAsync().ConfigureAwait(true);
+        report.Expect(desk.Surfaces[0].Layout.Widgets.Select(w => (w.Id, w.Rect)).SequenceEqual(places) && desk.WidgetOf("Folder A") is { } shown && desk.Surfaces[0].CardFor(shown.Id) is { Visibility: Microsoft.UI.Xaml.Visibility.Visible }, "[S-24803] on again, each stands where it stood");
     }
 }
 #endif

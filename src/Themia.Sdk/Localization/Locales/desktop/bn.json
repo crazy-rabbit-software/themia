@@ -19,13 +19,9 @@
   "desktop.menu.sort.type": "আইটেমের ধরন",
   "desktop.menu.sort.date": "পরিবর্তনের তারিখ",
   "desktop.menu.refresh": "রিফ্রেশ",
-  "desktop.delete.fromView": "এই ভিউ থেকে সরান",
   "desktop.automation.list": "ডেস্কটপ",
-  "desktop.viewIcons.placeNew": "নতুন ডেস্কটপ আইকন বসান",
   "desktop.viewIcons.size": "ডেস্কটপ আইকনের আকার",
   "desktop.viewIcons.layout": "ডেস্কটপ আইকনের বিন্যাস",
-  "desktop.viewIcons.waiting": "নতুন আইকন উইজেট গ্যালারিতে “{view}-এ নেই” অংশে অপেক্ষা করে।",
-  "desktop.hideFromView": "এই ভিউ থেকে লুকান",
   "desktop.restore.skipped": {
     "one": "{count}টি আইটেম ফেরানো যায়নি",
     "other": "{count}টি আইটেম ফেরানো যায়নি"

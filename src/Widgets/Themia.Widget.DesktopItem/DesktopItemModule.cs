@@ -23,7 +23,7 @@ namespace Themia.Widget.DesktopItem;
 /// the desktop changes, [S-5520]) or an own icon (a file, folder, app, web address, Windows location,
 /// Settings page or app layout the user points it at). Add widget's tile makes an own icon; four more
 /// make the icon of a drive, a device, a Wi-Fi network and a network adapter ([S-21766], [S-23223]); the desktop's
-/// items a view lacks are listed beside it ([S-5523]). Its behaviour is SPEC.md beside this file.
+/// own files are on every view ([S-24800]). Its behaviour is SPEC.md beside this file.
 /// </summary>
 public sealed class DesktopItemModule : IWidgetModule
 {

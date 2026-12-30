@@ -41,7 +41,7 @@ internal static partial class WidgetGalleryRender
         """
         the widget gallery through a real host and surface in edit mode: every tab (or --category's), searches, a widget
         clicked, the icon gallery, several picked, a drag under way (gallery-<theme>-<w>x<h>-*.png) [S-14917] [S-16410]
-        [S-16722] [S-16727]; --width/--height the stand-in display's pixels (1920 × 1080), --displays more displays after it
+        [S-16722] [S-23460]; --width/--height the stand-in display's pixels (1920 × 1080), --displays more displays after it
         (their Time, System and Quick settings tabs, a search) [S-16561], --wallpaper its wallpaper [S-16563], --raster 100 at 100 %;
         --edit: the owner's editor on --category's tab (Time), then a widget picked in it (-edit, -edit-picked) [S-16745], its
         second widget of the first column dragged up mid-move (-edit-drag) and let go touching the first, the tab then shown
@@ -287,9 +287,7 @@ internal static partial class WidgetGalleryRender
             host.CancelPlacement();
             await stand.ReadyAsync("the click given up").ConfigureAwait(true);
 
-            // [S-23460] The icon gallery under Add icon: one drive on the view already, two icons picked, a search; [S-24145] six files not on the view.
-            HostDesktopItems.Instance.AdoptForCheck([.. new[] { "Budget.xlsx", "Holiday plan.docx", "Readme.txt", "Invoice.pdf", "Garden.jpg", "Song.mp3" }
-                .Select(name => new DesktopItem(@"C:\Users\Public\Desktop\" + name, name, DesktopItemKind.File))]);
+            // [S-23460] The icon gallery under Add icon: one drive on the view already, two icons picked, a search.
             surface.OpenIconGallery();
             await stand.ReadyAsync("the icon gallery").ConfigureAwait(true);
             _ = surface.DebugIconPlace([surface.DebugGallery!.IconPage!.KeysOf(IconGroup.Drives)[1]], 0.03, 0.06);
@@ -758,9 +756,7 @@ internal static partial class WidgetGalleryRender
 
             Expect(moved && gallery.Picked.Count > 0, $"an arrow moves the pick (the search box {(gallery.SearchHasKeys ? "has" : "has not")} the keys)");
 
-            // [S-23460] [S-24145] The icon gallery in its place, under Add icon, one page: the desktop's icons not on the view first, counted,
-            // then this PC's; icons let go anywhere on it leave the view; Add widget swaps back.
-            HostDesktopItems.Instance.AdoptForCheck([.. new[] { "Budget.xlsx", "Readme.txt", "Song.mp3" }.Select(name => new DesktopItem(@"C:\Users\Public\Desktop\" + name, name, DesktopItemKind.File))]);
+            // [S-23460] The icon gallery in its place, under Add icon, one page of what this PC has; Add widget swaps back.
             surface.OpenIconGallery();
             await stand.ReadyAsync("the icon gallery").ConfigureAwait(true);
             var icons = surface.DebugGallery!;
@@ -768,20 +764,8 @@ internal static partial class WidgetGalleryRender
             icons.Search("photos");
             var matched = icons.IconPage?.KeysForCheck.Count ?? 0;
             icons.Search(string.Empty);
-            var takes = icons.IconRoom is { } room && surface.OverIconPage(new Point(room.X + (room.Width / 2), room.Y + (room.Height / 2)));
-            Expect(icons.ForIcons && takes && icons.TabsShown is null or { Width: 0 }, $"[S-23460] [S-24145] the icon gallery: one page, no tabs; icons let go on it leave the view {takes}");
+            Expect(icons.ForIcons && icons.TabsShown is null or { Width: 0 }, "[S-23460] the icon gallery: one page, no tabs");
             Expect(iconsDrawn > 10 && matched == 1, $"[S-23460] [S-13702] it draws {iconsDrawn} icons, a search for one drive's name {matched}");
-            var waiting = icons.IconPage!.KeysOf(IconGroup.Desktop);
-            Expect(waiting.Count == 3 && icons.IconPage.KeysForCheck.Take(3).SequenceEqual(waiting) && icons.IconPage.HeadingOf(IconGroup.Desktop) == (UnplacedItems.Title(host.State.Views[0].Name), "3"),
-                $"[S-24145] the desktop's icons not on the view stand first under {icons.IconPage.HeadingOf(IconGroup.Desktop)}");
-            var tookFile = surface.DebugIconPlace([waiting[0]], 0.3, 0.8);
-            await stand.ReadyAsync("a file placed").ConfigureAwait(true);
-            Expect(tookFile && icons.IconPage.KeysOf(IconGroup.Desktop).SequenceEqual(waiting.Skip(1)) && icons.IconPage.HeadingOf(IconGroup.Desktop)?.Count == "2", "[S-24145] one placed: it leaves the group, two are counted");
-            _ = surface.DebugIconPlace([.. waiting.Skip(1)], 0.6, 0.8);
-            await stand.ReadyAsync("the rest placed").ConfigureAwait(true);
-            Expect(icons.IconPage.HeadingOf(IconGroup.Desktop) is null && icons.IconPage.HeadingOf(IconGroup.Drives) is not null, "[S-24145] with every icon on the view the group is gone");
-            HostDesktopItems.Instance.AdoptForCheck([]);
-            await stand.ReadyAsync("no files").ConfigureAwait(true);
             var standing = surface.Layout.Widgets.Count;
             var tookIcons = surface.DebugIconPlace([.. icons.IconPage!.KeysOf(IconGroup.Drives).Take(2)]);
             await stand.ReadyAsync("two things placed").ConfigureAwait(true);
@@ -949,7 +933,7 @@ internal static partial class WidgetGalleryRender
                 var chosen = WidgetInstance.Create(new WidgetId(kind), new FracRect(0.1, 0.5, 0.2, 0.2));
                 host.Mutate(state => ScratchViews.Place(state.Views[0], chosen));
                 host.Select(chosen.Id);
-                foreach (var tag in Core.Settings.SettingsPages.Entries.Select(p => "page:" + p).Prepend("selection"))
+                foreach (var tag in Core.Settings.SettingsPages.Order.Select(p => "page:" + p).Prepend("selection"))
                 {
                     _ = Open();
                     await stand.ReadyAsync("gallery check: open for the bar's entries").ConfigureAwait(true);

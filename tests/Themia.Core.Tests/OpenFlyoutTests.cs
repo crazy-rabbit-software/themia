@@ -34,10 +34,10 @@ public sealed class OpenFlyoutTests
     }
 
     [Fact]
-    public void S23751_a_press_outside_closes_every_flyout_the_widget_gallery_too()
+    public void S23751_a_press_outside_closes_every_flyout_the_galleries_too()
     {
         // Owner, 2026-12-25: "the add icon and add widget popups dont close when i click away".
-        OpenFlyout[] all = [OpenFlyout.Gallery, OpenFlyout.Adding(), .. Enum.GetValues<SettingsPageId>().Select(OpenFlyout.Of)];
+        OpenFlyout[] all = [OpenFlyout.Gallery, OpenFlyout.Icons, OpenFlyout.Adding(), .. Enum.GetValues<SettingsPageId>().Select(OpenFlyout.Of)];
         foreach (var onWidget in new[] { false, true })
         {
             Assert.All(all, open => Assert.Equal(OutsidePress.Closes, open.PressedOutside(onWidget)));
@@ -47,13 +47,6 @@ public sealed class OpenFlyoutTests
         // [S-23592] A widget's click opens and closes the selection's page itself.
         Assert.Equal(OutsidePress.Closes, OpenFlyout.Selection.PressedOutside(onWidget: false));
         Assert.Equal(OutsidePress.Stays, OpenFlyout.Selection.PressedOutside(onWidget: true));
-    }
-
-    [Fact]
-    public void S23752_add_icon_waits_for_the_release_as_icons_are_dragged_onto_it()
-    {
-        Assert.Equal(OutsidePress.ClosesOnClick, OpenFlyout.Icons.PressedOutside(onWidget: true));
-        Assert.Equal(OutsidePress.ClosesOnClick, OpenFlyout.Icons.PressedOutside(onWidget: false));
     }
 
     [Fact]

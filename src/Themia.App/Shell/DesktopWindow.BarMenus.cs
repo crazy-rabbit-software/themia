@@ -24,7 +24,7 @@ internal sealed partial class DesktopWindow
     private PageFlyout? _flyout;
 
     /// <summary>
-    /// [S-2325]..[S-2327] The one flyout of the bar open on this display (a page's, the selection's, the Unplaced icons', the
+    /// [S-2325]..[S-2327] The one flyout of the bar open on this display (a page's, the selection's, the
     /// add page, the gallery), as one value: set by <see cref="Become"/> alone.
     /// </summary>
     private OpenFlyout _open = OpenFlyout.None;
@@ -165,13 +165,6 @@ internal sealed partial class DesktopWindow
         }
 
         CancelAddView();
-
-        // [S-24145] Unplaced icons is the first group of the icon gallery: a way to its page opens that.
-        if (page == SettingsPageId.DesktopItems)
-        {
-            OpenIconGallery();
-            return;
-        }
 
         if (_open.PageId != page)
         {
@@ -327,29 +320,21 @@ internal sealed partial class DesktopWindow
         }
     }
 
-    /// <summary>[S-23752] Where a press outside the icon gallery began (the root's DIPs), until it lets go; null for none.</summary>
-    private Windows.Foundation.Point? _outsidePress;
-
     /// <summary>The press placed something, or gave it up ([S-1587]): it is no press outside what that opened or brought back.</summary>
     private bool _pressPlaced;
 
     private void OnPressForBarMenu(object sender, PointerRoutedEventArgs e)
-        => PressForBarMenu(e.OriginalSource as DependencyObject, e.GetCurrentPoint(_root).Position);
-
-    private void OnReleaseForBarMenu(object sender, PointerRoutedEventArgs e)
-        => ReleaseForBarMenu(e.GetCurrentPoint(_root).Position);
+        => PressForBarMenu(e.OriginalSource as DependencyObject);
 
     /// <summary>
     /// [S-2327] [S-23751] A press anywhere on the surface that is not the bar or the open flyout closes it, a gallery as every page
     /// (owner, 2026-12-25: "the add icon and add widget popups dont close when i click away"), and the press goes on to do what it
     /// does. [S-23592] A press on a widget is that widget's: its click opens or closes the selection's page, so closing it here
     /// would open it again; another widget's press closes it as it selects that one (<see cref="SyncProperties"/>). A selected
-    /// widget takes its presses on the marks' lift plate ([S-1597]). [S-23752] Add icon waits for the release, since icons are
-    /// dragged onto it (<see cref="ReleaseForBarMenu"/>).
+    /// widget takes its presses on the marks' lift plate ([S-1597]).
     /// </summary>
-    private void PressForBarMenu(DependencyObject? source, Windows.Foundation.Point at)
+    private void PressForBarMenu(DependencyObject? source)
     {
-        _outsidePress = null;
         if (_pressPlaced)
         {
             _pressPlaced = false;
@@ -380,27 +365,7 @@ internal sealed partial class DesktopWindow
             return;
         }
 
-        switch (_open.PressedOutside(onWidget))
-        {
-            case OutsidePress.Closes:
-                CloseFlyout(focusEntry: false);
-                break;
-            case OutsidePress.ClosesOnClick:
-                _outsidePress = at;
-                break;
-        }
-    }
-
-    /// <summary>[S-23752] The press outside Add icon let go: a click closes it; an icon dragged, a lasso or a widget moved leaves it open.</summary>
-    private void ReleaseForBarMenu(Windows.Foundation.Point at)
-    {
-        if (_outsidePress is not { } from)
-        {
-            return;
-        }
-
-        _outsidePress = null;
-        if (OpenIconPage is not null && !CardGestures.MovesInEdit(at.X - from.X, at.Y - from.Y))
+        if (_open.PressedOutside(onWidget) == OutsidePress.Closes)
         {
             CloseFlyout(focusEntry: false);
         }
@@ -469,9 +434,6 @@ internal sealed partial class DesktopWindow
         var bar = EditBarRect(area);
         var entry = _editBar.EntryBox(_open.PageId, _flyoutLayer) ?? new DipRect(bar.X, bar.Y, bar.Width, bar.Height);
 
-        // [S-13707] The Unplaced icons page is as wide as the bar, as the add page is: measured at that width.
-        flyout.Place(_open.PageId is { } page && SettingsPages.BarWide(page)
-            ? FlyoutPlacement.Wide(entry, bar, area, flyout.ContentHeightAt(bar.Width))
-            : FlyoutPlacement.Place(entry, bar, area, flyout.ContentHeight));
+        flyout.Place(FlyoutPlacement.Place(entry, bar, area, flyout.ContentHeight));
     }
 }

@@ -19,13 +19,9 @@
   "desktop.menu.sort.type": "Itemtype",
   "desktop.menu.sort.date": "Gewijzigd op",
   "desktop.menu.refresh": "Vernieuwen",
-  "desktop.delete.fromView": "Uit deze weergave verwijderen",
   "desktop.automation.list": "Bureaublad",
-  "desktop.viewIcons.placeNew": "Nieuwe bureaubladpictogrammen plaatsen",
   "desktop.viewIcons.size": "Grootte van bureaubladpictogrammen",
   "desktop.viewIcons.layout": "Indeling van bureaubladpictogrammen",
-  "desktop.viewIcons.waiting": "Nieuwe pictogrammen wachten in de widgetgalerie, onder Niet op {view}.",
-  "desktop.hideFromView": "Verbergen in deze weergave",
   "desktop.restore.skipped": {
     "one": "{count} item kan niet worden teruggezet",
     "other": "{count} items kunnen niet worden teruggezet"

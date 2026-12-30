@@ -73,7 +73,7 @@ public sealed class DesktopFencesTests
     // ---- membership ([S-13001]) -------------------------------------------------------------------------------------
 
     [Fact]
-    public void S13001_a_fences_items_are_shown_on_its_view_and_never_offered_or_laid_free_there()
+    public void S13001_a_fences_items_are_shown_on_its_view_and_never_laid_free_there()
     {
         var home = ViewState.Create("Home");
         home.Add(Fence("f", "a.txt"));
@@ -81,7 +81,9 @@ public sealed class DesktopFencesTests
 
         Assert.Equal([Desk + "a.txt", Desk + "b.txt"], DesktopViews.Shown(home).Order());
         Assert.Equal([Desk + "b.txt"], DesktopViews.Free(home));
-        Assert.Empty(DesktopReconcile.Unplaced(home, [File("a.txt"), File("b.txt")]));
+        var state = new AppState { Views = [home], ActiveViewId = home.Id };
+        state.Desktop.Known = [Desk + "a.txt", Desk + "b.txt"];
+        Assert.Null(DesktopReconcile.Fill(state, [File("a.txt"), File("b.txt")]));
     }
 
     [Fact]
@@ -248,22 +250,6 @@ public sealed class DesktopFencesTests
 
         // Work has no fence: every item arrives free, as new icons are placed.
         Assert.Equal(["holiday photo.jpg", "photo list.txt", "plain.txt"], FreeKeys(work).Order());
-    }
-
-    [Fact]
-    public void S13004_a_fences_rule_takes_new_items_on_a_view_that_leaves_new_icons_off_too()
-    {
-        var home = ViewState.Create("Home");
-        home.NewIcons = NewDesktopIcons.Unplaced;
-        var state = new AppState { Views = [home], ActiveViewId = home.Id };
-        var docs = Fence("docs");
-        F(docs).Rules.Types.Add(FenceFileType.Documents);
-        home.Add(docs);
-
-        DesktopReconcile.Apply(state, DesktopReconcile.Plan(state, [File("a.pdf"), File("b.png")], []), Screen, _ => new SizeDip(90, 100), Create);
-
-        Assert.Equal(["a.pdf"], Names(docs));
-        Assert.Empty(FreeKeys(home));
     }
 
     [Fact]

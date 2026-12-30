@@ -52,7 +52,6 @@ public sealed class NewViewsTests
 
     private static void Holds(ViewState view, NewViewDesk desk, string what)
     {
-        Assert.Equal(NewDesktopIcons.Placed, view.NewIcons);
         Assert.True(view.IconLook == desk.Look, $"{what}: drawn {view.IconLook}, not as the view the user is on");
         Assert.Empty(view.CheckInvariants());
         Assert.Equal(desk.Items.Select(i => i.Key).Order(), DesktopViews.Shown(view).Order());

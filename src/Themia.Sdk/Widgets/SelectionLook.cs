@@ -177,7 +177,7 @@ public static class SelectionLook
     public static bool LightGround(RgbColor text) => ((0.2126 * text.R) + (0.7152 * text.G) + (0.0722 * text.B)) / 255.0 < 0.5;
 
     /// <summary>
-    /// [S-13709] A desktop icon's name and highlight for its ground (2026-11-20, the Unplaced icons page in the light theme: its
+    /// [S-13709] A desktop icon's name and highlight for its ground (2026-11-20, a page of icons in the light theme: its
     /// white names hard to read, its selected icons with no fill to be seen): on the wallpaper
     /// (<paramref name="surfaceText"/> null: the desktop, and an icon being placed, which lands on it) Explorer's desktop
     /// look whatever the wallpaper, the light name over its shadow and the white wash; on a surface of Themia's whose text

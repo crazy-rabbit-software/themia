@@ -23,87 +23,13 @@ public readonly record struct IconGrip(string Key, double X, double Y)
 }
 
 /// <summary>
-/// [S-13700]..[S-13708] The desktop's icons <b>not on the view</b>, the first group of Add icon's page ([S-24145]; owner, 2026-11-19: "in edit mode there should be a
-/// page with the desktop icons that are on the physical desktop folder but are not placed on the given view"): what it
-/// lists for the view a display shows, what its heading and count say and how a drag lays several of them out. Pure: the listing, the view and the screen are handed in.
+/// [S-13703]..[S-13712] The icons of Add icon's page as the desktop lays them: the box each is drawn in, what a press acts on and
+/// how a drag lays several of them out. Pure: the view and the screen are handed in.
 /// </summary>
-public static class UnplacedItems
+public static class IconBlocks
 {
-    /// <summary>[S-13701] The most the group's count says; more says this and a plus.</summary>
-    public const int BadgeMost = 99;
-
     /// <summary>[S-13705] A drag's block of icons is this many wide, row after row (the desktop's reading order, [S-11876]).</summary>
     public const int BlockColumns = 4;
-
-    /// <summary>
-    /// [S-13700] The desktop's items (the user's and the public desktop, as the shell lists them) that <paramref name="view"/>
-    /// shows nowhere: no free icon of it and in no fence of it, in <see cref="DesktopItemOrder"/>. The same list Add widget's
-    /// "On the desktop" offers ([S-5523], <see cref="DesktopReconcile.Unplaced"/>).
-    /// </summary>
-    public static IReadOnlyList<DesktopItem> Of(ViewState view, IReadOnlyList<DesktopItem> listing)
-        => DesktopReconcile.Unplaced(view, listing);
-
-    /// <summary>
-    /// [S-13711] The group's heading (owner, 2026-11-21: "it should show a title though"): "Not on
-    /// &lt;view&gt;", the name of the view the page's display shows. A name of nothing but spaces reads as the view it is.
-    /// </summary>
-    public static string Title(string? viewName)
-        => Str.Unplaced_Page_Title.Format(("view", string.IsNullOrWhiteSpace(viewName) ? Str.Shell_View_DefaultName.Text() : viewName.Trim()));
-
-    /// <summary>
-    /// [S-13713] What a move of icons let go over the open page takes off the view (owner, 2026-11-21: "that way it should also
-    /// be possible to move desktop icons back to it"): the desktop items among <paramref name="moving"/> (widget ids of
-    /// <paramref name="layout"/>), each by its key, in the move's order, once. An own icon ([S-5600]) stands for no file and is
-    /// listed nowhere, a fence and a card are no icon: none of them. An icon a fence holds counts only when its fence is not
-    /// moving too (a fence moves its icons with it, [S-13042]: dragging a fence over the page empties nothing).
-    /// </summary>
-    public static IReadOnlyList<string> Taken(Arrangement layout, IEnumerable<string> moving)
-    {
-        ArgumentNullException.ThrowIfNull(layout);
-        ArgumentNullException.ThrowIfNull(moving);
-        var ids = moving.ToList();
-        var fencesMoving = new HashSet<string>(ids.Where(id => layout.Find(id)?.Config is IHoldsDesktopItems), StringComparer.Ordinal);
-        var members = DesktopFences.Members(layout);
-        var keys = new List<string>();
-        var seen = new HashSet<string>(DesktopItemKeys.Comparer);
-        foreach (var id in ids)
-        {
-            if (layout.Find(id)?.Config is not IDesktopItemConfig { Item.Length: > 0 } icon
-                || (members.TryGetValue(id, out var fence) && fencesMoving.Contains(fence.Fence.Widget.Id)))
-            {
-                continue;
-            }
-
-            if (seen.Add(icon.Item))
-            {
-                keys.Add(icon.Item);
-            }
-        }
-
-        return keys;
-    }
-
-    /// <summary>
-    /// [S-13713] The inverse of placing: <paramref name="keys"/> leave <paramref name="view"/>, out of its fences and their icons
-    /// off it, so the page lists them again. The files stay and other views keep theirs. An item taken
-    /// off is not new ([S-5526]): it stays off until it is placed again. Returns the keys
-    /// that left the view, in <paramref name="keys"/>' order.
-    /// </summary>
-    public static IReadOnlyList<string> Unplace(ViewState view, IReadOnlyList<string> keys)
-    {
-        ArgumentNullException.ThrowIfNull(view);
-        ArgumentNullException.ThrowIfNull(keys);
-        var shown = DesktopViews.Shown(view);
-        var leaving = keys.Where(shown.Contains).Distinct(DesktopItemKeys.Comparer).ToList();
-        if (leaving.Count == 0)
-        {
-            return [];
-        }
-
-        DesktopFences.TakeOut(view, leaving);
-        DesktopViews.Hide(view, leaving);
-        return leaving;
-    }
 
     /// <summary>
     /// [S-13712] The grid lines along one side of an area that stands for a display's: the
@@ -122,10 +48,6 @@ public static class UnplacedItems
         var count = (int)Math.Floor((extent / pitch) + Lattice.Epsilon);
         return [.. Enumerable.Range(0, count + 1).Select(i => (Math.Min(i * pitch, extent), GridGeometry.IsMajorLine(i)))];
     }
-
-    /// <summary>[S-13701] The group's count for <paramref name="count"/> unplaced items: none for none, at most "99+".</summary>
-    public static string? Badge(int count)
-        => count <= 0 ? null : count > BadgeMost ? LocaleFormat.Integer(BadgeMost) + "+" : LocaleFormat.Integer(count);
 
     /// <summary>
     /// [S-13703] What a press on <paramref name="pressed"/> acts on (its drag): the whole selection while it

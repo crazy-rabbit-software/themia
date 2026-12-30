@@ -178,7 +178,7 @@ internal static partial class EditModeCheck
             surface.OpenPage(Core.Settings.SettingsPageId.Appearance, []);
             await Rest("appearance").ConfigureAwait(true);
             report.Expect(Look() == bare && other.ChromeForCheck.Look == bare, "[S-24183] the Appearance page: no grid, no lines, no marks, on either display");
-            surface.PressEmptyForCheck(new Point(20, root.ActualHeight * 0.7));
+            surface.PressEmptyForCheck();
             await stand.ReadyAsync("the page closed").ConfigureAwait(true);
             report.Expect(Look() == EditChromeLook.Whole && other.ChromeForCheck.Look == EditChromeLook.Whole, "[S-24183] closed: everything is back");
             host.Select(fence.Id);
@@ -206,7 +206,6 @@ internal static partial class EditModeCheck
             surface.ClickForCheck(Card(b));
 
             // [S-23751] The galleries close on a press outside them, which does what it does elsewhere.
-            var outside = new Point(root.ActualWidth * 0.02, root.ActualHeight * 0.7);
             foreach (var (name, open) in new (string, Action)[]
             {
                 ("the widget gallery", surface.OpenWidgetGallery),
@@ -222,7 +221,7 @@ internal static partial class EditModeCheck
                 await Opened().ConfigureAwait(true);
                 surface.PressGalleryForCheck();
                 report.Expect(surface.DebugGallery is not null, $"{name}: a press on it leaves it open");
-                surface.PressEmptyForCheck(outside);
+                surface.PressEmptyForCheck();
                 report.Expect(surface.DebugGallery is null, $"{name}: a click on empty desktop closes it");
                 await Opened().ConfigureAwait(true);
                 host.Select(null);
@@ -232,18 +231,10 @@ internal static partial class EditModeCheck
                 surface.ClickForCheck(Card(a));
                 report.Expect(surface.DebugGallery is null && surface.SelectionPageOpen, $"{name}: a click on the selected widget opens its settings in its place");
                 await Opened().ConfigureAwait(true);
-                other.PressEmptyForCheck(outside);
+                other.PressEmptyForCheck();
                 report.Expect(surface.DebugGallery is null, $"{name}: a click on the other display closes it");
             }
 
-            // [S-23752] What is dragged to Add icon, or lassoed for it, leaves it open.
-            surface.OpenIconGallery();
-            await stand.ReadyAsync("Add icon").ConfigureAwait(true);
-            surface.PressEmptyForCheck(outside, dx: 60);
-            report.Expect(surface.DebugGallery is not null, "Add icon: a lasso leaves it open");
-            surface.ClickForCheck(Card(c), dy: 40);
-            report.Expect(surface.DebugGallery is not null, "Add icon: a drag on the desktop leaves it open");
-            surface.PressEmptyForCheck(outside);
             host.Select(b.Id);
             surface.ClickForCheck(Card(b));
             await stand.ReadyAsync("the galleries closed").ConfigureAwait(true);

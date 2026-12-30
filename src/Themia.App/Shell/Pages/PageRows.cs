@@ -407,8 +407,7 @@ internal static class PageRows
             },
 
             // [S-2311] The Appearance's preview, the page host's; none where the page was built without one (a test's).
-            // [S-13700] The Unplaced icons page's list is its page's own live part the same way.
-            SettingsPreview shown => row with { Text = shown.Name ?? Str.SettingsPages_Appearance_Preview.Text(), Picker = live?.Preview, Pinned = shown.Pinned },
+            SettingsPreview shown => row with { Text = Str.SettingsPages_Appearance_Preview.Text(), Picker = live?.Preview, Pinned = shown.Pinned },
             SettingsItem item => row with
             {
                 Text = item.Text,

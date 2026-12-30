@@ -5,21 +5,49 @@ using Themia.Sdk;
 namespace Themia.Core.Desktop;
 
 /// <summary>
-/// [S-5525]..[S-5529] The desktop items on each view, as pure rules. The items a view shows are the item widgets it holds (a
-/// widget with a key) and those its fences hold; its <see cref="ViewState.NewIcons"/> says whether an item new on the
-/// desktop is placed on it. Own icons ([S-5600]) are the view's placed widgets and are never touched here.
+/// [S-24800]..[S-24804] The desktop items on each view, as pure rules. Every view shows every one of them, each at a place of its
+/// own: the item widgets it holds (a widget with a key), its fences' among them. Own icons ([S-5600]) are widgets of the one view
+/// they were placed on. A display shows the icons of its view or none of them.
 /// </summary>
 public static class DesktopViews
 {
-    /// <summary>[S-5526] Whether a new item that was not dropped on this view is placed on it.</summary>
-    public static bool Receives(ViewState view)
+    /// <summary>
+    /// [S-24803] What a display with its desktop icons switched off does not show: every icon, an own one too, and the fences that
+    /// hold them. A fence of files found by Windows Search ([S-13023]) holds none and stays.
+    /// </summary>
+    public static bool IsOfIcons(WidgetConfig config)
+        => config is IDesktopItemConfig || (config is IHoldsDesktopItems fence && fence.Source != FenceSource.Search);
+
+    /// <summary>[S-24803] Whether the display <paramref name="displayId"/> shows the desktop's icons.</summary>
+    public static bool IconsOn(AppState state, string displayId)
     {
-        ArgumentNullException.ThrowIfNull(view);
-        return view.NewIcons == NewDesktopIcons.Placed;
+        ArgumentNullException.ThrowIfNull(state);
+        return !state.DisplaysWithoutIcons.Contains(displayId);
+    }
+
+    /// <summary>[S-24803] Show the desktop's icons on the display <paramref name="displayId"/>, or none of them. Their places are kept.</summary>
+    public static void ShowIcons(AppState state, string displayId, bool on)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        state.DisplaysWithoutIcons.RemoveAll(id => id == displayId);
+        if (!on)
+        {
+            state.DisplaysWithoutIcons.Add(displayId);
+        }
+    }
+
+    /// <summary>[S-24804] An icon or a fence of icons put on a display that shows none: its icons are on again, or it would be nowhere to be seen.</summary>
+    public static void ShowFor(AppState state, string displayId, IEnumerable<WidgetConfig> landed)
+    {
+        ArgumentNullException.ThrowIfNull(landed);
+        if (landed.Any(IsOfIcons))
+        {
+            ShowIcons(state, displayId, on: true);
+        }
     }
 
     /// <summary>
-    /// [S-5527] [S-13001] The keys of the desktop items this view shows: its free icons (<see cref="Free"/>) and the items its fences hold (<see cref="DesktopFences.Held"/>), which are shown with their
+    /// [S-24800] [S-13001] The keys of the desktop items this view shows: its free icons (<see cref="Free"/>) and the items its fences hold (<see cref="DesktopFences.Held"/>), which are shown with their
     /// fence; an item shown either way gets no second icon.
     /// </summary>
     public static IReadOnlySet<string> Shown(ViewState view)
@@ -31,7 +59,7 @@ public static class DesktopViews
     }
 
     /// <summary>
-    /// [S-5527] The keys of the free desktop icons this view holds (an item widget each).
+    /// [S-24800] The keys of the free desktop icons this view holds (an item widget each).
     /// [S-13042] An item a fence of the view holds is not free: its icon is the fence's.
     /// </summary>
     public static IReadOnlySet<string> Free(ViewState view)
@@ -42,18 +70,6 @@ public static class DesktopViews
             DesktopItemKeys.Comparer);
         free.ExceptWith(DesktopFences.Held(view));
         return free;
-    }
-
-    /// <summary>
-    /// [S-5527] Hide items from this view: their item widgets leave it (the files stay, other views keep theirs). An
-    /// item hidden is not new: it stays off the view until it is placed there. Returns how many widgets left.
-    /// </summary>
-    public static int Hide(ViewState view, IEnumerable<string> keys)
-    {
-        ArgumentNullException.ThrowIfNull(view);
-        ArgumentNullException.ThrowIfNull(keys);
-        var hidden = new HashSet<string>(keys, DesktopItemKeys.Comparer);
-        return view.RemoveAll(w => w.Config is IDesktopItemConfig { Item.Length: > 0 } config && hidden.Contains(config.Item));
     }
 
     /// <summary>
@@ -102,18 +118,12 @@ public static class DesktopViews
     }
 
     /// <summary>
-    /// [S-5525] [S-13015] Load: an undefined value is Placed, an undefined icon size or layout Explorer's, a picture's path that can name none is none, and an item shown twice keeps its first icon (<see cref="Dedupe"/>); each repair is said.
+    /// [S-13015] Load: an undefined icon size or layout Explorer's, a picture's path that can name none is none, and an item shown twice keeps its first icon (<see cref="Dedupe"/>); each repair is said.
     /// </summary>
     public static IReadOnlyList<string> Repair(ViewState view)
     {
         ArgumentNullException.ThrowIfNull(view);
         var repairs = new List<string>();
-        if (!Enum.IsDefined(view.NewIcons))
-        {
-            view.NewIcons = NewDesktopIcons.Placed;
-            repairs.Add($"view '{view.Id}' had an unknown value for new desktop icons; they are placed");
-        }
-
         // [S-24430] A number that names no icon size or layout (the names are read strictly) is Explorer's default.
         if (!Enum.IsDefined(view.IconSize))
         {

@@ -19,13 +19,9 @@
   "desktop.menu.sort.type": "項目の種類",
   "desktop.menu.sort.date": "更新日時",
   "desktop.menu.refresh": "最新の情報に更新",
-  "desktop.delete.fromView": "このビューから削除",
   "desktop.automation.list": "デスクトップ",
-  "desktop.viewIcons.placeNew": "新しいデスクトップ アイコンを配置",
   "desktop.viewIcons.size": "デスクトップ アイコンのサイズ",
   "desktop.viewIcons.layout": "デスクトップ アイコンのレイアウト",
-  "desktop.viewIcons.waiting": "新しいアイコンは、ウィジェット ギャラリーの「{view} にないアイコン」に入ります。",
-  "desktop.hideFromView": "このビューで非表示にする",
   "desktop.restore.skipped": {
     "other": "{count} 個の項目を元に戻せませんでした"
   },

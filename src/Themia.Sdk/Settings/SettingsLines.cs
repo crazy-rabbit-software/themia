@@ -334,9 +334,6 @@ public sealed record SettingsSubmenu(string Key, string Text, string? Glyph, IRe
 /// </summary>
 public sealed record SettingsPreview(string Key) : SettingsLine(Key)
 {
-    /// <summary>[S-13700] What it is called (a screen reader says it); null for the Appearance's preview.</summary>
-    public string? Name { get; init; }
-
     /// <summary>[S-24353] It stands over the page and stays there while the page scrolls and on its sub-pages.</summary>
     public bool Pinned { get; init; }
 }

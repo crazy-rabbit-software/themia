@@ -61,9 +61,8 @@ internal static partial class DeskSelectCheck
         [S-13046] [S-13047], two icons moved on the free desktop, out of the fence and into it, nothing under the pointer
         (<out>.move-several-free.png / .move-several-out.png / .move-several-fence.png) [S-13048] [S-16460], two into the fence
         with one icon's box entering first (<out>.move-several-first.png / -first-via.png / -first-in.png) [S-16461] [S-16463],
-        an icon placed from the Unplaced page
-        (<out>.place-icon.png) [S-13708], icons moved onto the open Unplaced icons page and dragged back off it
-        (<out>.unplace-fence.png / .unplace-free.png) [S-13713] [S-23752]; <out>.png the surface at the end;
+        an icon placed from Add icon's page
+        (<out>.place-icon.png) [S-13708]; <out>.png the surface at the end;
         an item moved inside the fence, one held over it and one taken out and given up, on a Card and Transparent: the others make
         room while it is held, it wears what it is over, the drop changes nothing on screen (<out>.glide-<kind>-<ground>.png /
         .reorder-... / .style-...) [S-20220] [S-20222] [S-20223]; Escape's answer to a held move [S-20221]; one let go in the
@@ -683,8 +682,8 @@ internal static partial class DeskSelectCheck
 
                 // [S-13708] An icon dragged off Add icon (the one placement session, edit mode): under the pointer
                 // it is the icon as the desktop draws it, with its corners, beside the desktop's own in edit mode. Drawn, then given up.
-                var loose = new DesktopItem(Path.Combine(Path.GetTempPath(), "themia-desk-select-check", "Placed from the page (Check).txt"), "Placed from the page (Check).txt", DesktopItemKind.File);
-                host.BeginPlacement([IconOffer.Of(loose)], surface.Layout.View, metrics, IconGrip.Middle([loose.Key]));
+                var fresh = IconOffers.ThisPc(Strings.Current, "Placed from the page (Check)", SampleThings.Feeds.Pc, surface.Layout.View.Design)[0];
+                host.BeginPlacement([fresh], surface.Layout.View, metrics, IconGrip.Middle([fresh.Key]));
                 if (host.Placing is { } placing)
                 {
                     surface.ShowGhosts(placing.Outlines(0.30, 0.80, metrics, surface.SizesNow));
@@ -699,76 +698,6 @@ internal static partial class DeskSelectCheck
                 {
                     report.Fail("an icon placed from the page: no placement began");
                 }
-
-                // [S-13713] [S-23752] Add icon open in edit mode stays open while icons are dragged onto it (owner,
-                // 2026-11-21: "that way it should also be possible to move desktop icons back to it"):
-                // a desktop item selected and moved onto it leaves the view, the page lit and the move's picture over it while it is
-                // there, the page still open after (no page of the selection's over it); dragged off the page onto the free desktop it
-                // is placed there again. twinP out of the fence it stands in, then twinU from the free desktop (drawn mid-drop:
-                // <out>.unplace-fence.png, .unplace-free.png).
-                host.SetEditMode(true);
-                await stand.ReadyAsync("edit mode").ConfigureAwait(true);
-                surface.OpenPage(Themia.Core.Settings.SettingsPageId.DesktopItems, []);
-                await stand.ReadyAsync("Add icon open").ConfigureAwait(true);
-                var homeViewId = running.State.Views[0].Id;
-                bool Listed(string key) => host.UnplacedDesktopItems(homeViewId).Any(i => DesktopItemKeys.Comparer.Equals(i.Key, key));
-                bool OnView(string key) => Themia.Core.Desktop.DesktopViews.Shown(running.State.Views[0]).Contains(key);
-                bool InFence(string key) => Themia.Core.Desktop.DesktopFences.Holding(surface.Layout, key) is not null;
-                WidgetCard? CardOfKey(string key) => running.State.Views[0].Widgets.FirstOrDefault(w => w.Config is IDesktopItemConfig c && DesktopItemKeys.Comparer.Equals(c.Item, key)) is { } w
-                    ? surface.CardFor(w.Id)
-                    : null;
-
-                async Task ToPageAsync(string name, string tag)
-                {
-                    var key = KeyOf(name);
-                    var page = surface.OpenIconPage;
-                    var fencedBefore = InFence(key);
-                    if (CardOfKey(key) is not { } held || page is null)
-                    {
-                        report.Fail($"{name} onto the page ({tag}): {(page is null ? "the page is not open" : $"{name} has no card")}");
-                        return;
-                    }
-
-                    // A selection made on the desktop opens no page over this one.
-                    host.Select(held.Model.Id);
-                    var layer = (UIElement)held.Parent;
-                    var press = held.TransformToVisual(layer).TransformPoint(new Point(held.ActualWidth / 2, held.ActualHeight * 0.3));
-                    var pressAt = layer.TransformToVisual(surface.DebugRoot).TransformPoint(press);
-                    var target = page.TransformToVisual(surface.DebugRoot).TransformPoint(new Point(page.ActualWidth * 0.6, Math.Max(8, page.ActualHeight * 0.5)));
-                    var over = surface.OverIconPage(target);
-                    surface.BeginMove(held, press);
-                    surface.PreviewMove(held, (target.X - pressAt.X) / metrics.Width, (target.Y - pressAt.Y) / metrics.Height);
-                    surface.FlushMove();
-                    await stand.ReadyAsync($"{name} held over the page").ConfigureAwait(true);
-                    var lit = page.DropShown;
-                    var picture = surface.ShowsDragPicture;
-                    await RenderHarness.SaveAsync(surface.DebugRoot, Path.ChangeExtension(outPath, $".unplace-{tag}.png"), Scope).ConfigureAwait(true);
-                    surface.CommitMove(held);
-                    surface.PressEnded(held);
-                    await stand.ReadyAsync($"{name} dropped on the page").ConfigureAwait(true);
-                    var stays = surface.OpenIconPage is { DropShown: false };
-                    var all = running.State.Views[0].NewIcons == NewDesktopIcons.Placed;
-                    var ok = over && lit && picture && Listed(key) && !OnView(key) && !InFence(key) && stays && all;
-                    report.Expect(ok, $"{name} moved onto the open page ({tag}, in a fence before {fencedBefore}): over it {over}, the page lit {lit}, the picture under the pointer {picture}"
-                        + $", listed on the page {Listed(key)}, off the view {!OnView(key)}, the page still open and unlit {stays}, new icons still placed {all}");
-                }
-
-                async Task FromPageAsync(string name, string tag, double x, double y)
-                {
-                    var key = KeyOf(name);
-                    surface.DebugIconDrag([key]);
-                    var placed = host.Placing is not null && host.CompletePlacement(surface, x, y);
-                    await stand.ReadyAsync($"{name} placed from the page").ConfigureAwait(true);
-                    var reopened = surface.OpenIconPage is not null;
-                    var ok = placed && !Listed(key) && OnView(key) && !InFence(key) && reopened;
-                    report.Expect(ok, $"{name} dragged off the page onto the free desktop ({tag}): placed {placed}, off the page {!Listed(key)}, on the view {OnView(key)}, free {!InFence(key)}, the page open again {reopened}");
-                }
-
-                await ToPageAsync("twinP", "fence").ConfigureAwait(true);
-                await FromPageAsync("twinP", "back", 0.78, 0.86).ConfigureAwait(true);
-                await ToPageAsync("twinU", "free").ConfigureAwait(true);
-                await FromPageAsync("twinU", "back", 0.70, 0.86).ConfigureAwait(true);
-                host.SetEditMode(false);
             }
             else
             {

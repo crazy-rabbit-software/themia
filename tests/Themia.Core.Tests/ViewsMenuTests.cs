@@ -151,7 +151,7 @@ public sealed class ViewsMenuTests
     public void S2313_opened_a_view_holds_name_icon_colour_and_its_desktop_icons_and_its_picture()
     {
         var host = new FakeHost();
-        string[] own = [ViewsMenu.Keys.Name("work"), ViewsMenu.Keys.Icon("work"), ViewsMenu.Keys.Colour("work"), ViewsMenu.Keys.NewIcons("work"),
+        string[] own = [ViewsMenu.Keys.Name("work"), ViewsMenu.Keys.Icon("work"), ViewsMenu.Keys.Colour("work"),
             ViewsMenu.Keys.IconSize("work"), ViewsMenu.Keys.IconLayout("work"), ViewsMenu.Keys.Image("work")];
 
         // [S-20899] No layouts: a view has one arrangement and nothing here names a screen size.
@@ -324,26 +324,6 @@ public sealed class ViewsMenuTests
 
         host.State.MonitorViews.Remove(Here);
         Assert.Equal("home", ViewsMenu.ShownOn(host.State, Here));
-    }
-
-    [Fact]
-    public void S5529_a_views_card_switches_whether_new_desktop_icons_are_placed_on_it()
-    {
-        var host = new FakeHost();
-        var key = ViewsMenu.Keys.NewIcons("work");
-        Assert.True(In<SettingsToggle>(host, "work", key).On);
-        Assert.Null(In<SettingsToggle>(host, "work", key).Value);
-
-        In<SettingsToggle>(host, "work", key).Set(false);
-
-        // That view's alone; off, the line says where a new icon waits.
-        Assert.Equal(NewDesktopIcons.Unplaced, host.State.FindView("work")!.NewIcons);
-        Assert.Equal(NewDesktopIcons.Placed, host.State.FindView("home")!.NewIcons);
-        Assert.Equal(Str.Desktop_ViewIcons_Waiting.Format(("view", "Work")), In<SettingsToggle>(host, "work", key).Value);
-        Assert.Equal(1, host.Mutations);
-
-        In<SettingsToggle>(host, "work", key).Set(true);
-        Assert.Equal(NewDesktopIcons.Placed, host.State.FindView("work")!.NewIcons);
     }
 
     [Fact]

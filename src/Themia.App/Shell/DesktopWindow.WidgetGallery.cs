@@ -36,7 +36,7 @@ internal sealed partial class DesktopWindow
 
     private bool _galleryReleaseHooked;
 
-    /// <summary>[S-16727] A placement of icons dragged off the icon gallery: the gallery steps aside for it and comes back after.</summary>
+    /// <summary>[S-23460] A placement of icons dragged off the icon gallery: the gallery steps aside for it and comes back after.</summary>
     private bool _galleryIcons;
 
     /// <summary>[S-13018] The lassoed area the gallery was opened for: Enter's widget goes into it; null for none.</summary>
@@ -344,7 +344,7 @@ internal sealed partial class DesktopWindow
 
         _galleryHeld = false;
 
-        // [S-16727] Icons dragged off the icon gallery: placed or given up, the gallery is back on that tab.
+        // [S-23460] Icons dragged off the icon gallery: placed or given up, the gallery is back.
         if (_galleryIcons)
         {
             _galleryIcons = false;

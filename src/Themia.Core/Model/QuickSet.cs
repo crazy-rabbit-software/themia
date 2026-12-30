@@ -24,7 +24,6 @@ namespace Themia.Core.Model;
 /// <param name="BackgroundImage">[S-6593] Their background image's path (empty: none), or null when they differ.</param>
 /// <param name="CommonKind">[S-2341] The kind every selected widget is of (the selection's entry says "2 × Clock"); null when they differ, [S-16684] or are its different presets.</param>
 /// <param name="CanScale">[S-6532] Whether any selected widget takes a scale of its own: a desktop icon is drawn at 1 always, so the Scale line is not shown for icons alone.</param>
-/// <param name="RemovesFromView">[S-5524] Every selected widget is a desktop item's: Delete reads "Remove from this view".</param>
 public sealed record QuickSetOffer(
     int Count,
     FillChoice? Background,
@@ -39,7 +38,6 @@ public sealed record QuickSetOffer(
     bool CanAlign = false,
     ContentAlign? Align = null,
     string? BackgroundImage = "",
-    bool RemovesFromView = false,
     WidgetId? CommonKind = null,
     bool CanScale = true)
 {
@@ -106,9 +104,6 @@ public static class QuickSet
             return QuickSetOffer.None;
         }
 
-        // [S-5524] Desktop items only: Delete takes their widgets off this view, the files stay.
-        var removes = Desktop.DesktopBackground.RemovesFromView(widgets.Select(w => w.Config));
-
         // [S-20053] The fill of the widgets that paint a card, as it is painted, and the picture of those that stand on one: the
         // others have neither to show.
         var appWide = state.Design.Background;
@@ -155,10 +150,10 @@ public static class QuickSet
         if (widgets.Count == 1)
         {
             var only = widgets[0];
-            return new QuickSetOffer(1, background, only.Id, only.Kind, styleKind, style, items, hasItems, scale, itemText, canAlign, align, image, removes, kind, canScale) { Ground = ground, PaintsCard = painting.Count > 0, CommonPick = pick, IsList = isList };
+            return new QuickSetOffer(1, background, only.Id, only.Kind, styleKind, style, items, hasItems, scale, itemText, canAlign, align, image, kind, canScale) { Ground = ground, PaintsCard = painting.Count > 0, CommonPick = pick, IsList = isList };
         }
 
-        return new QuickSetOffer(widgets.Count, background, null, null, styleKind, style, items, hasItems, scale, itemText, canAlign, align, image, removes, samePick is not null ? kind : null, canScale) { Ground = ground, PaintsCard = painting.Count > 0, CommonPick = samePick, IsList = isList };
+        return new QuickSetOffer(widgets.Count, background, null, null, styleKind, style, items, hasItems, scale, itemText, canAlign, align, image, samePick is not null ? kind : null, canScale) { Ground = ground, PaintsCard = painting.Count > 0, CommonPick = samePick, IsList = isList };
     }
 
     /// <summary>

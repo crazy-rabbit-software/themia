@@ -373,7 +373,7 @@ public sealed class DesktopIconLayoutTests
         Assert.Equal(
             [DesktopMenuCommand.LargeIcons, DesktopMenuCommand.MediumIcons, DesktopMenuCommand.SmallIcons, null,
              DesktopMenuCommand.TextBelowIcons, DesktopMenuCommand.TextBesideIcons, DesktopMenuCommand.IconsOnly, null,
-             DesktopMenuCommand.AutoArrangeIcons],
+             DesktopMenuCommand.AutoArrangeIcons, DesktopMenuCommand.ShowIcons],
             view.Children.Select(c => c.Command));
 
         // One dot in each set: the size in force and the layout in force.
@@ -391,7 +391,7 @@ public sealed class DesktopIconLayoutTests
         var state = AppState.CreateDefault();
         state.Views[0].IconLayout = DesktopIconLayout.Beside;
 
-        Assert.Equal(DesktopIconLayout.Beside, DesktopBackgroundFacts.Of(state, state.Views[0], false, false).IconLayout);
+        Assert.Equal(DesktopIconLayout.Beside, DesktopBackgroundFacts.Of(state, state.Views[0], "main", false, false).IconLayout);
     }
 
     private static WidgetInstance Icon(string name, FracRect rect) => new() { Id = "icon-" + name, Config = new DeskIconFake { Item = Desk + name }, Rect = rect };

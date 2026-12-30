@@ -239,13 +239,6 @@ public sealed partial class ViewState : IJsonOnDeserialized
     internal StoredArrangement? StoredDesign { get => StoredArrangement.Of(Design); init => _readDesign = value; }
 
     /// <summary>
-    /// [S-5525] What this view does with an item new on the desktop: Placed (the default, left out of the file) or Unplaced.
-    /// Set in the view's card on the Views page (<see cref="Desktop.DesktopViews"/> holds the rules).
-    /// </summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public NewDesktopIcons NewIcons { get; set; }
-
-    /// <summary>
     /// [S-24430] The size of this view's desktop icons ([S-5593]): Medium by default, as Explorer's (left out of the file). Set
     /// while the view is in sight by the desktop's own menu or Ctrl + wheel, or in the view's card on the Views page.
     /// </summary>
@@ -319,7 +312,6 @@ public sealed partial class ViewState : IJsonOnDeserialized
         Name = source.Name;
         Icon = source.Icon;
         Color = source.Color;
-        NewIcons = source.NewIcons;
         IconSize = source.IconSize;
         IconLayout = source.IconLayout;
         BackgroundImage = source.BackgroundImage;
@@ -630,6 +622,9 @@ public sealed class AppState
     /// <summary>[S-705] Displays the user turned Themia off on, keyed like <see cref="MonitorViews"/>. No surface is built there.</summary>
     public List<string> DisabledMonitors { get; set; } = [];
 
+    /// <summary>[S-24803] Displays that show none of the desktop's icons, keyed like <see cref="MonitorViews"/>. The icons keep their places.</summary>
+    public List<string> DisplaysWithoutIcons { get; set; } = [];
+
     /// <summary>
     /// [S-705] Per-display widget scale, keyed like <see cref="MonitorViews"/>, as a factor from 0.5 to 2. Missing means 1, so
     /// only displays the user changed are stored.
@@ -680,6 +675,7 @@ public sealed class AppState
         Preferences = source.Preferences;
         DefaultViewForNewDisplays = source.DefaultViewForNewDisplays;
         DisabledMonitors = source.DisabledMonitors;
+        DisplaysWithoutIcons = source.DisplaysWithoutIcons;
         MonitorScales = source.MonitorScales;
         ViewBars = source.ViewBars;
         Desktop = source.Desktop;

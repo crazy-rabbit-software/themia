@@ -62,20 +62,6 @@ internal static class StateUpgrade
             Arrange(views[i], grids[i], notes);
         }
 
-        foreach (var fallback in Objects((root["desktop"] as JsonObject)?["fallbacks"]))
-        {
-            var at = views.FindIndex(v => Text(v, "id") is { } id && id == Text(fallback, "view"));
-            if (at >= 0 && fallback["rect"] is JsonObject rect && RectOf(rect) is { } box)
-            {
-                // The cell the icon was given, as the view's box of it is: still the desktop's own while the two are equal.
-                var grid = grids[at].Grid;
-                var laid = grid.Frac(GridBoxes.Cells(FromCorner(box, grids[at].Area), grid).Box);
-                fallback["columns"] = grid.Cols;
-                fallback["rows"] = grid.Rows;
-                fallback["rect"] = new JsonObject { ["x"] = laid.X, ["y"] = laid.Y, ["w"] = laid.W, ["h"] = laid.H };
-            }
-        }
-
         notes.Insert(0, $"a state file of Themia 1.0.1 (schema {Release101}) upgraded to schema {AppState.CurrentSchemaVersion}");
         return notes;
     }
@@ -117,6 +103,50 @@ internal static class StateUpgrade
 
         return given.Count == 0 ? null : $"the desktop icons' look is each view's own now: every view got {string.Join(", ", given)}";
     }
+
+    /// <summary>
+    /// [S-24805] Until 2.2.0 a view showed the desktop icons chosen for it; every view shows them all now ([S-24800]). A display that
+    /// shows a view with no icon at all starts with its icons switched off ([S-24803]), so what the user left empty stays empty. The
+    /// file says it is of that time by not naming the displays without icons, which every file since does. The keys that went with it
+    /// (a view's new icons, the stand-ins of an unplugged display) are taken out. Works on a file of any schema this build reads;
+    /// returns what it did, or null.
+    /// </summary>
+    public static string? HideIconsWhereNoneWere(JsonNode? document)
+    {
+        if (document is not JsonObject root || root["views"] is not JsonArray || root.ContainsKey(WithoutIcons))
+        {
+            return null;
+        }
+
+        var views = Objects(root["views"]).ToList();
+        foreach (var view in views)
+        {
+            view.Remove("newIcons");
+        }
+
+        var desktop = root["desktop"] as JsonObject;
+        desktop?.Remove("fallbacks");
+
+        // With nothing known on the desktop there was nothing to leave off a view.
+        if (desktop?["known"] is not JsonArray { Count: > 0 })
+        {
+            return null;
+        }
+
+        var bare = views.Where(view => !Objects(view["widgets"]).Any(w => Text(w["config"] as JsonObject, "kind") == "desktopItem"))
+            .Select(view => Text(view, "id")).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var displays = (root["monitorViews"] as JsonObject)?.Where(shown => shown.Value is JsonValue value && value.TryGetValue(out string? id) && bare.Contains(id))
+            .Select(shown => shown.Key).ToList() ?? [];
+        if (displays.Count == 0)
+        {
+            return null;
+        }
+
+        root[WithoutIcons] = new JsonArray([.. displays.Select(id => (JsonNode)id)]);
+        return $"every view shows the desktop's icons now: switched off on {displays.Count} display(s) whose view had none";
+    }
+
+    private const string WithoutIcons = "displaysWithoutIcons";
 
     /// <summary>
     /// [S-24566] Until 2026-12-26 a scratchpad's drawing was in its widget's config, in 1.0.1 too; each is a document of its own now ([S-24565]) and the
@@ -270,12 +300,6 @@ internal static class StateUpgrade
         arrangement["boxes"] = boxes;
         view["arrangement"] = arrangement;
         view.Remove("workArea");
-
-        // [S-5525] A view that showed only the desktop icons chosen for it, or none, lets new ones wait; one that showed all takes them.
-        if (Text(view, "desktopIcons") is "Chosen" or "None")
-        {
-            view["newIcons"] = "Unplaced";
-        }
 
         view.Remove("desktopIcons");
         notes.Add($"view '{Text(view, "name")}': its {boxes.Count} box(es) put on a grid of {grid.Cols} x {grid.Rows} cells");

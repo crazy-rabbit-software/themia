@@ -9,28 +9,18 @@ using Themia.Sdk.Kit;
 namespace Themia.Core.Desktop;
 
 /// <summary>
-/// [S-23460] One icon Add icon offers, ready to be placed. Neither an <see cref="Item"/> nor a <see cref="Thing"/>: a new shortcut,
+/// [S-23460] One icon Add icon offers, ready to be placed. No <see cref="Thing"/>: a new shortcut,
 /// which asks what it opens once it is placed.
 /// </summary>
 /// <param name="Key">Its selection key on the page (<see cref="DesktopItemKeys"/>), the same at every read.</param>
 /// <param name="Placed">[S-23461] The view has an icon of it already.</param>
 public sealed record IconOffer(string Key, string Name, IconGroup Group, bool Placed = false)
 {
-    /// <summary>The desktop's item it is of; null for an own icon.</summary>
-    public DesktopItem? Item { get; init; }
-
     /// <summary>The thing of this PC it stands for; null for any other.</summary>
     public DeskThing? Thing { get; init; }
 
     /// <summary>Whether it has to be told what it is of once it is placed: a new shortcut, [S-24074] the weather of a place.</summary>
-    public bool Waits => Item is null && Thing is not { Chosen: true };
-
-    /// <summary>[S-13700] A desktop item as an offer.</summary>
-    public static IconOffer Of(DesktopItem item)
-    {
-        ArgumentNullException.ThrowIfNull(item);
-        return new IconOffer(item.Key, item.Name, IconGroup.Desktop) { Item = item };
-    }
+    public bool Waits => Thing is not { Chosen: true };
 }
 
 /// <summary>[S-23462] Where the icons and the headings of a page stand, DIPs from its corner, and how tall they are together.</summary>
@@ -100,10 +90,9 @@ public static class IconOffers
         ];
     }
 
-    /// <summary>The words over a group; [S-24145] over the desktop's own icons "Not on" the <paramref name="view"/> they are not on.</summary>
-    public static string Heading(IconGroup group, string? view) => group switch
+    /// <summary>The words over a group.</summary>
+    public static string Heading(IconGroup group) => group switch
     {
-        IconGroup.Desktop => UnplacedItems.Title(view),
         IconGroup.Own => Str.IconGallery_Own.Text(),
         IconGroup.Drives => Str.IconGallery_Drives.Text(),
         IconGroup.Devices => Str.IconGallery_Devices.Text(),
@@ -123,14 +112,14 @@ public static class IconOffers
     /// [S-13702] The icons whose name, or whose group's words, hold every word of <paramref name="query"/> (any case, any order);
     /// all of them for a query of nothing but spaces. The order stays.
     /// </summary>
-    public static IReadOnlyList<IconOffer> Matching(IReadOnlyList<IconOffer> icons, string? query, string? view)
+    public static IReadOnlyList<IconOffer> Matching(IReadOnlyList<IconOffer> icons, string? query)
     {
         ArgumentNullException.ThrowIfNull(icons);
         var words = (query ?? string.Empty).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         return words.Length == 0
             ? icons
             : [.. icons.Where(icon => words.All(word => icon.Name.Contains(word, StringComparison.OrdinalIgnoreCase)
-                || Heading(icon.Group, view).Contains(word, StringComparison.OrdinalIgnoreCase)))];
+                || Heading(icon.Group).Contains(word, StringComparison.OrdinalIgnoreCase)))];
     }
 
     /// <summary>[S-24150] The least that stands between two groups side by side, and the most a page with room to spare puts there.</summary>
@@ -181,7 +170,7 @@ public static class IconOffers
             kinds[^1] = kinds[^1] with { Count = kinds[^1].Count + 1 };
         }
 
-        var most = UnplacedItems.Columns(width, box.Width);
+        var most = IconBlocks.Columns(width, box.Width);
         double Tall(int rows) => heading + (rows * box.Height);
         double High((Kind Kind, int Columns) of) => Tall((int)Math.Ceiling(of.Kind.Count / (double)of.Columns));
 

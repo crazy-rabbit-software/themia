@@ -88,10 +88,10 @@ internal sealed partial class SnapGridOverlay : Grid
     /// <summary>
     /// [S-13712] The same grid over an area <paramref name="width"/> by <paramref name="height"/> DIPs at the desktop's pitch
     /// (<paramref name="pitch"/>, a grid cell on the display the area stands for), counted from the area's corner
-    /// (<see cref="UnplacedItems.GridLines"/>): a drawing of a display at another size.
+    /// (<see cref="IconBlocks.GridLines"/>): a drawing of a display at another size.
     /// </summary>
     public void Draw(double width, double height, (double X, double Y) pitch, double scale)
-        => Draw(UnplacedItems.GridLines(width, pitch.X), UnplacedItems.GridLines(height, pitch.Y), width, height, scale);
+        => Draw(IconBlocks.GridLines(width, pitch.X), IconBlocks.GridLines(height, pitch.Y), width, height, scale);
 
     /// <summary>
     /// The one drawing of both: a line across the area at each of <paramref name="columns"/> (x) and <paramref name="rows"/> (y),

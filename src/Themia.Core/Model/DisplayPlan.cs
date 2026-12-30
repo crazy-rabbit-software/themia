@@ -293,15 +293,8 @@ public static class DisplayPlan
             changed |= Move(state.MonitorScales, from, to);
             changed |= Move(state.ViewBars, from, to);
 
-            if (state.DisabledMonitors.RemoveAll(id => id == from) > 0)
-            {
-                if (!state.DisabledMonitors.Contains(to))
-                {
-                    state.DisabledMonitors.Add(to);
-                }
-
-                changed = true;
-            }
+            changed |= Move(state.DisabledMonitors, from, to);
+            changed |= Move(state.DisplaysWithoutIcons, from, to);
         }
 
         return changed;
@@ -309,7 +302,7 @@ public static class DisplayPlan
 
     /// <summary>
     /// [S-24763] A monitor plugged into another connector (another port, a dock) reports another device path. One nothing is
-    /// stored for takes the settings of the monitor of its model that is not connected now: its view, switch, scale and
+    /// stored for takes the settings of the monitor of its model that is not connected now: its view, switches, scale and
     /// view bar. They stay under the old path too, so either connector keeps its own from here on. Where several monitors of
     /// the model are away and their settings differ, none is taken: it is a new display ([S-847]).
     /// </summary>
@@ -328,7 +321,7 @@ public static class DisplayPlan
                 continue;
             }
 
-            var away = state.MonitorViews.Keys.Concat(state.MonitorScales.Keys).Concat(state.ViewBars.Keys).Concat(state.DisabledMonitors)
+            var away = state.MonitorViews.Keys.Concat(state.MonitorScales.Keys).Concat(state.ViewBars.Keys).Concat(state.DisabledMonitors).Concat(state.DisplaysWithoutIcons)
                 .Where(id => !here.Contains(id) && DisplayIdentity.Model(id) == model)
                 .Distinct(StringComparer.Ordinal)
                 .ToList();
@@ -345,12 +338,14 @@ public static class DisplayPlan
     }
 
     private static bool HasSettings(AppState state, string id)
-        => state.MonitorViews.ContainsKey(id) || state.MonitorScales.ContainsKey(id) || state.ViewBars.ContainsKey(id) || state.DisabledMonitors.Contains(id);
+        => state.MonitorViews.ContainsKey(id) || state.MonitorScales.ContainsKey(id) || state.ViewBars.ContainsKey(id)
+            || state.DisabledMonitors.Contains(id) || state.DisplaysWithoutIcons.Contains(id);
 
     private static bool SameSettings(AppState state, string one, string other)
         => state.MonitorViews.GetValueOrDefault(one) == state.MonitorViews.GetValueOrDefault(other)
             && state.MonitorScales.GetValueOrDefault(one, 1).Equals(state.MonitorScales.GetValueOrDefault(other, 1))
             && state.DisabledMonitors.Contains(one) == state.DisabledMonitors.Contains(other)
+            && state.DisplaysWithoutIcons.Contains(one) == state.DisplaysWithoutIcons.Contains(other)
             && (state.ViewBars.GetValueOrDefault(one) ?? new()).Same(state.ViewBars.GetValueOrDefault(other) ?? new());
 
     private static void Copy(AppState state, string from, string to)
@@ -374,6 +369,11 @@ public static class DisplayPlan
         {
             state.DisabledMonitors.Add(to);
         }
+
+        if (state.DisplaysWithoutIcons.Contains(from))
+        {
+            state.DisplaysWithoutIcons.Add(to);
+        }
     }
 
     /// <summary>
@@ -387,6 +387,21 @@ public static class DisplayPlan
         ArgumentNullException.ThrowIfNull(rekeys);
 
         return [.. rekeys.Where(r => surfaceIds.Contains(r.From) && !surfaceIds.Contains(r.To))];
+    }
+
+    private static bool Move(List<string> ids, string from, string to)
+    {
+        if (ids.RemoveAll(id => id == from) == 0)
+        {
+            return false;
+        }
+
+        if (!ids.Contains(to))
+        {
+            ids.Add(to);
+        }
+
+        return true;
     }
 
     private static bool Move<T>(Dictionary<string, T> map, string from, string to)

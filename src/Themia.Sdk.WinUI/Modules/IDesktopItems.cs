@@ -68,7 +68,7 @@ public interface IDesktopItems
     /// <summary>
     /// [S-13709] What the icon of <paramref name="widgetId"/> stands on: null for the wallpaper (a free icon on the desktop, and
     /// one being placed, which lands on it), else a surface of Themia's with its own text and ground: the fence that holds it,
-    /// the Unplaced icons page. An icon's picture, cell and box never follow it; its name and highlight do
+    /// Add icon's page. An icon's picture, cell and box never follow it; its name and highlight do
     /// (<see cref="SelectionLook.DesktopIconInk"/>: a light fence's icons are named dark, their highlight the black wash).
     /// </summary>
     IconSurface? GroundOf(string? widgetId);

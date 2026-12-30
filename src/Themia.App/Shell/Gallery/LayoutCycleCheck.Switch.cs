@@ -132,12 +132,12 @@ internal static partial class LayoutCycleCheck
         }
     }
 
-    /// <summary>Add icon's page over the sample PC and <paramref name="count"/> icons not on the view.</summary>
+    /// <summary>Add icon's page over the sample PC and <paramref name="count"/> more icons.</summary>
     private static IconPageView SamplePage(int count)
     {
         var pc = IconOffers.ThisPc(Strings.Current, Str.IconGallery_Shortcut.Text(), SampleThings.Feeds.Pc, new ViewState { Id = "v", Name = string.Empty }.Design);
-        IReadOnlyList<IconOffer> icons = [.. Enumerable.Range(0, count).Select(i => pc[0] with { Key = "sample:" + i, Group = IconGroup.Desktop }), .. pc];
-        return new(new(() => new IconPageModel(icons) { Box = new SizeDip(96, 112) }, (_, _, _) => { }, (_, _) => Task.FromResult<Microsoft.UI.Xaml.Media.ImageSource?>(null), SampleThings.Feeds));
+        IReadOnlyList<IconOffer> icons = [.. Enumerable.Range(0, count).Select(i => pc[0] with { Key = "sample:" + i, Group = IconGroup.Own }), .. pc];
+        return new(new(() => new IconPageModel(icons) { Box = new SizeDip(96, 112) }, (_, _, _) => { }, SampleThings.Feeds));
     }
 }
 #endif

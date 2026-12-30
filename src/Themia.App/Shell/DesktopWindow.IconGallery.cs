@@ -9,12 +9,10 @@ using Themia.Sdk;
 namespace Themia.App.Shell;
 
 /// <summary>
-/// [S-23460]..[S-23462] [S-24145] [S-13700]..[S-13713] The icon gallery on this display, opened from Add icon, one page: the desktop's icons
-/// the view shown here does not place, then what of this PC an icon can stand for (a shortcut, the drives, the devices, the networks and the
+/// [S-23460]..[S-23462] The icon gallery on this display, opened from Add icon, one page: what of this PC an icon can stand for (a shortcut, the drives, the devices, the networks and the
 /// rest), read for this display's view every time it is drawn. Icons are dragged onto the desktop or taken by a click or Enter and placed by the
-/// next click ([S-24140]): the one placement session, the gallery stepping aside meanwhile; desktop icons
-/// moved onto the page leave the view (the inverse, [S-13713]). The rules are Core's (<see cref="IconOffers"/>,
-/// <see cref="UnplacedItems"/>).
+/// next click ([S-24140]): the one placement session, the gallery stepping aside meanwhile. The rules are Core's (<see cref="IconOffers"/>,
+/// <see cref="IconBlocks"/>).
 /// </summary>
 internal sealed partial class DesktopWindow
 {
@@ -56,7 +54,6 @@ internal sealed partial class DesktopWindow
     private IconPageCommands IconCommands() => new(
         Read: IconsNow,
         Drag: (keys, grip, held) => BeginIconDrag(Offered(keys), grip, held),
-        Icon: HostDesktopItems.Instance.IconAsync,
         Things: _host.Things);
 
     /// <summary>The offers of <paramref name="keys"/> as the page has them now: one gone meanwhile is left.</summary>
@@ -66,29 +63,11 @@ internal sealed partial class DesktopWindow
         return [.. keys.Select(key => icons.FirstOrDefault(i => DesktopItemKeys.Comparer.Equals(i.Key, key))).OfType<IconOffer>()];
     }
 
-    /// <summary>[S-13713] The page of icons while it is open here; null otherwise.</summary>
+    /// <summary>[S-23460] The page of icons while it is open here; null otherwise.</summary>
     internal IconPageView? OpenIconPage => _widgetGallery?.IconPage;
 
     /// <summary>
-    /// [S-13713] Whether <paramref name="at"/> (the root's DIPs) is over the open page of icons here, its well:
-    /// where a move of desktop icons let go takes them off the view.
-    /// </summary>
-    internal bool OverIconPage(Windows.Foundation.Point at)
-    {
-        if (!EditMode || _widgetGallery is not { IconRoom: { } room })
-        {
-            return false;
-        }
-
-        var corner = _galleryLayer.TransformToVisual(_root).TransformPoint(new Windows.Foundation.Point(room.X, room.Y));
-        return at.X >= corner.X && at.X < corner.X + room.Width && at.Y >= corner.Y && at.Y < corner.Y + room.Height;
-    }
-
-    /// <summary>[S-13713] The page lit as a drop target, or not; a move's every step says which.</summary>
-    private void ShowIconDrop(bool over) => OpenIconPage?.DropOver(over);
-
-    /// <summary>
-    /// [S-23460] [S-24145] What the page shows now: what this display's view does not place ([S-13700]), then what this PC's feeds last read,
+    /// [S-23460] What the page shows now: what this PC's feeds last read,
     /// [S-23461] what the view has marked; [S-13707] in the box the view gives an icon on this display ([S-24430]), [S-24040] in the layout the
     /// gallery's switch shows.
     /// </summary>
@@ -98,31 +77,17 @@ internal sealed partial class DesktopWindow
         var look = new DesktopLook(view.IconSize, WidgetGalleryView.IconLayoutOver(view.IconLayout));
         return new IconPageModel(
         [
-            .. _host.UnplacedDesktopItems(view.Id).Select(IconOffer.Of),
             .. IconOffers.ThisPc(Strings.Current, Str.IconGallery_Shortcut.Text(), _host.Things.Pc, _host.ShownArrangement(view, Surface)),
         ])
         {
-            View = view.Name,
             Look = look,
-            Box = UnplacedItems.Box(look, Metrics),
+            Box = IconBlocks.Box(look, Metrics),
         };
-    }
-
-    /// <summary>[S-13706] A read of the desktop came in: the icon gallery follows it.</summary>
-    private void OnDesktopListedForIcons()
-    {
-        if (_closed || !EditMode)
-        {
-            return;
-        }
-
-        _widgetGallery?.SyncIcons();
-        SyncAddView();
     }
 
     /// <summary>
     /// [S-13705] [S-24140] Icons dragged off the page, or taken by a click or Enter: their placement starts at once, each icon where
-    /// <paramref name="grip"/> took it (the gallery steps aside for it, [S-16727]), and lands where the pointer lets go
+    /// <paramref name="grip"/> took it (the gallery steps aside for it, [S-23460]), and lands where the pointer lets go
     /// (<paramref name="held"/>) or on the next click, on this display or another.
     /// </summary>
     private void BeginIconDrag(IReadOnlyList<IconOffer> items, IconGrip grip, bool held)

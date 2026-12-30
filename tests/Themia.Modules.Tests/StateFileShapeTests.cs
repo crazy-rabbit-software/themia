@@ -42,7 +42,6 @@ public sealed class StateFileShapeTests
             Name = "Home",
             Icon = "\uE80F",
             Color = "#336699",
-            NewIcons = NewDesktopIcons.Unplaced,
             IconSize = DesktopIconSize.Large,
             BackgroundImage = @"C:\Pictures\Sea.jpg",
             IconLayout = DesktopIconLayout.Beside,
@@ -58,6 +57,7 @@ public sealed class StateFileShapeTests
             Views = [home, work],
             ActiveViewId = home.Id,
             MonitorViews = { ["DISPLAY1"] = home.Id, ["DISPLAY2"] = work.Id },
+            DisplaysWithoutIcons = ["DISPLAY2"],
         };
     }
 

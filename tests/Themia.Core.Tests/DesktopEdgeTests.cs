@@ -7,8 +7,8 @@ using Xunit;
 namespace Themia.Core.Tests;
 
 /// <summary>
-/// [S-5524] [S-5551] [S-5552] [S-5560]..[S-5563] [S-5570] The desktop's edges: Themia's lines in
-/// the background menu, New ›'s rename, displays that come and go, work areas that change, the icon
+/// [S-5551] [S-5552] [S-5562] [S-5563] [S-5570] The desktop's edges: Themia's lines in
+/// the background menu, New ›'s rename, work areas that change, the icon
 /// at each scale and the reading order.
 /// </summary>
 public sealed class DesktopEdgeTests
@@ -30,11 +30,6 @@ public sealed class DesktopEdgeTests
     private static WidgetInstance Item(string name, double x, double y)
         => new() { Id = "w-" + name + "-" + Guid.NewGuid().ToString("n")[..6], Config = new DeskIconFake { Item = Desk + name }, Rect = new FracRect(x, y, 0.1, 0.1) };
 
-    private static WidgetInstance Create(DesktopItem item, FracRect rect)
-        => new() { Id = "new-" + DesktopRename.FileName(item.Key), Config = new DeskIconFake { Item = item.Key }, Rect = rect };
-
-    private static IEnumerable<string> Keys(ViewState view) => view.Widgets.Select(w => w.Config).OfType<IDesktopItemConfig>().Select(c => c.Item);
-
     /// <summary>Two displays: "main" shows Home, "side" shows Side.</summary>
     private static AppState TwoDisplays(out ViewState home, out ViewState side)
     {
@@ -46,12 +41,8 @@ public sealed class DesktopEdgeTests
         return state;
     }
 
-    private static DesktopDisplayPlan Settle(AppState state, string[] connected, params DesktopShownView[] shown)
-    {
-        var plan = DesktopDisplays.Plan(state, connected, shown, shown.Length > 0 ? shown[0] : null, [File("a.txt"), File("b.txt"), File("c.txt")], _ => Cell);
-        DesktopDisplays.Apply(state, plan, Create);
-        return plan;
-    }
+    private static IReadOnlyList<(WidgetInstance Widget, FracRect Rect)> Settle(AppState state, params DesktopShownView[] shown)
+        => DesktopDisplays.Settle(state, shown, _ => Cell);
 
     // ---- [S-5548] [S-5551] [S-5552] the background menu ------------------------------------------
 
@@ -157,160 +148,6 @@ public sealed class DesktopEdgeTests
         Assert.False(landings.Place([File("a.txt")])[0]!.Value.Renames);
     }
 
-    // ---- [S-5524] the edit-mode delete's words -------------------------------------------------
-
-    [Fact]
-    public void S5524_edit_modes_delete_of_desktop_items_only_says_remove_from_this_view()
-    {
-        DeskIconFake Item(string name) => new() { Item = Desk + name };
-
-        Assert.True(DesktopBackground.RemovesFromView([Item("a.txt"), Item("b.txt")]));
-        Assert.False(DesktopBackground.RemovesFromView([Item("a.txt"), new OtherConfig()]));
-        Assert.False(DesktopBackground.RemovesFromView([]));
-    }
-
-    [Fact]
-    public void S5524_an_own_icon_in_the_selection_says_delete_for_it_is_gone_with_its_widget()
-    {
-        var item = new DeskIconFake { Item = Desk + "a.txt" };
-        var own = new DeskIconFake { Target = @"C:\Tools\app.exe" };
-
-        Assert.False(DesktopBackground.RemovesFromView([own]));
-        Assert.False(DesktopBackground.RemovesFromView([item, own]));
-        Assert.False(DesktopBackground.RemovesFromView([own, item]));
-        Assert.False(DesktopBackground.RemovesFromView([new DeskIconFake()]));
-    }
-
-    // ---- [S-5560] [S-5561] displays unplugged and back ----------------------------------------
-
-    [Fact]
-    public void S5560_an_unplugged_displays_items_get_stand_ins_on_the_primary_and_keep_their_cells_there()
-    {
-        var state = TwoDisplays(out var home, out var side);
-        home.Add(Item("a.txt", 0, 0));
-        var b = Item("b.txt", 0.5, 0.5);
-        var c = Item("c.txt", 0.5, 0.2);
-        side.AddRange([b, c]);
-
-        Settle(state, ["main"], new DesktopShownView(home.Design, Screen));
-
-        // [S-11876] The primary's first free spots after a.txt in reading order, in the side view's order (c above b in one column).
-        Assert.Equal([Desk + "a.txt", Desk + "c.txt", Desk + "b.txt"], Keys(home));
-        // One cell off the top edge ([S-11888]).
-        Assert.Equal(0.1, home.Design.Widgets[1].Rect.X, 6);
-        Assert.Equal(1 / 110.0, home.Design.Widgets[1].Rect.Y, 6);
-        Assert.Equal(0.2, home.Design.Widgets[2].Rect.X, 6);
-        Assert.Equal(1 / 110.0, home.Design.Widgets[2].Rect.Y, 6);
-
-        // The side view itself is untouched, and the stand-ins are recorded.
-        Assert.Equal(new FracRect(0.5, 0.5, 0.1, 0.1), b.Rect);
-        Assert.Equal(2, state.Desktop.Fallbacks!.Count);
-
-        // Settled: a second pass changes nothing.
-        Assert.False(DesktopDisplays.Plan(state, ["main"], [new(home.Design, Screen)], new(home.Design, Screen), [File("a.txt"), File("b.txt"), File("c.txt")], _ => Cell).Changes(state));
-    }
-
-    [Fact]
-    public void S24324_a_display_switched_off_for_themia_lends_its_items_as_an_unplugged_one_does()
-    {
-        // Explorer's own icons are hidden on every display, so an item in the view of the display switched off would be nowhere.
-        var state = TwoDisplays(out var home, out var side);
-        side.Add(Item("b.txt", 0.5, 0.5));
-        state.DisabledMonitors.Add("side");
-
-        Settle(state, ["main", "side"], new DesktopShownView(home.Design, Screen));
-        Assert.Equal([Desk + "b.txt"], Keys(home));
-
-        // Switched on again, its view shows the item and the stand-in goes.
-        state.DisabledMonitors.Clear();
-        Settle(state, ["main", "side"], new DesktopShownView(home.Design, Screen), new DesktopShownView(side.Design, Screen));
-        Assert.Empty(home.Widgets);
-        Assert.Equal([Desk + "b.txt"], Keys(side));
-    }
-
-    [Fact]
-    public void S5561_a_display_back_takes_its_stand_ins_away_and_its_view_is_as_it_was()
-    {
-        var state = TwoDisplays(out var home, out var side);
-        side.Add(Item("b.txt", 0.5, 0.5));
-        Settle(state, ["main"], new DesktopShownView(home.Design, Screen));
-        Assert.Single(home.Widgets);
-
-        Settle(state, ["main", "side"], new DesktopShownView(home.Design, Screen), new DesktopShownView(side.Design, Screen));
-
-        Assert.Empty(home.Widgets);
-        Assert.Equal([Desk + "b.txt"], Keys(side));
-        Assert.Equal(new FracRect(0.5, 0.5, 0.1, 0.1), side.Design.Widgets[0].Rect);
-        Assert.Null(state.Desktop.Fallbacks);
-    }
-
-    [Fact]
-    public void S5561_a_stand_in_the_user_moved_is_theirs_and_stays_when_the_display_is_back()
-    {
-        var state = TwoDisplays(out var home, out var side);
-        side.Add(Item("b.txt", 0.5, 0.5));
-        Settle(state, ["main"], new DesktopShownView(home.Design, Screen));
-        home.Design.Widgets[0].Rect = new FracRect(0.3, 0.3, 0.1, 0.1);
-
-        Settle(state, ["main", "side"], new DesktopShownView(home.Design, Screen), new DesktopShownView(side.Design, Screen));
-
-        Assert.Equal([Desk + "b.txt"], Keys(home));
-        Assert.Null(state.Desktop.Fallbacks);
-    }
-
-    [Fact]
-    public void S5560_views_no_display_shows_are_the_users_own_and_lend_nothing()
-    {
-        // A third view with no display: per view, by the user's choice; only an unplugged display's view is stranded.
-        var state = TwoDisplays(out var home, out var side);
-        var spare = ViewState.Create("Spare");
-        spare.Add(Item("c.txt", 0, 0));
-        state.Views.Add(spare);
-        side.Add(Item("b.txt", 0, 0));
-
-        Settle(state, ["main", "side"], new DesktopShownView(home.Design, Screen), new DesktopShownView(side.Design, Screen));
-
-        Assert.Empty(home.Widgets);
-    }
-
-    [Fact]
-    public void S5560_an_item_already_shown_on_a_connected_display_gets_no_stand_in()
-    {
-        var state = TwoDisplays(out var home, out var side);
-        home.Add(Item("b.txt", 0, 0));
-        side.Add(Item("b.txt", 0.5, 0.5));
-        side.Add(Item("gone.txt", 0.5, 0.1)); // not listed: the reconcile's to remove, never a stand-in
-
-        Settle(state, ["main"], new DesktopShownView(home.Design, Screen));
-
-        Assert.Equal([Desk + "b.txt"], Keys(home));
-        Assert.Null(state.Desktop.Fallbacks);
-    }
-
-    [Fact]
-    public void S5560_stand_in_records_are_repaired_at_load()
-    {
-        var view = ViewState.Create("Home");
-        var state = new AppState { Views = [view], ActiveViewId = view.Id };
-        var (cols, rows) = (view.Design.Grid.Cols, view.Design.Grid.Rows);
-        state.Desktop.Fallbacks =
-        [
-            new DesktopFallback { Widget = "w", View = view.Id, Columns = cols, Rows = rows, Item = Desk + "a.txt", Rect = new FracRect(0, 0, 0.1, 0.1) },
-            new DesktopFallback { Widget = "", View = view.Id, Columns = cols, Rows = rows, Item = Desk + "b.txt", Rect = new FracRect(0, 0, 0.1, 0.1) },
-            new DesktopFallback { Widget = "x", View = view.Id, Columns = cols, Rows = rows, Item = Desk + "c.txt", Rect = new FracRect(double.NaN, 0, 0.1, 0.1) },
-            // [S-5560] A record of another grid than its view's (or naming none) is dropped too.
-            new DesktopFallback { Widget = "y", View = view.Id, Item = Desk + "d.txt", Rect = new FracRect(0, 0, 0.1, 0.1) },
-            new DesktopFallback { Widget = "z", View = view.Id, Columns = cols + 1, Rows = rows, Item = Desk + "e.txt", Rect = new FracRect(0, 0, 0.1, 0.1) },
-        ];
-
-        Assert.Equal(["4 desktop stand-in record(s) were incomplete or of a grid their view is not on; dropped"], DesktopDisplays.RepairFallbacks(state));
-        Assert.Equal("w", Assert.Single(state.Desktop.Fallbacks).Widget);
-
-        state.Desktop.Fallbacks = [];
-        Assert.Empty(DesktopDisplays.RepairFallbacks(state));
-        Assert.Null(state.Desktop.Fallbacks);
-    }
-
     // ---- [S-5562] the work area ----------------------------------------------------------------
 
     [Fact]
@@ -323,9 +160,9 @@ public sealed class DesktopEdgeTests
 
         // The taskbar now takes the bottom tenth: the display shows the view scaled clear of it ([S-20896]).
         var shrunk = new ScreenMetrics(900, 1100) { Allowed = new FracRect(0, 0, 1, 0.9) };
-        var plan = Settle(state, ["main"], new DesktopShownView(home.Design, shrunk));
+        var plan = Settle(state, new DesktopShownView(home.Design, shrunk));
 
-        Assert.Empty(plan.Moves);
+        Assert.Empty(plan);
         Assert.Equal((0, 0.9), (low.Rect.X, low.Rect.Y));
         Assert.Equal(new FracRect(0.5, 0.85, 0.3, 0.15), other.Rect);
     }
@@ -337,9 +174,9 @@ public sealed class DesktopEdgeTests
         var item = Item("a.txt", 0.3, 0.4);
         home.Add(item);
 
-        var plan = Settle(state, ["main"], new DesktopShownView(home.Design, Screen));
+        var plan = Settle(state, new DesktopShownView(home.Design, Screen));
 
-        Assert.Empty(plan.Moves);
+        Assert.Empty(plan);
         Assert.Equal(new FracRect(0.3, 0.4, 0.1, 0.1), item.Rect);
     }
 
@@ -449,5 +286,17 @@ public sealed class DesktopEdgeTests
         Assert.Equal((2, 3), DesktopNav.PositionOf(ordered, Desk + "b"));
         Assert.Equal((3, 3), DesktopNav.PositionOf(ordered, Desk + "z"));
         Assert.Null(DesktopNav.PositionOf(ordered, Desk + "gone"));
+    }
+
+    [Fact]
+    public void S24803_view_shows_desktop_icons_checked_while_the_display_does()
+    {
+        var state = TwoDisplays(out var home, out _);
+        DesktopMenuEntry Line() => DesktopBackground.Menu(DesktopBackgroundFacts.Of(state, home, "main", false, false))
+            .Single(entry => entry.Group == DesktopMenuGroup.View).Children.Single(child => child.Command == DesktopMenuCommand.ShowIcons);
+
+        Assert.True(Line().Checked);
+        DesktopViews.ShowIcons(state, "main", on: false);
+        Assert.False(Line().Checked);
     }
 }

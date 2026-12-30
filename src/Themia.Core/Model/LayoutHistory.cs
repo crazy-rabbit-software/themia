@@ -77,9 +77,6 @@ public sealed record ViewShape(string Id, string Name, string? Icon, IReadOnlyLi
     /// <summary>[S-3810] The icon's colour, or null for the theme's.</summary>
     public string? Color { get; init; }
 
-    /// <summary>[S-5528] Which desktop icons it shows: an undo of a switch to None brings the icons and the value back.</summary>
-    public NewDesktopIcons NewIcons { get; init; }
-
     /// <summary>[S-24431] Its desktop icons' size and layout: the boxes are made of them, so an undo puts both back.</summary>
     public DesktopLook IconLook { get; init; }
 
@@ -90,7 +87,7 @@ public sealed record ViewShape(string Id, string Name, string? Icon, IReadOnlyLi
     public bool SameOwn(ViewShape other)
     {
         ArgumentNullException.ThrowIfNull(other);
-        return Name == other.Name && Icon == other.Icon && Color == other.Color && NewIcons == other.NewIcons && IconLook == other.IconLook
+        return Name == other.Name && Icon == other.Icon && Color == other.Color && IconLook == other.IconLook
             && BackgroundImage == other.BackgroundImage;
     }
 }
@@ -153,7 +150,6 @@ public sealed class LayoutShape
             views.Add(new ViewShape(view.Id, view.Name, view.Icon, widgets, new ArrangementBoxes(design.Grid, design.KnownArea, boxes))
             {
                 Color = view.Color,
-                NewIcons = view.NewIcons,
                 IconLook = view.IconLook,
                 BackgroundImage = view.BackgroundImage,
             });
@@ -225,7 +221,6 @@ public sealed class LayoutShape
             view.Name = shape.Name;
             view.Icon = shape.Icon;
             view.Color = shape.Color;
-            view.NewIcons = shape.NewIcons;
             (view.IconLook, view.LaidIn) = (shape.IconLook, null);
             view.BackgroundImage = shape.BackgroundImage;
 
@@ -372,7 +367,7 @@ public sealed record StepShapes(LayoutShape Before, LayoutShape After)
             : nowW.TryGetValue(id, out var n) ? n : toW[id]).ToList();
 
         var placed = Placed(now.Arrangement, from.Arrangement, to.Arrangement, new HashSet<string>(order, StringComparer.Ordinal));
-        return new ViewShape(now.Id, props.Name, props.Icon, widgets, placed) { Color = props.Color, NewIcons = props.NewIcons, IconLook = props.IconLook, BackgroundImage = props.BackgroundImage };
+        return new ViewShape(now.Id, props.Name, props.Icon, widgets, placed) { Color = props.Color, IconLook = props.IconLook, BackgroundImage = props.BackgroundImage };
     }
 
     /// <summary>[S-19612] The arrangement put to what a step made of it: the boxes, the order and the grid the step changed, with the visible area it stated ([S-20901]), every other box as it is now.</summary>

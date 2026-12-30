@@ -19,13 +19,9 @@
   "desktop.menu.sort.type": "Aina ya kipengee",
   "desktop.menu.sort.date": "Tarehe ya kurekebishwa",
   "desktop.menu.refresh": "Onyesha upya",
-  "desktop.delete.fromView": "Ondoa kwenye mwonekano huu",
   "desktop.automation.list": "Eneo-kazi",
-  "desktop.viewIcons.placeNew": "Weka aikoni mpya za eneo-kazi",
   "desktop.viewIcons.size": "Ukubwa wa aikoni za eneo-kazi",
   "desktop.viewIcons.layout": "Mpangilio wa aikoni za eneo-kazi",
-  "desktop.viewIcons.waiting": "Aikoni mpya husubiri kwenye matunzio ya wijeti, chini ya Haziko kwenye {view}.",
-  "desktop.hideFromView": "Ficha kwenye mwonekano huu",
   "desktop.restore.skipped": {
     "one": "Kipengee {count} hakikuweza kurudishwa",
     "other": "Vipengee {count} havikuweza kurudishwa"

@@ -93,9 +93,6 @@ public enum FileCommand
     /// <summary>[S-65] "Edit mode": edit mode on, from a desktop icon's menu.</summary>
     EditMode,
 
-    /// <summary>[S-5527] "Hide from this view": desktop items' icons off the view they stand on; the files stay.</summary>
-    HideFromView,
-
     /// <summary>[S-13008] "Create fence from selection": a fence round the selected desktop items, which move into it.</summary>
     CreateFence,
 

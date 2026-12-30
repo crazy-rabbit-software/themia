@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>[S-5520]..[S-5523] [S-5506] The reconcile across views, the next free cell, what is shown and offered.</summary>
+/// <summary>[S-5520]..[S-5521] [S-24800] [S-24801] The reconcile across views, the next free cell, what a view lacks.</summary>
 public sealed partial class DesktopLayerTests
 {
     private const string Desk = @"C:\Users\a\Desktop\";
@@ -37,32 +37,6 @@ public sealed partial class DesktopLayerTests
     private static IEnumerable<string> Keys(ViewState view) => view.Widgets.Select(w => w.Config).OfType<IDesktopItemConfig>().Select(c => c.Item);
 
     [Fact]
-    public void S5520_S5526_a_new_file_lands_at_the_first_free_cell_never_on_a_view_that_leaves_new_icons_off()
-    {
-        var state = TwoViews(out var home, out var work);
-        work.NewIcons = NewDesktopIcons.Unplaced;
-        var listing = new[] { File("b.txt"), File("a.txt") };
-
-        var plan = DesktopReconcile.Plan(state, listing, []);
-        var unplaced = DesktopReconcile.Apply(state, plan, Screen, _ => new SizeDip(90, 100), Create);
-
-        Assert.Empty(unplaced);
-        Assert.Equal([Desk + "a.txt", Desk + "b.txt"], Keys(home));
-        Assert.Empty(work.Widgets);
-
-        // [S-11876] In reading order from the top-left on the widget grid, one cell in ([S-11888]): a.txt first, b.txt beside it.
-        Assert.Equal(0.01, home.Design.Widgets[0].Rect.X, 9);
-        Assert.Equal(0.0125, home.Design.Widgets[0].Rect.Y, 9);
-        Assert.Equal((0.09, 0.125), (home.Design.Widgets[0].Rect.W, home.Design.Widgets[0].Rect.H));
-        Assert.Equal(0.0125, home.Design.Widgets[1].Y, 6);
-        Assert.Equal(0.10, home.Design.Widgets[1].X, 6);
-        Assert.Equal([Desk + "a.txt", Desk + "b.txt"], state.Desktop.Known.Order());
-
-        // Read again: nothing new, nothing to do.
-        Assert.False(DesktopReconcile.Plan(state, listing, []).Changes(state));
-    }
-
-    [Fact]
     public void S5520_a_file_gone_from_disk_loses_its_widgets_in_every_view_and_others_stay()
     {
         var state = TwoViews(out var home, out var work);
@@ -75,7 +49,7 @@ public sealed partial class DesktopLayerTests
         var plan = DesktopReconcile.Plan(state, [File("kept.txt")], []);
         DesktopReconcile.Apply(state, plan, Screen, _ => new SizeDip(90, 100), Create);
 
-        Assert.Empty(home.Widgets);
+        Assert.Equal([Desk + "kept.txt"], Keys(home));
         Assert.Equal(["kept.txt", null], work.Widgets.Select(w => (w.Config as IDesktopItemConfig)?.Item.Replace(Desk, string.Empty, StringComparison.Ordinal)));
         Assert.Equal([Desk + "kept.txt"], state.Desktop.Known);
     }
@@ -113,19 +87,6 @@ public sealed partial class DesktopLayerTests
     }
 
     [Fact]
-    public void S5520_an_item_known_but_in_no_view_stays_unplaced()
-    {
-        var state = TwoViews(out var home, out var work);
-        state.Desktop.Known = [Desk + "removed.txt"];
-
-        var plan = DesktopReconcile.Plan(state, [File("removed.txt")], []);
-
-        Assert.False(plan.Changes(state));
-        Assert.Empty(home.Widgets);
-        Assert.Equal([Desk + "removed.txt"], DesktopReconcile.Unplaced(work, [File("removed.txt")]).Select(i => i.Key));
-    }
-
-    [Fact]
     public void S5520_with_no_display_to_land_on_new_items_stay_unknown_for_the_next_read()
     {
         var state = TwoViews(out _, out _);
@@ -135,24 +96,6 @@ public sealed partial class DesktopLayerTests
 
         Assert.Empty(state.Desktop.Known);
         Assert.Single(DesktopReconcile.Plan(state, [File("a.txt")], []).Arrivals);
-    }
-
-
-
-
-
-    [Fact]
-    public void S5521_a_full_view_leaves_the_new_item_unplaced_but_known()
-    {
-        var state = TwoViews(out var home, out _);
-        home.Add(new WidgetInstance { Id = "wall", Config = new OtherConfig(), Rect = new FracRect(0, 0, 1, 1) });
-
-        var plan = DesktopReconcile.Plan(state, [File("a.txt")], []);
-        var unplaced = DesktopReconcile.Apply(state, plan, Screen, _ => new SizeDip(90, 100), Create);
-
-        Assert.Equal([Desk + "a.txt"], unplaced.Select(i => i.Key));
-        Assert.Single(home.Widgets);
-        Assert.Equal([Desk + "a.txt"], state.Desktop.Known);
     }
 
     [Fact]
@@ -177,7 +120,8 @@ public sealed partial class DesktopLayerTests
 
         DesktopReconcile.Apply(state, plan, Screen, _ => new SizeDip(90, 100), Create);
 
-        Assert.Equal([own, waiting], home.Design.Widgets);
+        Assert.Equal([own, waiting], home.Design.Widgets.Take(2));
+        Assert.Equal([Desk + "new.txt"], Keys(home).Where(key => key.Length > 0));
         Assert.Equal(2, work.Widgets.Count);
         Assert.Same(layout, work.Design.Widgets[0]);
         Assert.Equal([Desk + "new.txt"], Keys(work).Where(key => key.Length > 0));
@@ -226,23 +170,75 @@ public sealed partial class DesktopLayerTests
     }
 
     [Fact]
-    public void S5523_unplaced_ignores_own_icons_even_one_whose_target_is_a_listed_item()
+    public void S5520_a_new_file_lands_on_every_view_at_its_first_free_cell()
     {
-        var view = ViewState.Create("v");
-        view.Add(OwnIcon(Desk + "a.txt", new FracRect(0, 0, 0.1, 0.1)));
-        view.Add(OwnIcon(string.Empty, new FracRect(0.2, 0, 0.1, 0.1)));
-        view.Add(Widget(Desk + "placed.txt", new FracRect(0.4, 0, 0.1, 0.1)));
+        var state = TwoViews(out var home, out var work);
+        var listing = new[] { File("b.txt"), File("a.txt") };
 
-        Assert.Equal(["a.txt"], DesktopReconcile.Unplaced(view, [File("a.txt"), File("placed.txt")]).Select(i => i.Name));
+        DesktopReconcile.Apply(state, DesktopReconcile.Plan(state, listing, []), Screen, _ => new SizeDip(90, 100), Create);
+
+        // [S-11876] In reading order from the top-left on the widget grid, one cell in ([S-11888]): a.txt first, b.txt beside it.
+        foreach (var view in new[] { home, work })
+        {
+            Assert.Equal([Desk + "a.txt", Desk + "b.txt"], Keys(view));
+            NearRect(new FracRect(0.01, 0.0125, 0.09, 0.125), view.Design.Widgets[0].Rect);
+            Assert.Equal(0.0125, view.Design.Widgets[1].Y, 6);
+            Assert.Equal(0.10, view.Design.Widgets[1].X, 6);
+        }
+
+        Assert.Equal([Desk + "a.txt", Desk + "b.txt"], state.Desktop.Known.Order());
+
+        // Read again: nothing new, nothing to do.
+        Assert.False(DesktopReconcile.Plan(state, listing, []).Changes(state));
+        Assert.Null(DesktopReconcile.Fill(state, listing));
     }
 
     [Fact]
-    public void S5523_unplaced_lists_this_views_missing_items_in_desktop_order()
+    public void S24800_what_a_view_lacks_is_put_on_it_and_nothing_that_stands_moves()
     {
-        var view = ViewState.Create("v");
-        view.Add(Widget(Desk + "placed.txt", new FracRect(0, 0, 0.1, 0.1)));
-        DesktopItem[] listing = [File("placed.txt"), File("z.txt"), new(Desk + "Folder", "Folder", DesktopItemKind.Folder)];
+        // The owner, 2026-12-29: "the desktop icons should always be shown on all layouts".
+        var state = TwoViews(out var home, out var work);
+        var where = new FracRect(0.3, 0.4, 0.09, 0.125);
+        home.AddRange([Widget(Desk + "a.txt", where), OwnIcon(Desk + "b.txt", new FracRect(0.6, 0.4, 0.09, 0.125))]);
+        state.Desktop.Known = [Desk + "a.txt", Desk + "b.txt"];
+        var listing = new[] { File("a.txt"), File("b.txt") };
 
-        Assert.Equal(["Folder", "z.txt"], DesktopReconcile.Unplaced(view, listing).Select(i => i.Name));
+        var plan = DesktopReconcile.Plan(state, listing, []);
+        Assert.True(plan.Changes(state));
+        Assert.Equal(plan.Missing.Select(i => i.Key), DesktopReconcile.Fill(state, listing)!.Missing.Select(i => i.Key));
+        DesktopReconcile.Apply(state, plan, Screen, _ => new SizeDip(90, 100), Create);
+
+        // An own icon that opens b.txt is not b.txt's; it stays on the one view it was placed on.
+        Assert.Equal([Desk + "a.txt", string.Empty, Desk + "b.txt"], Keys(home));
+        Assert.Equal(where, home.Design.Widgets[0].Rect);
+        Assert.Equal([Desk + "a.txt", Desk + "b.txt"], Keys(work).Order());
+        Assert.Null(DesktopReconcile.Fill(state, listing));
+    }
+
+    [Fact]
+    public void S24800_an_item_the_desktop_does_not_list_is_put_on_no_view()
+    {
+        var state = TwoViews(out _, out _);
+        state.Desktop.Known = [Desk + "gone.txt"];
+
+        Assert.Null(DesktopReconcile.Fill(state, []));
+
+        // A new one is the read's own to bring, with the place it was dropped at.
+        Assert.Null(DesktopReconcile.Fill(state, [File("new.txt")]));
+    }
+
+    [Fact]
+    public void S24801_on_a_full_view_new_icons_stand_over_one_another_at_the_last_spot()
+    {
+        var state = TwoViews(out var home, out _);
+        home.Add(new WidgetInstance { Id = "wall", Config = new OtherConfig(), Rect = new FracRect(0, 0, 1, 1) });
+
+        DesktopReconcile.Apply(state, DesktopReconcile.Plan(state, [File("a.txt"), File("b.txt")], []), Screen, _ => new SizeDip(90, 100), Create);
+
+        var icons = home.Design.Widgets.Where(w => w.Config is IDesktopItemConfig).ToList();
+        Assert.Equal(2, icons.Count);
+        Assert.Equal(icons[0].Rect, icons[1].Rect);
+        Assert.True(icons[0].Rect is { X: > 0.8, Y: > 0.7 } rect && rect.Right <= 1 + 1e-9 && rect.Bottom <= 1 + 1e-9, $"at {icons[0].Rect}");
+        Assert.Null(DesktopReconcile.Fill(state, [File("a.txt"), File("b.txt")]));
     }
 }

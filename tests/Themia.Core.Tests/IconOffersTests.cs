@@ -74,7 +74,7 @@ public sealed class IconOffersTests
         var own = Offers().Where(o => o.Group == IconGroup.CalendarMail).ToList();
         Assert.Equal(["Calendar", "Mail", "Contact"], own.Select(o => o.Name));
         Assert.Equal(["Contact"], own.Where(o => o.Waits).Select(o => o.Name));
-        Assert.Equal("Calendar, mail and contacts", IconOffers.Heading(IconGroup.CalendarMail, "Home"));
+        Assert.Equal("Calendar, mail and contacts", IconOffers.Heading(IconGroup.CalendarMail));
     }
 
     [Fact]
@@ -103,20 +103,10 @@ public sealed class IconOffersTests
     {
         var offers = Offers();
 
-        Assert.Equal(["Photos (E:)"], IconOffers.Matching(offers, "PHOTOS", "Home").Select(o => o.Name));
-        Assert.Equal(["Home", "Office"], IconOffers.Matching(offers, " networks  wi-fi ", "Home").Select(o => o.Name));
-        Assert.Same(offers, IconOffers.Matching(offers, "   ", "Home"));
-        Assert.Empty(IconOffers.Matching(offers, "zebra", "Home"));
-    }
-
-    [Fact]
-    public void S24145_the_icons_not_on_the_view_stand_under_its_name_and_are_found_by_it()
-    {
-        IReadOnlyList<IconOffer> page = [IconOffer.Of(new DesktopItem(@"C:\Desk\Budget.xlsx", "Budget.xlsx", DesktopItemKind.File)), .. Offers()];
-
-        Assert.Equal("Not on Work", IconOffers.Heading(IconGroup.Desktop, " Work "));
-        Assert.Equal(["Budget.xlsx"], IconOffers.Matching(page, "not on work", "Work").Select(o => o.Name));
-        Assert.All(Enum.GetValues<IconGroup>(), g => Assert.NotEmpty(IconOffers.Heading(g, "Work")));
+        Assert.Equal(["Photos (E:)"], IconOffers.Matching(offers, "PHOTOS").Select(o => o.Name));
+        Assert.Equal(["Home", "Office"], IconOffers.Matching(offers, " networks  wi-fi ").Select(o => o.Name));
+        Assert.Same(offers, IconOffers.Matching(offers, "   "));
+        Assert.Empty(IconOffers.Matching(offers, "zebra"));
     }
 
     private static readonly SizeDip Box = new(100, 120);
@@ -164,19 +154,19 @@ public sealed class IconOffersTests
     [Fact]
     public void S24150_a_group_far_taller_than_what_is_in_sight_is_read_across()
     {
-        var sheet = Lay(300, 300, (IconGroup.Desktop, 18));
+        var sheet = Lay(300, 300, (IconGroup.Own, 18));
         Assert.Equal([(0.0, 30.0), (100, 30), (200, 30), (0, 150)], sheet.Cells.Take(4).Select(c => (c.X, c.Y)));
         Assert.Equal(750, sheet.Height);
 
         // Only a little taller it is read down, as every other.
-        Assert.Equal((0.0, 150.0), (Lay(300, 300, (IconGroup.Desktop, 12)).Cells[1].X, Lay(300, 300, (IconGroup.Desktop, 12)).Cells[1].Y));
+        Assert.Equal((0.0, 150.0), (Lay(300, 300, (IconGroup.Own, 12)).Cells[1].X, Lay(300, 300, (IconGroup.Own, 12)).Cells[1].Y));
         Assert.Equal(0, Lay(300, 300).Height);
     }
 
     [Fact]
     public void S24150_no_two_boxes_meet_and_none_stands_past_the_page_whatever_the_groups_and_the_layouts_box()
     {
-        IconGroup[] kinds = [IconGroup.Desktop, IconGroup.Own, IconGroup.Drives, IconGroup.Devices, IconGroup.System, IconGroup.QuickSettings, IconGroup.Wifi, IconGroup.Adapters];
+        IconGroup[] kinds = [IconGroup.Own, IconGroup.Drives, IconGroup.Devices, IconGroup.System, IconGroup.QuickSettings, IconGroup.Wifi, IconGroup.Adapters];
         foreach (var box in new SizeDip[] { new(80, 100), new(200, 60), new(130, 130) })
         {
             foreach (var page in new[] { 0.0, 420, 735, 1500 })

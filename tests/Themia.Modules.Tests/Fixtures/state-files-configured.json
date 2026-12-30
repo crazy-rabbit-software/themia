@@ -4,7 +4,6 @@
     {
       "id": "v00",
       "name": "Files",
-      "newIcons": "Unplaced",
       "widgets": [
         {
           "id": "w00",
@@ -564,6 +563,7 @@
     "runAtStartup": false
   },
   "disabledMonitors": [],
+  "displaysWithoutIcons": [],
   "monitorScales": {},
   "viewBars": {},
   "desktop": {

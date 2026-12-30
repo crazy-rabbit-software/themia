@@ -564,40 +564,6 @@ public sealed partial class ScaledArrangementsTests
     }
 
     [Fact]
-    public void S5560_a_stand_in_given_on_a_scaled_display_is_recorded_on_the_design_and_one_the_user_moves_is_his_own()
-    {
-        var view = ViewState.Create("Home", ScaleScreen.Of(Qhd).Grid, ScaleScreen.Of(Qhd).Area);
-        view.Add(Card(Clock, "a", view.Design.Grid, new CellBox(100, 20, 40, 20)));
-        var away = ViewState.Create("Away", ScaleScreen.Of(Qhd).Grid);
-        away.Add(Icon("x", away.Design.Grid, 5, 5, Qhd));
-        var world = new World(view, Full);
-        world.State.Views.Add(away);
-        world.State.MonitorViews["main"] = view.Id;
-        world.State.MonitorViews["gone"] = away.Id;
-        var listing = new[] { new DesktopItem(@"C:\Users\a\Desktop\x", "x", DesktopItemKind.File) };
-        DesktopDisplayPlan Plan() => DesktopDisplays.Plan(world.State, ["main"], [new DesktopShownView(world.On(0), world.Surfaces[0].Screen)], new DesktopShownView(world.On(0), world.Surfaces[0].Screen), listing, _ => IconCell);
-
-        var plan = Plan();
-        Assert.Single(plan.Adds);
-        world.Change(on => DesktopDisplays.Apply(world.State, plan, (item, rect) =>
-        {
-            var icon = WidgetInstance.Create(new WidgetId("desktopItem"), rect);
-            ((IDesktopItemConfig)icon.Config).Item = item.Key;
-            return icon;
-        }));
-
-        var record = Assert.Single(world.State.Desktop.Fallbacks!);
-        Assert.Equal((view.Design.Grid.Cols, view.Design.Grid.Rows, view.Design.Find(record.Widget)!.Rect), (record.Columns, record.Rows, record.Rect));
-        Assert.Single(Plan().Kept);
-
-        // Another widget edited: still a stand-in. The icon moved: the user's own.
-        world.Change(on => on.Find("a")!.Rect = on.Grid.Frac(new CellBox(120, 60, 40, 20)));
-        Assert.Single(Plan().Kept);
-        world.Change(on => on.Find(record.Widget)!.Rect = on.Find(record.Widget)!.Rect with { X = 0.5 });
-        Assert.Empty(Plan().Kept);
-    }
-
-    [Fact]
     public void S20891_the_ready_made_views_shown_on_common_displays_stand_apart_and_store_nothing()
     {
         var said = new List<string>();

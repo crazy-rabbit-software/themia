@@ -75,8 +75,8 @@ public static class DisplayMenu
 
     /// <summary>
     /// [S-2314] [S-20330] One display's card: its head (its name, its resolution, "This display" at its end) and, opened, Show
-    /// Themia here ([S-845]) first; while it is on, the view it shows ([S-19]), its widget scale ([S-850]) and its view bar
-    /// ([S-3544]).
+    /// Themia here ([S-845]) first; while it is on, the view it shows ([S-19]), its widget scale ([S-850]), whether it shows the
+    /// desktop's icons ([S-24803]) and its view bar ([S-3544]).
     /// </summary>
     private static SettingsSubmenu Display(IDisplayMenuHost host, MenuDisplay display, IReadOnlyList<DisplayInfo> connected)
     {
@@ -142,6 +142,10 @@ public static class DisplayMenu
         var scale = state.MonitorScales.TryGetValue(id, out var stored) ? stored : 1.0;
         yield return new SettingsSlider(Keys.Scale(id), Str.Display_WidgetScale_Label.Text(), Glyphs.Scale, scale * 100,
             DesignNumbers.DisplayScale.Min * 100, DesignNumbers.DisplayScale.Max * 100, DesignNumbers.DisplayScale.Step * 100, v => SettingsMenu.Percent(v / 100), v => host.SetScale(id, v / 100));
+
+        // [S-24803] All of the desktop's icons, or none.
+        yield return new SettingsToggle(Keys.Icons(id), Str.Desktop_Icons_Show.Text(), Glyphs.Apps, Desktop.DesktopViews.IconsOn(state, id),
+            on => host.Mutate(s => Desktop.DesktopViews.ShowIcons(s, id, on)));
 
         yield return new SettingsSeparator(Keys.ViewBar(id) + "/-bar");
         foreach (var line in ViewBar(host, id))
@@ -308,6 +312,9 @@ public static class DisplayMenu
         public static string On(string displayId) => Display(displayId) + "/on";
 
         public static string Scale(string displayId) => Display(displayId) + "/scale";
+
+        /// <summary>[S-24803] Whether it shows the desktop's icons.</summary>
+        public static string Icons(string displayId) => Display(displayId) + "/icons";
 
         public static string ViewBar(string displayId) => Display(displayId) + "/viewBar";
     }

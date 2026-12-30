@@ -26,7 +26,8 @@ public sealed class DesktopArrivals
 
     /// <summary>
     /// [S-11876] An icon arrives on <paramref name="view"/> at (<paramref name="x"/>, <paramref name="y"/>), or at its first free
-    /// spot, made there by <paramref name="create"/>. Null, and nothing joins, when there is no free spot.
+    /// spot, made there by <paramref name="create"/>; [S-24801] with no free spot left at the last one, over what stands there.
+    /// Null, and nothing joins, on a screen that cannot be laid out.
     /// </summary>
     public WidgetInstance? Arrive(ViewState view, double? x, double? y, Func<FracRect, WidgetInstance> create)
     {
@@ -34,12 +35,13 @@ public sealed class DesktopArrivals
         ArgumentNullException.ThrowIfNull(create);
         var on = view.Arrangement;
         var screen = _screenOf(on);
-        if (!screen.IsUsable || DesktopGrid.Arrive(Room(on), DesktopGrid.IconSize(_cellOf(view), screen), x, y, screen) is not { } spot)
+        if (!screen.IsUsable)
         {
             return null;
         }
 
-        var icon = create(spot);
+        var size = DesktopGrid.IconSize(_cellOf(view), screen);
+        var icon = create(DesktopGrid.Arrive(Room(on), size, x, y, screen) ?? DesktopGrid.LastSpot(size, screen));
         view.Add(icon);
         return icon;
     }

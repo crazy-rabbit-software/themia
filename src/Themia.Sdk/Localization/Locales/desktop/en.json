@@ -1,11 +1,12 @@
 {
-  "$englishOnly": ["desktop.notOpened.missing", "desktop.notOpened.failed", "desktop.notOpened.refused"],
+  "$englishOnly": ["desktop.icons.show", "desktop.notOpened.missing", "desktop.notOpened.failed", "desktop.notOpened.refused"],
   "desktop.icons.large": "Large icons",
   "desktop.icons.medium": "Medium icons",
   "desktop.icons.small": "Small icons",
   "desktop.icons.textBelow": "Text below icons",
   "desktop.icons.textBeside": "Text beside icons",
   "desktop.icons.iconOnly": "Icons only",
+  "desktop.icons.show": "Show desktop icons",
   "desktop.icons.autoArrange": "Auto arrange icons",
   "desktop.tip.location": "Location: {place}",
   "desktop.tip.type": "Type: {type}",
@@ -20,13 +21,9 @@
   "desktop.menu.sort.type": "Item type",
   "desktop.menu.sort.date": "Date modified",
   "desktop.menu.refresh": "Refresh",
-  "desktop.delete.fromView": "Remove from this view",
   "desktop.automation.list": "Desktop",
-  "desktop.viewIcons.placeNew": "Place new desktop icons",
   "desktop.viewIcons.size": "Desktop icon size",
   "desktop.viewIcons.layout": "Desktop icon layout",
-  "desktop.viewIcons.waiting": "New icons wait in the widget gallery, under Not on {view}.",
-  "desktop.hideFromView": "Hide from this view",
   "desktop.restore.skipped": {
     "one": "{count} item couldn't be put back",
     "other": "{count} items couldn't be put back"

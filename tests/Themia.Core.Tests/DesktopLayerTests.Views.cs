@@ -7,69 +7,13 @@ using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>[S-5525]..[S-5527] What each view does with new desktop icons, and which it shows.</summary>
+/// <summary>[S-24800] [S-24803] [S-24804] The desktop's items on every view, and the displays that show none.</summary>
 public sealed partial class DesktopLayerTests
 {
-    private static AppState PlacingAndLeaving(out ViewState placing, out ViewState leaving)
-    {
-        placing = ViewState.Create("Placing");
-        leaving = ViewState.Create("Leaving");
-        leaving.NewIcons = NewDesktopIcons.Unplaced;
-        return new AppState { Views = [placing, leaving], ActiveViewId = placing.Id };
-    }
-
-    private static string StateWith(string viewFields) => $$"""
-        { "schemaVersion": 4, "views": [ { "id": "v1", "name": "Desktop", {{viewFields}} "widgets": [], "arrangement": { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ ] } } ], "activeViewId": "v1", "monitorViews": {} }
-        """;
-
     [Fact]
-    public void S5525_every_view_places_new_desktop_icons_until_it_is_set_otherwise()
+    public void S5591_a_drop_lands_where_it_was_let_go_and_on_the_other_view_at_its_first_free_spot()
     {
-        Assert.Equal(NewDesktopIcons.Placed, ViewState.Create("New").NewIcons);
-
-        var plain = StateDocument.Parse(StateWith(string.Empty));
-        Assert.Equal(NewDesktopIcons.Placed, plain.State!.Views[0].NewIcons);
-        Assert.Empty(plain.Repairs);
-
-        var off = StateDocument.Parse(StateWith("\"newIcons\": \"Unplaced\","));
-        Assert.Equal(NewDesktopIcons.Unplaced, off.State!.Views[0].NewIcons);
-        Assert.Empty(off.Repairs);
-    }
-
-    [Fact]
-    public void S5525_load_repairs_an_unknown_value_to_placed_loudly()
-    {
-        var unknown = StateDocument.Parse(StateWith("\"newIcons\": 7,"));
-        Assert.Equal(NewDesktopIcons.Placed, unknown.State!.Views[0].NewIcons);
-        Assert.Contains(unknown.Repairs, r => r.Contains("new desktop icons", StringComparison.Ordinal));
-    }
-
-    [Fact]
-    public void S5526_a_new_item_arrives_on_every_view_that_places_them_and_on_no_other()
-    {
-        var state = PlacingAndLeaving(out var placing, out var leaving);
-        var second = ViewState.Create("Placing too");
-        state.Views.Add(second);
-
-        var plan = DesktopReconcile.Plan(state, [File("a.txt")], []);
-        DesktopReconcile.Apply(state, plan, Screen, _ => new SizeDip(90, 100), Create);
-
-        Assert.Equal([Desk + "a.txt"], Keys(placing));
-        Assert.Equal([Desk + "a.txt"], Keys(second));
-        Assert.Empty(leaving.Widgets);
-        Assert.Equal([Desk + "a.txt"], state.Desktop.Known);
-
-        // It waits among what is not on the view; new icons placed again bring in the next one, never the one that waits.
-        Assert.Equal([Desk + "a.txt"], DesktopReconcile.Unplaced(leaving, [File("a.txt")]).Select(i => i.Key));
-        leaving.NewIcons = NewDesktopIcons.Placed;
-        DesktopReconcile.Apply(state, DesktopReconcile.Plan(state, [File("a.txt"), File("b.txt")], []), Screen, _ => new SizeDip(90, 100), Create);
-        Assert.Equal([Desk + "b.txt"], Keys(leaving));
-    }
-
-    [Fact]
-    public void S5526_a_drop_on_a_view_that_leaves_new_icons_off_still_lands_there()
-    {
-        var state = PlacingAndLeaving(out var placing, out var leaving);
+        var state = TwoViews(out var placing, out var leaving);
         var screen = new ScreenMetrics(1000, 1000) { Allowed = new FracRect(0, 0, 1, 1) };
         var plan = DesktopReconcile.Plan(state, [File("photo.jpg")], []);
 
@@ -82,9 +26,9 @@ public sealed partial class DesktopLayerTests
     }
 
     [Fact]
-    public void S5526_a_deleted_file_leaves_every_view_and_a_rename_keeps_every_place()
+    public void S24800_a_deleted_file_leaves_every_view_and_a_rename_keeps_every_place()
     {
-        var state = PlacingAndLeaving(out var all, out var chosen);
+        var state = TwoViews(out var all, out var chosen);
         var here = new FracRect(0.3, 0.4, 0.09, 0.125);
         var there = new FracRect(0.6, 0.1, 0.09, 0.125);
         all.AddRange([Widget(Desk + "old.txt", here), Widget(Desk + "gone.txt", there)]);
@@ -101,10 +45,10 @@ public sealed partial class DesktopLayerTests
     }
 
     [Fact]
-    public void S5526_a_view_that_already_shows_an_arrival_gets_no_second()
+    public void S24800_a_view_that_already_shows_an_arrival_gets_no_second()
     {
         // An undo brought a widget back before its item counted as known.
-        var state = PlacingAndLeaving(out var all, out _);
+        var state = TwoViews(out var all, out _);
         all.Add(Widget(Desk + "a.txt", new FracRect(0.3, 0.4, 0.09, 0.125)));
 
         var plan = DesktopReconcile.Plan(state, [File("a.txt")], []);
@@ -114,36 +58,55 @@ public sealed partial class DesktopLayerTests
     }
 
     [Fact]
-    public void S5527_hiding_takes_only_that_items_icon_off_that_view()
+    public void S24803_a_display_shows_the_desktops_icons_until_it_is_switched_off_and_the_places_are_kept()
     {
-        var state = PlacingAndLeaving(out var all, out var chosen);
-        var own = OwnIcon(Desk + "a.txt", new FracRect(0.5, 0.5, 0.1, 0.1));
-        all.AddRange([Widget(Desk + "a.txt", new FracRect(0, 0, 0.1, 0.1)), Widget(Desk + "b.txt", new FracRect(0.2, 0, 0.1, 0.1)), own]);
-        chosen.Add(Widget(Desk + "A.TXT", new FracRect(0, 0, 0.1, 0.1)));
+        var state = TwoViews(out var home, out _);
+        home.Add(Widget(Desk + "a.txt", new FracRect(0.3, 0.4, 0.09, 0.125)));
+        Assert.True(DesktopViews.IconsOn(state, "one"));
 
-        Assert.Equal(1, DesktopViews.Hide(all, [Desk + "a.txt"]));
+        DesktopViews.ShowIcons(state, "one", on: false);
+        DesktopViews.ShowIcons(state, "one", on: false);
+        Assert.Equal((false, true), (DesktopViews.IconsOn(state, "one"), DesktopViews.IconsOn(state, "two")));
+        Assert.Equal(["one"], state.DisplaysWithoutIcons);
+        Assert.Equal(new FracRect(0.3, 0.4, 0.09, 0.125), home.Design.Widgets[0].Rect);
 
-        Assert.Equal([Desk + "b.txt", string.Empty], Keys(all));
-        Assert.Contains(own, all.Design.Widgets);
-        Assert.Single(chosen.Widgets);
-
-        // [S-5523] Off the view it is offered again.
-        Assert.Equal([Desk + "a.txt"], DesktopReconcile.Unplaced(all, [File("a.txt"), File("b.txt")]).Select(i => i.Key));
+        DesktopViews.ShowIcons(state, "one", on: true);
+        Assert.Empty(state.DisplaysWithoutIcons);
     }
 
     [Fact]
-    public void S5525_the_value_is_part_of_the_undo_snapshot_and_of_a_duplicate()
+    public void S24803_with_the_icons_go_own_icons_and_the_fences_that_hold_them_never_another_widget()
     {
-        var state = PlacingAndLeaving(out var placing, out var leaving);
-        var before = LayoutShape.Capture(state);
+        Assert.True(DesktopViews.IsOfIcons(new DeskIconFake { Item = Desk + "a.txt" }));
+        Assert.True(DesktopViews.IsOfIcons(new DeskIconFake { Target = "app.exe" }));
+        Assert.True(DesktopViews.IsOfIcons(new FenceFake { Source = FenceSource.Held }));
+        Assert.True(DesktopViews.IsOfIcons(new FenceFake { Source = FenceSource.Desktop }));
+        Assert.False(DesktopViews.IsOfIcons(new FenceFake { Source = FenceSource.Search }));
+        Assert.False(DesktopViews.IsOfIcons(new OtherConfig()));
+    }
 
-        placing.NewIcons = NewDesktopIcons.Unplaced;
-        Assert.False(before.SameLayout(LayoutShape.Capture(state)));
+    [Fact]
+    public void S24804_an_icon_put_on_a_display_without_icons_turns_them_on_and_a_clock_does_not()
+    {
+        var state = TwoViews(out _, out _);
+        DesktopViews.ShowIcons(state, "one", on: false);
 
-        before.RestoreInto(state);
+        DesktopViews.ShowFor(state, "one", [new OtherConfig()]);
+        Assert.False(DesktopViews.IconsOn(state, "one"));
 
-        Assert.Equal(NewDesktopIcons.Placed, state.Views[0].NewIcons);
-        Assert.True(before.SameLayout(LayoutShape.Capture(state)));
-        Assert.Equal(NewDesktopIcons.Unplaced, ViewOps.Duplicate(state, leaving.Id)!.NewIcons);
+        DesktopViews.ShowFor(state, "one", [new OtherConfig(), new DeskIconFake()]);
+        Assert.True(DesktopViews.IconsOn(state, "one"));
+    }
+
+    [Fact]
+    public void S24803_a_blank_or_repeated_display_is_repaired_at_load()
+    {
+        var parsed = StateDocument.Parse("""
+            { "schemaVersion": 4, "views": [ { "id": "v1", "name": "Desktop", "widgets": [], "arrangement": { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ ] } } ],
+              "activeViewId": "v1", "monitorViews": {}, "displaysWithoutIcons": ["one", " ", "one"] }
+            """);
+
+        Assert.Equal(["one"], parsed.State!.DisplaysWithoutIcons);
+        Assert.Contains(parsed.Repairs, r => r.Contains("without desktop icons", StringComparison.Ordinal));
     }
 }

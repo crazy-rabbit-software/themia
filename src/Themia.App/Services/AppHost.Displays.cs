@@ -344,7 +344,7 @@ internal sealed partial class AppHost
         NoteSurfaces();
 
         // [S-20896] A display of another size, or with another work area, shows its view scaled to it: nothing is written.
-        // [S-5560]..[S-5562] A display gone or back, a work area changed: the desktop's items follow;
+        // [S-5562] A display gone or back, a work area changed: the desktop's items follow;
         // [S-854] on settled metrics only (a new surface settles when its root has loaded).
         SettleSurfaces();
 

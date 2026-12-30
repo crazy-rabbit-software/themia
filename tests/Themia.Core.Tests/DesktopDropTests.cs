@@ -163,7 +163,6 @@ public sealed class DesktopDropTests
     public void S24495_an_item_the_view_does_not_show_gets_its_icon_where_it_was_dropped()
     {
         var home = ViewState.Create("Home", Grid);
-        home.NewIcons = NewDesktopIcons.Unplaced;
 
         Assert.Equal(1, DesktopPlacing.Place(home.Design, [Key("a.txt")], (0.4, 0.5), null, Screen, Box, Make));
 

@@ -85,7 +85,7 @@ internal sealed partial class DesktopWindow
         }
 
         ApplyPaintOrder(layout);
-        var fenced = HiddenByFences(layout);
+        var fenced = UndrawnIcons(layout);
         foreach (var card in built)
         {
             StandCard(card, fenced);

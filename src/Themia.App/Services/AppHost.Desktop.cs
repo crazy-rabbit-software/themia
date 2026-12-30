@@ -149,15 +149,23 @@ internal sealed partial class AppHost
             }
         }
 
-        // [S-5560]..[S-5562] The listing may hold what an unplugged display's view needs a stand-in for.
         SettleDesktopDisplays();
-
-        // [S-13706] What a view lacks may have changed with no change to the state (a file on a Chosen view's desktop).
-        DesktopListed?.Invoke();
     }
 
-    /// <summary>[S-13706] A read of the desktop was taken in (after its reconcile): the Unplaced icons page and its badge follow it.</summary>
-    public event Action? DesktopListed;
+    /// <summary>
+    /// [S-24800] Inside a change, once it is made: every view shows every item of the desktop. What a view lacks (a view just
+    /// made, an icon that went with something else) is put on it in the same step. Nothing before the first read, or on a
+    /// display whose metrics have not settled ([S-854]: the read that waits puts them).
+    /// </summary>
+    private void FillViews()
+    {
+        if (ItemKind is not null && HostDesktopItems.Instance.HasListing && SurfaceMetrics.AllSettled(SurfacesNow())
+            && DesktopReconcile.Fill(State, HostDesktopItems.Instance.Items) is { } plan)
+        {
+            Log.Info(Scope, $"{plan.Missing.Count} desktop item(s) put on the views that did not show them");
+            ReconcileDesktop(State, plan, []);
+        }
+    }
 
     /// <summary>[S-5552] The arrival New › made, to open its rename box once the reconcile that placed it is applied.</summary>
     private (string Key, string Widget)? _renameArrival;
@@ -189,7 +197,7 @@ internal sealed partial class AppHost
     }
 
     /// <summary>
-    /// [S-5520] [S-5521] [S-5526] Apply a plan: new items land in every view that shows all desktop icons, at its next free cells.
+    /// [S-5520] [S-5521] [S-24800] Apply a plan: new items, and those a view lacks, land in every view at its next free cells.
     /// With <paramref name="drops"/> (a read of the desktop, not an undo's reconcile) the views are worked on as the
     /// displays dropped on show them ([S-20895]), so an arrival lands at the drop.
     /// </summary>
@@ -213,7 +221,7 @@ internal sealed partial class AppHost
         }
 
         // [S-5591] A drop's, a paste's or New ›'s arrivals land where they were expected (spots).
-        var unplaced = DesktopReconcile.Apply(
+        DesktopReconcile.Apply(
             state, plan, screen, DeskCellOf,
             (item, rect) => NewItemWidget(kind.Id, item, rect),
             spots, MetricsOf);
@@ -221,36 +229,29 @@ internal sealed partial class AppHost
         // [S-5552] New ›'s arrival, if it landed, is renamed once this change is applied.
         for (var i = 0; i < spots.Count && i < plan.Arrivals.Count; i++)
         {
-            // [S-23207] Every view that shows all icons got one of its own: the one renamed is the view's the command was given on.
+            // [S-23207] Every view got one of its own: the one renamed is the view's the command was given on.
             if (spots[i] is { Renames: true } spot
                 && state.FindView(spot.ViewId)?.Widgets.FirstOrDefault(w => w.Config is IDesktopItemConfig c && DesktopItemKeys.Comparer.Equals(c.Item, plan.Arrivals[i].Key)) is { } landed)
             {
                 _renameArrival = (plan.Arrivals[i].Key, landed.Id);
             }
         }
-        if (unplaced.Count > 0)
-        {
-            Log.Info(Scope, $"{unplaced.Count} new desktop item(s) found no free cell; Add widget lists them");
-        }
     }
 
     /// <summary>
-    /// [S-5560]..[S-5562] The item widgets against the displays as they are: stand-ins for the items of an
-    /// unplugged display's view on the primary display, taken away when that view shows them again, and
-    /// items the work area no longer holds moved inside it. Not an undo step: the displays changed, not
-    /// the arrangement. Runs after every display pass and every read of the desktop.
+    /// [S-5562] The icons of the views shown that may not stand where they do (outside the area their view was made on, on another
+    /// icon) moved to a free place. Not an undo step: the desktop changed, not the arrangement. Runs after every display pass and
+    /// every read of the desktop.
     /// </summary>
     private void SettleDesktopDisplays()
     {
-        if (ItemKind is not { } kind || !HostDesktopItems.Instance.HasListing)
+        if (ItemKind is null || !HostDesktopItems.Instance.HasListing)
         {
             return;
         }
 
-        // [S-854] Only on every surface's real metrics: a surface not settled would leave its view
-        // looking shown nowhere, and its grid is not the real one. The settle runs this again then.
-        var alive = _windows.Where(w => w.IsAlive).OrderByDescending(w => w.Monitor.IsPrimary).ToList();
-        var surfaces = alive.Select(w => w.Surface).ToList();
+        // [S-854] Only on every surface's real metrics: the grid of one not settled is not the real one. The settle runs this again then.
+        var surfaces = SurfacesNow();
         if (!SurfaceMetrics.AllSettled(surfaces))
         {
             return;
@@ -258,24 +259,17 @@ internal sealed partial class AppHost
 
         var shown = surfaces.Where(s => State.FindView(s.ViewId) is not null)
             .Select(s => new DesktopShownView(ShownArrangement(State.FindView(s.ViewId)!, s), s.Screen)).ToList();
-
-        // A stand-in joins the primary's view as a change works on it.
-        DesktopShownView? primary = null;
-        // [S-24324] With the primary display switched off for Themia, the first of the others takes its place.
-        var primaryOff = _displays.Any(d => d.Info.IsPrimary && State.DisabledMonitors.Contains(d.Id));
-        if (alive.FirstOrDefault(w => w.Monitor.IsPrimary || primaryOff) is { } main && State.FindView(main.CurrentViewId) is { } mainView)
+        if (DesktopDisplays.Settle(State, shown, DeskCellOf) is { Count: > 0 } moves)
         {
-            var (on, screen) = WorkedOn(mainView);
-            primary = new DesktopShownView(on, screen);
+            Log.Info(Scope, $"{moves.Count} desktop icon(s) laid on a free cell");
+            Mutate(_ =>
+            {
+                foreach (var (widget, rect) in moves)
+                {
+                    widget.Rect = rect;
+                }
+            }, undo: null);
         }
-
-        var plan = DesktopDisplays.Plan(State, [.. _displays.Select(d => d.Id)], shown, primary, HostDesktopItems.Instance.Items, DeskCellOf);
-        if (plan.Changes(State))
-        {
-            Log.Info(Scope, $"desktop items on the displays: +{plan.Adds.Count} stand-in(s), -{plan.Removes.Count}, {plan.Moves.Count} laid on a free cell");
-            Mutate(state => DesktopDisplays.Apply(state, plan, (item, rect) => NewItemWidget(kind.Id, item, rect)), undo: null);
-        }
-
     }
 
     /// <summary>
@@ -324,16 +318,11 @@ internal sealed partial class AppHost
 #pragma warning restore CS0649
 
     /// <summary>
-    /// [S-23460] A new icon of what Add icon offers: a desktop item's, a thing's, or a shortcut that asks what it opens.
+    /// [S-23460] A new icon of what Add icon offers: a thing's, or a shortcut that asks what it opens.
     /// <paramref name="key"/>: the page's own drawing of it, which is known by the offer's key; null: an icon to be placed.
     /// </summary>
     internal static WidgetInstance NewIconWidget(WidgetId kind, Themia.Core.Desktop.IconOffer icon, FracRect rect, string? key = null)
     {
-        if (icon.Item is { } item)
-        {
-            return NewItemWidget(kind, item, rect);
-        }
-
         var widget = WidgetInstance.Create(kind, rect);
         if (widget.Config is IDesktopItemConfig config)
         {
@@ -347,15 +336,9 @@ internal sealed partial class AppHost
         return widget;
     }
 
-    /// <summary>[S-5523] [S-13700] What the icon gallery offers of the desktop's icons on <paramref name="viewId"/>: the listed items the view shows nowhere (<see cref="UnplacedItems.Of"/>).</summary>
-    public IReadOnlyList<DesktopItem> UnplacedDesktopItems(string viewId)
-        => State.FindView(viewId) is { } view
-            ? UnplacedItems.Of(view, HostDesktopItems.Instance.Items)
-            : [];
-
     /// <summary>
     /// [S-13705] Place icons of Add icon like any widget, from where they land: one, or several as one block
-    /// (<see cref="UnplacedItems.Block"/>, a drag from the icon gallery). Returns what is being placed; null when nothing is.
+    /// (<see cref="IconBlocks.Block"/>, a drag from the icon gallery). Returns what is being placed; null when nothing is.
     /// </summary>
     public PlacementPayload? BeginPlacement(IReadOnlyList<Themia.Core.Desktop.IconOffer> items, ViewState view, ScreenMetrics screen, IconGrip grip)
     {
@@ -366,7 +349,7 @@ internal sealed partial class AppHost
             return null;
         }
 
-        var block = UnplacedItems.Block(items.Count, DeskIconSize(view, screen));
+        var block = IconBlocks.Block(items.Count, DeskIconSize(view, screen));
         var widgets = items.Select((item, i) => NewIconWidget(kind.Id, item, block[i])).ToList();
         // [S-19340] Laid on the grid of the display placing them: carried onto another view's as any copy.
         var holder = ViewState.Create(string.Empty, GridGeometry.GridDims(screen));

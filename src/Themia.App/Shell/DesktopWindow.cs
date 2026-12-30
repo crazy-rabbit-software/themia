@@ -51,7 +51,7 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
     private readonly Canvas _ghostLayer;
 
     /// <summary>
-    /// [S-13026] [S-13713] The drag's picture under the pointer, over every other layer (the bar's flyouts too); never hit-testable,
+    /// [S-13026] The drag's picture under the pointer, over every other layer (the bar's flyouts too); never hit-testable,
     /// so the drop is found under it.
     /// </summary>
     private readonly Canvas _pictureLayer = new() { IsHitTestVisible = false };
@@ -140,7 +140,6 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
 
         // [S-3521] A press anywhere outside the edit bar's open menu closes it, the presses the cards take too.
         _root.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(OnPressForBarMenu), handledEventsToo: true);
-        _root.AddHandler(UIElement.PointerReleasedEvent, new PointerEventHandler(OnReleaseForBarMenu), handledEventsToo: true);
         AttachShellCleanup();
         AttachSession();
         _root.PointerMoved += OnRootPointerMoved;
@@ -191,7 +190,6 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
         _host.Clipboard.Changed += OnClipboardChanged;
         _host.SettingsOutdated += SyncBarMenu;
         _host.SuspendedChanged += OnSuspendedForSettings;
-        _host.DesktopListed += OnDesktopListedForIcons;
 
         // [S-24265] The animations turned off: the controls that stand here already stand still too.
         Motion.SystemMotion.TurnedOff += OnAnimationsOff;
@@ -493,12 +491,6 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
     public bool IsSelected(WidgetCard card) => EditMode ? _host.Selection.Contains(card.Model.Id) : _host.DeskSelects(card.Model);
 
     public int SelectionCount => _host.Selection.Count;
-
-    /// <summary>[S-5524] The selection's Delete (the card alone when it is not selected) on desktop items only takes them off this view.</summary>
-    public bool DeleteRemovesFromView(WidgetCard card)
-        => !IsSelected(card)
-            ? Themia.Core.Desktop.DesktopBackground.RemovesFromView([card.Model.Config])
-            : Themia.Core.Desktop.DesktopBackground.RemovesFromView(Layout.Widgets.Where(w => _host.Selection.Contains(w.Id)).Select(w => w.Config));
 
     public void RequestSelect(WidgetCard card)
     {

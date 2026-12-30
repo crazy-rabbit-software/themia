@@ -139,19 +139,6 @@ public static class ViewsMenu
             new SettingsColour(Keys.Colour(id), Str.Shell_View_Colour.Text(), view.Color ?? string.Empty,
                 value => host.Mutate(s => ViewOps.SetColor(s, id, value), relayout: false), Str.Shell_View_ColourDefault.Text(), ColorPresets.Windows),
 
-            // [S-5529] Whether an icon new on the desktop is placed on it; off, where it waits is said under it.
-            new SettingsToggle(Keys.NewIcons(id), Str.Desktop_ViewIcons_PlaceNew.Text(), Glyphs.Apps, view.NewIcons == NewDesktopIcons.Placed,
-                on => host.Mutate(s =>
-                {
-                    if (s.FindView(id) is { } target)
-                    {
-                        target.NewIcons = on ? NewDesktopIcons.Placed : NewDesktopIcons.Unplaced;
-                    }
-                }))
-            {
-                Value = view.NewIcons == NewDesktopIcons.Placed ? null : Str.Desktop_ViewIcons_Waiting.Format(("view", view.Name)),
-            },
-
             // [S-24430] How its desktop icons are drawn, the setting its desktop's own View › menu sets too.
             new SettingsChoice(Keys.IconSize(id), Str.Desktop_ViewIcons_Size.Text(), Glyphs.View,
             [
@@ -295,9 +282,6 @@ public static class ViewsMenu
         public static string Colour(string viewId) => View(viewId) + "/colour";
 
         public static string Show(string viewId) => View(viewId) + "/show";
-
-        /// <summary>[S-5529] A view's switch for new desktop icons.</summary>
-        public static string NewIcons(string viewId) => View(viewId) + "/new-icons";
 
         /// <summary>[S-24430] The size of a view's desktop icons.</summary>
         public static string IconSize(string viewId) => View(viewId) + "/icon-size";

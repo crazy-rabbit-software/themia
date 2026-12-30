@@ -71,7 +71,7 @@ public static class DesktopPlacing
         {
             // Read in order from the cell under the pointer; the fence lays each on a cell of its own.
             var cell = DesktopFences.DropCell(FenceIndex.Of(layout), over, screen, ids, searched);
-            var block = UnplacedItems.Block(placed.Count, box);
+            var block = IconBlocks.Block(placed.Count, box);
             for (var i = 0; i < placed.Count; i++)
             {
                 placed[i].Rect = new FracRect(cell.X + block[i].X, cell.Y + block[i].Y, box.W, box.H);

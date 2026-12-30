@@ -219,7 +219,7 @@ public sealed class PlacementPayload
     }
 
     /// <summary>
-    /// [S-13705] [S-13710] Unplaced desktop icons placed as new item widgets: <paramref name="holder"/>'s widgets (one per icon,
+    /// [S-13705] [S-13710] Icons of Add icon's page placed as new item widgets: <paramref name="holder"/>'s widgets (one per icon,
     /// laid as one block), fresh ids on every landing as a copy's, named by <paramref name="names"/>. Null when it holds none.
     /// </summary>
     public static PlacementPayload? ForIcons(Arrangement holder, IReadOnlyList<string> names, (double X, double Y)? held = null)

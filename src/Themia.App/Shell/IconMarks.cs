@@ -6,7 +6,7 @@ using Themia.Core.Geometry;
 namespace Themia.App.Shell;
 
 /// <summary>
-/// [S-31b] [S-11889] [S-13707] [S-13708] Desktop icons' corner marks where no card draws them: the Unplaced icons page's icons
+/// [S-31b] [S-11889] [S-13707] [S-13708] Desktop icons' corner marks where no card draws them: the icons of Add icon's page
 /// and a placement's icons under the pointer, so they look as the icons on the desktop in edit mode do (owner, 2026-11-20:
 /// "make sure that the icons look the same as they do on the desktop, right now the corners are not shown"). Each icon's
 /// four square-cornered brackets round its box (<see cref="EditMarkers"/>; an icon's size is fixed, so it has no edge bar,

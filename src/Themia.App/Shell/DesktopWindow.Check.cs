@@ -45,7 +45,7 @@ internal sealed partial class DesktopWindow
         var at = CentreOf(card);
         var to = new Point(at.X + dx, at.Y + dy);
         card.CheckEditPress(at, handle);
-        PressForBarMenu(card, at);
+        PressForBarMenu(card);
         if (dx != 0 || dy != 0)
         {
             _ = card.CheckMove(to); // ignore: whether it moves is read off the desktop
@@ -53,7 +53,6 @@ internal sealed partial class DesktopWindow
         }
 
         card.CheckRelease();
-        ReleaseForBarMenu(to);
     }
 
     /// <summary>
@@ -72,7 +71,7 @@ internal sealed partial class DesktopWindow
             card.CheckPress(card, at, handled: false);
         }
 
-        PressForBarMenu(card, at);
+        PressForBarMenu(card);
         _ = card.CheckMove(new Point(at.X + dx, at.Y + dy)); // ignore: whether it moves is read off the desktop
         FlushMove();
     }
@@ -81,7 +80,6 @@ internal sealed partial class DesktopWindow
     internal void LetGoForCheck(WidgetCard card)
     {
         card.CheckRelease();
-        ReleaseForBarMenu(CentreOf(card));
     }
 
     /// <summary>
@@ -91,7 +89,7 @@ internal sealed partial class DesktopWindow
     internal bool RightClickForCheck(WidgetCard card)
     {
         UIElement pressed = card.MarkerLift.Visibility == Visibility.Visible ? card.MarkerLift : card;
-        PressForBarMenu(pressed, CentreOf(card));
+        PressForBarMenu(pressed);
         RightPressed(pressed);
         if (pressed.Visibility != Visibility.Visible)
         {
@@ -106,18 +104,14 @@ internal sealed partial class DesktopWindow
     internal PageView? OpenPageViewForCheck => _flyout?.Page;
 
     /// <summary>[S-23751] A press on empty desktop in edit mode as the bar's flyout hears it, let go <paramref name="dx"/> DIPs along.</summary>
-    internal void PressEmptyForCheck(Point at, double dx = 0)
-    {
-        PressForBarMenu(_root, at);
-        ReleaseForBarMenu(new Point(at.X + dx, at.Y));
-    }
+    internal void PressEmptyForCheck() => PressForBarMenu(_root);
 
     /// <summary>[S-23751] A press on the open gallery's own window, as the bar's flyout hears it.</summary>
     internal void PressGalleryForCheck()
     {
         if (_widgetGallery is { } gallery)
         {
-            PressForBarMenu(gallery, new Point(0, 0));
+            PressForBarMenu(gallery);
         }
     }
 

@@ -96,6 +96,9 @@ public static class StateDocument
         // [S-24432] The desktop icons' one look goes to every view.
         var look = StateUpgrade.GiveViewsTheIconLook(document);
 
+        // [S-24805] Every view shows the desktop's icons: a display whose view had none starts with them off.
+        var icons = StateUpgrade.HideIconsWhereNoneWere(document);
+
         // [S-24566] What a scratchpad drew goes to the drawings' own store.
         var drawings = StateUpgrade.MoveDrawingsOut(document);
 
@@ -141,7 +144,7 @@ public static class StateDocument
         }
 
         dropped.AddRange(StateRepair.Repair(parsed));
-        return new ParseResult(parsed, ParseRefusal.None, null, null, [.. upgrade ?? [], .. (string[])(look is null ? [] : [look]), .. dropped])
+        return new ParseResult(parsed, ParseRefusal.None, null, null, [.. upgrade ?? [], .. new[] { look, icons }.OfType<string>(), .. dropped])
         {
             Upgraded = upgrade is not null || drawings.Count > 0,
             Drawings = drawings,

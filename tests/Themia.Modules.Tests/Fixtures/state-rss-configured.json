@@ -285,6 +285,7 @@
     "runAtStartup": false
   },
   "disabledMonitors": [],
+  "displaysWithoutIcons": [],
   "monitorScales": {},
   "viewBars": {},
   "desktop": {

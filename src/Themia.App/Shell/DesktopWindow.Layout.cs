@@ -352,7 +352,7 @@ internal sealed partial class DesktopWindow
         ApplyPaintOrder(layout);
 
         // [S-13042] [S-13043] The icons a fence does not show now (scrolled away, rolled up) are drawn by no card.
-        var fenced = HiddenByFences(layout);
+        var fenced = UndrawnIcons(layout);
         foreach (var card in _cards)
         {
             StandCard(card, fenced);

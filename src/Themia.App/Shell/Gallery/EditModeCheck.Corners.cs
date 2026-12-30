@@ -114,12 +114,12 @@ internal static partial class EditModeCheck
         // An Appearance page open, closed by a click away, by the drag itself, on the other display.
         surface.OpenPage(Core.Settings.SettingsPageId.Appearance, []);
         await stand.ReadyAsync("the Appearance page").ConfigureAwait(true);
-        surface.PressEmptyForCheck(new Point(20, 700));
+        surface.PressEmptyForCheck();
         await Drag("the Appearance page closed by a click away", a).ConfigureAwait(true);
         surface.OpenPage(Core.Settings.SettingsPageId.Appearance, []);
         await stand.ReadyAsync("the Appearance page again").ConfigureAwait(true);
         await Drag("a drag with the Appearance page open", b).ConfigureAwait(true);
-        surface.PressEmptyForCheck(new Point(20, 700));
+        surface.PressEmptyForCheck();
         other.OpenPage(Core.Settings.SettingsPageId.Appearance, []);
         await stand.ReadyAsync("the Appearance page there").ConfigureAwait(true);
         await Drag("a drag with it open on the other display", a).ConfigureAwait(true);

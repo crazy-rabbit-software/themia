@@ -53,6 +53,7 @@ public static class WidgetTransfer
 
         var removed = new List<WidgetInstance>();
         var stays = new HashSet<string>(StringComparer.Ordinal);
+        var kept = new HashSet<string>(StringComparer.Ordinal);
         foreach (var id in plan.RemoveIds)
         {
             // A move inside the target view: the widget stays in it, moved below.
@@ -69,6 +70,13 @@ public static class WidgetTransfer
                 if (view.Find(id) is not { } widget)
                 {
                     continue;
+                }
+
+                // [S-24800] A desktop item is on every view: its icon keeps its place on the one it was taken from.
+                if (widget.Config is IDesktopItemConfig { Item.Length: > 0 })
+                {
+                    kept.Add(id);
+                    break;
                 }
 
                 view.Remove(widget.Id);
@@ -100,7 +108,7 @@ public static class WidgetTransfer
             var landing = original ?? planned;
             if (!OneIconPerItem(target, landing))
             {
-                joining.Add(landing);
+                joining.Add(kept.Contains(landing.Id) ? landing.Clone() : landing);
             }
         }
 

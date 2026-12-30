@@ -28,7 +28,7 @@ State, geometry, the grid, views, storage, memory, failures. How the tags work: 
   (`Meeting`, `Touches`, `Follows`; a corner alone does not), touch in sets (`Touching`), are the same rect (`Same`), and
   which of a rule's edges in order a value is (`Edges`, `Index`: a group's fit, a block's resize).
   The joins ([S-2248]), the refit's followers ([S-14104]), a block's resize ([S-2460]), the work-area settle ([S-855]), the
-  grid settle ([S-11892]), the desktop grid ([S-11876]), the fences ([S-13040]), the displays' stand-ins, the lasso
+  grid settle ([S-11892]), the desktop grid ([S-11876]), the fences ([S-13040]), the lasso
   ([S-1581]) and the lasso's area ([S-13018]) keep no rule or tolerance of their own. The one tolerance,
   `Lattice.Epsilon` (= `GridCells.Noise`, 1e-6, in the unit compared: a fraction, a device pixel, a cell), is float
   noise: every edge compared stands on a lattice whose steps are orders of magnitude wider (grid lines at least a
@@ -60,7 +60,7 @@ State, geometry, the grid, views, storage, memory, failures. How the tags work: 
   3. *Writers that leave the lines on purpose.* Done 2026-12-16 ([S-19624]): the work area that geometry settles
      against is counted in grid lines, so a placement clear of a taskbar and the work-area
      settle land on lines, and the visible minimum is whole cells.
-  4. *Sort keys that round*: the desktop grid's reading order and the displays' stand-ins order by X rounded to 1e-6;
+  4. *Sort keys that round*: the desktop grid's reading order goes by X rounded to 1e-6;
      on an integer grid they are the lines' indexes. (A group's fit and a block's resize told their edges apart by
      rounding too, 1e-9 and a millionth of a cell, until 2026-11-21: now `Lattice.Edges`.)
   5. *Stored names*: the design's `cornerRadiusPx` and `borderWidthPx` hold DIPs ([S-11894]); renaming a state file's keys
@@ -137,8 +137,7 @@ State, geometry, the grid, views, storage, memory, failures. How the tags work: 
   ([S-14310]). A resize keeps the marks of what is resized, whose grip is held. The same while something is placed (from the add page, a
   paste, or dragged off the gallery), the local grid round where it would land; the line "Click to place" stands in the bar's room only
   where a click places it, not under a drag. On the drop, on Escape or when it is given up everything comes back, the flyout as
-  it stood. A nudge with the arrow keys hides nothing. Add icon open stays while icons are moved:
-  they are dropped on it ([S-13713]). `--check editmode <outDir>` draws each and checks it.
+  it stood. A nudge with the arrow keys hides nothing. `--check editmode <outDir>` draws each and checks it.
 - **[S-23588]** **The widgets near what is held show their corners** (owner, 2026-12-25: "when moving the widgets in the edit mode the
   corners close to the widget that gets moved should show up"): as on the locked desktop ([S-11881]), a widget near where the held one
   would land shows its four corners at the local grid's strength there (`LocalGrid.Borders`, `EditChromeLook.MarksOf`), for a move, a resize
@@ -876,8 +875,11 @@ step, pure, on the parsed JSON), `Storage/StateDocument.cs`, `Storage/AppStateSt
   Tests `StateUpgradeTests.S24566_`.
 - **[S-24052]** A widget's box, fractions of the whole monitor then, is whole cells of its view's grid, counted from the corner of the visible desktop
   ([S-19100], [S-20890]): each edge on its nearest line, so within half a cell of where it was, and shared edges stay shared. The
-  view's visible part becomes the arrangement's area. A view that showed the desktop icons chosen for it, or none, lets new ones
-  wait (`newIcons`: Unplaced); one that showed all places them.
+  view's visible part becomes the arrangement's area. The desktop icons follow [S-24805].
+- **[S-24805]** **A display that showed no desktop icon starts with them off** (`StateUpgrade.HideIconsWhereNoneWere`): until 2.2.0 a view showed the icons
+  chosen for it, now every view shows them all ([S-24800]). In a file that does not name `displaysWithoutIcons` (every one since does), each
+  display whose view has no icon at all is named there ([S-24803]), unless nothing was known on the desktop; `newIcons` and the stand-ins'
+  `fallbacks` are taken out. Icons taken off a view that kept others come back. Tests `StateUpgradeTests.S24805_`, against a file 2.2.0 wrote.
 - **[S-24053]** 1.0.1 did not write how large the screen was; the grid is found from the boxes, which stand on its lines
   (`StateUpgrade.GridFinder`): of the common screens at every scale, the one where the most desktop icons have an icon's size,
   then where the most edges are on a line, then where what the visible part leaves is a taskbar (48 or 40 DIPs), then the one most of the file's views may have
@@ -988,7 +990,7 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   surface is settled once its root has loaded with a positive rasterization scale (`SurfaceMetrics.SettledScale`,
   `DesktopWindow.TrySettleMetrics`), and unsettled again by a scale change until the display pass that
   puts its window back ([S-849]). A layout may be drawn at provisional metrics; nothing that stores a rect
-  runs by them: the icons' alignment ([S-5589]), the displays' stand-ins ([S-5560]..[S-5562]),
+  runs by them: the icons' alignment ([S-5589]), their settle ([S-5562]),
   the reconcile's arrivals ([S-5520]: a read of the desktop before then waits, its renames kept) and an
   icon-size rescale run only when every live surface has settled (`SurfaceMetrics.AllSettled`); a refit
   ([S-2447]) waits for the surface showing its view. The settle is one event per surface
@@ -1161,8 +1163,7 @@ a screen it should be tried so that the grid still aligns with all the widgets."
   rearranged the main display.) Test `ScaledArrangementsTests.S20900_` (random desks, up to 33 icons).
 - **[S-20896]** **A scaled arrangement is held and never stored** (`ScaledArrangements`): one a view and grid, so displays of one size share it; it follows its
   design in place after every change (a card keeps its placement, `WidgetLiveness.Reconcile`, `WidgetCard.Rebind`) and goes when no display
-  shows it. **A display that changes size, scale or resolution, comes or goes writes nothing, a taskbar that comes, goes, moves or grows neither, on a display of the design's own grid as on any**
-  (but for the stand-ins of a display unplugged, [S-5560]). A taskbar or dock that hides and comes back moves
+  shows it. **A display that changes size, scale or resolution, comes or goes writes nothing, a taskbar that comes, goes, moves or grows neither, on a display of the design's own grid as on any**. A taskbar or dock that hides and comes back moves
   nothing: the least area seen while a display shows the view is kept ([S-19100]). What was scaled before a display's metrics settled ([S-854]) is
   scaled again on the real ones before anything is settled or written (until then the first change stored widgets moved off a taskbar
   the first metrics did not know). Tests `ScaledArrangementsTests.S20896_`, `.S20891_`.
@@ -1225,12 +1226,11 @@ a screen it should be tried so that the grid still aligns with all the widgets."
 - **[S-19605]** **The arrangement changes by the user's gestures and commands, a widget added and a widget deleted, and by nothing else**; no config
   change writes a rect ([S-20068]). What writes geometry takes the metrics by one rule (`ArrangementScreens.Of`): the display's that shows it, with its widget
   scale, waiting while they have not settled ([S-854]); with no display showing it, its own grid's screen at scale 1. Every result is whole cells. Tests `SettledMetricsTests.S19605_`.
-- **[S-19610]** **Desktop icons and fences**: an icon's cell and a fence's box are the arrangement's; which icons a view shows ([S-5525]) and
-  what a fence holds ([S-13000]) are the view's. An item that arrives gets a cell by the arrival rule ([S-5520]) on the screen the view is worked
-  on ([S-20895]), at the drop on the display it was dropped on; with no free spot it is left unplaced. An icon that joins into a fence stands at the fence's corner and
+- **[S-19610]** **Desktop icons and fences**: an icon's cell and a fence's box are the arrangement's; every view has every item ([S-24800]),
+  what a fence holds ([S-13000]) is the view's. An item that arrives gets a cell by the arrival rule ([S-5520]) on the screen the view is worked
+  on ([S-20895]), at the drop on the display it was dropped on; with no free spot it stands at the last ([S-24801]). An icon that joins into a fence stands at the fence's corner and
   the fence lays it (`AppHost.LayFences`). Moved out of its fence it is free. A fence rolled up keeps its open box in the arrangement, never a height
-  in its config ([S-13012]). A stand-in's record names its cell on the design (`DesktopFallback`) and follows it when the design moves to another grid; one the user moved is
-  his own. Tests `FenceGridTests.S13012_`, `DesktopEdgeTests.S5560_`, `ScaledArrangementsTests.S5560_`.
+  in its config ([S-13012]). Tests `FenceGridTests.S13012_`.
 - **[S-19612]** **One undo history; a step restores what it changed.** Ctrl+Z takes back the newest step wherever it was made ([S-884]). A step
   holds the arrangement before and after it (`StepShapes`); an undo writes the before-values of exactly what differs between the two onto the state
   as it is now, a redo the after-values (`StepShapes.Scoped`, then the one restore of [S-884], objects reused by their keys): the views and their order, a

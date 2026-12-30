@@ -195,6 +195,9 @@ internal sealed partial class AppHost
     /// </summary>
     private void SettleChange()
     {
+        // [S-24800] Every view shows every item of the desktop.
+        FillViews();
+
         // [S-24431] A view whose icon size or layout changed has its icons in their new boxes before they are laid below.
         FollowIconLooks();
 
@@ -451,7 +454,7 @@ internal sealed partial class AppHost
     /// <summary>
     /// [S-854] A surface's metrics settled (its first layout at the real scale, or a display pass after a
     /// scale change): once every live surface has, what waited for real metrics runs on them: a read
-    /// of the desktop that came in before ([S-5520]), and the desktop settled across the displays and onto the grid ([S-5560], [S-5589]), and a card that drifted off its
+    /// of the desktop that came in before ([S-5520]), and the icons settled onto the grid ([S-5562], [S-5589]), and a card that drifted off its
     /// display's grid lines put on them ([S-11892]).
     /// </summary>
     internal void SettleSurfaces()
