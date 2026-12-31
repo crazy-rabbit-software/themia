@@ -203,11 +203,7 @@ public static class MailWire
 
         var unread = message.LabelIds?.Contains("UNREAD", StringComparer.Ordinal) ?? false;
 
-        // "#all/" rather than "#inbox/": the message may be in Sent or Junk. authuser picks the
-        // right Google account when several are signed in to the browser, where "u/0" was a guess.
-        var link = message.ThreadId is { Length: > 0 } thread
-            ? $"https://mail.google.com/mail/?authuser={Uri.EscapeDataString(address)}#all/{Uri.EscapeDataString(thread)}"
-            : string.Empty;
+        var link = message.ThreadId is { Length: > 0 } thread ? GmailThreadLink(address, thread) : string.Empty;
 
         return new MailMessage(
             accountId,
@@ -224,10 +220,19 @@ public static class MailWire
             link);
     }
 
+    /// <summary>
+    /// [S-545] [S-24840] A Gmail thread's page. <c>#all/</c> rather than <c>#inbox/</c>: the message may be in Sent or Junk.
+    /// <c>authuser</c> picks the right Google account when several are signed in to the browser, where <c>u/0</c> was a guess.
+    /// </summary>
+    private static string GmailThreadLink(string address, string thread)
+        => $"https://mail.google.com/mail/?authuser={Uri.EscapeDataString(address)}#all/{Uri.EscapeDataString(thread)}";
+
     /// <summary>An IMAP message from its FETCH, or null when the server sent no UID (nothing could act on it).</summary>
-    public static MailMessage? FromImap(ImapFetched fetched, string accountId, MailFolder folder, uint? uidValidity)
+    /// <param name="user">[S-24840] The name the account signs in with: Gmail's page of a message opens for that address.</param>
+    public static MailMessage? FromImap(ImapFetched fetched, string accountId, MailFolder folder, uint? uidValidity, string user)
     {
         ArgumentNullException.ThrowIfNull(fetched);
+        ArgumentNullException.ThrowIfNull(user);
 
         if (fetched.Uid is not { } uid)
         {
@@ -250,7 +255,9 @@ public static class MailWire
             MailHeaders.ParseDate(MailHeaders.Field(headers, "date")),
             fetched.Seen,
             fetched.Text is { } text ? MimePreview.Build(headers, text) : string.Empty,
-            string.Empty);
+
+            // [S-24840] Gmail's web page names a thread by the hex of the number its IMAP server gives (Google's IMAP extensions).
+            fetched.GmailThread is { } thread ? GmailThreadLink(user, thread.ToString("x", CultureInfo.InvariantCulture)) : string.Empty);
     }
 
     /// <summary>The JSON body of a Graph move.</summary>

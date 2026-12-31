@@ -12,6 +12,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 ### Fixed
 
 - Removing the Notifications widget could close Themia.
+- Gmail read through a mail server (IMAP): Open, and a click on a message, opens it in Gmail in your browser.
 
 ## [2.4.0] - 2026-12-30
 

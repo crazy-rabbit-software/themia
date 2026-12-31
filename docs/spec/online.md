@@ -239,7 +239,7 @@ instead of a separate hub program; [S-90]/[S-91] no longer describe it. Ported f
   longer); a state change is logged once. The cadence rides the shared ticker, so it stops while the
   desktop is hidden, and ends when no widget in any view reads mail ([S-2608]).
 - **[S-547]** Open: a Microsoft message deep-links to `ms-outlook://emails/<id>` when Outlook's
-  protocol is registered, else its Graph web link; Gmail opens its thread; IMAP has no web view and
+  protocol is registered, else its Graph web link; Gmail opens its thread, read over IMAP too ([S-24840]); any other IMAP has no web view and
   opening is a logged no-op with the reason on the header [S-30]. Reply: Outlook's reply link, else
   `mailto:` with `Re:` [S-31]. Only those link shapes reach the shell, through
   `ShellLauncher.OpenMailLink` and `MailLinks.IsLaunchable`.
@@ -275,6 +275,10 @@ instead of a separate hub program; [S-90]/[S-91] no longer describe it. Ported f
   setting `\Seen`, and capped at 32 KB of text per message. Responses are framed by their literal
   lengths and parsed in Core. A refused LOGIN marks the account "sign in again" unless the server
   says `[UNAVAILABLE]` / `[INUSE]` / `[LIMIT]`.
+- **[S-24840]** **Gmail read over IMAP opens its messages** (issue 219): a server that names `X-GM-EXT-1` is Gmail, whatever the
+  address's domain, and its FETCH asks `X-GM-THRID` with the rest; that number in hex is the thread's id on the web
+  (Google's IMAP extensions), so the message carries the page [S-545] builds, for the name the account signs in with. Messages
+  stored without it are read once more in full. Tests `MailImapTests.S24840_`. **Needs a live check**: a Gmail account by app password.
 - **[S-554]** Folder resolution: INBOX; else the SPECIAL-USE mailbox (RFC 6154, not `\Noselect`);
   else the first candidate name present (Gmail's `[Gmail]/…`, Outlook's `Sent Items`, `INBOX.Sent`);
   else the first candidate.

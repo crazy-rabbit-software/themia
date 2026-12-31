@@ -300,6 +300,9 @@ public static class ImapParser
 /// <summary>One message out of a <c>FETCH</c> response.</summary>
 public sealed record ImapFetched(int Sequence, uint? Uid, IReadOnlyList<string> Flags, byte[]? Header, byte[]? Text)
 {
+    /// <summary>[S-24840] Gmail's thread id (<c>X-GM-THRID</c>), where the server speaks its extensions; null anywhere else.</summary>
+    public ulong? GmailThread { get; init; }
+
     public bool Seen => Flags.Any(f => f.Equals(@"\Seen", StringComparison.OrdinalIgnoreCase));
 }
 
@@ -352,6 +355,7 @@ public static class ImapData
         IReadOnlyList<string> flags = [];
         byte[]? header = null;
         byte[]? text = null;
+        ulong? thread = null;
 
         for (var i = 0; i + 1 < items.Items.Count; i += 2)
         {
@@ -371,6 +375,10 @@ public static class ImapData
             {
                 flags = value is ImapList list ? [.. list.Items.Select(f => f.Text).OfType<string>()] : [];
             }
+            else if (key == "X-GM-THRID")
+            {
+                thread = value is ImapAtom atom && ulong.TryParse(atom.Value, NumberStyles.None, CultureInfo.InvariantCulture, out var id) && id > 0 ? id : null;
+            }
             else if (key is "RFC822.HEADER" or "BODY[HEADER]")
             {
                 header = Octets(value);
@@ -381,7 +389,7 @@ public static class ImapData
             }
         }
 
-        return new ImapFetched((int)sequence, uid, flags, header, text);
+        return new ImapFetched((int)sequence, uid, flags, header, text) { GmailThread = thread };
     }
 
     /// <summary><c>* LIST (\HasNoChildren \Sent) "/" "Sent Items"</c>, or null for anything else.</summary>
