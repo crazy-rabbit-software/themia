@@ -34,6 +34,9 @@ public enum MeterStyle
 
     /// <summary>[S-22709] The same bar filling from its foot; one Bluetooth device's alone.</summary>
     Rise,
+
+    /// <summary>[S-24887] No graph: the metrics alone, a line each. For the kinds that offer any (<see cref="MeterConfig.Offered"/>).</summary>
+    Values,
 }
 
 /// <summary>[S-22600] A system meter: its layout is a choice of three, the same three for every kind.</summary>
@@ -58,6 +61,9 @@ public static class MeterStyles
 
     /// <summary>[S-22966] The same three of a meter with a history: the first is a graph, whose type is a choice of its own.</summary>
     public static IReadOnlyList<StyleOption> Graphed { get; } = [StyleOption.Of(MeterStyle.Bars, Str.Chart_Graph.Local(), 0xE9D9), All[1], All[2]];
+
+    /// <summary>[S-24887] Those of a meter with metrics to choose from: none of them a graph, too.</summary>
+    public static IReadOnlyList<StyleOption> Listed { get; } = [.. Graphed, StyleOption.Of(MeterStyle.Values, Str.Readings_NoGraph.Local(), 0xE8FD)];
 }
 
 /// <summary>
@@ -73,7 +79,7 @@ public abstract class MeterConfig : WidgetConfig, IHeaded, ITimeSpan, IMeterStyl
     /// <summary>Whether its graph is a course over time now: not in a gauge or a bar.</summary>
     protected virtual bool DrawsCourse => Style == MeterStyle.Bars;
 
-    IReadOnlyList<StyleOption> IStyled.Styles => MeterStyles.Graphed;
+    IReadOnlyList<StyleOption> IStyled.Styles => Offered.Count > 0 ? MeterStyles.Listed : MeterStyles.Graphed;
 
     /// <summary>[S-22600] The bars, the gauge or the bar.</summary>
     public MeterStyle Style { get; set; } = MeterStyle.Bars;
@@ -97,33 +103,44 @@ public abstract class MeterConfig : WidgetConfig, IHeaded, ITimeSpan, IMeterStyl
     [JsonIgnore]
     public int SpanSeconds => TimeSpanSeconds == MeterTiming.Automatic ? TimeSpanSeconds : Math.Max(TimeSpanSeconds, Spans[0]);
 
-    /// <summary>[S-24835] The keys of the metrics the user added to the card; none by default.</summary>
+    /// <summary>[S-24890] What the kind reads itself, as metrics: its load, what is in use; of two directions one each, in the order the kind says them.</summary>
+    [JsonIgnore]
+    public abstract IReadOnlyList<MeterMetric> Readings { get; }
+
+    /// <summary>[S-24835] [S-24889] The keys of the metrics the user added to the card, in the user's order; none by default.</summary>
     public List<string> Metrics { get; set; } = [];
 
     /// <summary>[S-24835] The metrics the kind can show beside its reading, in their order.</summary>
     [JsonIgnore]
     public virtual IReadOnlyList<MeterMetric> Offered => [];
 
-    /// <summary>[S-24835] The added ones, in the order they are offered.</summary>
+    /// <summary>[S-24889] The added ones, in the user's order.</summary>
     [JsonIgnore]
-    public IReadOnlyList<MeterMetric> Shown => Metrics.Count == 0 ? [] : [.. Offered.Where(m => Metrics.Contains(m.Key))];
+    public IReadOnlyList<MeterMetric> Shown => [.. Metrics.Select(Named).OfType<MeterMetric>()];
 
-    /// <summary>[S-24835] Add a metric to the card, or take it off.</summary>
-    public void Show(string key, bool on)
-    {
-        Metrics.RemoveAll(m => m == key);
-        if (on)
-        {
-            Metrics.Add(key);
-        }
-    }
+    /// <summary>[S-24888] The keys of what the title bar says beside the name, in the user's order; null, as on a new one: the kind's own readings.</summary>
+    public List<string>? HeadMetrics { get; set; }
+
+    /// <summary>[S-24888] The same as metrics.</summary>
+    [JsonIgnore]
+    public IReadOnlyList<MeterMetric> InHead => HeadMetrics is { } chosen ? [.. chosen.Select(Named).OfType<MeterMetric>()] : Readings;
+
+    /// <summary>[S-24888] Every metric beside the kind's own readings that is said somewhere, once: what is to be read for them.</summary>
+    [JsonIgnore]
+    public IReadOnlyList<MeterMetric> Said => [.. Shown.Concat(InHead).Distinct().Where(m => !Readings.Contains(m))];
+
+    /// <summary>[S-24890] All there is to choose from: the kind's own readings, then what it offers beside them.</summary>
+    [JsonIgnore]
+    public IReadOnlyList<MeterMetric> Choices => [.. Readings, .. Offered];
+
+    private MeterMetric? Named(string key) => Choices.FirstOrDefault(m => m.Key == key);
 
     /// <summary>What this class holds, for a kind's <see cref="WidgetConfig.Clone"/>.</summary>
     protected T With<T>(T copy)
         where T : MeterConfig
     {
         ArgumentNullException.ThrowIfNull(copy);
-        (copy.Head, copy.TimeSpanSeconds, copy.Style, copy.Chart, copy.Metrics) = (Head.Clone(), TimeSpanSeconds, Style, Chart, [.. Metrics]);
+        (copy.Head, copy.TimeSpanSeconds, copy.Style, copy.Chart, copy.Metrics, copy.HeadMetrics) = (Head.Clone(), TimeSpanSeconds, Style, Chart, [.. Metrics], HeadMetrics is { } head ? [.. head] : null);
         return copy;
     }
 
@@ -137,14 +154,26 @@ public abstract class MeterConfig : WidgetConfig, IHeaded, ITimeSpan, IMeterStyl
             TimeSpanSeconds = nearest;
         }
 
-        Metrics ??= [];
-        var known = Metrics.Distinct(StringComparer.Ordinal).Where(key => Offered.Any(m => m.Key == key)).ToList();
-        if (known.Count != Metrics.Count)
+        Metrics = Known(Metrics ?? [], said);
+        HeadMetrics = HeadMetrics is { } head ? Known(head, said) : null;
+        if (Style == MeterStyle.Values && Offered.Count == 0)
         {
-            said.Add($"{Kind}: {Metrics.Count - known.Count} of its metrics are none it has, or there twice; left out");
-            Metrics = known;
+            said.Add($"{Kind}: it has no metrics to show without a graph; it is {MeterStyle.Bars}");
+            Style = MeterStyle.Bars;
         }
 
         return said;
+    }
+
+    private List<string> Known(List<string> keys, List<string> said)
+    {
+        var known = keys.Distinct(StringComparer.Ordinal).Where(key => Named(key) is not null).ToList();
+        if (known.Count == keys.Count)
+        {
+            return keys;
+        }
+
+        said.Add($"{Kind}: {keys.Count - known.Count} of its metrics are none it has, or there twice; left out");
+        return known;
     }
 }

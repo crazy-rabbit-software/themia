@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Themia.Core.Localization;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk.Readings;
@@ -22,8 +23,14 @@ public abstract class NetworkReadingConfig : MeterConfig, IReadsSystem, IHoldsAd
     [JsonIgnore]
     public override IReadOnlyList<MeterMetric> Offered { get; } = MeterMetric.Of(NetworkKinds.All, NetworkDetailRules.PublicAddressKey);
 
+    /// <summary>[S-24890] The two directions as metrics.</summary>
+    protected static MeterMetric Down { get; } = new("down", Str.Details_Network_Download.Local());
+
+    /// <inheritdoc cref="Down"/>
+    protected static MeterMetric Up { get; } = new("up", Str.Details_Network_Upload.Local());
+
     /// <summary>[S-24835] Whether the addresses are read.</summary>
-    internal bool Addressed => Shown.Any(static m => m.Key == "localAddress");
+    internal bool Addressed => Said.Any(static m => m.Key == "localAddress");
 
     /// <summary>[S-2513] The throughput's series, the history's too; [S-14963] the chosen adapter's own.</summary>
     public SystemInterests SystemWants(string systemRoot)
@@ -48,17 +55,29 @@ public abstract class NetworkReadingConfig : MeterConfig, IReadsSystem, IHoldsAd
 /// <summary>[S-1193] Throughput across the active adapters (or the chosen one): download and upload, each for itself.</summary>
 public sealed class NetworkConfig : NetworkReadingConfig
 {
+    /// <inheritdoc />
+    [JsonIgnore]
+    public override IReadOnlyList<MeterMetric> Readings { get; } = [Down, Up];
+
     protected override NetworkReadingConfig Blank() => new NetworkConfig();
 }
 
 /// <summary>[S-1194] The download alone.</summary>
 public sealed class NetworkDownloadConfig : NetworkReadingConfig
 {
+    /// <inheritdoc />
+    [JsonIgnore]
+    public override IReadOnlyList<MeterMetric> Readings { get; } = [Down];
+
     protected override NetworkReadingConfig Blank() => new NetworkDownloadConfig();
 }
 
 /// <summary>[S-1194] The upload alone.</summary>
 public sealed class NetworkUploadConfig : NetworkReadingConfig
 {
+    /// <inheritdoc />
+    [JsonIgnore]
+    public override IReadOnlyList<MeterMetric> Readings { get; } = [Up];
+
     protected override NetworkReadingConfig Blank() => new NetworkUploadConfig();
 }

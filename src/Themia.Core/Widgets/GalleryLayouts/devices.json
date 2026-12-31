@@ -193,6 +193,26 @@
               "y": 0,
               "w": 29,
               "h": 14
+            },
+            {
+              "pick": "battery",
+              "style": "values",
+              "config": {
+                "metrics": [
+                  "charge",
+                  "rate",
+                  "health",
+                  "cycles",
+                  "voltage",
+                  "temperature",
+                  "fullCapacity",
+                  "designCapacity"
+                ]
+              },
+              "x": 0,
+              "y": 15,
+              "w": 72,
+              "h": 10
             }
           ]
         },
@@ -323,7 +343,7 @@
               "x": 0,
               "y": 16,
               "w": 35,
-              "h": 13
+              "h": 16
             },
             {
               "pick": "drives/drives",
@@ -331,13 +351,13 @@
               "x": 36,
               "y": 16,
               "w": 37,
-              "h": 13
+              "h": 16
             },
             {
               "pick": "drives/drives",
               "style": "lines",
               "x": 0,
-              "y": 30,
+              "y": 33,
               "w": 59,
               "h": 10
             },
@@ -345,7 +365,7 @@
               "pick": "drives/drives",
               "style": "rowList",
               "x": 0,
-              "y": 41,
+              "y": 44,
               "w": 29,
               "h": 13
             },
@@ -353,7 +373,7 @@
               "pick": "drives/drives",
               "style": "cells",
               "x": 30,
-              "y": 41,
+              "y": 44,
               "w": 29,
               "h": 13
             },
@@ -361,7 +381,7 @@
               "pick": "drives/drives",
               "style": "grid",
               "x": 60,
-              "y": 30,
+              "y": 33,
               "w": 13,
               "h": 24
             }
@@ -419,7 +439,7 @@
               "x": 0,
               "y": 16,
               "w": 35,
-              "h": 13
+              "h": 16
             },
             {
               "pick": "drives/usbSticks",
@@ -427,13 +447,13 @@
               "x": 36,
               "y": 16,
               "w": 37,
-              "h": 13
+              "h": 16
             },
             {
               "pick": "drives/usbSticks",
               "style": "lines",
               "x": 0,
-              "y": 30,
+              "y": 33,
               "w": 59,
               "h": 10
             },
@@ -441,7 +461,7 @@
               "pick": "drives/usbSticks",
               "style": "rowList",
               "x": 0,
-              "y": 41,
+              "y": 44,
               "w": 29,
               "h": 13
             },
@@ -449,7 +469,7 @@
               "pick": "drives/usbSticks",
               "style": "cells",
               "x": 30,
-              "y": 41,
+              "y": 44,
               "w": 29,
               "h": 13
             },
@@ -457,7 +477,7 @@
               "pick": "drives/usbSticks",
               "style": "grid",
               "x": 60,
-              "y": 30,
+              "y": 33,
               "w": 13,
               "h": 24
             }
@@ -471,7 +491,7 @@
               "x": 0,
               "y": 0,
               "w": 29,
-              "h": 13
+              "h": 14
             },
             {
               "pick": "drive/usbStick",
@@ -479,7 +499,7 @@
               "x": 30,
               "y": 0,
               "w": 12,
-              "h": 13
+              "h": 14
             },
             {
               "pick": "drive/usbStick",
@@ -487,7 +507,7 @@
               "x": 43,
               "y": 0,
               "w": 30,
-              "h": 13
+              "h": 14
             }
           ]
         },
@@ -515,7 +535,7 @@
               "x": 0,
               "y": 16,
               "w": 35,
-              "h": 13
+              "h": 16
             },
             {
               "pick": "drives/networkDrives",
@@ -523,13 +543,13 @@
               "x": 36,
               "y": 16,
               "w": 37,
-              "h": 13
+              "h": 16
             },
             {
               "pick": "drives/networkDrives",
               "style": "lines",
               "x": 0,
-              "y": 30,
+              "y": 33,
               "w": 59,
               "h": 10
             },
@@ -537,7 +557,7 @@
               "pick": "drives/networkDrives",
               "style": "rowList",
               "x": 0,
-              "y": 41,
+              "y": 44,
               "w": 29,
               "h": 13
             },
@@ -545,7 +565,7 @@
               "pick": "drives/networkDrives",
               "style": "cells",
               "x": 30,
-              "y": 41,
+              "y": 44,
               "w": 29,
               "h": 13
             },
@@ -553,7 +573,7 @@
               "pick": "drives/networkDrives",
               "style": "grid",
               "x": 60,
-              "y": 30,
+              "y": 33,
               "w": 13,
               "h": 24
             }
@@ -567,7 +587,7 @@
               "x": 0,
               "y": 0,
               "w": 29,
-              "h": 13
+              "h": 14
             },
             {
               "pick": "drive/networkDrive",
@@ -575,7 +595,7 @@
               "x": 30,
               "y": 0,
               "w": 12,
-              "h": 13
+              "h": 14
             },
             {
               "pick": "drive/networkDrive",
@@ -583,7 +603,7 @@
               "x": 43,
               "y": 0,
               "w": 30,
-              "h": 13
+              "h": 14
             }
           ]
         },

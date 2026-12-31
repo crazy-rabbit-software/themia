@@ -4,6 +4,7 @@ using Themia.Core.Model;
 using Themia.Core.Settings;
 using Themia.Sdk;
 using Themia.Sdk.WinUI;
+using Themia.Core.Sync;
 
 namespace Themia.App.Shell;
 
@@ -37,7 +38,14 @@ public static class SharedRowLines
         ArgumentNullException.ThrowIfNull(build);
         ArgumentNullException.ThrowIfNull(spread);
 
+        // [S-24883] One value for all, of which a kind may offer only a part (a ping no oftener than every five seconds): the line is the
+        // one that offers most, or a pick that is right for the others would read as the one that holds already.
         var holding = holders.Where(h => setting.Holds(h.Config)).ToList();
+        if (setting.OneForAll)
+        {
+            holding = [.. holding.OrderByDescending(h => CadenceUse.Of(h.Config)?.Choices.Count ?? 0)];
+        }
+
         for (var at = 0; at < holding.Count; at++)
         {
             var holder = holding[at];

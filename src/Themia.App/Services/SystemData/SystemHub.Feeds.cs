@@ -42,6 +42,9 @@ internal sealed partial class SystemHub
         /// <summary>[S-24691] Begin the read the coming tick will ask for.</summary>
         public abstract void ReadAhead();
 
+        /// <summary>[S-24883] Tell everyone holding it what it last read once more: how it is drawn changed, not what it says.</summary>
+        public abstract void Again();
+
         public abstract void Close();
 
         /// <summary>[S-437] Tell the source whether a watch holds it (<see cref="HubSource.Held"/>).</summary>
@@ -283,6 +286,14 @@ internal sealed partial class SystemHub
             else
             {
                 Log.Error(Scope, $"could not read {Key}", error);
+            }
+        }
+
+        public override void Again()
+        {
+            if (!Closed && HasValue)
+            {
+                Deliver(Value, point: false);
             }
         }
 

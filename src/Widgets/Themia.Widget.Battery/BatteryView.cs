@@ -139,8 +139,8 @@ internal sealed partial class BatteryView : Grid, IWidgetView, IWidgetOpens, IWi
 
         var answer = BatteryAnswer.Of(read, power, pack);
         var facts = BatteryFacts.Of(Strings.Current, answer, new BatteryWords(Strings.Current, answer, now, TimeZoneInfo.Local), Span());
-        var rows = BatteryPackRows.Of(Strings.Current, _config.Shown, pack);
-        _frame.Show(facts with { Rows = rows, Tooltip = MeterWords.With(facts.Tooltip, rows) });
+        facts = facts.With(_config, m => BatteryPackRows.Of(Strings.Current, m, pack));
+        _frame.Show(facts with { Tooltip = MeterWords.With(facts.Tooltip, facts.Extra) });
     }
 
     /// <summary>What the charge did over the config's span, only the readings come in since the last time folded.</summary>

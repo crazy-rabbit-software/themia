@@ -2,6 +2,7 @@ using Themia.App.Shell;
 using Themia.App.Widgets;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Sync;
 using Themia.Modules.Tests.Modules;
 using Themia.Sdk;
 using Themia.Sdk.WinUI;
@@ -66,6 +67,26 @@ public sealed class SharedRowLinesTests
         Assert.Null(MenuSlider.Of(slider).Value);
         Assert.True(MenuSlider.Of(slider).Commit(40));
         Assert.NotEmpty(spread);
+    }
+
+    /// <summary>[S-24883] A ping is asked no oftener than every five seconds: with one first, the page of several offered no faster pick, and showed one that held only for it.</summary>
+    [Fact]
+    public void S24883_one_value_for_all_is_offered_by_the_kind_that_offers_most_whatever_its_place()
+    {
+        var (ping, cpu) = (new WidgetId("ping"), new WidgetId("cpu"));
+        var row = CadenceUse.Of(WidgetConfig.CreateDefault(cpu))!.Row;
+        var setting = SharedSettings.All.Single(s => s.Key == SharedSettings.RefreshKey(row));
+        int Offered(params WidgetId[] kinds) => ((SettingsChoice)SharedRowLines.Of(setting, false, [.. kinds.Select(k => (k, WidgetConfig.CreateDefault(k)))], Whole, _ => { })[0]).Options.Count;
+        static WidgetMenuLines Whole(WidgetId kind, WidgetConfig config, Action save)
+        {
+            var menu = new WidgetMenuLines(save);
+            menu.Lines.Add(WidgetMenuLines.Shared(SharedSettings.All.Single(s => s.Key == SharedSettings.RefreshKey(CadenceUse.Of(config)!.Row)), menu.Choice(null, "Refresh", [.. CadenceUse.Of(config)!.Choices.Select(n => (n, $"{n}"))], CadenceUse.Of(config)!.Choices[0], _ => { })));
+            return menu;
+        }
+
+        Assert.True(Offered(ping) < Offered(cpu));
+        Assert.Equal(Offered(cpu), Offered(ping, cpu));
+        Assert.Equal(Offered(cpu), Offered(cpu, ping));
     }
 
     [Fact]

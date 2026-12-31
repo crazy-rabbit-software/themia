@@ -105,6 +105,44 @@ public sealed class MeterRowsTests
         Assert.Equal(default, MeterRows.Of(0, Load(0), new MeterRoom(300, 130, 32)));
     }
 
+    /// <summary>[S-24887] A card without a graph: its metrics from the top, whole and inside it, at any size; without one, its reading.</summary>
+    [Fact]
+    public void S24887_without_a_graph_the_metrics_are_the_card_and_it_is_never_without_a_reading()
+    {
+        foreach (var width in Widths)
+        {
+            foreach (var height in Heights)
+            {
+                foreach (var count in new[] { 0, 1, 4, 9 })
+                {
+                    var facts = Load(count) with { Own = [new(["Utilization"], ["31%"])] };
+                    var room = new MeterRoom(width, height, 0, Named: false, Style: MeterStyle.Values);
+                    var fit = MeterLayout.Fit(facts, room, Ruler);
+                    Assert.True(fit.Parts.OfType<MeterText>().Any(), $"{width}x{height}, {count}: nothing said");
+                    Assert.All(fit.Parts.OfType<MeterText>(), t => Assert.True(t.Box.Y >= 0 && t.Box.Y + t.Box.Height <= height + 0.01 && t.Box.X + t.Box.Width <= width + 0.01, $"{width}x{height}, {count}: {t.Box}"));
+                }
+            }
+        }
+
+        string[] Said(MeterFacts facts) => [.. MeterLayout.Fit(facts, new MeterRoom(300, 200, 32, Style: MeterStyle.Values), Ruler).Parts.OfType<MeterText>().Select(static t => string.Concat(t.Runs.Select(static r => r.Text)))];
+        Assert.Equal(["Utilization", "31%"], Said(Load(0) with { Own = [new(["Utilization"], ["31%"])] }));
+        Assert.Equal(["Speed", "4.6 GHz"], Said(Load(0) with { Own = [new(["Utilization"], ["31%"])], Rows = [new(["Speed"], ["4.6 GHz"])] }));
+    }
+
+    /// <summary>[S-24887] A small card without a graph says the busier of two directions with its mark, not the kind's figure, which two directions have none of.</summary>
+    [Fact]
+    public void S24887_a_small_card_without_a_graph_says_the_busier_of_two_directions()
+    {
+        static MeterDirection Way(string mark, double now, string value) => new(mark, mark, now, new MeterWord(value, "MB/s"));
+        var disk = new MeterFacts("Disk", new MeterWord("--")) { Directions = [Way("R", 1, "1.0"), Way("W", 9, "9.0")] };
+        foreach (var (width, height) in new[] { (60.0, 60.0), (80, 40), (60, 160), (50, 50), (40, 40) })
+        {
+            var said = string.Concat(MeterLayout.Fit(disk, new MeterRoom(width, height, 0, Style: MeterStyle.Values), Ruler).Parts.OfType<MeterText>().SelectMany(static t => t.Runs).Select(static r => r.Text));
+            Assert.Contains("9.0", said, StringComparison.Ordinal);
+            Assert.DoesNotContain("--", said, StringComparison.Ordinal);
+        }
+    }
+
     [Fact]
     public void S24835_a_metric_says_its_own_cards_figure_and_two_dashes_without_one()
     {

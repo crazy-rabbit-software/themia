@@ -1,3 +1,4 @@
+using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases.Gauge;
 using Themia.Sdk.Cards;
@@ -135,6 +136,44 @@ public sealed record MeterFacts(string Title, MeterWord Figure)
 
     /// <summary>[S-24835] The metrics the user added to the card, each with its name, in rows of their own (<see cref="MeterRows"/>).</summary>
     public IReadOnlyList<MeterRow> Rows { get; init; } = [];
+
+    /// <summary>[S-24888] What the title bar says beside the name, in order, null for the reading itself (<see cref="Figure"/>, <see cref="Directions"/>); by default that alone.</summary>
+    public IReadOnlyList<MeterRow?> Answers { get; init; } = [null];
+
+    /// <summary>[S-24890] The kind's own readings as lines, as its metrics are; of two directions a line each.</summary>
+    public IReadOnlyList<MeterRow> Own { get; init; } = [];
+
+    /// <summary>
+    /// [S-24835] [S-24888] With the metrics <paramref name="config"/> has on the card and in the title bar, each made once: <paramref name="row"/> says
+    /// one the kind offers, its own readings are the facts'.
+    /// </summary>
+    public MeterFacts With(MeterConfig config, Func<MeterMetric, MeterRow> row)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        static MeterWording Said(MeterWord word) => new(word.Value + word.Unit, (word.Held ?? FigureTemplate.Of(word.Value)) + (word.HeldUnit ?? word.Unit));
+        var both = !Bare && Directions.Count == config.Readings.Count && Directions.Count > 1;
+        var own = config.Readings.Select((m, i) => both ? new MeterRow([m.Name.Text(), Directions[i].Mark], [Said(Directions[i].Figure)]) : new MeterRow([m.Name.Text()], [Said(Figure)])).ToList();
+        var said = config.Said.ToDictionary(static m => m, row);
+        for (var i = 0; i < own.Count; i++)
+        {
+            said[config.Readings[i]] = own[i];
+        }
+
+        // One reading needs no name beside the title that names it, and two in their own order are said as the kind says them.
+        var head = config.InHead;
+        IReadOnlyList<MeterRow?> answers = head.SequenceEqual(config.Readings) ? [null] : [.. head.Select(m => own is [var only] && ReferenceEquals(said[m], only) ? null : said[m])];
+        return this with { Own = own, Rows = [.. config.Shown.Select(m => said[m])], Answers = answers };
+    }
+
+    /// <summary>[S-24835] The metrics said on hover beside the reading: each that is on the card or in the title bar, once.</summary>
+    public IReadOnlyList<MeterRow> Extra => [.. Rows.Union(Answers.OfType<MeterRow>()).Except(Own)];
+
+    /// <summary>
+    /// [S-24887] The lines of a card without a graph: the added metrics; the readings themselves where none was added, and before them where the
+    /// title bar gave way for want of room and none of them is added: such a card never is without its reading.
+    /// </summary>
+    public IReadOnlyList<MeterRow> Listed(MeterRoom room)
+        => Rows.Count == 0 ? Own : room is { Bar: <= 0, Named: true } && !Rows.Intersect(Own).Any() ? [.. Own, .. Rows] : Rows;
 
     /// <summary>[S-22605] Whether what it reads has no history (a drive): the bars from the start to <see cref="Share"/> are the filled ones.</summary>
     public bool Level { get; init; }

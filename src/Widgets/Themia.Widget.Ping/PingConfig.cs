@@ -22,6 +22,10 @@ public sealed class PingConfig : MeterConfig, IReadsSystem, IPingHost
 
     /// <inheritdoc />
     [JsonIgnore]
+    public override IReadOnlyList<MeterMetric> Readings { get; } = [new("ping", PingStr.Widget_Ping_Label.Local())];
+
+    /// <inheritdoc />
+    [JsonIgnore]
     public override IReadOnlyList<MeterMetric> Offered { get; } = MeterMetric.Of(PingKinds.All);
 
     /// <summary>[S-2513] Probes of its host and their history (the history atom's and the facts' too).</summary>

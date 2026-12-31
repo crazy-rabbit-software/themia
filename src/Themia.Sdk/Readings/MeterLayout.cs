@@ -33,6 +33,7 @@ public static partial class MeterLayout
         MeterStyle.Bar => Slim,
         MeterStyle.Gauge => two ? Low : WidgetSizing.Of(FactSizes.Gauge.Width, FactSizes.Gauge.Height - HeadLayout.NaturalBand),
         MeterStyle.Rise => WidgetSizing.Of(120, 130 - HeadLayout.NaturalBand),
+        MeterStyle.Values => WidgetSizing.Of(200, 0),
         _ => Natural,
     };
 
@@ -52,6 +53,13 @@ public static partial class MeterLayout
         ArgumentNullException.ThrowIfNull(facts);
         ArgumentNullException.ThrowIfNull(ruler);
         var rows = MeterRows.Of(facts, room, ruler);
+        if (room.Style == MeterStyle.Values && rows.Lines > 0)
+        {
+            var list = new Pen(facts, room, MeterSize.Of(room), ruler);
+            list.Rows(rows);
+            return new MeterFace(list.Parts);
+        }
+
         room = rows.Under(room);
         var pen = new Pen(facts, room, MeterSize.Of(room, MeterSize.Alone(facts, room), Graphed(facts)), ruler);
         pen.Draw();
@@ -67,6 +75,11 @@ public static partial class MeterLayout
     public static (IReadOnlyList<IReadOnlyList<MeterRun>> Words, int Brief) Overview(MeterFacts facts)
     {
         ArgumentNullException.ThrowIfNull(facts);
+        if (facts is { Bare: false, Answers: not [null] })
+        {
+            return Chosen(facts);
+        }
+
         static MeterRun Quiet(string text) => new(text, MeterStep.Caption, ColourRole.TextSecondary);
         var dim = facts.Stale is null ? ColourRole.TextSecondary : ColourRole.TextTertiary;
         MeterRun[] Said(MeterWord figure, ColourRole role) => [new(figure.Value, MeterStep.BodyStrong, role), new(figure.Unit, MeterStep.Caption, dim)];
@@ -179,6 +192,7 @@ public static partial class MeterLayout
             Detail = facts.Detail is { } detail ? Held(detail) : null,
             Change = facts.Change is { } change ? change with { Text = change.Held } : null,
             Directions = [.. facts.Directions.Select(d => d with { Figure = Held(d.Figure) })],
+            Answers = [.. facts.Answers.Select(static r => r is null ? null : r with { Figures = [.. r.Figures.Select(static f => f with { Text = f.Held })] })],
         };
     }
 
@@ -381,7 +395,7 @@ public static partial class MeterLayout
                 Text(said, s.NameStep, ColourRole.TextPrimary, Math.Max(1, Math.Floor((_w - Wide(said, s.NameStep)) / 2)), top, most);
             }
 
-            Middle(Figure(f.Figure, most), top + name);
+            Middle(Ways.Count > 1 ? Figure(Busier, most, marked: true) : Figure(f.Figure, most), top + name);
         }
 
         /// <summary>A low card: the name at the start, the figure at the end; of two directions each in the room of its widest ([S-22613]).</summary>
@@ -471,7 +485,7 @@ public static partial class MeterLayout
         {
             Name(s.Side, s.Top, Inner);
             var y = s.Top + s.Name;
-            Text(Figure(f.Figure, Inner, after: f.ShareName), s.Side, y, FigureLine);
+            Text(Ways.Count > 1 ? Figure(Busier, Inner, marked: true) : Figure(f.Figure, Inner, after: f.ShareName), s.Side, y, FigureLine);
             if (s.Line)
             {
                 Context(s.Side, y + FigureLine, Inner);

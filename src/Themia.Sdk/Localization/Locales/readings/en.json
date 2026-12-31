@@ -1,5 +1,5 @@
 {
-  "$englishOnly": ["readings.metrics"],
+  "$englishOnly": ["readings.metrics", "readings.headMetrics", "readings.noGraph", "readings.utilization", "readings.charge"],
   "$comment": "[S-20956] What the system meters say of their span: its words, the peak and when it was, the average. A sentence is whole here, its figure and its length of time ({time}) handed in.",
   "readings.appCompression": "Memory Compression",
   "readings.appCompressionShort": "Compressed",
@@ -11,6 +11,7 @@
   "readings.appServicesShort": "Services ({count})",
   "readings.at": "{what} at {time}",
   "readings.average": "Average {value}",
+  "readings.charge": "Charge",
   "readings.directionPeak": "{name}, peak {value}",
   "readings.duringHour": "{what} in the last hour",
   "readings.duringMinute": "{what} in the last minute",
@@ -22,6 +23,9 @@
   "readings.quiet": "Quiet",
   "readings.quietFor": "Quiet for {time}",
   "readings.timeSpan": "Time span",
+  "readings.headMetrics": "Metrics in title bar",
   "readings.metrics": "Metrics",
+  "readings.noGraph": "No graph",
+  "readings.utilization": "Utilization",
   "readings.waiting": "Reading…"
 }

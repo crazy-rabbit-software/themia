@@ -51,7 +51,11 @@ public sealed class OneDesignMetersTests
     [InlineData("networkUpload")]
     [InlineData("ping")]
     [InlineData("battery")]
-    [InlineData("drive")]
-    public void S22600_every_meter_offers_the_bars_the_gauge_and_the_bar(string kind)
-        => Assert.Equal(["bars", "gauge", "bar"], WidgetStyles.For(new WidgetId(kind)).Select(s => s.Name));
+    public void S22600_S24887_every_meter_offers_the_bars_the_gauge_the_bar_and_no_graph(string kind)
+        => Assert.Equal(["bars", "gauge", "bar", "values"], WidgetStyles.For(new WidgetId(kind)).Select(s => s.Name));
+
+    /// <summary>A drive has no metrics to add, so nothing to show without its graph.</summary>
+    [Fact]
+    public void S22600_a_drive_offers_the_bars_the_gauge_and_the_bar()
+        => Assert.Equal(["bars", "gauge", "bar"], WidgetStyles.For(new WidgetId("drive")).Select(s => s.Name));
 }

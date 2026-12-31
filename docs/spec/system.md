@@ -318,7 +318,7 @@ where the number comes from, what the chart plots and how it is coloured. Layout
   or latency chart, so the whole span is always on screen and a burst is not averaged away. Slots are fixed by each
   point's absolute position (`SampleRing.Added`), so only the newest slot moves as points arrive.
 - **[S-1122]** A meter's history lines are shared (`MeterMenuLines`): the graph's type while the style draws one
-  ([S-22966]), and the time span it is of ([S-20965], [S-24223]); and the metrics added to the card ([S-24835]); no Show history. Refresh, the one of
+  ([S-22966]), and the time span it is of ([S-20965], [S-24223]); and the metrics, on the card and in its title bar ([S-24835], [S-24888]); no Show history. Refresh, the one of
   all system widgets ([S-24830]), is the host's line. The kind's own lines
   (a drive, a host, adapters) stand on the first level, after Appearance; CPU, memory, battery and network have none.
 - **[S-1123]** Pressure colours, as the original: usage accent < 70 %, caution 70–89 %, critical
@@ -812,6 +812,9 @@ Tests `SystemDataHubTests` (`S25xx_`).
   that is a difference of two reads has its second read a second after the first, whatever the interval. A change is heard at once, with no relayout,
   and a history already kept is spaced anew (`SeriesHistory.Spaced`), so an hour stays an hour on every graph. Tests `SystemDataHubTests.S24830_`,
   `RefreshLineTests.S24830_`.
+- **[S-24883]** **Refresh is one for all at once** (owner, 2026-12-31: "the refresh every x seconds when changing does not properly update immediately for all selected widgets"): the line over several
+  selected widgets offers what the hub reads, not what the first of them can (a ping alone starts at five seconds); and with a change every feed hands out what it last read again (`Feed.Again`), so every graph is laid for
+  the new interval at once, not at its next reading. Tests `SharedRowLinesTests.S24883_`.
 - **[S-2503]** **One cadence for every system figure** (`SystemCadence`), [S-24830]'s: the hub holds one
   ticker subscription, every second by default, while any feed is open, and a source is read when its own period
   index moves on. CPU, memory, disk activity and space, network, addresses, the battery's

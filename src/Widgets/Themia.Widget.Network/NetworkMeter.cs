@@ -90,7 +90,7 @@ internal sealed class NetworkMeter(NetworkRole role) : MeterSource
     public override void ApplyConfig(WidgetConfig config, IMeterFeed host)
     {
         (_adapter, _adapterName) = config is NetworkReadingConfig reading ? (reading.Adapter, reading.AdapterName) : (null, null);
-        (_measured, _addressed) = config is NetworkReadingConfig { Shown.Count: > 0 } picked ? (true, picked.Addressed) : (false, false);
+        (_measured, _addressed) = config is NetworkReadingConfig { Said.Count: > 0 } picked ? (true, picked.Addressed) : (false, false);
         WatchFacts();
     }
 

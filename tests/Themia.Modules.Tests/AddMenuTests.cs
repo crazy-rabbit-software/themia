@@ -138,8 +138,8 @@ public sealed class AddMenuTests
             Assert.Equal([AddFolderId.System], homes.Single(home => home.Kind == new WidgetId(id)).Path.Select(shelf => shelf.Id));
         }
 
-        // [S-23990] Each reading is a section of its own, its three styles side by side at the same widths, so the readings read
-        // as a table; no two cards of the tab touch (touching cards are one group, [S-17223]).
+        // [S-23990] Each reading is a section of its own, its three graphs side by side at the same widths and its metrics
+        // alone under them, so the readings read as a table; no two cards of the tab touch (touching cards are one group, [S-17223]).
         var columns = CuratedLayouts.Load(AddFolderId.System, 0)!.Columns;
         var table = columns.SelectMany(c => c.Sections).Take(5).Concat(columns[1].Sections.Take(5)).ToList();
         Assert.Equal(
@@ -147,8 +147,8 @@ public sealed class AddMenuTests
             table.Select(s => Assert.Single(s.Widgets.Select(w => w.Pick).Distinct())).Order(StringComparer.Ordinal));
         Assert.All(table, s =>
         {
-            Assert.Equal(["bars", "gauge", "bar"], s.Widgets.Select(w => w.Style));
-            Assert.Equal(table[0].Widgets.Select(w => (w.X, w.Y, w.H)), s.Widgets.Select(w => (w.X, w.Y, w.H)));
+            Assert.Equal(["bars", "gauge", "bar", "values"], s.Widgets.Select(w => w.Style));
+            Assert.Equal(table[0].Widgets.Take(3).Select(w => (w.X, w.Y, w.H)), s.Widgets.Take(3).Select(w => (w.X, w.Y, w.H)));
         });
         Assert.All(lists, id => Assert.Contains(columns.SelectMany(c => c.Sections), s => s.Widgets.All(w => w.Pick == id)));
         static bool Touch(CuratedWidget a, CuratedWidget b)

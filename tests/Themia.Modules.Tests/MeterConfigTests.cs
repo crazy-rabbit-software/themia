@@ -1,6 +1,7 @@
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Readings;
 using Xunit;
 
 namespace Themia.Modules.Tests;
@@ -33,11 +34,12 @@ public sealed class MeterConfigTests
             Assert.Empty(config.Metrics);
             Assert.Equal(config.Offered.Count, config.Offered.Select(m => m.Key).Distinct().Count());
             var last = config.Offered[^1].Key;
-            config.Show(last, true);
-            config.Show(config.Offered[0].Key, true);
-            Assert.Equal([config.Offered[0].Key, last], config.Shown.Select(m => m.Key));
+
+            // [S-24889] In the order they were put in, not the kind's.
+            config.Metrics = [last, config.Offered[0].Key];
+            Assert.Equal([last, config.Offered[0].Key], config.Shown.Select(m => m.Key));
             var copy = (MeterConfig)config.Clone();
-            copy.Show(last, false);
+            copy.Metrics.Remove(last);
             Assert.Equal((2, 1), (config.Shown.Count, copy.Shown.Count));
 
             config.Metrics.AddRange(["none of its own", last]);
@@ -47,6 +49,55 @@ public sealed class MeterConfigTests
         }
 
         Assert.Equal(["battery", "cpu", "disk", "diskRead", "diskWrite", "gpu", "memory", "network", "networkDownload", "networkUpload", "ping"], offering.Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>[S-24890] What a kind reads itself is a metric as any other: on the card and in the title bar, where it stands alone until something is chosen.</summary>
+    [Fact]
+    public void S24890_every_system_meters_own_reading_can_be_chosen_too()
+    {
+        foreach (var config in ModuleCatalog.Widgets.Select(w => w.CreateDefault()).OfType<MeterConfig>())
+        {
+            var own = config.Readings.Select(m => m.Key).ToList();
+            Assert.Equal(config.Kind.Value is "network" or "disk" ? 2 : 1, own.Count);
+            Assert.Equal(config.Choices.Count, config.Choices.Select(m => m.Key).Distinct().Count());
+            Assert.Equal(own, config.InHead.Select(m => m.Key));
+            Assert.Empty(config.Said);
+
+            config.Metrics = [.. own];
+            config.HeadMetrics = [];
+            Assert.Empty(config.Repair());
+            Assert.Equal(own, config.Shown.Select(m => m.Key));
+
+            // Emptied is not "never chosen": the title bar then says the name alone.
+            Assert.Empty(((MeterConfig)config.Clone()).InHead);
+
+            // The hub is asked for what is beside the readings alone.
+            Assert.Empty(config.Said);
+            config.HeadMetrics = [config.Offered[0].Key, "none of its own"];
+            Assert.Single(config.Repair());
+            Assert.Equal([config.Offered[0].Key], config.Said.Select(m => m.Key));
+        }
+    }
+
+    /// <summary>What is on the card and in the title bar stands in the user's order, each on its own; a title bar never touched says the kind's own readings, one with none switched on nothing.</summary>
+    [Fact]
+    public void S24888_S24889_the_metrics_stand_in_the_users_order_on_the_card_and_in_the_title_bar()
+    {
+        static string[] Keys(IReadOnlyList<MeterMetric> metrics) => [.. metrics.Select(static m => m.Key)];
+        var config = new CpuConfig { Metrics = ["processes", "load", "speed"] };
+        Assert.Equal(["processes", "load", "speed"], Keys(config.Shown));
+        Assert.Equal(["load"], Keys(config.InHead));
+
+        config.HeadMetrics = ["speed", "none", "processes", "speed"];
+        Assert.NotEmpty(config.Repair());
+        var copy = (CpuConfig)config.Clone();
+        Assert.Equal(["speed", "processes"], Keys(copy.InHead));
+        Assert.Equal(["processes", "load", "speed"], Keys(copy.Shown));
+        Assert.Equal(["processes", "speed"], Keys(copy.Said));
+
+        copy.HeadMetrics = [];
+        Assert.Empty(copy.Repair());
+        Assert.Empty(copy.InHead);
     }
 
     [Fact]

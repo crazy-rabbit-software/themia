@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Themia.Core.Localization;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
@@ -18,6 +19,10 @@ public sealed class GpuConfig : MeterConfig, IReadsSystem, IGpuAdapter
     /// the adapter driving the primary display first, so the default 0 is that one, else the first.
     /// </summary>
     public int Adapter { get; set; }
+
+    /// <inheritdoc />
+    [JsonIgnore]
+    public override IReadOnlyList<MeterMetric> Readings { get; } = [new("load", Str.Readings_Utilization.Local())];
 
     /// <inheritdoc />
     [JsonIgnore]

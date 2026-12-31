@@ -115,7 +115,7 @@ public sealed partial class MeterFrame : Grid
             _frame.Retitle();
         }
 
-        if (_area.IsMeasured && (Body() != asked || Rows(_rowsRoom) != _rows || MeterSize.Alone(_facts, new MeterRoom(_area.Width, _area.Height, 0, _head.Place != HeadPlace.Hidden)) != _alone))
+        if (_area.IsMeasured && (Body() != asked || Rows(_rowsRoom) != _rows || MeterSize.Alone(_facts, new MeterRoom(_area.Width, _area.Height, 0, _head.Place != HeadPlace.Hidden, Style: _style)) != _alone))
         {
             Stand(_frame.Size(_area));
         }
@@ -246,14 +246,14 @@ public sealed partial class MeterFrame : Grid
         var room = new MeterRoom(_area.Width, _area.IsMeasured ? _area.Height - ListEdge.Margin.Top : 0, bar, _head.Place != HeadPlace.Hidden, Style: _style);
         _alone = MeterSize.Alone(_facts, room);
         (_rowsRoom, _rows) = (room, Rows(room));
-        room = _rows.Under(room);
+        room = _style == MeterStyle.Values ? room : _rows.Under(room);
         var size = MeterSize.Of(room, _alone);
 
         var (side, edge) = MeterLayout.Edge(room);
         side = _edgeless ? 0 : side;
 
         // The bars never go into the header, at the card's top or at its foot, nor on the metrics under them.
-        edge += _rows.Taken;
+        edge += _style == MeterStyle.Values ? 0 : _rows.Taken;
         _field = _style != MeterStyle.Bars || size.Graph is not { } top ? default(MeterField?) : _head.Place == HeadPlace.Bottom ? new(top, bar + edge, side) : new(bar + top, edge, side);
         Bars();
     }

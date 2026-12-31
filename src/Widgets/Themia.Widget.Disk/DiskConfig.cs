@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Themia.Core.Localization;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
@@ -18,6 +19,12 @@ public abstract class DiskRateConfig : MeterConfig, IReadsSystem, IDiskScope
 
     /// <summary>[S-1160] The drive to report on, as a root (<c>C:\</c>). Empty means the system drive.</summary>
     public string Drive { get; set; } = string.Empty;
+
+    /// <summary>[S-24890] The two directions as metrics.</summary>
+    protected static MeterMetric Reads { get; } = new("read", Str.Details_Disk_Read.Local());
+
+    /// <inheritdoc cref="Reads"/>
+    protected static MeterMetric Writes { get; } = new("write", Str.Details_Disk_Write.Local());
 
     /// <summary>[S-24833] Its operations per second (IOPS): both, the reads, the writes.</summary>
     [JsonIgnore]
@@ -45,17 +52,29 @@ public abstract class DiskRateConfig : MeterConfig, IReadsSystem, IDiskScope
 /// <summary>[S-1820] A drive's reads and writes, each with a figure of its own. One design, no styles ([S-21412]).</summary>
 public sealed class DiskConfig : DiskRateConfig
 {
+    /// <inheritdoc />
+    [JsonIgnore]
+    public override IReadOnlyList<MeterMetric> Readings { get; } = [Reads, Writes];
+
     public override WidgetConfig Clone() => CopyInto(new DiskConfig());
 }
 
 /// <summary>[S-1165] The drive's reads per second alone (the <c>diskRead</c> widget).</summary>
 public sealed class DiskReadConfig : DiskRateConfig
 {
+    /// <inheritdoc />
+    [JsonIgnore]
+    public override IReadOnlyList<MeterMetric> Readings { get; } = [Reads];
+
     public override WidgetConfig Clone() => CopyInto(new DiskReadConfig());
 }
 
 /// <summary>[S-1165] The drive's writes per second alone (the <c>diskWrite</c> widget).</summary>
 public sealed class DiskWriteConfig : DiskRateConfig
 {
+    /// <inheritdoc />
+    [JsonIgnore]
+    public override IReadOnlyList<MeterMetric> Readings { get; } = [Writes];
+
     public override WidgetConfig Clone() => CopyInto(new DiskWriteConfig());
 }

@@ -355,6 +355,12 @@ internal sealed partial class SystemHub : ISystemFeeds, IDisposable
         }
 
         UpdateTicker();
+
+        // [S-24883] What stands is drawn again now, on its new history: the next reading may be a minute away.
+        foreach (var feed in _order.ToArray())
+        {
+            feed.Again();
+        }
     }
 
     /// <summary>The feeds just made, read now (each is due: it has never been read).</summary>

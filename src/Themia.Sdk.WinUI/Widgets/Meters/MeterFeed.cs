@@ -244,9 +244,13 @@ public sealed class MeterFeed : IMeterFeed
             ShortTitles = facts.ShortTitles.Count > 0 ? facts.ShortTitles : [.. titles.Skip(1)],
             Regions = facts.Regions.Count > 0 ? facts.Regions : Source.Sections,
             Role = facts.Role == ColourRole.TextPrimary ? MeterWarning.Figure(Source.PressureOf(reading), reading.Available) : facts.Role,
-            Rows = _config is MeterConfig { Shown: { Count: > 0 } shown } ? [.. shown.Select(m => MeterRow.Of(m.Name.Text(), Source.Metric(told, m.Key)))] : [],
         };
-        facts = facts with { Tooltip = MeterWords.With(facts.Tooltip.Length > 0 ? facts.Tooltip : Tooltip(facts), facts.Rows) };
+        if (_config is MeterConfig config)
+        {
+            facts = facts.With(config, m => MeterRow.Of(m.Name.Text(), Source.Metric(told, m.Key)));
+        }
+
+        facts = facts with { Tooltip = MeterWords.With(facts.Tooltip.Length > 0 ? facts.Tooltip : Tooltip(facts), facts.Extra) };
         if (old is not null)
         {
             var at = TimeOnly.FromDateTime(_readAt.LocalDateTime);

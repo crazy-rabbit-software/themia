@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Themia.Core.Localization;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk.Readings;
@@ -14,6 +15,10 @@ public sealed class BatteryConfig : MeterConfig, IReadsSystem, IShowsFormats
 {
     /// <summary>[S-24370] When the charge is full or gone.</summary>
     WidgetFormats IShowsFormats.Formats => WidgetFormats.Clock;
+
+    /// <inheritdoc />
+    [JsonIgnore]
+    public override IReadOnlyList<MeterMetric> Readings { get; } = [new("charge", Str.Readings_Charge.Local())];
 
     /// <inheritdoc />
     [JsonIgnore]

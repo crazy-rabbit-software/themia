@@ -25,8 +25,8 @@ public sealed class PingMenuTests
     /// <summary>The host's line; the metrics and the time span always end the menu ([S-24835], [S-20965]).</summary>
     private static SettingsLine Host(WidgetMenuLines menu)
     {
-        Assert.Equal([Str.Readings_Metrics.Text(), Str.Readings_TimeSpan.Text()], menu.Lines.TakeLast(2).Select(static l => l.Text));
-        return Assert.Single(menu.Lines.SkipLast(2));
+        Assert.Equal([Str.Readings_Metrics.Text(), Str.Readings_HeadMetrics.Text(), Str.Readings_TimeSpan.Text()], menu.Lines.TakeLast(3).Select(static l => l.Text));
+        return Assert.Single(menu.Lines.SkipLast(3));
     }
 
     [Fact]

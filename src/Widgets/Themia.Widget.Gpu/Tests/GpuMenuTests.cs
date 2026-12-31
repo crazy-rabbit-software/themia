@@ -25,8 +25,8 @@ public sealed class GpuMenuTests
     /// <summary>The menu's lines but for the metrics and the time span, which always end them ([S-24835], [S-20965]).</summary>
     private static List<SettingsLine> Own(WidgetMenuLines menu)
     {
-        Assert.Equal([Str.Readings_Metrics.Text(), Str.Readings_TimeSpan.Text()], menu.Lines.TakeLast(2).Select(static l => l.Text));
-        return [.. menu.Lines.SkipLast(2)];
+        Assert.Equal([Str.Readings_Metrics.Text(), Str.Readings_HeadMetrics.Text(), Str.Readings_TimeSpan.Text()], menu.Lines.TakeLast(3).Select(static l => l.Text));
+        return [.. menu.Lines.SkipLast(3)];
     }
 
     [Fact]

@@ -29,6 +29,26 @@
               "y": 0,
               "w": 29,
               "h": 14
+            },
+            {
+              "pick": "cpu",
+              "style": "values",
+              "config": {
+                "metrics": [
+                  "load",
+                  "speed",
+                  "processes",
+                  "threads",
+                  "handles",
+                  "uptime",
+                  "temperature",
+                  "cores"
+                ]
+              },
+              "x": 0,
+              "y": 15,
+              "w": 72,
+              "h": 10
             }
           ]
         },
@@ -57,6 +77,25 @@
               "y": 0,
               "w": 29,
               "h": 14
+            },
+            {
+              "pick": "memory",
+              "style": "values",
+              "config": {
+                "metrics": [
+                  "inUse",
+                  "available",
+                  "committed",
+                  "cached",
+                  "pagedPool",
+                  "nonPagedPool",
+                  "pageFile"
+                ]
+              },
+              "x": 0,
+              "y": 15,
+              "w": 72,
+              "h": 10
             }
           ]
         },
@@ -85,6 +124,21 @@
               "y": 0,
               "w": 29,
               "h": 14
+            },
+            {
+              "pick": "diskRead",
+              "style": "values",
+              "config": {
+                "metrics": [
+                  "read",
+                  "readIops",
+                  "iops"
+                ]
+              },
+              "x": 0,
+              "y": 15,
+              "w": 72,
+              "h": 6
             }
           ]
         },
@@ -113,6 +167,22 @@
               "y": 0,
               "w": 29,
               "h": 14
+            },
+            {
+              "pick": "networkDownload",
+              "style": "values",
+              "config": {
+                "metrics": [
+                  "down",
+                  "received",
+                  "linkSpeed",
+                  "localAddress"
+                ]
+              },
+              "x": 0,
+              "y": 15,
+              "w": 72,
+              "h": 6
             }
           ]
         },
@@ -141,6 +211,24 @@
               "y": 0,
               "w": 29,
               "h": 14
+            },
+            {
+              "pick": "network",
+              "style": "values",
+              "config": {
+                "metrics": [
+                  "down",
+                  "up",
+                  "received",
+                  "sent",
+                  "linkSpeed",
+                  "localAddress"
+                ]
+              },
+              "x": 0,
+              "y": 15,
+              "w": 72,
+              "h": 10
             }
           ]
         },
@@ -359,6 +447,25 @@
               "y": 0,
               "w": 30,
               "h": 14
+            },
+            {
+              "pick": "gpu",
+              "style": "values",
+              "config": {
+                "metrics": [
+                  "load",
+                  "dedicated",
+                  "shared",
+                  "temperature",
+                  "fan",
+                  "clock",
+                  "memoryClock"
+                ]
+              },
+              "x": 0,
+              "y": 15,
+              "w": 73,
+              "h": 10
             }
           ]
         },
@@ -387,6 +494,23 @@
               "y": 0,
               "w": 30,
               "h": 14
+            },
+            {
+              "pick": "disk",
+              "style": "values",
+              "config": {
+                "metrics": [
+                  "read",
+                  "write",
+                  "iops",
+                  "readIops",
+                  "writeIops"
+                ]
+              },
+              "x": 0,
+              "y": 15,
+              "w": 73,
+              "h": 10
             }
           ]
         },
@@ -415,6 +539,21 @@
               "y": 0,
               "w": 30,
               "h": 14
+            },
+            {
+              "pick": "diskWrite",
+              "style": "values",
+              "config": {
+                "metrics": [
+                  "write",
+                  "writeIops",
+                  "iops"
+                ]
+              },
+              "x": 0,
+              "y": 15,
+              "w": 73,
+              "h": 6
             }
           ]
         },
@@ -443,6 +582,22 @@
               "y": 0,
               "w": 30,
               "h": 14
+            },
+            {
+              "pick": "networkUpload",
+              "style": "values",
+              "config": {
+                "metrics": [
+                  "up",
+                  "sent",
+                  "linkSpeed",
+                  "localAddress"
+                ]
+              },
+              "x": 0,
+              "y": 15,
+              "w": 73,
+              "h": 6
             }
           ]
         },
@@ -471,6 +626,25 @@
               "y": 0,
               "w": 30,
               "h": 14
+            },
+            {
+              "pick": "ping",
+              "style": "values",
+              "config": {
+                "metrics": [
+                  "ping",
+                  "average",
+                  "minimum",
+                  "maximum",
+                  "jitter",
+                  "loss",
+                  "answered"
+                ]
+              },
+              "x": 0,
+              "y": 15,
+              "w": 73,
+              "h": 10
             }
           ]
         },

@@ -18,9 +18,9 @@ internal static class BatteryPackRows
         new("temperature", Str.Details_Battery_Temperature.Local()),
     ];
 
-    /// <summary>The picked ones; "--" for what the battery does not say, or not yet.</summary>
-    public static IReadOnlyList<MeterRow> Of(Locale locale, IReadOnlyList<MeterMetric> picked, BatteryPack? pack)
-        => [.. picked.Select(m => new MeterRow([m.Name.Text(locale)], [(pack is { } read ? Value(locale, m.Key, read) : null) ?? "--"]))];
+    /// <summary>One of them; "--" for what the battery does not say, or not yet.</summary>
+    public static MeterRow Of(Locale locale, MeterMetric picked, BatteryPack? pack)
+        => new([picked.Name.Text(locale)], [(pack is { } read ? Value(locale, picked.Key, read) : null) ?? "--"]);
 
     private static string? Value(Locale locale, string key, BatteryPack pack) => key switch
     {

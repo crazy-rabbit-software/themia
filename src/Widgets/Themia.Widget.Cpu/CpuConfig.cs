@@ -18,11 +18,15 @@ public sealed class CpuConfig : MeterConfig, IReadsSystem
 
     /// <inheritdoc />
     [JsonIgnore]
+    public override IReadOnlyList<MeterMetric> Readings { get; } = [new("load", Str.Readings_Utilization.Local())];
+
+    /// <inheritdoc />
+    [JsonIgnore]
     public override IReadOnlyList<MeterMetric> Offered { get; } =
         [.. MeterMetric.Of(CpuKinds.All).Select(static m => m.Key == "temperature" ? m with { Name = Str.Details_Gpu_Temperature.Local() } : m)]; // whichever source it has: the user looks for a temperature, not for "Thermal zone"
 
     /// <summary>[S-24835] The metrics Windows counts with the memory's figures.</summary>
-    internal bool Counts => Shown.Any(static m => m.Key is "processes" or "threads" or "handles");
+    internal bool Counts => Said.Any(static m => m.Key is "processes" or "threads" or "handles");
 
     /// <summary>[S-2513] The load with its history, the processor's own figures (its temperature), each processor's load with its history where they are shown; [S-24835] the counts where one is picked, read before the processor ([S-2501]).</summary>
     public SystemInterests SystemWants(string systemRoot)

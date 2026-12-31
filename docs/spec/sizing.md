@@ -686,7 +686,7 @@ What CPU, GPU, memory, the disk trio, the network trio, ping, battery and drive 
 the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-22957]). Pure `Themia.Sdk/Readings/`, drawing `Themia.Sdk.WinUI/Readings/`; tests `MeterSpanTests`,
 `MeterLayoutTests`.
 
-- **[S-22600]** **Three styles** (`MeterStyle`, `IMeterStyle`): Bars, Gauge and Bar, the same three for every meter and for the one-fact widgets
+- **[S-22600]** **Three graphs** (`MeterStyle`, `IMeterStyle`): Bars, Gauge and Bar, the same three for every meter, which has No graph too ([S-24887]), and for the one-fact widgets
   that are a share of a whole (`IMetricStyle`: battery health, a drive's used and free space).
 - **[S-22601]** **The title bar** has the form of Mail's and Contacts', rolls up and hides as theirs, and stands on every card from 100 wide and 60
   high on, since it is where the values are said. A lower card says name and figure in one line, without a graph; so does a fact with nothing to draw
@@ -705,8 +705,8 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
 - **[S-22606]** **The gauge** (`MeterArch`, `MeterArches`): a band up the left side, along the top and down the right, round at the corners, a fifth
   of the shorter side thick (8 to 24), so it fills a card of any shape. A rate fills it up to its highest in the span. Two directions are one band, the
   second going on where the first ends, against the most both moved together (`MeterLayout.Combined`); so in the bar.
-- **[S-22607]** **A larger card says no more by itself** (WR-180), its graph is larger; only the metrics the user added are more ([S-24835]). The span's peak and what else is known are on hover.
-- **[S-22608]** **No graph has a text on it or beside it**, at any size, in any style (WR-187); the metrics the user added stand under it ([S-24835]); the stock's alone has its prices and times round its graph ([S-24230], the module's SPEC). The title bar says the figures at its right end
+- **[S-22607]** **A larger card says no more by itself** (WR-180), its graph is larger; only the metrics the user picked are more ([S-24835], [S-24888]). The span's peak and what else is known are on hover.
+- **[S-22608]** **No graph has a text on it or beside it**, at any size, in any style (WR-187); the metrics the user picked stand under it ([S-24835]); the stock's alone has its prices and times round its graph ([S-24230], the module's SPEC). The title bar says the figures at its right end
   (`MeterLayout.Overview`), in the longest wording that is whole beside the name. Hidden by the user, or under 100 wide, nothing is said and the graph
   has the whole card; hover says it. Why there is no reading is said in the graph's place.
 - **[S-22609]** **Regions** (`MeterFacts.Regions`): usage from 70 % Caution, from 90 % Critical; a battery by its charge ([S-24831]). The gauge's and the bar's empty track is divided where a region begins but is plain: a region has its colour only where the
@@ -728,11 +728,27 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
   has a bar of its load now ([S-22610]). The hub keeps the histories while the card is on any view ([S-2513]). Tests `MeterRowsTests.S24834_`.
 - **[S-24835]** **The user adds metrics to a system widget** (owner, 2026-12-31, WR-236: "add a metric picker which adds the metrics to the widget again";
   `MeterConfig.Metrics`, `.Offered`, `MeterMetric`, `MeterRow`, `MeterRows`): **Metrics** on the page of CPU, memory, GPU, disk, network, ping and battery, a switch each,
-  none on in a new one. The picked stand under the graph, in every style, in the order they are offered: name and figure at 12, in columns of at least 120, as many whole
+  none on in a new one. The picked stand under the graph, in every style, in the user's order ([S-24889]): name and figure at 12, in columns of at least 120, as many whole
   lines as leave the graph 16 of height; the others are said on hover, and so is one whose shortest name is not whole beside its figure. All
   names are of one length, none is cut. Each says what its own one-fact widget says (its `FactCard`), "--" where there is
-  nothing to read. A new card with them is as much taller. What a metric needs is read only while it is picked. The public address is not offered: it asks a service on the
+  nothing to read. The kind's own reading is a metric too ([S-24890]). A new card with them is as much taller. What a metric needs is read only while it is picked. The public address is not offered: it asks a service on the
   internet, which only its own widget does ([S-2417]). Tests `MeterRowsTests.S24835_`, `MeterConfigTests.S24835_`.
+- **[S-24887]** **No graph** (owner, 2026-12-31: "for the system widgets with the new metrics there should also be a no graph style"; `MeterStyle.Values`): the fourth
+  style of the kinds that have metrics. The picked metrics have the whole card under the title bar, in columns of at least 148 (`MeterRows.WideColumn`: a direction is said
+  by its word, not an arrow), from the top. With none picked it says the kind's own readings by their names ([S-24890]), so it is never empty. There it
+  has no graph type nor time span to set. A drive has no metrics and so not this style. Tests `MeterRowsTests.S24887_`, `OneDesignMetersTests.S22600_S24887_`.
+- **[S-24888]** **What the title bar says is the user's** (owner, 2026-12-31: "you should be able to choose which metrics to show in the header of the given system widget";
+  `MeterConfig.HeadMetrics`): **Metrics in title bar** on the Content tab, a switch each over the same list as Metrics, in the user's order too. Until it is touched it is the kind's own readings
+  (null in the file); none at all is a title bar with the name alone. As many stand as are whole beside the name, from the first; the others are on hover. Tests `MeterConfigTests.S24888_`.
+- **[S-24889]** **The metrics are in the user's order** (owner, 2026-12-31: "i mean reorder the metrics"): the picked stand first in both lists, dragged or moved with the
+  keyboard as every ordered list of the pages; one switched on comes last. The files hold the picked keys in that order; an unknown or doubled key is dropped. Tests `MeterConfigTests.S24888_S24889_`.
+- **[S-24890]** **The reading itself is a metric** (owner, 2026-12-31: "the cpu utilization of the 49% memory used stuff should also be a metric that can be shown. smae for up and
+  download etc."; `MeterConfig.Readings`): Utilization of the processor and the graphics card, memory In use, a battery's Charge, the ping, Download and Upload, Read and Write, first
+  in both lists. They are off under the graph of a new widget and on in its title bar. Tests `MeterConfigTests.S24890_`.
+- **[S-24895]** **A processor keeps its place** (owner, 2026-12-31: "when showing multiple cpu graphs they shift their layout with their values. this should not happen. everyone
+  should have a fied position and size"). Windows gives no number for a processor that was idle for longer than the time between two reads (`PDH_CSTATUS_INVALID_DATA`; on a PC with 24 processors
+  about one reading in 25 at one a second); it was left out, so the grid was laid for fewer and every later graph moved up. Such a processor reads 0 % (`PdhQuery.Loads`), and one that could not be
+  read for another reason, or a whole read that failed, is a gap in its own cell: the processors once seen keep their cells (`CpuCoreRules.Loads`). Tests `CpuCoreRulesTests.S24895_`.
 - **[S-22611]** **One-fact system widgets** (`FactMeter` over `FactCard`, WR-181): a family of the processor, graphics, memory, battery, drives, network
   and ping stands on this card with its name, its figure and one line, and a graph only of the fact itself. No rows, no causes, nothing asked of
   the hub for them. A share of a whole is said in percent, the amount its line.
