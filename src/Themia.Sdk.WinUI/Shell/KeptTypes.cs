@@ -31,6 +31,7 @@ public static class KeptTypes
     [DynamicDependency(Made, typeof(FlyoutPresenter))]
     [DynamicDependency(Made, typeof(GridViewItem))]
     [DynamicDependency(Made, typeof(ItemsPresenter))]
+    [DynamicDependency(Made, typeof(ItemsWrapGrid))]
     [DynamicDependency(Made, typeof(ListViewItem))]
     [DynamicDependency(Made, typeof(MenuFlyoutPresenter))]
     [DynamicDependency(Made, typeof(NumberBox))]

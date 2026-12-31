@@ -30,6 +30,54 @@ internal static class IconPickerRender
         """,
         RunAsync);
 
+    /// <summary>[S-24823] <c>Themia.exe --check icon-picker &lt;out.txt&gt;</c>: an open picker, left alone, makes the squares near those seen and no more.</summary>
+    public static RenderCommand Check { get; } = new(
+        RenderVerb.Check,
+        "icon-picker",
+        "<out.txt>",
+        "the open icon picker makes the squares near those seen, not hundreds more, and says how many of its frames were late, PASS or FAIL [S-24823]",
+        CheckAsync);
+
+    private static async Task<int> CheckAsync(RenderRun run)
+    {
+        var report = new CheckReport("icon-picker", run.PathArg(0));
+        try
+        {
+            using var harness = RenderHarness.Open(run);
+            harness.PutAppThemeInForce();
+            var picker = new IconPicker(null, null, null, _ => { });
+            var root = new Grid { Children = { picker } };
+            var window = RenderRaster.MakeWindow(harness, "Themia icon picker check", root);
+            UiLanguage.Apply(root);
+            RenderRaster.Show(window, 500, 560);
+
+            var late = 0;
+            var since = System.Diagnostics.Stopwatch.StartNew();
+            void Frame(object? sender, object e)
+            {
+                late += since.ElapsedMilliseconds > 25 ? 1 : 0;
+                since.Restart();
+            }
+
+            // What Windows makes ahead comes a few rows a frame while nothing else is done.
+            Microsoft.UI.Xaml.Media.CompositionTarget.Rendering += Frame;
+            await Task.Delay(1500).ConfigureAwait(true);
+            Microsoft.UI.Xaml.Media.CompositionTarget.Rendering -= Frame;
+
+            var grid = ListDrawCheck.All<GridView>(picker).First();
+            var made = ListDrawCheck.All<GridViewItem>(grid).Count();
+            var seen = (int)(grid.ActualWidth / ShellMetrics.Picker.Cell) * (int)Math.Ceiling(grid.ActualHeight / ShellMetrics.Picker.Cell);
+            report.Expect(seen > 0 && made >= seen, $"{made} squares made, {seen} seen");
+            report.Expect(made <= seen * (2 + IconPicker.ReadyScreens), $"{made} squares made for {seen} seen; {late} frames late");
+        }
+        catch (Exception ex)
+        {
+            report.Crash(ex);
+        }
+
+        return await report.FinishAsync().ConfigureAwait(true);
+    }
+
     private static async Task<int> RunAsync(RenderRun run)
     {
         var outPath = run.PathArg(0);

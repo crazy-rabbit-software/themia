@@ -108,7 +108,8 @@ Themia.exe --check text-selection <outDir> [--on-display]   # text selected in n
            # clear of it and on the display, in the middle and each corner, at the PC's scale and at 100 %; PASS or FAIL [S-24590]..[S-24593]
 Themia.exe --check still-parts <out.txt>   # Windows' own controls with the animations off, made before and after: nothing in them moves; PASS or FAIL [S-24265]
 Themia.exe --check kept-types <out.txt>   # on a published build: WinUI's types Themia asks for and never makes come as what they are; PASS or FAIL [S-24690]
-Themia.exe --check type-tokens <out.txt> [--kinds a,b]   # a live card of every kind while the type settings change: nothing thrown, every text as the design has it, PASS or FAIL [S-24180]
+Themia.exe --check icon-picker <out.txt>   # the open icon picker makes the squares near those seen, not hundreds more; PASS or FAIL [S-24823]
+Themia.exe --check type-tokens <out.txt> [--kinds a,b]   # a live card of every kind while the type settings change: nothing thrown, every text as the design has it, none cut in another font [S-24821], PASS or FAIL [S-24180]
 Themia.exe --check settings <out.txt> [--kinds a,b,look] [--pictures dir]   # every setting of every kind in every style changed to each other value on a live card: one
            # that changes nothing is a finding (look: the Appearance page and the formats); --pictures: before over after; PASS or FAIL [S-24285]
 Themia.exe --check inline <out.txt> [--kinds a,b]   # every widget's inline box (add row, rename, title, search) open over its rest

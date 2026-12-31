@@ -23,6 +23,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - After quick changes of resolution and scaling, widgets left at the wrong scale are drawn anew by themselves, without a restart of Themia.
 - With a font of your own, words, dates and numbers are no longer cut off on widgets, such as weather, RSS, Tasks and Bluetooth devices.
 - Tasks: when a widget shows a single list, its name no longer stands behind every task.
+- The list of icons, such as for a widget's title bar, no longer stutters as it opens.
 
 ## [2.4.0] - 2026-12-30
 

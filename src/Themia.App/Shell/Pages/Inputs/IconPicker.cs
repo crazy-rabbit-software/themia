@@ -36,6 +36,12 @@ internal sealed partial class IconPicker : Grid, ISearchPicker
     /// <summary>The glyph in a cell: the 20-DIP icon box Settings draws its icons in ([S-903]).</summary>
     private const double GlyphSize = ShellMetrics.Picker.Glyph;
 
+    /// <summary>
+    /// [S-24823] How many heights of the grid it holds ready around the one seen. Windows' four are 450 squares more, made on the UI
+    /// thread right after the card opened: about a second of late frames, just as the icons are first scrolled.
+    /// </summary>
+    internal const double ReadyScreens = 1;
+
     /// <summary>The search for the language it was built in; rebuilt when the language changes.</summary>
     private static (Locale Locale, IconSearch Search)? _search;
 
@@ -124,6 +130,11 @@ internal sealed partial class IconPicker : Grid, ISearchPicker
         Refresh();
         _grid.Loaded += (_, _) =>
         {
+            if (_grid.ItemsPanelRoot is ItemsWrapGrid squares)
+            {
+                squares.CacheLength = ReadyScreens;
+            }
+
             if (_grid.SelectedItem is { } selected)
             {
                 _grid.ScrollIntoView(selected, ScrollIntoViewAlignment.Default);

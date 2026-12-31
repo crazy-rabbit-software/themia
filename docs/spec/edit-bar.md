@@ -3014,6 +3014,9 @@ that puts every widget on the real desktop at its min, natural and max. Owning f
   typed), Down moves into the grid; arrows, Home/End and Page keys move in the grid and Enter or Space picks. The
   current icon (or the default) is selected and scrolled to. No match says so in the grid's place, which keeps its
   size. Debug render: `Themia.exe --render iconpicker <out.png> [--search text] [--theme light|dark] [--initials]`.
+- **[S-24823]** The open picker holds one height of its grid ready around the one seen (`IconPicker.ReadyScreens`), not Windows' four: those made
+  some 450 squares more on the UI thread right after the card opened, about twenty late frames, just as the icons were first scrolled (public
+  issue 221). `--check icon-picker`.
 - **[S-13605]** The owner (2026-11-19): *"make the icon picker like it is in karpo"*. Karpo's (`karpo-app`, docs/widgets.md
   §249, §306, §682): **one grid, no headings** (alike glyphs together, `FluentIcons`' order, no categories: Karpo
   dropped its six headings in §306), **dense** (40-DIP squares of the 20 glyph, no names under them; a name is the

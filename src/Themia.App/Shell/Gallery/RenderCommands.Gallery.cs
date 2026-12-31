@@ -51,6 +51,7 @@ internal static partial class RenderCommands
         DeselectCheck.Command,
         LinksCheck.Command,
         IconPickerRender.Command,
+        IconPickerRender.Check,
         ViewBarRender.Command,
         MenuRender.Command,
         LayoutEditorRender.Command,
