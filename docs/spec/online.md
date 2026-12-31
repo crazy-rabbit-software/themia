@@ -239,7 +239,7 @@ instead of a separate hub program; [S-90]/[S-91] no longer describe it. Ported f
   longer); a state change is logged once. The cadence rides the shared ticker, so it stops while the
   desktop is hidden, and ends when no widget in any view reads mail ([S-2608]).
 - **[S-547]** Open: a Microsoft message deep-links to `ms-outlook://emails/<id>` when Outlook's
-  protocol is registered, else its Graph web link; Gmail opens its thread, read over IMAP too ([S-24840]); any other IMAP has no web view and
+  protocol is registered, else its Graph web link; Gmail opens its thread, read over IMAP too ([S-24840]); any other IMAP opens in the mail app that finds it ([S-24872]), else has no web view and
   opening is a logged no-op with the reason on the header [S-30]. Reply: Outlook's reply link, else
   `mailto:` with `Re:` [S-31]. Only those link shapes reach the shell, through
   `ShellLauncher.OpenMailLink` and `MailLinks.IsLaunchable`.
@@ -279,6 +279,9 @@ instead of a separate hub program; [S-90]/[S-91] no longer describe it. Ported f
   address's domain, a message's page is Gmail's search for its `Message-ID` (`rfc822msgid:`), for the name the account signs in
   with: Gmail shows that one message. The header is fetched with the rest, nothing more is asked. Messages stored without
   a page are read once more in full. Tests `MailImapTests.S24840_`. **Needs a live check**: a Gmail account by app password.
+- **[S-24872]** **Other IMAP messages open in the mail app** (issue 45, a Thunderbird user: "the open option still doesn't work"): the message's `mid:` link
+  (RFC 2392, its `Message-ID` without brackets, percent-encoded), where a program has registered the scheme; Thunderbird does, and looks in all its
+  accounts. Registered by none: the word that there is no page, as before. Tests `MailImapTests.S24872_`. **Needs a live check**: with Thunderbird installed.
 - **[S-554]** Folder resolution: INBOX; else the SPECIAL-USE mailbox (RFC 6154, not `\Noselect`);
   else the first candidate name present (Gmail's `[Gmail]/…`, Outlook's `Sent Items`, `INBOX.Sent`);
   else the first candidate.

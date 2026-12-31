@@ -336,9 +336,9 @@ internal sealed class MailService : IMailSource, IDisposable
     {
         ArgumentNullException.ThrowIfNull(message);
 
-        if (MailLinks.Open(message, OutlookInstalled) is not { } link)
+        if (MailLinks.Open(message, OutlookInstalled, ShellLauncher.MailAppFinds) is not { } link)
         {
-            // issue #45a: an IMAP message has no web view. Say so in the log rather than hand the
+            // issue #45a: an IMAP message has no web view, and no mail app here takes its name. Say so in the log rather than hand the
             // shell an empty string, which opens Explorer.
             Log.Info(Scope, $"nothing to open for a {message.Provider.Value} message (no web view)");
             return false;

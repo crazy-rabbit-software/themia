@@ -222,19 +222,19 @@ public class MailFeedTests
     {
         var graph = Message("w", "AAMk/AD=", Now) with { WebLink = "https://outlook.office365.com/owa/?ItemID=1" };
 
-        Assert.Equal("ms-outlook://emails/AAMk%2FAD%3D", MailLinks.Open(graph, outlookInstalled: true));
-        Assert.Equal("https://outlook.office365.com/owa/?ItemID=1", MailLinks.Open(graph, outlookInstalled: false));
+        Assert.Equal("ms-outlook://emails/AAMk%2FAD%3D", MailLinks.Open(graph, outlookInstalled: true, mailAppFinds: false));
+        Assert.Equal("https://outlook.office365.com/owa/?ItemID=1", MailLinks.Open(graph, outlookInstalled: false, mailAppFinds: false));
         Assert.Equal("ms-outlook://emails/AAMk%2FAD%3D/reply", MailLinks.Reply(graph, outlookInstalled: true));
 
         // issue #45a: IMAP has no web view — nothing to open, never an empty shell call.
         var imap = graph with { Provider = HostProviders.Imap, WebLink = string.Empty, Subject = "Lunch?" };
-        Assert.Null(MailLinks.Open(imap, outlookInstalled: true));
+        Assert.Null(MailLinks.Open(imap, outlookInstalled: true, mailAppFinds: false));
         Assert.Equal("mailto:s@x.com?subject=Re%3A%20Lunch%3F", MailLinks.Reply(imap, outlookInstalled: true));
         Assert.Equal("mailto:s@x.com?subject=RE%3A%20x", MailLinks.Reply(imap with { Subject = "RE: x" }, false));
 
         // A sender address that could smuggle URL syntax gets no reply link at all.
         Assert.Null(MailLinks.Reply(imap with { FromAddress = "a@b.com?cc=evil@x" }, false));
-        Assert.Null(MailLinks.Open(imap with { WebLink = "javascript:alert(1)" }, false));
+        Assert.Null(MailLinks.Open(imap with { WebLink = "javascript:alert(1)" }, false, true));
     }
 
     [Fact]

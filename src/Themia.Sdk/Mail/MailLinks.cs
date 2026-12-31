@@ -9,13 +9,14 @@ namespace Themia.Core.Mail;
 /// <para>
 /// A Microsoft message deep-links into Outlook (<c>ms-outlook://emails/{id}</c>) when Outlook is
 /// installed — it only understands Graph ids, so no other provider's id is ever sent there — and
-/// otherwise opens Graph's own web link. A Gmail message opens its thread on the web. An IMAP
-/// message has no web view: open is a logged no-op, never a shell call with an empty string (which
-/// launches Explorer — the classic app's issue #45a). Reply falls back to <c>mailto:</c>.
+/// otherwise opens Graph's own web link. A Gmail message opens its thread on the web. Another IMAP
+/// message has no web view: it opens in the mail app where that takes <c>mid:</c> links ([S-24872]), else
+/// open is a logged no-op, never a shell call with an empty string (which launches Explorer — the
+/// classic app's issue #45a). Reply falls back to <c>mailto:</c>.
 /// </para>
 /// <para>
-/// Only three shapes ever leave this class — an https URL from the provider, an
-/// <c>ms-outlook://emails/…</c> link with a percent-encoded id, and a <c>mailto:</c> with a checked
+/// Only four shapes ever leave this class — an https URL from the provider, an
+/// <c>ms-outlook://emails/…</c> link and a <c>mid:</c> link with a percent-encoded id, and a <c>mailto:</c> with a checked
 /// address (or none, to compose, [S-558]) — and <see cref="IsLaunchable"/> is the gate the launcher
 /// applies to them.
 /// </para>
@@ -24,8 +25,15 @@ public static class MailLinks
 {
     public const string OutlookScheme = "ms-outlook";
 
+    /// <summary>[S-24872] A message by its <c>Message-ID</c> (RFC 2392): Thunderbird registers it and finds the message in any of its accounts.</summary>
+    public const string MessageScheme = "mid";
+
+    /// <summary>[S-24872] The <c>mid:</c> link of the message named <paramref name="id"/>, without its brackets; empty without a name.</summary>
+    public static string ById(string id) => string.IsNullOrEmpty(id) ? string.Empty : $"{MessageScheme}:{PercentEncode(id)}";
+
     /// <summary>The link that opens a message, or null when there is nothing to open.</summary>
-    public static string? Open(MailMessage message, bool outlookInstalled)
+    /// <param name="mailAppFinds">[S-24872] A program takes <c>mid:</c> links.</param>
+    public static string? Open(MailMessage message, bool outlookInstalled, bool mailAppFinds)
     {
         ArgumentNullException.ThrowIfNull(message);
 
@@ -34,8 +42,15 @@ public static class MailLinks
             return $"{OutlookScheme}://emails/{MailLinks.PercentEncode(message.RawId)}";
         }
 
-        return IsHttps(message.WebLink) ? message.WebLink.Trim() : null;
+        return IsHttps(message.WebLink) || (mailAppFinds && IsById(message.WebLink)) ? message.WebLink.Trim() : null;
     }
+
+    /// <summary>The id was percent-encoded: nothing but unreserved characters and escapes may follow.</summary>
+    private static bool IsById(string link)
+        => link.StartsWith(MessageScheme + ":", StringComparison.Ordinal) && IsEncoded(link[(MessageScheme.Length + 1)..]);
+
+    private static bool IsEncoded(string rest)
+        => rest.Length > 0 && rest.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.' or '~' or '%');
 
     /// <summary>The link that starts a reply, or null when the sender has no usable address.</summary>
     public static string? Reply(MailMessage message, bool outlookInstalled)
@@ -152,7 +167,7 @@ public static class MailLinks
     }
 
     /// <summary>
-    /// Whether a link is one of the three shapes this class makes. Re-checked on the literal string
+    /// Whether a link is one of the four shapes this class makes. Re-checked on the literal string
     /// at the moment of launch, so nothing built elsewhere can ride through.
     /// </summary>
     public static bool IsLaunchable(string? link)
@@ -162,21 +177,20 @@ public static class MailLinks
             return false;
         }
 
-        if (IsHttps(link))
+        if (IsHttps(link) || IsById(link))
         {
             return true;
         }
 
         if (link.StartsWith(OutlookScheme + "://emails/", StringComparison.Ordinal))
         {
-            // The id was percent-encoded: nothing but unreserved characters and escapes may follow.
             var rest = link[(OutlookScheme.Length + "://emails/".Length)..];
             if (rest.EndsWith("/reply", StringComparison.Ordinal))
             {
                 rest = rest[..^"/reply".Length];
             }
 
-            return rest.Length > 0 && rest.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.' or '~' or '%');
+            return IsEncoded(rest);
         }
 
         if (link == BlankMailto)

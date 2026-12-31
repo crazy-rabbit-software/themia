@@ -169,19 +169,26 @@ internal static class ShellLauncher
     /// </summary>
     public static bool OutlookInstalled => OutlookProtocol.Value;
 
-    private static readonly Lazy<bool> OutlookProtocol = new(() =>
+    /// <summary>[S-24872] Whether a mail app takes <c>mid:</c> links (Thunderbird does), read once per run as <see cref="OutlookInstalled"/> is.</summary>
+    public static bool MailAppFinds => MessageProtocol.Value;
+
+    private static readonly Lazy<bool> OutlookProtocol = new(() => Registered(Themia.Core.Mail.MailLinks.OutlookScheme));
+
+    private static readonly Lazy<bool> MessageProtocol = new(() => Registered(Themia.Core.Mail.MailLinks.MessageScheme));
+
+    private static bool Registered(string scheme)
     {
         try
         {
-            using var key = Microsoft.Win32.Registry.ClassesRoot.OpenSubKey(Themia.Core.Mail.MailLinks.OutlookScheme);
+            using var key = Microsoft.Win32.Registry.ClassesRoot.OpenSubKey(scheme);
             return key is not null;
         }
         catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException)
         {
-            Log.Warn(Scope, "could not tell whether Outlook is installed; opening items on the web", ex);
+            Log.Warn(Scope, $"could not tell whether a program takes {scheme}: links; doing without", ex);
             return false;
         }
-    });
+    }
 
     /// <summary>
     /// [S-587] Write to, call or message a contact: a <c>mailto:</c>, <c>tel:</c> or <c>sms:</c> built

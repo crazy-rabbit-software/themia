@@ -11,6 +11,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Fixed
 
+- With Thunderbird installed, opening a message from a mail server (IMAP) account shows it there.
 - Taking a screenshot no longer hides the widgets when Themia pauses during full-screen apps.
 - An update or removal that comes while Themia is just starting no longer waits half a minute for it to close.
 - Removing the Notifications widget could close Themia.

@@ -253,7 +253,7 @@ public class MailImapTests
         Assert.Equal(new DateTimeOffset(2024, 7, 3, 6, 9, 10, TimeSpan.Zero), message.Received);
         Assert.True(message.IsRead);
         Assert.Equal("Lunch is ready.", message.Preview);
-        Assert.Equal(string.Empty, message.WebLink);
+        Assert.DoesNotContain("https", message.WebLink, StringComparison.Ordinal);
 
         Assert.Null(MailWire.FromImap(fetched with { Uid = null }, "a", MailFolder.Inbox, 5, gmailUser: null));
     }
@@ -272,7 +272,25 @@ public class MailImapTests
 
         var message = MailWire.FromImap(fetched, "imap:me@gmail.com", MailFolder.Inbox, 5, ImapRules.IsGmail(host) ? "me+x@gmail.com" : null);
 
-        Assert.Equal(page, MailLinks.Open(message!, outlookInstalled: true));
+        Assert.Equal(page, MailLinks.Open(message!, outlookInstalled: true, mailAppFinds: false));
         Assert.True(page is null || MailLinks.IsLaunchable(page));
+    }
+
+    /// <summary>Another server's message has no page; the mail app that takes its name (Thunderbird) shows it, and without one nothing opens.</summary>
+    [Theory]
+    [InlineData("Message-ID: <a+b/c@x.com>", "mid:a%2Bb%2Fc%40x.com")]
+    [InlineData("Message-ID: <a b@x.com>", null)]
+    [InlineData("X-Other: 1", null)]
+    public void S24872_issue_45_an_imap_message_opens_in_the_mail_app_that_finds_it(string header, string? link)
+    {
+        var fetched = new ImapFetched(3, 7, [], Encoding.ASCII.GetBytes($"Subject: Hi\r\n{header}\r\n\r\n"), null);
+        var message = MailWire.FromImap(fetched, "imap:me@x.com", MailFolder.Inbox, 5, gmailUser: null)!;
+
+        Assert.Equal(link, MailLinks.Open(message, outlookInstalled: true, mailAppFinds: true));
+        Assert.Null(MailLinks.Open(message, outlookInstalled: true, mailAppFinds: false));
+        Assert.True(link is null || MailLinks.IsLaunchable(link));
+        Assert.False(MailLinks.IsLaunchable("mid:"));
+        Assert.False(MailLinks.IsLaunchable("mid:a b"));
+        Assert.False(MailLinks.IsLaunchable("mid:a\" -x"));
     }
 }

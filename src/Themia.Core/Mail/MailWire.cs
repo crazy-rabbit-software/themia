@@ -229,12 +229,14 @@ public static class MailWire
     /// <c>rfc822msgid:</c>). IMAP gives no id Gmail's page is named by; the header is in what is fetched anyway. Empty
     /// without one that could be a single word.
     /// </summary>
-    private static string GmailFound(string user, string messageId)
+    private static string GmailFound(string user, string id)
+        => id.Length == 0 ? string.Empty : $"https://mail.google.com/mail/?authuser={Uri.EscapeDataString(user)}#search/{Uri.EscapeDataString("rfc822msgid:" + id)}";
+
+    /// <summary>A message's own name (<c>Message-ID</c>) without its brackets; empty where it is none that could be a single word.</summary>
+    private static string NameOf(string headers)
     {
-        var id = messageId.Trim().TrimStart('<').TrimEnd('>');
-        return id.Length is 0 or > 500 || id.Any(c => char.IsWhiteSpace(c) || char.IsControl(c))
-            ? string.Empty
-            : $"https://mail.google.com/mail/?authuser={Uri.EscapeDataString(user)}#search/{Uri.EscapeDataString("rfc822msgid:" + id)}";
+        var id = MailHeaders.FieldRaw(headers, "message-id").Trim().TrimStart('<').TrimEnd('>');
+        return id.Length > 500 || id.Any(c => char.IsWhiteSpace(c) || char.IsControl(c)) ? string.Empty : id;
     }
 
     /// <summary>An IMAP message from its FETCH, or null when the server sent no UID (nothing could act on it).</summary>
@@ -252,6 +254,7 @@ public static class MailWire
         // at the first ISO-8859-1 byte (subject, sender and date gone for that message).
         var headers = fetched.Header is { } h ? MimeText.HeaderText(h) : string.Empty;
         var (name, address) = MailHeaders.ParseFrom(MailHeaders.Field(headers, "from"));
+        var id = NameOf(headers);
 
         return new MailMessage(
             accountId,
@@ -265,7 +268,7 @@ public static class MailWire
             fetched.Seen,
             fetched.Text is { } text ? MimePreview.Build(headers, text) : string.Empty,
 
-            gmailUser is null ? string.Empty : GmailFound(gmailUser, MailHeaders.FieldRaw(headers, "message-id")));
+            gmailUser is null ? MailLinks.ById(id) : GmailFound(gmailUser, id));
     }
 
     /// <summary>The JSON body of a Graph move.</summary>

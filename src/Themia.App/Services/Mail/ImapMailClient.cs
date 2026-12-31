@@ -59,7 +59,7 @@ internal static class ImapMailClient
             var mark = ImapDelta.Mark(state);
 
             // [S-24840] Messages kept from before their page was known have none: the newest N once more, in full, brings it.
-            var linked = !ImapRules.IsGmail(login.Host) || held.Any(static m => m.WebLink.Length > 0);
+            var linked = held.Any(static m => m.WebLink.Length > 0);
 
             var usable = linked && held.Count > 0 && cursor is not null && SyncCursors.Check(cursor, CursorKind.Imap, scope, now) == CursorCheck.Usable ? cursor : null;
             var plan = ImapDelta.Plan(usable?.Imap, state);
