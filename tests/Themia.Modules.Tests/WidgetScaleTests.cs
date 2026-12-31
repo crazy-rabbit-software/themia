@@ -153,6 +153,20 @@ public sealed class WidgetScaleTests
         Assert.Equal(0, QuickSet.SetScale(view, ["a"], 1.5));
     }
 
+    /// <summary>A scale tried on the page, not kept, is drawn as it would be if it were: times the display's own, and not on a desktop icon.</summary>
+    [Fact]
+    public void S24824_issue_221_a_scale_being_dragged_is_drawn_before_it_is_kept()
+    {
+        var note = WidgetInstance.Create(new WidgetId("notes"), new FracRect(0, 0, 0.1, 0.1));
+        note.Scale = 1.2;
+        var icon = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(0, 0, 0.1, 0.1));
+
+        Assert.Equal(2, WidgetScale.For(note, 1.25, 1.6));
+        Assert.Equal(1.5, WidgetScale.For(note, 1.25), 10);
+        Assert.Equal(1.2, note.Scale);
+        Assert.Equal(1, WidgetScale.For(icon, 1.25, 1.6));
+    }
+
     [Fact]
     public void S6532_the_effective_scale_is_display_times_widget()
     {

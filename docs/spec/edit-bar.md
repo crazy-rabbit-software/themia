@@ -2405,6 +2405,10 @@ rules in Core `Model/QuickSet.cs` and `Shell/SelectionPage.cs`
   differ, `QuickSet.Common` over the stored values). A drag shows the scale on the selected cards as
   it goes and the release sets every selected widget (`QuickSet.SetScale`) in one `Mutate`, one
   undo step; a key steps it by 5 %.
+- **[S-24824]** The scale under the thumb is drawn on the selected cards at every step of a drag ([S-6531]; lost on 2026-12-22, public issue 221):
+  `SlideTrack` says each value it passes (`tried`) and null once it is let go or taken down, `CardPreview.Scale` brings it to the cards,
+  `WidgetScale.For` draws it. Nothing is stored before the release. A display's Widget scale is written on the release alone ([S-20122]).
+  Tests `WidgetScaleTests.S24824_`, `--check settings`.
 - **[S-6532]** The scale a card's content is drawn at (`WidgetScale.Effective`) is the display's scale ([S-850]) × the
   widget's own, a display factor that is not a positive number read as 1. It is the one input to the card's content
   transform: the content is laid out at cell ÷ effective scale, so the size ladder ([S-660]) classifies and discloses

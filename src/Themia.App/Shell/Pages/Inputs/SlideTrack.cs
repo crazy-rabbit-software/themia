@@ -20,7 +20,7 @@ internal readonly record struct SlideRange(double Min, double Max, double Step, 
 
 /// <summary>
 /// [S-20122] [S-20123] The one track of the settings' sliders, Windows' slider. Nothing is written while it is held: a drag only
-/// says what it stands at, so the page, which is drawn again on every write, is never drawn again under the pointer; the
+/// says (and [S-24824] shows, where its line can) what it stands at, so the page, which is drawn again on every write, is never drawn again under the pointer; the
 /// release writes once, a key and a notch of the wheel write the step they make, and the drawing that follows is posted
 /// ([S-2346]) and gives the keyboard back to the track of the same row.
 /// </summary>
@@ -28,9 +28,10 @@ internal static class SlideTrack
 {
     /// <summary>
     /// A track over <paramref name="range"/>: <paramref name="say"/> gets the words (<paramref name="format"/>) of where it stands
-    /// as it moves, <paramref name="keep"/> the value it is left at, once and only where it changed.
+    /// as it moves, <paramref name="keep"/> the value it is left at, once and only where it changed; <paramref name="tried"/> every value on the
+    /// way, and null once it is let go or taken down.
     /// </summary>
-    public static Slider Of(PageRow row, SlideRange range, Func<double, string> format, Action<string> say, Action<double> keep)
+    public static Slider Of(PageRow row, SlideRange range, Func<double, string> format, Action<string> say, Action<double> keep, Action<double?>? tried = null)
     {
         var track = new Slider
         {
@@ -51,15 +52,27 @@ internal static class SlideTrack
         AutomationProperties.SetItemStatus(track, row.Value ?? string.Empty);
 
         var kept = range.Value;
+        var trying = false;
+        void Rest()
+        {
+            if (trying)
+            {
+                trying = false;
+                Do(() => tried?.Invoke(null));
+            }
+        }
+
         void Keep()
         {
             if (kept is { } held && Math.Abs(held - track.Value) < range.Step / 1000)
             {
+                Rest();
                 return;
             }
 
             kept = track.Value;
             Do(() => keep(track.Value));
+            Rest();
         }
 
         track.ValueChanged += (_, e) =>
@@ -67,7 +80,13 @@ internal static class SlideTrack
             var words = format(e.NewValue);
             say(words);
             AutomationProperties.SetItemStatus(track, words);
+            if (tried is not null)
+            {
+                trying = true;
+                Do(() => tried(e.NewValue));
+            }
         };
+        track.Unloaded += (_, _) => Rest();
 
         if (range.Value is null)
         {

@@ -118,12 +118,13 @@ internal sealed partial class DesktopWindow
         return SelectionRows.Of(model, SelectionCommands([.. selection.Ids]), kinds);
     }
 
-    /// <summary>[S-3731] The widgets' cards here show a value not yet kept (a fill's opacity); null shows what they hold again.</summary>
+    /// <summary>[S-3731] The widgets' cards here show a value not yet kept (a fill's opacity, [S-24824] their scale); null shows what they hold again.</summary>
     private void PreviewWidgets(IReadOnlyList<string> ids, CardPreview? preview)
     {
         foreach (var card in _cards.Where(c => ids.Contains(c.Model.Id, StringComparer.Ordinal)))
         {
             card.Preview(preview);
+            card.ApplyContentScale(ContentScale(card.Model, preview?.Scale));
         }
 
         _host.PreviewFenceItems(ids, preview?.Items);

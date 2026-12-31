@@ -54,8 +54,8 @@ internal sealed record SelectionCommands(
     public StyleGround? Looks { get; init; }
 }
 
-/// <summary>[S-3731] What the selected cards show while a fill is tried, not yet kept.</summary>
-internal sealed record CardPreview(FillChoice? Background = null, FillChoice? Items = null);
+/// <summary>[S-3731] What the selected cards show while a fill or [S-24824] their scale is tried, not yet kept.</summary>
+internal sealed record CardPreview(FillChoice? Background = null, FillChoice? Items = null, double? Scale = null);
 
 /// <summary>
 /// [S-2340]..[S-2343] [S-11754] [S-11755] The selection's page as rows, after Karpo's widget page
@@ -305,14 +305,15 @@ internal static class SelectionRows
         () => _ = FolderBrowse.PickFileAsync(BackgroundImage.Extensions, path => commands.SetBackgroundImage?.Invoke(path)),
         () => commands.SetBackgroundImage?.Invoke(string.Empty)));
 
-    /// <summary>[S-6531] The widgets' own content scale, a slider on the stored grain ([S-20123]).</summary>
+    /// <summary>[S-6531] The widgets' own content scale, a slider on the stored grain ([S-20123]) that shows on them as it is dragged ([S-24824]).</summary>
     private static PageRow ScaleRow(QuickSetOffer offer, SelectionCommands commands) => new("scale", SettingsRowKind.Range)
     {
         Text = Str.Widget_Scale_Label.Text(),
         Value = offer.Scale is { } scale ? ScaleText(scale) : Mixed,
         Icon = PageRows.IconOf(Glyphs.Scale, null),
         IconKey = Glyphs.Scale,
-        Number = new MenuSlider(offer.Scale, WidgetScale.Min, WidgetScale.Max, WidgetScale.Step, ScaleText, commands.SetScale),
+        Number = new MenuSlider(offer.Scale, WidgetScale.Min, WidgetScale.Max, WidgetScale.Step, ScaleText, commands.SetScale,
+            scale => commands.Preview?.Invoke(scale is null ? null : new CardPreview(Scale: scale))),
     };
 
     /// <summary>What the item text's "Default" paints its swatch with: the app-wide colour, or the theme's.</summary>

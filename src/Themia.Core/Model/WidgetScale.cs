@@ -65,16 +65,16 @@ public static class WidgetScale
 
     /// <summary>
     /// [S-6532] [S-5593] The scale <paramref name="widget"/>'s content is drawn at on a display of scale
-    /// <paramref name="display"/>:
+    /// <paramref name="display"/> (<paramref name="tried"/>: [S-24824] its own scale while the page's slider is dragged, not kept):
     /// <see cref="Effective"/>, but a desktop icon is drawn at 1 whatever the display's scale or its own. Its
     /// size is the desktop's one icon size, and the icon grid packs it at that cell ([S-5589], [S-5594]): a
     /// scaled icon was painted wider than its cell, so the last column ran past the work area's side and
     /// was cut off (2026-11-15). [S-13040] So is a fence: its body is the icons' cells, its title bar grid rows.
     /// </summary>
-    public static double For(WidgetInstance widget, double display)
+    public static double For(WidgetInstance widget, double display, double? tried = null)
     {
         ArgumentNullException.ThrowIfNull(widget);
-        return Applies(widget.Config) ? Effective(display, widget.Scale) : 1.0;
+        return Applies(widget.Config) ? Effective(display, tried ?? widget.Scale) : 1.0;
     }
 
     /// <summary>[S-6532] [S-24287] Whether a scale of its own reaches the widget: not a desktop icon and not a fence, drawn at 1 whatever it says, so neither is offered one.</summary>

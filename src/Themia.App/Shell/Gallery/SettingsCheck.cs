@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml.Shapes;
 using Themia.Core.Diagnostics;
 using Themia.Core.Geometry;
 using Themia.Core.Model;
+using Themia.Core.Settings;
 using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk;
@@ -92,6 +93,7 @@ internal static partial class SettingsCheck
                 await LookAsync(page, harness, picture, run.Option("--pictures"), report).ConfigureAwait(true);
             }
 
+            await SlideAsync(page, report).ConfigureAwait(true);
             report.Expect(kinds.Count > 0 || only is not null, $"{kinds.Count} kinds, {bench.Tried} changes tried, {bench.Shown} of them drawn, {bench.Named} on the allow-list");
         }
         catch (Exception ex)
@@ -104,6 +106,24 @@ internal static partial class SettingsCheck
         }
 
         return await report.FinishAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>[S-24824] A dragged slider shows every step it passes and stores none; taken down while it is held, what holds shows again.</summary>
+    private static async Task SlideAsync(Canvas page, CheckReport report)
+    {
+        var shown = new List<double?>();
+        var stored = 0;
+        var row = new PageRow("scale", SettingsRowKind.Range) { Text = "Scale", Value = "100%", Number = new MenuSlider(1, 0.5, 2, 0.05, v => $"{v * 100:F0}%", _ => stored++, shown.Add) };
+        var drawn = RangeSlider.Row(row);
+        page.Children.Clear();
+        page.Children.Add(drawn);
+        page.UpdateLayout();
+        var track = ListDrawCheck.All<Slider>(drawn).First();
+        track.Value = 1.05;
+        track.Value = 1.1;
+        page.Children.Clear();
+        await Task.Delay(100).ConfigureAwait(true);
+        report.Expect(shown.SequenceEqual([1.05, 1.1, null]) && stored == 0, $"a slider dragged over two steps showed {string.Join(", ", shown.Select(v => v?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "what holds"))}, stored {stored} times");
     }
 
     /// <summary>A picture to put behind a card: stripes from white to black.</summary>

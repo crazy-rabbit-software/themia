@@ -23,9 +23,22 @@ internal static class RangeSlider
         }
 
         var box = NumberField.EntryBox(row, ShellMetrics.Page.SlideWords);
-        var track = SlideTrack.Of(row, new SlideRange(number.Min, number.Max, number.Step, number.Value), number.Format, text => box.Text = text, value => number.Commit(value));
+        var track = SlideTrack.Of(row, new SlideRange(number.Min, number.Max, number.Step, number.Value), number.Format, text => box.Text = text, value => number.Commit(value), Tried(number));
         return Lay(row, SlideTrack.End(track, box), row.Caption);
     }
+
+    /// <summary>[S-24824] What a drag passes is shown where the line shows it (the card's Scale), and what holds again once it ends.</summary>
+    private static Action<double?> Tried(MenuSlider number) => value =>
+    {
+        if (value is { } shown)
+        {
+            number.Preview(shown);
+        }
+        else
+        {
+            number.Cancel();
+        }
+    };
 
     /// <summary>[S-24351] A track with no box: what its two ends are, in words, or its value said beside it.</summary>
     private static StackPanel Words(PageRow row, MenuSlider number)
@@ -39,7 +52,7 @@ internal static class RangeSlider
             {
                 after.Text = text;
             }
-        }, value => number.Commit(value));
+        }, value => number.Commit(value), Tried(number));
         var end = SlideTrack.End(track, after);
         if (row.Ends is { } ends)
         {

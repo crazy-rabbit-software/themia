@@ -24,6 +24,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - With a font of your own, words, dates and numbers are no longer cut off on widgets, such as weather, RSS, Tasks and Bluetooth devices.
 - Tasks: when a widget shows a single list, its name no longer stands behind every task.
 - The list of icons, such as for a widget's title bar, no longer stutters as it opens.
+- A widget's Scale shows on the widget while you drag the slider.
 
 ## [2.4.0] - 2026-12-30
 
