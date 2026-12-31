@@ -580,7 +580,7 @@ public sealed partial class ItemView : Grid, IRuledRow
             return;
         }
 
-        if (_heldValue != widest || _probe is null || _probeOf != line || _probe.FontSize != line.FontSize || _probe.FontWeight.Weight != line.FontWeight.Weight)
+        if (_heldValue != widest || _probe is null || _probeOf != line || !ReferenceEquals(_probeType, FamilyLook.Type) || _probe.FontSize != line.FontSize || _probe.FontWeight.Weight != line.FontWeight.Weight)
         {
             _probe ??= new TextBlock { TextWrapping = TextWrapping.NoWrap };
             _probe.FontFamily = line.FontFamily;
@@ -592,6 +592,7 @@ public sealed partial class ItemView : Grid, IRuledRow
             _probe.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
             _heldValue = widest;
             _probeOf = line;
+            _probeType = FamilyLook.Type;
         }
 
         line.MinWidth = Math.Ceiling(_probe.DesiredSize.Width);
@@ -600,6 +601,7 @@ public sealed partial class ItemView : Grid, IRuledRow
     }
 
     private TextBlock? _probeOf;
+    private TypeLook? _probeType;
 
     /// <summary>
     /// [S-19405] A reading's trend arrow: its glyph before the figure in the secondary role, its room kept blank while it has none

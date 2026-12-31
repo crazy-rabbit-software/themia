@@ -41,6 +41,12 @@ public sealed record TypeLook(
     double TrackingSmall,
     bool TabularNumerals)
 {
+    /// <summary>
+    /// [S-24821] The design's font as XAML names it, null for the system's own: what a card's texts are drawn in, and so what a text
+    /// that stands in no card (a ruler's) is measured in. Part of the type, so every width kept for one type is measured again in another font.
+    /// </summary>
+    public string? Font { get; init; }
+
     /// <summary>The family's own type: semibold header and readouts, regular body, no tracking, the font's figures.</summary>
     public static TypeLook Default { get; } = new(TypeWeight.Semibold, TypeWeight.Semibold, TypeWeight.Regular, 0, 0, false);
 

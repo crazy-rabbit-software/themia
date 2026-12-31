@@ -248,7 +248,7 @@ public sealed partial class Chart : Grid
 
         if (model.Caption.Length > 0)
         {
-            var caption = Family.Text(FamilyType.Caption, ColourRole.TextSecondary, model.Caption);
+            var caption = Caption(ColourRole.TextSecondary, model.Caption);
             caption.MaxWidth = frame.Text.Width;
             caption.TextTrimming = TextTrimming.CharacterEllipsis;
             caption.TextWrapping = TextWrapping.NoWrap;
@@ -644,7 +644,7 @@ public sealed partial class Chart : Grid
     private void Figure(string text, ColourRole role, double x, double y, bool under, ChartFrame frame, bool onColumn)
     {
         var line = FamilyType.CaptionLine;
-        var block = Family.Text(FamilyType.Caption, role, text);
+        var block = Caption(role, text);
         block.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         var left = ChartPlot.Across(frame, x, block.DesiredSize.Width);
         var top = ChartPlot.Within(frame, onColumn ? y - line : y + (under ? FamilyShape.Stroke : -FamilyShape.Stroke - line), line);
@@ -670,7 +670,7 @@ public sealed partial class Chart : Grid
         {
             var y = plot.At(now);
             Add(new Rectangle { Width = w, Height = FamilyShape.Hairline, Fill = Family.Brush(ColourRole.TextTertiary) }, 0, y - (FamilyShape.Hairline / 2));
-            var box = Pill(Family.Text(FamilyType.Caption, ColourRole.TextPrimary, format(now)));
+            var box = Pill(Caption(ColourRole.TextPrimary, format(now)));
             box.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
             Written(box, Math.Max(frame.Text.Left, frame.Text.Right - box.DesiredSize.Width), ChartPlot.Within(frame, y - (line / 2), line), LatestRank);
         }
@@ -725,7 +725,7 @@ public sealed partial class Chart : Grid
                 Dot(new Point(at.X, y), null, MarkerDot);
             }
 
-            var block = Family.Text(FamilyType.Caption, ColourRole.TextSecondary, format(at.Value));
+            var block = Caption(ColourRole.TextSecondary, format(at.Value));
             block.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
             var left = ChartPlot.Across(frame, at.X, block.DesiredSize.Width);
             Written(block, left, ChartPlot.Within(frame, y + (under ? FamilyShape.Stroke : -FamilyShape.Stroke - line), line), ExtremeRank);
@@ -738,7 +738,7 @@ public sealed partial class Chart : Grid
         var right = double.NegativeInfinity;
         foreach (var tick in times)
         {
-            var block = Family.Text(FamilyType.Caption, ColourRole.TextTertiary, tick.Text);
+            var block = Caption(ColourRole.TextTertiary, tick.Text);
             block.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
             var width = block.DesiredSize.Width;
             var left = ChartPlot.Across(frame, tick.At, width);
@@ -758,9 +758,9 @@ public sealed partial class Chart : Grid
     /// </summary>
     private void Ends(ChartEnds ends, ChartFrame frame)
     {
-        var start = Family.Text(FamilyType.Caption, ColourRole.TextTertiary, ends.Start);
+        var start = Caption(ColourRole.TextTertiary, ends.Start);
         start.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        var end = Family.Text(FamilyType.Caption, ColourRole.TextTertiary, ends.End);
+        var end = Caption(ColourRole.TextTertiary, ends.End);
         end.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         if (ends.Start.Length > 0)
         {
@@ -773,6 +773,9 @@ public sealed partial class Chart : Grid
             Written(end, endLeft, frame.FootLine, TimeRank);
         }
     }
+
+    /// <summary>[S-24821] A label, placed by its width before it stands on the plot: it carries the design's font.</summary>
+    private static TextBlock Caption(ColourRole role, string text) => Family.Faced(Family.Text(FamilyType.Caption, role, text));
 
     /// <summary>A Caption pill: the text on the Solid scrim, 4 either side, the family's radius.</summary>
     private static Border Pill(TextBlock text)
@@ -787,7 +790,7 @@ public sealed partial class Chart : Grid
     /// <summary>[S-6754] Text written over the plot at (<paramref name="left"/>, <paramref name="top"/>); on a scrim (its pill round it, the text where it would be) when asked.</summary>
     private void Write(string text, ColourRole role, double left, double top, bool scrim, int rank)
     {
-        var block = Family.Text(FamilyType.Caption, role, text);
+        var block = Caption(role, text);
         if (scrim)
         {
             Written(Pill(block), left - FamilySpace.S1, top, rank);

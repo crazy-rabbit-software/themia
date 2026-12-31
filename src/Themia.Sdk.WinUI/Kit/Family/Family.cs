@@ -196,9 +196,45 @@ public static class Family
     /// <summary>Whether <paramref name="block"/> was set on a step (<see cref="Step"/>), so the type tokens restyle it.</summary>
     internal static bool OnStep(TextBlock block) => Steps.TryGet(block, out _);
 
+    /// <summary>[S-24821] The blocks that carry the design's font themselves (<see cref="Faced"/>).</summary>
+    private static readonly ConditionalWeakTable<TextBlock, object> Faces = [];
+
+    /// <summary>[S-24821] The design's font, the shell's to set as it applies one (before <see cref="Restyle"/>); null for Windows' own.</summary>
+    public static FontFamily? DesignFont { get; set; }
+
+    /// <summary>
+    /// [S-24821] <paramref name="block"/>, one on a step, carries the design's font itself, now and on every restyle: for a text measured
+    /// where it inherits none, a ruler's that never stands in a card or a label placed by its width before it does. Measured in the
+    /// system's font it was cut, or stood off its place, in every other.
+    /// </summary>
+    public static TextBlock Faced(TextBlock block)
+    {
+        ArgumentNullException.ThrowIfNull(block);
+        Faces.AddOrUpdate(block, Faces);
+        Face(block);
+        return block;
+    }
+
+    private static void Face(TextBlock block)
+    {
+        if (DesignFont is { } font)
+        {
+            block.FontFamily = font;
+        }
+        else
+        {
+            block.ClearValue(TextBlock.FontFamilyProperty);
+        }
+    }
+
     private static void Style(TextBlock block, Typed typed)
     {
         var look = FamilyLook.Type;
+        if (Faces.TryGetValue(block, out _))
+        {
+            Face(block);
+        }
+
         block.FontWeight = WeightOf(block, typed);
         block.CharacterSpacing = (int)Math.Round(look.TrackingOf(typed.Base));
         if (look.TabularNumerals || Figured.TryGetValue(block, out _))

@@ -9,14 +9,14 @@ namespace Themia.Sdk.WinUI.Cards;
 
 /// <summary>
 /// [S-21005] How wide a text is on a step, whole: what every "if it fits" of a card asks before a part is chosen. It measures the drawn letters
-/// in a text of its own, never in the tree, so measuring invalidates nothing; the widths are kept while the type stays the same.
+/// in a text of its own, in the design's font ([S-24821]), never in the tree, so measuring invalidates nothing; the widths are kept while the type stays the same.
 /// </summary>
 public sealed class TextRuler
 {
     /// <summary>The most widths kept: a card says few texts, asks for what else could stand in each ([S-21182]), and a reading's figures come round again.</summary>
     private const int Most = 2048;
 
-    private readonly TextBlock _text = Family.Text(FamilyType.Caption);
+    private readonly TextBlock _text = Family.Faced(Family.Text(FamilyType.Caption));
     private readonly Dictionary<(string Text, TypeStep Step), double> _widths = [];
     private object? _type;
 

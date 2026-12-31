@@ -34,7 +34,7 @@ public sealed partial class MessageView : Panel
     private readonly List<(Button Button, int Label, bool Small)> _buttons = [];
 
     /// <summary>Never drawn: every width is read off it, so measuring writes nothing the card shows.</summary>
-    private readonly TextBlock _probe = Family.Text(FamilyType.Body, ColourRole.TextPrimary);
+    private readonly TextBlock _probe = Family.Faced(Family.Text(FamilyType.Body, ColourRole.TextPrimary));
 
     private ItemListState? _state;
 

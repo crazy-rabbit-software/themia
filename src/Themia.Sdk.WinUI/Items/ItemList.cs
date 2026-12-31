@@ -470,6 +470,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
     /// </summary>
     private void Draw()
     {
+        _drawnIn = FamilyLook.Type;
         _draw = _style == ItemStyle.Table ? _draw with { Columns = TableColumns(out var inner), Inner = inner } : _draw with { EndWidth = LineEnd(), Ends = (LineEnd(ItemEndKind.Reading), LineEnd(ItemEndKind.Text)), NameWidth = LineName(), ContextWidth = LineContext(), Led = Leads(), KeepsLead = _items.Any(i => i.Lines?.KeepsLead == true), OfEvents = _items.Any(i => i.Event is not null), Times = _items.FirstOrDefault(i => i.Event?.Track is not null)?.Event?.Track?.Times };
         _due.Reset(Math.Min(_items.Count, _views.Count));
         ShowTitles(_draw);
@@ -499,12 +500,16 @@ public sealed partial class ItemList : Panel, IStatusRoom
         return drawn.Count > 0;
     }
 
+    /// <summary>[S-24821] The type the items were last drawn in; null before they were.</summary>
+    private TypeLook? _drawnIn;
+
     /// <summary>The card's box: the items are laid in it from its top edge (the list stands the inset over the view).</summary>
     public void Size(WidgetArea area)
     {
-        var table = _style == ItemStyle.Table && !area.Width.Equals(_area.Width);
+        // [S-24821] What the items share (a table's columns, the widest end) was measured in the type of its time.
+        var again = (_style == ItemStyle.Table && !area.Width.Equals(_area.Width)) || (_drawnIn is { } type && !ReferenceEquals(type, FamilyLook.Type));
         _area = area;
-        if (table)
+        if (again)
         {
             Draw();
         }

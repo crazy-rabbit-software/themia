@@ -227,7 +227,7 @@ public sealed partial class ItemView
     /// <summary>[S-20608] The column's figure of the moment and its unit: read in a line of its own, so nothing drawn moves.</summary>
     private Size ReadColumn(ReadoutText now)
     {
-        _columnProbe ??= new TextBlock { TextWrapping = TextWrapping.NoWrap };
+        _columnProbe ??= Family.Faced(new TextBlock { TextWrapping = TextWrapping.NoWrap });
         Family.Step(_columnProbe, RowForms.StackValue);
         Family.Figures(_columnProbe);
         double Wide(string text)

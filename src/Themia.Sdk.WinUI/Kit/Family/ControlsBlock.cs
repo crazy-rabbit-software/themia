@@ -262,10 +262,12 @@ public sealed partial class ControlsBlock : Grid
     public static Button TextButton(string label, bool main, Action run)
     {
         ArgumentNullException.ThrowIfNull(run);
-        // A text of its own on the Body step, so its line is the token's, not the template's; it takes
+        // A text of its own on the Body step, so its line is the token's, not the template's; in the design's
+        // font, which its width is worked out in ([S-24821]) and no control passes on; it takes
         // the button's foreground (the accent style's on-accent text) since it names none.
         var text = new TextBlock { Text = label, TextWrapping = TextWrapping.NoWrap };
         Family.Step(text, FamilyType.Body);
+        Family.Faced(text);
         var button = new Button
         {
             Content = text,

@@ -381,13 +381,29 @@ public sealed partial class HeadView : Grid, IStatusRoom
     {
         ArgumentNullException.ThrowIfNull(words);
         ArgumentNullException.ThrowIfNull(held);
-        double Wide(IReadOnlyList<MeterRun> runs) => runs.Sum(r => ItemRuler.Measure.Wide(r.Text, MeterSteps.Of(r.Step)));
-        double[] rooms = [.. words.Zip(held, (now, most) => Math.Max(Wide(now), Wide(most)))];
+        var rooms = AnswerRooms(words, held);
         var same = _answer.Count == words.Count && _answer.Zip(words, static (a, b) => a.SequenceEqual(b)).All(static s => s);
         if (!same || !rooms.SequenceEqual(_answerRooms))
         {
             (_answer, _answerHeld, _answerRooms, _answered) = ([.. words], [.. held], rooms, null);
+            _answerType = FamilyLook.Type;
             InvalidateMeasure();
+        }
+    }
+
+    /// <summary>The width each wording takes at its widest, in the type in force.</summary>
+    private static double[] AnswerRooms(IReadOnlyList<IReadOnlyList<MeterRun>> words, IReadOnlyList<IReadOnlyList<MeterRun>> held)
+    {
+        static double Wide(IReadOnlyList<MeterRun> runs) => runs.Sum(r => ItemRuler.Measure.Wide(r.Text, MeterSteps.Of(r.Step)));
+        return [.. words.Zip(held, (now, most) => Math.Max(Wide(now), Wide(most)))];
+    }
+
+    /// <summary>[S-24821] In another font the wordings stand in other rooms: measured again before the line is laid.</summary>
+    private void FollowType()
+    {
+        if (_answer.Count > 0 && !ReferenceEquals(_answerType, FamilyLook.Type))
+        {
+            (_answerRooms, _answered, _answerType) = (AnswerRooms(_answer, _answerHeld), null, FamilyLook.Type);
         }
     }
 
@@ -410,6 +426,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
     private IReadOnlyList<IReadOnlyList<MeterRun>> _answer = [];
     private IReadOnlyList<IReadOnlyList<MeterRun>> _answerHeld = [];
     private double[] _answerRooms = [];
+    private TypeLook? _answerType;
     private IReadOnlyList<MeterRun>? _answered;
 
     /// <summary>[S-22613] Every figure and unit in the room of its widest: a value that changes moves nothing beside it.</summary>
@@ -1028,7 +1045,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
             return;
         }
 
-        var text = Family.Text(FamilyType.BodyStrong, ColourRole.TextPrimary, words);
+        var text = Family.Faced(Family.Text(FamilyType.BodyStrong, ColourRole.TextPrimary, words));
         text.VerticalAlignment = VerticalAlignment.Center;
         text.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
         var width = text.DesiredSize.Width;
@@ -1559,6 +1576,8 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// </summary>
     private HeadLine Line(double width, double overhang)
     {
+        FollowType();
+
         // [S-22485] The phrase leaves before a button does; the kind's other parts leave before it.
         double[] phrase = _mute || _box is not null || _rolled == true ? [] : _answer.Count > 0 ? _answerRooms : [.. _wording.Select(w => ItemRuler.Measure.Of(w, FamilyType.Caption) + (Buttons == 0 && !PartsStand && HeadPhrase.Plate(w, _ground) is not null ? HeadForms.PlateSide : 0))];
         _phraseRoom = phrase.Length > 0 ? HeadForms.PhraseGap + phrase[0] : 0;

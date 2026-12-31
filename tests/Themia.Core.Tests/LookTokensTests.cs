@@ -386,6 +386,17 @@ public sealed class LookTokensTests
         Assert.Equal(500, look.WeightOf(strong: false, figure: true));  // a number in a row's text
     }
 
+    /// <summary>Every kept width is held by the type it was measured in: another font is another type, so it is measured again.</summary>
+    [Fact]
+    public void S24821_issue_221_another_font_is_another_type()
+    {
+        var type = TypeLook.Default;
+
+        Assert.NotEqual(type, type with { Font = "Verdana" });
+        Assert.Equal(type with { Font = "Verdana" }, type with { Font = "Verdana" });
+        Assert.Null(new LookTokens().Type().Font);
+    }
+
     [Theory]
     [InlineData(12, -4)]
     [InlineData(14, -4)]

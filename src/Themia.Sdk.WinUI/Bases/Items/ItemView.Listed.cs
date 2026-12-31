@@ -544,7 +544,7 @@ public static class ItemRuler
 
         if (!Baselines.TryGetValue(step, out var line))
         {
-            var text = Family.Text(step, ColourRole.TextPrimary, "x");
+            var text = Family.Faced(Family.Text(step, ColourRole.TextPrimary, "x"));
             text.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
             Baselines[step] = line = text.BaselineOffset;
         }
