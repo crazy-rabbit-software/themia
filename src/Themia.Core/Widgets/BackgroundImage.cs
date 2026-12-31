@@ -1,3 +1,4 @@
+using Themia.Core.Localization;
 using Themia.Core.Model;
 
 namespace Themia.Core.Widgets;
@@ -53,19 +54,41 @@ public static class BackgroundImage
     }
 
     /// <summary>
-    /// [S-6592] What the card's body fill paints over an image: a colour of the widget's own lies over
-    /// it at its opacity, a tint that keeps text readable; Default and Transparent paint nothing, so
+    /// [S-6592] What the card's body fill paints over an image: a colour of the widget's own (<paramref name="own"/>, its choice) lies over
+    /// it at its opacity, a tint that keeps text readable; Default, [S-24886] the app-wide card's colour with it, and Transparent paint nothing, so
     /// the picture is the card. Without an image the fill is drawn as it is.
     /// </summary>
-    public static CardFill Over(CardFill fill, bool hasImage)
-        => hasImage && fill.Kind != FillKind.Colour ? new CardFill(FillKind.Transparent, null, 0) : fill;
+    public static CardFill Over(CardFill fill, FillChoice own, bool hasImage)
+    {
+        ArgumentNullException.ThrowIfNull(own);
+        return hasImage && !(own.Kind == FillKind.Colour && fill.Kind == FillKind.Colour) ? new CardFill(FillKind.Transparent, null, 0) { Dark = fill.Dark } : fill;
+    }
+
+    /// <summary>
+    /// [S-24886] Whether nothing of a picture could be seen under a widget's own background choice: a colour of its own that lets nothing through. Its page then has
+    /// no line for a picture; one that was set is kept and is back when the colour goes.
+    /// </summary>
+    public static bool Hidden(FillChoice own)
+    {
+        ArgumentNullException.ThrowIfNull(own);
+        return own.Kind == FillKind.Colour && !own.Colours.SameAs(DesignLook.NeutralCards) && FillChoice.Alpha(own.Opacity) == byte.MaxValue;
+    }
+
+    /// <summary>
+    /// [S-24885] Whether what stands on a picture is the dark theme's: the card's own ink while the card shows more than the picture, or a tint
+    /// lies over it, else the mode's (what the picture is like, nobody knows).
+    /// </summary>
+    public static bool InkDark(CardFill card, CardFill painted, double shows, bool dark) => painted.Painted || shows < 0.5 ? card.Dark : dark;
+
+    /// <summary>[S-24839] An opacity in words: "30%".</summary>
+    public static string OpacityText(double opacity) => LocaleFormat.Percent(Strings.Current, Math.Round(Opacity(opacity) * 100));
 
     /// <summary>
     /// [S-24839] What lies under a picture that shows only in part: the card as it is without one, so the picture fades into the card and
     /// not into the desktop. Nothing under a whole one.
     /// </summary>
     public static CardFill Under(CardFill fill, bool hasImage, double opacity)
-        => hasImage && opacity < 1 ? fill : new CardFill(FillKind.Transparent, null, 0);
+        => hasImage && opacity < 1 ? fill : new CardFill(FillKind.Transparent, null, 0) { Dark = fill.Dark };
 
     /// <summary>[S-24839] An opacity inside its range and on its steps; one that is no number is the whole picture.</summary>
     public static double Opacity(double value)

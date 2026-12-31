@@ -50,16 +50,16 @@ internal static partial class EditBarRender
 
     /// <summary>[S-2320] The bar as a render shows it: <paramref name="selection"/>'s entry, its flyout open or not.</summary>
     internal static EditBar SelectionBar(BarSelection? selection, bool open = false)
-        => Bar(new EditBarState(selection, 0, null, open && selection is not null, ScreenWidth - (2 * ShellMetricsBarTop)));
+        => Bar(new EditBarState(selection, 0, null, open && selection is not null, ScreenWidth - (2 * ShellMetricsBarSide)));
 
-    private const double ShellMetricsBarTop = Themia.Sdk.Kit.ShellMetrics.Bar.Top;
+    private const double ShellMetricsBarSide = Themia.Sdk.Kit.ShellMetrics.Bar.Side;
 
     /// <summary>The bar on <paramref name="canvas"/>, centred 8 DIPs under the display's top: where it stands.</summary>
     internal static DipRect PlaceBar(Canvas canvas, EditBar bar, double screenWidth)
     {
         canvas.Children.Add(bar);
         bar.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        var rect = new DipRect(Math.Round((screenWidth - bar.DesiredSize.Width) / 2), ShellMetricsBarTop, bar.DesiredSize.Width, bar.DesiredSize.Height);
+        var rect = new DipRect(Math.Round((screenWidth - bar.DesiredSize.Width) / 2), 0, bar.DesiredSize.Width, bar.DesiredSize.Height);
         Canvas.SetLeft(bar, rect.X);
         Canvas.SetTop(bar, rect.Y);
         return rect;

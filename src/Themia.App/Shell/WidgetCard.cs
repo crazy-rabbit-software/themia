@@ -258,7 +258,7 @@ internal interface IWidgetCardHost
 /// One widget on the desktop: the Fluent card chrome, the drag and resize affordances, and the
 /// right-click menu. The widget's own view is dropped inside and knows nothing about input.
 /// </summary>
-internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwner, IGridCellHost, IMenuHome
+internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwner, IInkScopeOwner, IGridCellHost, IMenuHome
 {
     private const string Scope = "card";
 
@@ -292,6 +292,10 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     /// nearest presenter or control above it, and a <see cref="Border"/> has none to give.
     /// </summary>
     private readonly ContentPresenter _fontScope;
+
+    /// <summary>[S-24885] What stands on the card, in the ink that reads on its colour.</summary>
+    private readonly InkScope _inks;
+    InkScope IInkScopeOwner.Inks => _inks;
 
     /// <summary>[S-821] The text size the text already on this card was laid out at.</summary>
     private double _textScale = FamilyType.TextScale;
@@ -338,7 +342,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
 
         // [S-6512] The item fills are right before the view paints its first item, and what the view
         // paints while the card is built (it attaches in here too) is drawn from them.
-        _items.Apply(ItemLook.Effective(host.Design, model), ItemLook.TextColour(host.Design, model, DesignApplier.IsDark), DesignApplier.IsDark, host.Design.Tokens ?? new LookTokens());
+        ApplyItems();
         using var building = ItemPalette.Building(_items);
 
         // [S-891] Guarded: a view that throws while being built becomes an error card, not a hole.
@@ -398,6 +402,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
             VerticalContentAlignment = VerticalAlignment.Stretch,
         };
+        _inks = new InkScope(_fontScope);
 
         // [S-2114] The blurred wallpaper under everything the card paints, outside the content's scale
         // ([S-850]) and inside the surface's rounded clip, so the picture, the fill over it and the
@@ -575,7 +580,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         var radius = Corners(radiusPx);
 
         // [S-6510] The second layer: the view's items, on their own colour whatever the card's fill.
-        _items.Apply(ItemLook.Effective(design, Model, _preview?.Items), ItemLook.TextColour(design, Model, DesignApplier.IsDark, _preview?.Items), DesignApplier.IsDark, design.Tokens ?? new LookTokens());
+        ApplyItems();
 
         // The content border is rounded too, so anything drawn edge to edge inside it - a meter's
         // graph reaches the bottom and both sides - is clipped to the card's corners instead of
@@ -611,9 +616,10 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
             // [S-6481] The user's colour exactly, else the theme stroke for this weight: the card
             // hairline only for a solid 1px line, the strong stroke for anything heavier or broken.
             // [S-2102] The theme's hairline is Themia's own pair, a colour at its alpha.
-            var ink = DesignLook.Ink(border, design.BorderColours, DesignApplier.IsDark);
+            var ink = DesignLook.Ink(border, design.BorderColours, DesignApplier.IsDark, cardFill.Dark);
+            var strong = ThemeBrush.Of(ink.ThemeKey ?? DesignLook.StrongStrokeKey, Colors.Gray);
             _stroke.Stroke = (ink.Colour is { } line ? DesignApplier.UserBrush(HexColor.From(line.R, line.G, line.B), ink.Alpha) : null)
-                ?? ThemeBrush.Of(ink.ThemeKey ?? DesignLook.StrongStrokeKey, Colors.Gray);
+                ?? DesignApplier.Counterpart(strong, cardFill.Dark) ?? strong;
             _stroke.StrokeThickness = border.Thickness;
             _stroke.Opacity = border.Opacity;
             _strokeLook = (border.Thickness, radiusPx);
@@ -643,11 +649,21 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         // [S-16640] A view drawn as several cards: its grounds in place of the card's own.
         ApplyGrounds(radiusPx);
 
+        // [S-24885] What stands on it, in the ink that reads there: before a view that draws with values asks for them.
+        _inks.Set(BackgroundImage.InkDark(cardFill, fill, HasImage ? ImageShows : 0, DesignApplier.IsDark));
+
         // [S-23545] What a view draws with values, not with the design's brushes.
         (_view as IWidgetLookAware)?.ApplyLook(DesignApplier.ContentFont);
 
         // [S-23711] Its full screen stands on the same.
         _fullScreen?.Paint();
+    }
+
+    /// <summary>[S-6512] The items' fills and text, from this widget's own layer or the app-wide one, on this card.</summary>
+    private void ApplyItems()
+    {
+        var (design, dark) = (_host.Design, DesignApplier.IsDark);
+        _items.Apply(ItemLook.Effective(design, Model, _preview?.Items), ItemLook.TextColour(design, Model, dark, _preview?.Items), dark, design.Tokens ?? new LookTokens(), CardFillNow());
     }
 
     /// <summary>[S-6563] What this card's background paints: its own choice (or one previewed, [S-3731]), or the app-wide one for Default.
@@ -876,6 +892,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         DropGrounds();
         DropPlates();
         DropOverhang();
+        _inks.Release();
     }
 
     public void SetLiveRect(FracRect rect) => LiveRect = rect;

@@ -24,7 +24,7 @@ public partial class App : Application
         Services.ModuleHost.Install();
 
         // [S-822] The design engine behind every part's theme brushes, before anything is drawn.
-        Themia.Sdk.WinUI.ThemeBrush.Install(Shell.DesignApplier.Brush, static () => Shell.DesignApplier.Theme);
+        Themia.Sdk.WinUI.ThemeBrush.Install(Shell.DesignApplier.Brush, static () => Shell.DesignApplier.Theme, Widgets.InkScope.Of);
         Widgets.ItemFill.Install(new Widgets.ItemInks.Engine());
         // A Windows location (shell:) is no file: its icon is its own, not the one every extensionless
         // file shares, which drew This PC with the Recycle Bin's.

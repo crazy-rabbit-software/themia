@@ -1,3 +1,4 @@
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Themia.Core.Settings;
 using Themia.Core.Widgets;
@@ -64,7 +65,7 @@ public static class HexBrush
     /// </summary>
     public static Brush Wash(ColourRole role)
     {
-        var (colour, _) = Colour(ColourRoles.Key(role));
+        var (colour, _) = Colour(ColourRoles.Key(role), null);
         return new SolidColorBrush(Colour(new RgbColor(colour.R, colour.G, colour.B), FamilyShape.Wash));
     }
 
@@ -74,19 +75,20 @@ public static class HexBrush
     /// text colour without its alpha, the note editor's RichEdit, where the secondary and tertiary
     /// roles would otherwise all come out as the primary. Asked again when the theme changes.
     /// </summary>
-    public static Windows.UI.Color OnCard(ColourRole role)
+    /// <param name="at">[S-24885] The control: its card may ask for the other mode's text.</param>
+    public static Windows.UI.Color OnCard(ColourRole role, FrameworkElement at)
     {
-        var (fill, fillAlpha) = Colour(ColourRoles.CardFill);
-        var (cardBase, _) = Colour(ColourRoles.CardBase);
+        var (fill, fillAlpha) = Colour(ColourRoles.CardFill, at);
+        var (cardBase, _) = Colour(ColourRoles.CardBase, at);
         var card = HexColor.Over(fillAlpha, fill.R, fill.G, fill.B, HexColor.From(cardBase.R, cardBase.G, cardBase.B));
-        var (text, textAlpha) = Colour(ColourRoles.Key(role));
+        var (text, textAlpha) = Colour(ColourRoles.Key(role), at);
         HexColor.TryParse(HexColor.Over(textAlpha, text.R, text.G, text.B, card), out var r, out var g, out var b);
         return Windows.UI.Color.FromArgb(255, r, g, b);
     }
 
     /// <summary>A theme brush's colour and how much of it shows: its colour's alpha times its opacity (the design engine keeps either).</summary>
-    private static (Windows.UI.Color Colour, byte Alpha) Colour(string key)
-        => ThemeBrush.Of(key, default) is SolidColorBrush brush
+    private static (Windows.UI.Color Colour, byte Alpha) Colour(string key, FrameworkElement? at)
+        => (at is null ? ThemeBrush.Of(key, default) : ThemeBrush.On(at, key, default)) is SolidColorBrush brush
             ? (brush.Color, (byte)Math.Round(brush.Color.A * Math.Clamp(brush.Opacity, 0, 1)))
             : (default, 0);
 }

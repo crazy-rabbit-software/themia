@@ -1,9 +1,10 @@
 namespace Themia.Core.Widgets;
 
 /// <summary>
-/// [S-24342] The one contrast rule of the look: whatever colour a style or a person gives, text reads on it. A ground is
-/// moved, never its text's theme: a card in dark mode carries white text, so a pale colour is darkened there, in its own
-/// hue and only as far as it takes; one that reads already is drawn exactly. What is stored stays what was picked.
+/// [S-24342] The one contrast rule of the look: whatever colour a style or a person gives, text reads on it. [S-24885] The
+/// ground is drawn as it was picked and what stands on it follows: the mode's own text where that reads, else the other mode's (a black
+/// card in light mode carries white text). Only in the narrow band of greys where neither reads is the ground itself moved, in its
+/// own hue and as little as it takes. What is stored stays what was picked.
 /// </summary>
 public static class ReadableColour
 {
@@ -26,8 +27,23 @@ public static class ReadableColour
     public static double OfText(RgbColor ground, bool dark)
         => Contrast(dark ? LookRules.Ink(dark: true) : DesignLook.Over(LightTextAlpha, LookRules.Ink(dark: false), ground), ground);
 
-    /// <summary><paramref name="fill"/> as a card or an item is drawn in it: moved away from the theme's text until that reads at <see cref="Text"/>.</summary>
-    public static RgbColor Ground(RgbColor fill, bool dark) => Moved(fill, lighter: !dark, c => OfText(c, dark) >= Text);
+    /// <summary>[S-24885] Whether what stands on <paramref name="ground"/> is the dark theme's (white text): the mode's own wherever it reads, else whichever reads better.</summary>
+    public static bool InkDark(RgbColor ground, bool dark)
+    {
+        var own = OfText(ground, dark);
+        return own >= Text || own >= OfText(ground, !dark) ? dark : !dark;
+    }
+
+    /// <summary>
+    /// [S-24885] <paramref name="fill"/> at <paramref name="alpha"/> over <paramref name="under"/> as it is drawn, and whether the dark theme's
+    /// ink stands on it: exactly as picked, unless neither ink reads there.
+    /// </summary>
+    /// <param name="dark">The mode of what the fill lies on, kept where it can be.</param>
+    public static (RgbColor Fill, bool Dark) Ground(RgbColor fill, byte alpha, RgbColor under, bool dark)
+    {
+        var ink = InkDark(DesignLook.Over(alpha, fill, under), dark);
+        return (Moved(fill, lighter: !ink, c => OfText(DesignLook.Over(alpha, c, under), ink) >= Text), ink);
+    }
 
     /// <summary>[S-24343] A text colour of the person's own on <paramref name="ground"/>: moved to the side that reaches <see cref="Text"/> there, its own where both do.</summary>
     public static RgbColor On(RgbColor text, RgbColor ground)

@@ -147,7 +147,7 @@ public static class ColorChoice
             case FillKind.Transparent:
                 return Str.Shell_Fill_Transparent.Text();
             case FillKind.Colour:
-                var name = Describe(HexColor.Normalise(fill.Colours.In(dark)), options);
+                var name = Describe(HexColor.Normalise(fill.Colours.Ground(dark)), options);
                 return fill.Opacity >= 0.995 ? name
                     : Str.Shell_Fill_WithOpacity.Format(("colour", name), ("percent", LocaleFormat.Percent(Strings.Current, Math.Round(fill.Opacity * 100))));
             default:
@@ -164,7 +164,7 @@ public static class ColorChoice
             return;
         }
 
-        if (fill.Kind == FillKind.Colour && HexColor.TryParse(fill.Colours.In(dark), out var r, out var g, out var b))
+        if (fill.Kind == FillKind.Colour && HexColor.TryParse(fill.Colours.Ground(dark), out var r, out var g, out var b))
         {
             swatch.Background = new SolidColorBrush(HexBrush.Colour(new RgbColor(r, g, b), FillChoice.Alpha(fill.Opacity) / 255.0));
             return;

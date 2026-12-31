@@ -39,6 +39,10 @@ internal sealed class ItemPalette
     private LookTokens _tokens = new();
     private string _textColour = string.Empty;
     private bool _dark = true;
+
+    /// <summary>[S-24885] The card the items lie on, and whether what stands on them is the dark theme's.</summary>
+    private CardFill _card;
+    private bool _ink = true;
     private bool _applied;
 
     /// <summary>The palette of the card whose view is being built right now, if one is.</summary>
@@ -114,13 +118,14 @@ internal sealed class ItemPalette
     /// layer, a text colour and a theme that did not change leave the brushes as they are.
     /// </summary>
     /// <remarks>[S-2134] [S-2138] <paramref name="tokens"/>: the design's look tokens, which draw the items' fills (Windows' or vibrant) and the theme's text on them (its levels).</remarks>
-    public void Apply(FillChoice layer, string textColour, bool dark, LookTokens tokens)
+    /// <param name="card">[S-24885] The card the items lie on: a see-through item is judged over it, and items without a colour are drawn in its ink.</param>
+    public void Apply(FillChoice layer, string textColour, bool dark, LookTokens tokens, CardFill card)
     {
         ArgumentNullException.ThrowIfNull(layer);
         ArgumentNullException.ThrowIfNull(tokens);
         textColour = HexColor.Normalise(textColour);
 
-        if (_applied && _dark == dark && _layer.SameAs(layer) && string.Equals(_textColour, textColour, StringComparison.Ordinal) && _tokens.SameAs(tokens))
+        if (_applied && _dark == dark && _card == card && _layer.SameAs(layer) && string.Equals(_textColour, textColour, StringComparison.Ordinal) && _tokens.SameAs(tokens))
         {
             return;
         }
@@ -129,6 +134,8 @@ internal sealed class ItemPalette
         _tokens = tokens.Clone();
         _textColour = textColour;
         _dark = dark;
+        _card = card;
+        _ink = ItemLook.On(layer, dark, card).Dark;
         _applied = true;
 
         foreach (var ((role, state), brush) in _brushes)
@@ -142,9 +149,13 @@ internal sealed class ItemPalette
         }
     }
 
+    /// <summary>[S-24885] A theme brush in the ink of these items.</summary>
+    private Brush InInk(string key, Windows.UI.Color fallback)
+        => DesignApplier.Brush(key, fallback) is var brush && _applied ? DesignApplier.Counterpart(brush, _ink) ?? brush : brush;
+
     private void PaintText(SolidColorBrush brush, ItemTextTier tier)
     {
-        var ink = ItemLook.TextInk(tier, _textColour, _dark);
+        var ink = ItemLook.TextInk(tier, _textColour, _ink);
 
         if (ink.Colour is { } c)
         {
@@ -154,7 +165,7 @@ internal sealed class ItemPalette
         }
 
         // The widgets' text colour of the tier, value for value, so text on an item reads as it did before ([S-2134]: at the design's text levels).
-        if (DesignApplier.Brush(ColourRoles.FamilyPrefix + (ink.ThemeKey ?? ItemLook.TextThemeKey(tier)), Colors.Gray) is SolidColorBrush theme)
+        if (InInk(ColourRoles.FamilyPrefix + (ink.ThemeKey ?? ItemLook.TextThemeKey(tier)), Colors.Gray) is SolidColorBrush theme)
         {
             brush.Color = theme.Color;
             brush.Opacity = theme.Opacity;
@@ -169,7 +180,7 @@ internal sealed class ItemPalette
 
     private void Paint(SolidColorBrush brush, ItemRole role, ItemState state)
     {
-        var ink = ItemLook.Ink(role, state, _layer, _dark, _tokens, ownText: _textColour.Length > 0);
+        var ink = ItemLook.Ink(role, state, _layer, _dark, _tokens, ownText: _textColour.Length > 0, _card);
 
         if (ink.Colour is { } c)
         {
@@ -179,7 +190,7 @@ internal sealed class ItemPalette
         }
 
         // The Fluent fill, value for value: its colour and its own opacity, times the ink's (0 for a transparent rest).
-        if (DesignApplier.Brush(ink.ThemeKey ?? ItemLook.ThemeKey(role, state), Colors.Transparent) is SolidColorBrush theme)
+        if (InInk(ink.ThemeKey ?? ItemLook.ThemeKey(role, state), Colors.Transparent) is SolidColorBrush theme)
         {
             brush.Color = theme.Color;
             brush.Opacity = theme.Opacity * ink.Opacity;
@@ -467,7 +478,8 @@ internal static class ItemInks
     /// </summary>
     private static void Retint(DependencyObject node, DependencyProperty property, ItemPalette? palette)
     {
-        if (node.GetValue(property) is not Brush current || TierOf(current) is not { } tier)
+        // [S-24885] On an item, a text colour that was turned to its card's ground is the same tier; off one it stays turned.
+        if (node.GetValue(property) is not Brush current || TierOf(palette is null ? current : DesignApplier.Counterpart(current, DesignApplier.IsDark) ?? current) is not { } tier)
         {
             return;
         }

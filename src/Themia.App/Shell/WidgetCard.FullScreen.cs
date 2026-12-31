@@ -36,7 +36,7 @@ internal sealed partial class WidgetCard
     /// the card is see-through and nothing blurred lies under it, or it is Transparent, this is as near as an opaque ground comes. The card's
     /// edge effects (glass's rim, glow and lens, the border) and its grain are left out: they are a card's.
     /// </summary>
-    private sealed partial class FullScreenGround : Grid, IItemPaletteOwner, IFullScreenGround
+    private sealed partial class FullScreenGround : Grid, IItemPaletteOwner, IInkScopeOwner, IFullScreenGround
     {
         private readonly WidgetCard _card;
         private readonly Action _leave;
@@ -49,13 +49,18 @@ internal sealed partial class WidgetCard
         public FullScreenGround(WidgetCard card, Action leave)
         {
             (_card, _leave) = (card, leave);
+            _inks = new InkScope(_scope);
             foreach (var part in new UIElement[] { _base, _wallpaper, _picture, _fill, _scope })
             {
                 Children.Add(part);
             }
         }
 
+        private readonly InkScope _inks;
+
         public ItemPalette Items => _card.Items;
+
+        public InkScope Inks => _inks;
 
         public FrameworkElement Layer => this;
 
@@ -68,6 +73,7 @@ internal sealed partial class WidgetCard
 
         public void Dispose()
         {
+            _inks.Release();
             if (ReferenceEquals(_card._fullScreen, this))
             {
                 _card._fullScreen = null;
@@ -83,7 +89,7 @@ internal sealed partial class WidgetCard
                 FillChoice.Effective(appWide, WidgetGrounds.FullScreen(appWide, _card._preview?.Background ?? _card.Model.Background)), dark, _card.Frosted);
 
             var picture = _card._image.Background;
-            var painted = BackgroundImage.Over(fill, picture is not null);
+            var painted = BackgroundImage.Over(fill, _card._preview?.Background ?? _card.Model.Background, picture is not null);
             var blurred = _card._backdrop?.Picture;
             var shows = picture is null && DesignLook.SeenThrough(painted, _card.Glass) && blurred is not null;
 
@@ -103,6 +109,7 @@ internal sealed partial class WidgetCard
 
             // A popup is outside the tree that carries the theme, the language's flow and the design's font.
             RequestedTheme = dark ? ElementTheme.Dark : ElementTheme.Light;
+            _inks.Set(BackgroundImage.InkDark(fill, painted, picture is not null ? _card.ImageShows : 0, dark));
             _scope.FlowDirection = _card.FlowDirection;
             if (DesignApplier.ContentFont is { } font)
             {

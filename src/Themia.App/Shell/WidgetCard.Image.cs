@@ -40,7 +40,7 @@ internal sealed partial class WidgetCard
     private bool HasImage => _image.Background is not null;
 
     /// <summary>The fill the body and the header paint: the card's own, or over a picture only its tint ([S-6592]).</summary>
-    private CardFill PaintedFillNow() => BackgroundImage.Over(CardFillNow(), HasImage);
+    private CardFill PaintedFillNow() => BackgroundImage.Over(CardFillNow(), _preview?.Background ?? Model.Background, HasImage);
 
     /// <summary>
     /// [S-6590] Show the widget's image, loading it when its path changed. Nothing to show clears the

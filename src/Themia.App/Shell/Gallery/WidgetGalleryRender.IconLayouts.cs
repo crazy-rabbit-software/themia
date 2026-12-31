@@ -94,8 +94,8 @@ internal static partial class WidgetGalleryRender
         {
             gallery.ShowIconsIn(layout);
             await stand.ReadyAsync("many icons " + layout).ConfigureAwait(true);
-            expect(top is not null && gallery.IconsScrolled > 0 && Math.Abs(page.PlaceOf(top) - gallery.IconsScrolled) < 1,
-                $"[S-24042] {layout}: scrolled to {gallery.IconsScrolled:0}, the row of the icon that stood at the top ({page.PlaceOf(top):0})");
+            expect(top is not null && gallery.IconsScrolled > 0 && Math.Abs(Math.Min(page.PlaceOf(top), gallery.IconsEnd) - gallery.IconsScrolled) < 1,
+                $"[S-24042] {layout}: scrolled to {gallery.IconsScrolled:0}, the row of the icon that stood at the top ({page.PlaceOf(top):0}) or the page's end ({gallery.IconsEnd:0})");
         }
 
         gallery.ShowIconsIn(desktops);

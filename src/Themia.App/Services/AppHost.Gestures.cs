@@ -39,19 +39,22 @@ internal sealed partial class AppHost
     /// <summary>[S-23581] Whether the pointer moves or resizes widgets now, on any display.</summary>
     public bool HoldsWidgets { get; private set; }
 
+    /// <summary>[S-24884] Whether a lasso is drawn over the widgets now, on any display.</summary>
+    public bool DrawsLasso { get; private set; }
+
     /// <summary>
     /// [S-23581] A move or a resize really began, or the pointer let go: every display's bar and grid step aside or come back.
     /// [S-24581] Read off the gestures the displays hold, never told: one that ends with its display or its widget ends here too.
     /// </summary>
     public void SyncHolds()
     {
-        var holds = _windows.Exists(w => w.HoldsWidgets);
-        if (HoldsWidgets == holds)
+        var (holds, lassos) = (_windows.Exists(w => w.HoldsWidgets), _windows.Exists(w => w.DrawsLasso));
+        if (HoldsWidgets == holds && DrawsLasso == lassos)
         {
             return;
         }
 
-        HoldsWidgets = holds;
+        (HoldsWidgets, DrawsLasso) = (holds, lassos);
         foreach (var window in _windows.ToList())
         {
             window.SyncChrome();

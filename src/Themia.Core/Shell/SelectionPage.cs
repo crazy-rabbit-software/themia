@@ -354,10 +354,14 @@ public static class SelectionPage
             lines.Add((AppearanceLine.ItemText, true));
         }
 
-        lines.Add((AppearanceLine.Image, offer.HasCard));
+        // [S-24886] None under a colour that covers it.
+        if (offer.ShowsImage)
+        {
+            lines.Add((AppearanceLine.Image, offer.HasCard));
+        }
 
         // [S-24839] Not there while no picture is drawn.
-        if (offer.HasCard && offer.BackgroundImage is not "")
+        if (offer.HasCard && offer.ShowsImage && offer.BackgroundImage is not "")
         {
             lines.Add((AppearanceLine.ImageOpacity, true));
         }

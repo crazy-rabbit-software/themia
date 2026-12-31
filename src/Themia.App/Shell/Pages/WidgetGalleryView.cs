@@ -609,6 +609,9 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     /// <summary>[S-24042] How far the icons are scrolled, for a check.</summary>
     internal double IconsScrolled => _iconRoom.VerticalOffset;
 
+    /// <summary>[S-24042] How far they can be scrolled, for a check.</summary>
+    internal double IconsEnd => _iconRoom.ScrollableHeight;
+
     /// <summary>[S-24042] A check's hand: the icons scrolled to <paramref name="to"/>.</summary>
     internal void ScrollIcons(double to) => _ = _iconRoom.ChangeView(null, to, null, disableAnimation: true);
 

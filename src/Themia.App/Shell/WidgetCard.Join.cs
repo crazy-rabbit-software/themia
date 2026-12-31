@@ -1,11 +1,9 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media;
 using Themia.Core.Geometry;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
-using Windows.Foundation;
 
 namespace Themia.App.Shell;
 
@@ -161,21 +159,6 @@ internal sealed partial class WidgetCard
             return;
         }
 
-        var geometry = new PathGeometry();
-        foreach (var figure in FlowOutline.Stroke(width, height, _strokeLook.Thickness, _strokeLook.Radius))
-        {
-            var path = new PathFigure { StartPoint = new Point(figure.StartX, figure.StartY), IsClosed = figure.Closed, IsFilled = false };
-            foreach (var segment in figure.Segments)
-            {
-                var to = new Point(segment.X, segment.Y);
-                path.Segments.Add(segment.ArcRadius > 0
-                    ? new ArcSegment { Point = to, Size = new Size(segment.ArcRadius, segment.ArcRadius), SweepDirection = SweepDirection.Clockwise }
-                    : new LineSegment { Point = to });
-            }
-
-            geometry.Figures.Add(path);
-        }
-
-        _stroke.Data = geometry;
+        _stroke.Data = OutlinePath.Of(FlowOutline.Stroke(width, height, _strokeLook.Thickness, _strokeLook.Radius), filled: false);
     }
 }

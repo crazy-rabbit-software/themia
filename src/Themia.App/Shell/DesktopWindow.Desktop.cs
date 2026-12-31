@@ -201,6 +201,12 @@ internal sealed partial class DesktopWindow
                 break;
 
             case BandKind.Lasso:
+                if (!wasDrawn)
+                {
+                    // [S-24884] The bar steps aside, as it does for a held widget.
+                    _host.SyncHolds();
+                }
+
                 UpdateLasso(band, now);
                 break;
         }
@@ -245,6 +251,7 @@ internal sealed partial class DesktopWindow
         }
 
         HideBand(_bandShape);
+        _host.SyncHolds();
         if (!band.Gesture.Drawn)
         {
             return band.Kind != BandKind.Fence;

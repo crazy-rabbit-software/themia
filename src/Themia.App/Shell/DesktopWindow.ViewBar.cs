@@ -7,6 +7,7 @@ using Themia.App.Widgets;
 using Themia.Core.Geometry;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Widgets;
 using Windows.Foundation;
 using Themia.Core.Shell;
 
@@ -120,6 +121,7 @@ internal sealed partial class DesktopWindow : IViewBarOwner
 
         Canvas.SetLeft(_viewBar, x);
         Canvas.SetTop(_viewBar, y);
+        _viewBar.MeltInto(EdgeMelt.Of(new DipRect(x, y, size.Width, size.Height), area));
     }
 
     /// <summary>
@@ -134,7 +136,7 @@ internal sealed partial class DesktopWindow : IViewBarOwner
         var margin = _editBar.Margin;
         var width = Math.Max(0, _editBar.DesiredSize.Width - margin.Left - margin.Right);
         var height = Math.Max(0, _editBar.DesiredSize.Height - margin.Top - margin.Bottom);
-        return new DipRect(area.X + ((area.Width - width) / 2), area.Y + ChromeTopMargin, width, height);
+        return new DipRect(area.X + ((area.Width - width) / 2), area.Y, width, height);
     }
 
     /// <summary>[S-912] The bar's box in the surface's DIPs; null when it is not drawn.</summary>

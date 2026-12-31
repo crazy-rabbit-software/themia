@@ -57,7 +57,8 @@ public sealed class SelectionBar
 
         _pointer = pointer ?? (IsOpen ? _pointer : null);
         _popup.XamlRoot = root;
-        _frame.RequestedTheme = text.ActualTheme;
+        // Themia's own theme, not the text's: its card may be of the other mode's colours ([S-24885]).
+        _frame.RequestedTheme = ThemeBrush.Theme;
         _row.FlowDirection = UiLanguage.Flow;
         Fill(entries);
         _frame.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));

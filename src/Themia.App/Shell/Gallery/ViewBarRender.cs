@@ -12,6 +12,7 @@ using Themia.Core.Geometry;
 using Themia.Core.Model;
 using Themia.Core.Shell;
 using Windows.Foundation;
+using Themia.Core.Widgets;
 
 namespace Themia.App.Shell.Gallery;
 
@@ -251,13 +252,13 @@ internal static class ViewBarRender
         DipRect? editBar = null;
         if (c.Editing)
         {
-            var stand = new DipRect((ScreenWidth - 460) / 2, Fluent.Space2, 460, EditBar.ButtonSize + (2 * Fluent.Space1) + (2 * Fluent.Hairline));
+            var stand = new DipRect((ScreenWidth - 460) / 2, 0, 460, EditBar.ButtonSize + (2 * Fluent.Space1) + (2 * Fluent.Hairline));
             editBar = stand;
             var box = new Border
             {
                 Width = stand.Width,
                 Height = stand.Height,
-                CornerRadius = new CornerRadius(8),
+                CornerRadius = new CornerRadius(0, 0, 8, 8),
                 BorderThickness = new Thickness(1),
                 BorderBrush = DesignApplier.Brush("SurfaceStrokeColorDefaultBrush", Colors.Gray),
                 Background = DesignApplier.Brush("AcrylicBackgroundFillColorDefaultBrush", Colors.Black),
@@ -281,6 +282,7 @@ internal static class ViewBarRender
         var (x, y) = ViewBarRules.Place(area, bar.DesiredSize.Width, bar.DesiredSize.Height, c.Anchor, editBar);
         Canvas.SetLeft(bar, x);
         Canvas.SetTop(bar, y);
+        bar.MeltInto(EdgeMelt.Of(new DipRect(x, y, bar.DesiredSize.Width, bar.DesiredSize.Height), area));
 
         var outside = x < area.X || y < area.Y || x + bar.DesiredSize.Width > area.X + area.Width || y + bar.DesiredSize.Height > area.Y + area.Height;
         Console.WriteLine($"viewbar: {c.Name} bar {bar.DesiredSize.Width:0}x{bar.DesiredSize.Height:0} at {x:0},{y:0}{(outside ? " OUTSIDE THE WORK AREA" : string.Empty)}");

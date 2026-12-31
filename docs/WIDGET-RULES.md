@@ -1007,6 +1007,18 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
 - **WR-238 Two or three fixed options are picked in the row.** 2026-12-31: "when a select box only has two or three options (hardcoded ones) it
   should be an inline selector and not an expand section. fix this everywhere. properly add text or icons to the select options where
   applicable." Built: [S-24881].
+- **WR-239 A picked card colour is drawn as picked, its text follows.** 2026-12-31: "when i change the card color to black in light mode it still almost shows white. why? fix that. but fix it
+  wholistically, not just a stick to fix it. proper correction at the root of the problem." … "when a card color is set the background image is ignored. then there should also not be a
+  background setting if it is ignored anyways". Built: [S-24885], [S-24886].
+- **WR-240 The bars melt into the screen's edge; a lasso hides the bar.** 2026-12-31: "the topbar and also the screenswitcher as well they should connect to the screen edge, similar to how
+  widgets melt together they should melt together with the screen edge and have a radius as well with which they melt together" … "when i start to drag and create a lasso on the desktop the topbar
+  should hide during the process, same way as it does when i drag something". Built: [S-24882], [S-24884].
+- **WR-241 The Apps widget.** 2026-12-31: "implement and add the apps widget again where you can see all the windows apps." Built: Folder's SPEC [S-24891], [S-24892].
+- **WR-242 System widgets: no graph, the metrics' order, the title bar's metrics, the reading as one.** 2026-12-31: "for the system widgets with the new metrics there should also be a no
+  graph style. you should be able to rearrange the metrics" (then: "i mean reorder the metrics"); "you should be able to choose which metrics to show in the header of the given system widget"; "the cpu
+  utilization of the 49% memory used stuff should also be a metric that can be shown. smae for up and download etc." Built: [S-24887]..[S-24890].
+- **WR-243 A processor's graph never moves.** 2026-12-31: "when showing multiple cpu graphs they shift their layout with their values. this should not happen. everyone should have a
+  fied position and size and not shift based on value". Built: [S-24895].
 
 ## Content
 

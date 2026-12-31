@@ -504,8 +504,8 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   words. Where the options would cut the row's name they stand under it, and one over the other where they are wider than the card: never cut.
   Test `SettingsMenuTests.S2302_`.
 - **[S-2320]** The **bar** (`EditBar`, laid out by `EditBarLayout.Lay`): one row 48 DIPs tall (8, a 32
-  control, 8) centred on each display's work area, 8 under its top (it never moves, [S-2329]), Windows' ground with a rim
-  in the accent ([S-24842]), radius 8 and a flyout's shadow. Left to right: the pages' entries 4 apart (each 12, its
+  control, 8) centred on each display's work area, on its top edge and melted into it ([S-24882]; it never moves, [S-2329]), Windows' ground with a rim
+  in the accent ([S-24842]), radius 8 at its foot and a flyout's shadow. Left to right: the pages' entries 4 apart (each 12, its
   16 icon, 8, its words in Body, 12; no fill or rim until pointed at); 8, a 1-DIP hairline 20 tall, 8
   (drawn only while something is selected, its room always kept); the **selection's room**, 256 DIPs
   always kept ([S-2324]); a 16 gutter; the **problems' room** (a 40 icon button while there are
@@ -516,7 +516,11 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   least 80, ending 8 from the bar's end). One width whatever is selected and however many problems there
   are. There is no grip (the bar is never dragged), no Undo or Redo (Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z still
   step the history, [S-885]), no search, no fold and no close button.
-- **[S-2329]** **The bar has one place** (owner, 2026-11-15: "the topbar should never move"): it stands 8 under
+- **[S-24882]** **The bars melt into the edge of the screen** (owner, 2026-12-31: "the topbar and also the screenswitcher as well they should connect to the screen edge, similar to how widgets
+  melt together they should melt together with the screen edge and have a radius as well with which they melt together"; `EdgeMelt`): the edit bar, the row of a view being added and the view bar stand on
+  the edge of the work area with no gap; where the bar meets the edge its side runs out into it in a curve of its own radius, as two joined cards meet, its free corners round. A view
+  bar in a corner fills it: both its edges melt. The rim follows the outline and leaves the edge itself open (`MeltedRim`, `OutlinePath`). Tests `EdgeMeltTests.S24882_`.
+- **[S-2329]** **The bar has one place** (owner, 2026-11-15: "the topbar should never move"): it stands on
   the work area's top on every display, whatever is selected, and its flyouts hang under it; it slides in and out with
   edit mode ([S-23583]) and is away while a widget is held ([S-23581]). A
   selected widget its page covers is behind the page ([S-23421]). *(2026-11-14 to -15 it went
@@ -1566,7 +1570,7 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   from the first frame, in the box it lands in ([S-13708]). The switch starts on the view's layout and, as [S-23470]'s, keeps its
   place while the app runs, both displays' galleries together; it is not saved. `--check gallery` (`-icons-icononly-carried`).
 - **[S-24042]** **The scroll place over a switch**: the row of the icon that stood at the well's top is at the top again, its group's
-  heading with it; at the page's top it stays there. Switched again without scrolling, the same icon is kept, so going through the
+  heading with it, or as near it as the page's end lets it be; at the page's top it stays there. Switched again without scrolling, the same icon is kept, so going through the
   layouts and back ends where it began (`IconSheet.TopAt`, `RowOf`). Tests `IconOffersTests.S24042_`.
 - **[S-24043]** **Icons only shows its name on the page too**, on the plate under the icon over its neighbours, while the icon is pointed at or has
   the keyboard's focus ([S-13974]): the page lifts each icon's overhang over all of them, as a card's is ([S-13975]).
@@ -2559,9 +2563,10 @@ possible"). `Themia.Core/Storage/ThemiaOneImport.cs`, `ThemiaOneWidgets.cs`, `Th
   from before fractions (columns and rows, 12 x 8 where the file does not say) are read too.
 - **[S-24713]** Each widget becomes the kind that shows the same thing, with the settings that carry over, its title and whether its title bar
   showed. One that showed several things is one widget each in its place (graphics cards, countdowns, power buttons, stock symbols, sun and moon,
-  chosen drives); what a stack or tabs held shares their place; what lay in a group stands where it stood under a Header with the group's title; a
+  chosen drives); Apps is the Apps widget ([S-24894]); what a stack or tabs held shares their place; what lay in a group stands where it stood under a Header with the group's title; a
   Shortcuts box is icons in rows under its title. What its place has no room for is laid where the view has. No counterpart: GitHub, Claude
-  usage, Web element, Apps, Calculator, Color swatch, Mood tracker, Web search (and OneDrive on a PC without its folder).
+  usage, Web element, Calculator, Color swatch, Mood tracker, Web search (and OneDrive on a PC without its folder).
+- **[S-24894]** Themia 1's Apps comes over as **Apps** (Folder's module, [S-24891]): as a list or a grid, with the apps hidden there. Its hidden categories have no counterpart: every app is listed. Test `ThemiaOneImportTests.S24894_`.
 - **[S-24714]** What is not settings goes to its own store before the views are replaced: task lists, habits and notes a widget held, and a
   scratchpad's drawing, which Themia 1 kept as a picture: a PNG in `pictures\` beside the state file, shown by a Gallery. Where Themia 1's data
   folder (`%APPDATA%\com.themia.desktop`) is still on the PC its notes and screen time are read from there, never written; its accounts are not
@@ -2659,7 +2664,7 @@ toolbar's snap switch. Rules in Core `ViewOps` and `ViewBarRules` (tests `ViewsT
 - **[S-908]** The whitelist filters in the user's view order; empty, or naming no view that exists,
   offers all (`ViewListRules`). On the display page the last view cannot be switched off, and
   switching every view on goes back to "all", so later views appear by themselves.
-- **[S-909]** The bar sits at its anchor inside the display's work area, 16 DIP from its edges,
+- **[S-909]** The bar sits at its anchor on the edges of the display's work area, melted into them ([S-24882]),
   never over the taskbar. In edit mode a bar that would overlap the edit toolbar moves below it; one beside it stays. A bar larger than the area is pinned to its top-left.
 - **[S-910]** The left and right middle anchors stack the chips vertically; the other six lay them
   in a row.
@@ -2689,7 +2694,7 @@ toolbar's snap switch. Rules in Core `ViewOps` and `ViewBarRules` (tests `ViewsT
   shown on a display through `ShowViewOn` (Display ▾, [S-3543]).
 - **[S-917]** The bar never runs off its display (user bug: with many views it ran past the edge).
   Its room along its axis (`ViewBarRules.Room`) is the work area's width (a row) or height (a
-  column) less the 16-DIP margin at both ends; a column in edit mode also gives up the toolbar's
+  column) less a 16-DIP margin at both ends; a column in edit mode also gives up the toolbar's
   strip, so pushed below it ([S-909]) it still ends a margin above the bottom. When the chips do not
   fit (`ViewSwitchRules.Fit`, on their measured lengths, the bar's padding and the grip), the bar draws
   the chips from the start of the user's order, as many as fit beside a final overflow chip, and

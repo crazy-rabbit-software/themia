@@ -324,15 +324,15 @@ public sealed class ViewsTests
     private static readonly DipRect Area = new(0, 40, 1000, 700);
 
     [Theory]
-    [InlineData(ViewBarAnchor.TopLeft, 16, 56)]
-    [InlineData(ViewBarAnchor.TopCenter, 450, 56)]
-    [InlineData(ViewBarAnchor.TopRight, 884, 56)]
-    [InlineData(ViewBarAnchor.LeftCenter, 16, 370)]
-    [InlineData(ViewBarAnchor.RightCenter, 884, 370)]
-    [InlineData(ViewBarAnchor.BottomLeft, 16, 684)]
-    [InlineData(ViewBarAnchor.BottomCenter, 450, 684)]
-    [InlineData(ViewBarAnchor.BottomRight, 884, 684)]
-    public void S909_each_anchor_sits_a_margin_inside_the_work_area(ViewBarAnchor anchor, double x, double y)
+    [InlineData(ViewBarAnchor.TopLeft, 0, 40)]
+    [InlineData(ViewBarAnchor.TopCenter, 450, 40)]
+    [InlineData(ViewBarAnchor.TopRight, 900, 40)]
+    [InlineData(ViewBarAnchor.LeftCenter, 0, 370)]
+    [InlineData(ViewBarAnchor.RightCenter, 900, 370)]
+    [InlineData(ViewBarAnchor.BottomLeft, 0, 700)]
+    [InlineData(ViewBarAnchor.BottomCenter, 450, 700)]
+    [InlineData(ViewBarAnchor.BottomRight, 900, 700)]
+    public void S909_each_anchor_sits_on_the_edges_of_the_work_area(ViewBarAnchor anchor, double x, double y)
     {
         var (px, py) = ViewBarRules.Place(Area, 100, 40, anchor);
 
@@ -349,7 +349,7 @@ public sealed class ViewsTests
         Assert.True(centreY >= toolbar.Y + toolbar.Height, $"top-centre bar at {centreY} still under the toolbar");
 
         var (_, leftY) = ViewBarRules.Place(Area, 100, 40, ViewBarAnchor.TopLeft, toolbar);
-        Assert.Equal(56, leftY, 3);
+        Assert.Equal(40, leftY, 3);
     }
 
     [Fact]

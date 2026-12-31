@@ -31,6 +31,15 @@ public sealed class EditChromeTests
     }
 
     [Fact]
+    public void S24884_a_lasso_takes_the_bar_out_of_its_way_as_a_move_does_and_leaves_the_grid_and_the_marks()
+    {
+        var lassos = EditChrome.Wanted(editing: true, holds: false, lassos: true);
+        Assert.Equal(EditChromeLook.Whole with { Bar = 0 }, lassos);
+        Assert.Equal(EditChrome.AsideMs, EditChrome.Ms(lassos));
+        Assert.Equal(EditChromeLook.None, EditChrome.Wanted(editing: false, holds: false, lassos: true));
+    }
+
+    [Fact]
     public void S24183_an_appearance_page_leaves_the_bar_alone_and_a_gesture_shows_what_it_always_does()
     {
         var judged = EditChrome.Wanted(editing: true, holds: false, judgesLook: true);

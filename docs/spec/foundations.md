@@ -138,6 +138,9 @@ State, geometry, the grid, views, storage, memory, failures. How the tags work: 
   paste, or dragged off the gallery), the local grid round where it would land; the line "Click to place" stands in the bar's room only
   where a click places it, not under a drag. On the drop, on Escape or when it is given up everything comes back, the flyout as
   it stood. A nudge with the arrow keys hides nothing. `--check editmode <outDir>` draws each and checks it.
+- **[S-24884]** **A lasso has the screen to itself too** (owner, 2026-12-31: "when i start to drag and create a lasso on the desktop the topbar should hide during the process, same way as it does when
+  i drag something"): from the first step past the drag threshold until the lasso ends the edit bar with its open flyout is away, on every display. The grid and the widgets' marks stay: they are what is
+  being selected. Tests `EditChromeTests.S24884_`.
 - **[S-23588]** **The widgets near what is held show their corners** (owner, 2026-12-25: "when moving the widgets in the edit mode the
   corners close to the widget that gets moved should show up"): as on the locked desktop ([S-11881]), a widget near where the held one
   would land shows its four corners at the local grid's strength there (`LocalGrid.Borders`, `EditChromeLook.MarksOf`), for a move, a resize
@@ -979,8 +982,8 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   guards in `DockGuardTests`). A dock that only **floats** over the work area without reserving a
   strip is not in the work area, so the region cannot leave it out: there the z-order alone keeps
   the widgets under it ([S-20], [S-33f]).
-- **[S-852]** The edit bar ([S-3500]) and the placement hint sit inside the work area (margins from
-  `GridGeometry.AllowedDips`), so a taskbar on the top edge does not cover them.
+- **[S-852]** The edit bar ([S-3500]) and the placement hint sit inside the work area
+  (`GridGeometry.AllowedDips`), the bar on its edge ([S-24882]), so a taskbar on the top edge does not cover them.
 - **[S-853]** Display ▾ ([S-3543]) names its display by the monitor's name ("(primary)" on the
   primary) and its resolution, the id never shown, and holds its widget scale and its view bar
   ([S-3544]); its Show Themia on lists **every connected display**, switched off or not ([S-3545]).

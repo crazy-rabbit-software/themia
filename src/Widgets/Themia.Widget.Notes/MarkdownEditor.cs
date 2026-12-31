@@ -143,11 +143,19 @@ internal sealed class MarkdownEditor
         box.TextCompositionStarted += OnCompositionStarted;
         box.TextCompositionEnded += OnCompositionEnded;
         box.Loaded += OnLoaded;
+
+        // [S-24885] Which card it stands on, and so which ink, is known once it is on it.
+        box.Loaded += OnGround;
+        box.ActualThemeChanged += OnThemed;
         box.LostFocus += OnLostFocus;
         box.AddHandler(UIElement.PointerPressedEvent, _pressed, handledEventsToo: true);
         box.AddHandler(UIElement.PointerReleasedEvent, _released, handledEventsToo: true);
         return box;
     }
+
+    private void OnGround(object sender, RoutedEventArgs args) => Follow(_designFont);
+
+    private void OnThemed(FrameworkElement sender, object args) => Follow(_designFont);
 
     private RichEditBox? _box;
 
@@ -413,6 +421,8 @@ internal sealed class MarkdownEditor
         box.TextCompositionStarted -= OnCompositionStarted;
         box.TextCompositionEnded -= OnCompositionEnded;
         box.Loaded -= OnLoaded;
+        box.Loaded -= OnGround;
+        box.ActualThemeChanged -= OnThemed;
         box.LostFocus -= OnLostFocus;
         box.RemoveHandler(UIElement.PointerPressedEvent, _pressed);
         box.RemoveHandler(UIElement.PointerReleasedEvent, _released);
@@ -610,7 +620,7 @@ internal sealed class MarkdownEditor
 
         // [S-6738] The control draws a text colour without its alpha: the roles as the opaque colours they show on the card.
         var look = new Look(NoteType.Face(font?.Source), FamilyType.TextScale, _narrow, FamilyLook.Type,
-            HexBrush.OnCard(ColourRole.TextPrimary), HexBrush.OnCard(ColourRole.TextSecondary), HexBrush.OnCard(ColourRole.TextTertiary));
+            HexBrush.OnCard(ColourRole.TextPrimary, box), HexBrush.OnCard(ColourRole.TextSecondary, box), HexBrush.OnCard(ColourRole.TextTertiary, box));
         box.FontSize = FamilyType.Body.FontSize;
         if (look != _look)
         {

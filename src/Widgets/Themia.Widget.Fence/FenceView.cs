@@ -115,6 +115,8 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         _frame.Least(static () => OneSize.FormsDecide);
         _frame.Add(_body);
 
+        // [S-24885] The highlight's wash is for the ink on its card.
+        ActualThemeChanged += (_, _) => PaintCells();
         SizeChanged += (_, _) => Layout();
     }
 

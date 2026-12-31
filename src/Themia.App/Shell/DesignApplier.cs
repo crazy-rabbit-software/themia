@@ -51,6 +51,15 @@ internal static class DesignApplier
     /// <summary>One brush per key, recoloured in place. See the class summary.</summary>
     private static readonly Dictionary<string, SolidColorBrush> Themed = new(StringComparer.Ordinal);
 
+    /// <summary>[S-24885] The same keys in the other mode: what stands on a ground that goes against the app's mode is drawn in (<see cref="Widgets.InkScope"/>). Made as asked for.</summary>
+    private static readonly Dictionary<string, SolidColorBrush> Twins = new(StringComparer.Ordinal);
+
+    /// <summary>Which key a brush of either set is.</summary>
+    private static readonly Dictionary<Brush, string> KeyOf = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>[S-24885] How often a theme brush was handed out: something new may hold one.</summary>
+    public static long HandedOut { get; private set; }
+
     /// <summary>Plain colour brushes for the user's own colours, shared by every card.</summary>
     private static readonly Dictionary<(string Hex, byte Alpha), SolidColorBrush> Plain = [];
 
@@ -184,7 +193,7 @@ internal static class DesignApplier
             FamilyMotion.Set(design.SmoothGraphs && design.Animations);
 
             // [S-6510] The app-wide item layer, for an item painted before it stands in a card.
-            Widgets.ItemPalette.App.Apply(design.ItemBackground ?? new FillChoice(), ItemLook.TextColour(design, null, dark), dark, _tokens);
+            Widgets.ItemPalette.App.Apply(design.ItemBackground ?? new FillChoice(), ItemLook.TextColour(design, null, dark), dark, _tokens, new CardFill(FillKind.Default, DesignLook.NeutralCard(dark), 1) { Dark = dark });
 
             FamilyType.SetTextScale(design.FontScale);
         }
@@ -222,6 +231,7 @@ internal static class DesignApplier
     /// </summary>
     public static Brush Brush(string key, Color fallback)
     {
+        HandedOut++;
         if (Themed.TryGetValue(key, out var cached))
         {
             return cached;
@@ -231,6 +241,7 @@ internal static class DesignApplier
         {
             var brush = new SolidColorBrush(resolved.Color) { Opacity = resolved.Opacity };
             Themed[key] = brush;
+            KeyOf[brush] = key;
             return brush;
         }
 
@@ -279,16 +290,51 @@ internal static class DesignApplier
         return background.R + background.G + background.B < 3 * 128;
     }
 
+    /// <summary>
+    /// [S-24885] A theme brush as the mode <paramref name="dark"/> has it: the shared one in the app's own mode, else its twin. Null for a brush that is
+    /// no theme's, and for one that is the same in both modes (what stands on the wallpaper, [S-21772]).
+    /// </summary>
+    public static Brush? Counterpart(Brush brush, bool dark)
+    {
+        ArgumentNullException.ThrowIfNull(brush);
+        if (!KeyOf.TryGetValue(brush, out var key) || key.StartsWith(ColourRoles.OnWallpaperPrefix, StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        if (dark == _dark)
+        {
+            return Themed[key];
+        }
+
+        if (!Twins.TryGetValue(key, out var twin))
+        {
+            if (Resolve(key, dark) is not { } resolved)
+            {
+                return null;
+            }
+
+            twin = new SolidColorBrush(resolved.Color) { Opacity = resolved.Opacity };
+            Twins[key] = twin;
+            KeyOf[twin] = key;
+        }
+
+        return twin;
+    }
+
     private static bool AppIsDark => Application.Current.RequestedTheme == ApplicationTheme.Dark;
 
     private static void RefreshThemed()
     {
-        foreach (var (key, brush) in Themed)
+        foreach (var (set, dark) in new[] { (Themed, _dark), (Twins, !_dark) })
         {
-            if (Resolve(key, _dark) is { } source)
+            foreach (var (key, brush) in set)
             {
-                brush.Color = source.Color;
-                brush.Opacity = source.Opacity;
+                if (Resolve(key, dark) is { } source)
+                {
+                    brush.Color = source.Color;
+                    brush.Opacity = source.Opacity;
+                }
             }
         }
     }

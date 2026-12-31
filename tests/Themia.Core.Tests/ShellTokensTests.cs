@@ -10,7 +10,7 @@ public sealed class ShellTokensTests
     public void S2320_the_edit_bar_is_karpos_command_bar()
     {
         Assert.Equal(48, ShellMetrics.Bar.Height);
-        Assert.Equal((8d, 32d, 8d), (ShellMetrics.Bar.Pad, ShellMetrics.Bar.Control, ShellMetrics.Bar.Top));
+        Assert.Equal((8d, 32d, 8d), (ShellMetrics.Bar.Pad, ShellMetrics.Bar.Control, ShellMetrics.Bar.Side));
         Assert.Equal(40, ShellMetrics.Bar.IconOnly);
         Assert.Equal((256d, 16d, 80d, 20d), (ShellMetrics.Bar.Selection, ShellMetrics.Bar.Gutter, ShellMetrics.Bar.DoneLeast, ShellMetrics.Bar.Divider));
     }

@@ -320,10 +320,10 @@ internal static class SelectionRows
     private static PageRow ImageOpacityRow(QuickSetOffer offer, SelectionCommands commands) => new("imageOpacity", SettingsRowKind.Range)
     {
         Text = Str.Shell_Fill_ImageOpacity.Text(),
-        Value = offer.ImageOpacity is { } opacity ? ScaleText(opacity) : Mixed,
+        Value = offer.ImageOpacity is { } opacity ? BackgroundImage.OpacityText(opacity) : Mixed,
         Icon = PageRows.IconOf(Glyphs.Opacity, null),
         IconKey = Glyphs.Opacity,
-        Number = new MenuSlider(offer.ImageOpacity, BackgroundImage.OpacityMin, 1, BackgroundImage.OpacityStep, ScaleText, opacity => commands.SetBackgroundImageOpacity?.Invoke(opacity),
+        Number = new MenuSlider(offer.ImageOpacity, BackgroundImage.OpacityMin, 1, BackgroundImage.OpacityStep, BackgroundImage.OpacityText, opacity => commands.SetBackgroundImageOpacity?.Invoke(opacity),
             opacity => commands.Preview?.Invoke(opacity is null ? null : new CardPreview(ImageOpacity: opacity))),
     };
 
@@ -346,7 +346,7 @@ internal static class SelectionRows
     private static Windows.UI.Color? AppItemColour() => AppColour(DesignApplier.Current?.ItemBackground);
 
     private static Windows.UI.Color? AppColour(FillChoice? fill)
-        => fill is { Kind: FillKind.Colour } ? HexBrush.Colour(fill.Colours.In(DesignApplier.IsDark), FillChoice.Alpha(fill.Opacity) / 255.0) : null;
+        => fill is { Kind: FillKind.Colour } ? HexBrush.Colour(fill.Colours.Ground(DesignApplier.IsDark), FillChoice.Alpha(fill.Opacity) / 255.0) : null;
 
     private static string ScaleText(double scale) => LocaleFormat.Percent(Strings.Current, WidgetScale.Percent(scale));
 }

@@ -718,12 +718,16 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
 - **[S-24341]** **A colour is picked for the mode in sight** (`ColourPair.With`). The other mode follows it until it is given a
   colour of its own there: a card, an item, a text or a border the same hue with its lightness mirrored (cream by day, a dark
   brown by night), an accent the same colour. A default colour clears both. Tests `ReadableColourTests.S24341_`.
-- **[S-24342]** **Text always reads** (`ReadableColour`): the theme's primary text at 4.5:1 or better on every card and every
-  item, in both modes, in every state of an item. A colour it does not read on is drawn darker or lighter in its own hue, only as
-  far as it takes; what is stored stays the colour picked. It ends black on black (Midnight in light mode) and white on white
-  (Paper and Daylight in dark mode). Not covered: words straight on the wallpaper (a transparent card), and the glass, which has
+- **[S-24342]** **Text always reads** (`ReadableColour`): the text at 4.5:1 or better on every card and every
+  item, in both modes, in every state of an item. The colour is drawn as it was picked and the text on it is what follows ([S-24885]); only a colour
+  neither the light nor the dark text reads on at that strength is drawn darker or lighter in its own hue, as far as it takes; what is stored stays the colour picked. Not covered: words straight on the wallpaper (a transparent card), and the glass, which has
   its own guard ([S-2134]). Tests `ReadableColourTests.S24342_`: every style in both modes over a black and a white wallpaper,
   and colours round the whole wheel.
+- **[S-24885]** **A card's text follows its fill, not the mode** (owner, 2026-12-31: "when i change the card color to black in light mode it still almost shows white. why? fix that. but fix it
+  wholistically"). Every picked colour was moved until the mode's own text read on it, so black in light mode came out nearly white. Now `ReadableColour.Ground` says for a fill, its opacity and what
+  is under it which text reads on it, light or dark (`CardFill.Dark`), and the whole card is drawn in that theme: its text, icons, item fills, controls and marks (`InkScope`, the one place an element's theme is set). An item with
+  a colour of its own does the same over its card (`ItemLook.On`), the view bar for its own fill, a card with a picture for what stands over the picture. A card in the default colour, and what stands on the
+  wallpaper, is in the mode's. Tests `ReadableColourTests.S24885_`.
 - **[S-24343]** **Item text of one's own reads too**: there the item keeps its colour and the text is what moves, against the
   item's fill over its card. A fence's names are the desktop's and stay as picked. Tests `ReadableColourTests.S24343_`.
 - **[S-24344]** **The accent stands out**: at 3:1 or better from the app-wide card in both modes, moved in lightness where it does
@@ -1002,6 +1006,9 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
   frost or glass), so the picture fades into the card and never into the desktop; the text stands as it did. Set for every selected
   widget that has a picture, one undo step a drag; another picture keeps it, removing the picture ends it. Copied and exported with the widget.
   Tests `BackgroundImageTests.S24839_`, `QuickSetTests.S24839_`.
+- **[S-24886]** **No picture settings where a picture cannot be seen** (owner, 2026-12-31: "when a card color is set the background image is ignored. then there should also not be a background
+  setting if it is ignored anyways"; `BackgroundImage.Hidden`): while the card's colour lets nothing through, or the card is Transparent, the rows Background image and Image opacity are not on the tab. The picture is
+  kept, and shows again once the colour is taken back or made see-through. Of several widgets the rows are there while one of them can show a picture. Tests `BackgroundImageTests.S24886_`.
 - **[S-6593]** **Background image** on the widget's Appearance tab, after the colours: its row says the file's name (Mixed for widgets that
   differ) and sets it by its two buttons ([S-24838]). Both apply to every selected widget in one undo step (`QuickSet.SetBackgroundImage`; a
   path that breaks [S-6591] changes nothing).

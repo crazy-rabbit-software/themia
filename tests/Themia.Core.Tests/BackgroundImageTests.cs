@@ -67,18 +67,38 @@ public class BackgroundImageTests
     {
         var colour = new CardFill(FillKind.Colour, new RgbColor(0, 0, 0), 0.4);
 
-        Assert.Equal(colour, BackgroundImage.Over(colour, hasImage: true));
-        Assert.Equal(FillKind.Transparent, BackgroundImage.Over(new CardFill(FillKind.Default, null, 1), hasImage: true).Kind);
-        Assert.False(BackgroundImage.Over(new CardFill(FillKind.Default, null, 1), hasImage: true).Painted);
-        Assert.False(BackgroundImage.Over(new CardFill(FillKind.Transparent, null, 0), hasImage: true).Painted);
+        Assert.Equal(colour, BackgroundImage.Over(colour, Black(0.4), hasImage: true));
+        Assert.Equal(FillKind.Transparent, BackgroundImage.Over(new CardFill(FillKind.Default, null, 1), FillChoice.Default(), hasImage: true).Kind);
+        Assert.False(BackgroundImage.Over(new CardFill(FillKind.Default, null, 1), FillChoice.Default(), hasImage: true).Painted);
+        Assert.False(BackgroundImage.Over(new CardFill(FillKind.Transparent, null, 0), FillChoice.Transparent(), hasImage: true).Painted);
     }
+
+    private static FillChoice Black(double opacity) => FillChoice.Default().With(dark: true, "#000000", opacity);
+
+    [Fact]
+    public void S24886_a_colour_of_ones_own_hides_a_picture_only_where_it_lets_nothing_through()
+    {
+        Assert.True(BackgroundImage.Hidden(Black(1)));
+        Assert.False(BackgroundImage.Hidden(Black(0.4)));
+        Assert.False(BackgroundImage.Hidden(FillChoice.Default()));
+
+        // The app-wide card's colour is no colour of the widget's own: its picture lies on it.
+        Assert.False(BackgroundImage.Over(new CardFill(FillKind.Colour, new RgbColor(0, 0, 0), 1), FillChoice.Default(), hasImage: true).Painted);
+    }
+
+    /// <summary>[S-24839] The words stopped at half while the picture went on fading.</summary>
+    [Theory]
+    [InlineData(0.3, "30%")]
+    [InlineData(0.1, "10%")]
+    [InlineData(1, "100%")]
+    public void S24839_the_words_say_the_opacity_all_the_way_down(double opacity, string said) => Assert.Equal(said, BackgroundImage.OpacityText(opacity));
 
     [Fact]
     public void S6592_without_an_image_the_fill_is_drawn_as_it_is()
     {
         var fill = new CardFill(FillKind.Default, null, 1);
 
-        Assert.Equal(fill, BackgroundImage.Over(fill, hasImage: false));
+        Assert.Equal(fill, BackgroundImage.Over(fill, FillChoice.Default(), hasImage: false));
     }
 
     [Fact]

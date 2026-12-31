@@ -37,7 +37,7 @@ internal sealed class AppearanceReach
             var own = WidgetGrounds.Of(appWide, widget) == WidgetGround.Card;
             var image = own && !string.IsNullOrEmpty(widget.BackgroundImage);
             var fill = own ? WidgetGrounds.CardFill(appWide, widget.Background) : WidgetGrounds.On(WidgetGround.Card, appWide, widget.Background);
-            painted.Add((BackgroundImage.Over(DesignLook.Card(FillChoice.Effective(appWide, fill), dark, frosted: true), image), image));
+            painted.Add((BackgroundImage.Over(DesignLook.Card(FillChoice.Effective(appWide, fill), dark, frosted: true), widget.Background, image), image));
         }
 
         ThemeCard = painted.Exists(p => p.Fill is { Kind: FillKind.Default, Painted: true });

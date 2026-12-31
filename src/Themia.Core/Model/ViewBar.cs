@@ -212,8 +212,8 @@ public static class ViewBarRules
     }
 
     /// <summary>
-    /// [S-909] Where the bar's top-left corner goes: at its anchor inside the work area, a margin
-    /// from the edges, and never over the taskbar — the work area is the only space it is placed in.
+    /// [S-909] Where the bar's top-left corner goes: at its anchor inside the work area, on
+    /// its edges ([S-24882]), and never over the taskbar — the work area is the only space it is placed in.
     /// <para>
     /// <paramref name="avoid"/> is the edit toolbar. Here it sits along the top (the original's was
     /// along the bottom and the bar lifted its bottom anchors above it), so a bar that would overlap
@@ -226,12 +226,11 @@ public static class ViewBarRules
     /// </summary>
     public static (double X, double Y) Place(DipRect area, double width, double height, ViewBarAnchor anchor, DipRect? avoid = null)
     {
-        var m = EdgeMargin;
-        var left = area.X + m;
-        var right = area.X + area.Width - m - width;
+        var left = area.X;
+        var right = area.X + area.Width - width;
         var centreX = area.X + ((area.Width - width) / 2);
-        var top = area.Y + m;
-        var bottom = area.Y + area.Height - m - height;
+        var top = area.Y;
+        var bottom = area.Y + area.Height - height;
         var middleY = area.Y + ((area.Height - height) / 2);
 
         var (x, y) = anchor switch
@@ -249,7 +248,7 @@ public static class ViewBarRules
 
         if (avoid is { } chrome && GridGeometry.Intersect(new DipRect(x, y, width, height), chrome) is not null)
         {
-            y = chrome.Y + chrome.Height + (m / 2);
+            y = chrome.Y + chrome.Height + (EdgeMargin / 2);
         }
 
         // Inside the area, the top-left corner winning when the bar does not fit at all.

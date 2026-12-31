@@ -16,6 +16,7 @@ using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Windows.Foundation;
+using Path = Microsoft.UI.Xaml.Shapes.Path;
 
 namespace Themia.App.Shell;
 
@@ -33,7 +34,7 @@ internal interface IViewBarOwner : IViewSwitchOwner
 }
 
 /// <summary>
-/// [S-906] The desktop view bar: a row (or column) of chips, one per view, that puts a view on the
+/// [S-906] The desktop view bar: a row (or column) of chips, one per view, on its display's edge ([S-24882]), that puts a view on the
 /// display it sits on. The original's on-desktop switcher, ported as one element on the surface
 /// rather than a window of its own, so it costs no HWND and sits wherever the surface does —
 /// on the desktop, never over another app.
@@ -43,12 +44,20 @@ internal interface IViewBarOwner : IViewSwitchOwner
 /// drag being lost.
 /// </para>
 /// </summary>
-internal sealed partial class ViewBar : ViewSwitchPart
+internal sealed partial class ViewBar : ViewSwitchPart, IInkScopeOwner
 {
     private readonly IViewBarOwner _owner;
-    private readonly Border _fill = new();
-    private readonly Rectangle _stroke = new() { StrokeThickness = Fluent.Hairline, IsHitTestVisible = false };
+    private readonly Path _fill = new();
+    private readonly Path _stroke = new() { StrokeThickness = Fluent.Hairline, IsHitTestVisible = false };
     private readonly StackPanel _panel = new();
+
+    /// <summary>[S-24885] The chips, in the ink that reads on the bar's colour.</summary>
+    private readonly InkScope _inks;
+    InkScope IInkScopeOwner.Inks => _inks;
+
+    /// <summary>[S-24882] The sides that stand on the screen's edge.</summary>
+    private EdgeMelt _melt;
+    private double _radius;
 
     private string _built = string.Empty;
 
@@ -66,11 +75,14 @@ internal sealed partial class ViewBar : ViewSwitchPart
         : base(owner)
     {
         _owner = owner;
+        _inks = new InkScope(_panel);
         HorizontalAlignment = HorizontalAlignment.Left;
         VerticalAlignment = VerticalAlignment.Top;
-        Children.Add(_fill);
+        // On canvases: a shape reaches past the bar's ends and never counts in its size; left stays the screen's left.
+        Children.Add(new Canvas { Children = { _fill }, FlowDirection = FlowDirection.LeftToRight });
         Children.Add(_panel);
-        Children.Add(_stroke);
+        Children.Add(new Canvas { Children = { _stroke }, FlowDirection = FlowDirection.LeftToRight, IsHitTestVisible = false });
+        SizeChanged += (_, _) => DrawShape();
 
         PointerMoved += OnPointerMoved;
         PointerReleased += OnPointerReleased;
@@ -122,20 +134,19 @@ internal sealed partial class ViewBar : ViewSwitchPart
     private void PaintSurface(ViewBarLook look, DesignState design)
     {
         var metrics = MetricsFor(look.Size);
-        var radius = Fluent.ControlRadius + metrics.BarPad;
-
-        _fill.CornerRadius = new CornerRadius(radius);
+        _radius = Fluent.ControlRadius + metrics.BarPad;
+        DrawShape();
         // [S-6563] The app-wide background: its colour (Themia's card for Default, unfrosted: the bar
         // has no backdrop, [S-2110]), at its opacity but never under 20 %, so the bar can always be
         // found (a transparent design draws it at the floor).
         var fill = DesignLook.Card(design.Background ?? new FillChoice(), DesignApplier.IsDark, frosted: false);
-        _fill.Background = (fill.Colour is { } c ? DesignApplier.UserBrush(HexColor.From(c.R, c.G, c.B)) : null)
+        _fill.Fill = (fill.Colour is { } c ? DesignApplier.UserBrush(HexColor.From(c.R, c.G, c.B)) : null)
             ?? ShellBrush.Of(ShellRole.CardBase);
         _fill.Opacity = Math.Clamp(fill.Opacity, 0.2, 1);
 
-        _stroke.RadiusX = _stroke.RadiusY = Math.Max(0, radius - (Fluent.Hairline / 2));
-        _stroke.Stroke = DesignApplier.UserBrush(design.BorderColours.In(DesignApplier.IsDark))
-            ?? (look.Preview ? Family.Brush(ColourRole.TextTertiary) : ShellBrush.Of(ShellRole.CardStroke));
+        _inks.Set(fill.Dark);
+        var line = look.Preview ? Family.Brush(ColourRole.TextTertiary) : ShellBrush.Of(ShellRole.CardStroke);
+        _stroke.Stroke = DesignApplier.UserBrush(design.BorderColours.In(DesignApplier.IsDark)) ?? DesignApplier.Counterpart(line, fill.Dark) ?? line;
         var dashes = new DoubleCollection();
         if (look.Preview)
         {
@@ -146,6 +157,27 @@ internal sealed partial class ViewBar : ViewSwitchPart
         _stroke.StrokeDashArray = dashes;
 
         Opacity = look.Preview ? 0.45 : 1;
+    }
+
+    /// <summary>[S-24882] The bar stands on these edges of its display: it melts into them.</summary>
+    public void MeltInto(EdgeMelt melt)
+    {
+        if (melt != _melt)
+        {
+            _melt = melt;
+            DrawShape();
+        }
+    }
+
+    private void DrawShape()
+    {
+        if (ActualWidth <= 0 || ActualHeight <= 0)
+        {
+            return;
+        }
+
+        _fill.Data = OutlinePath.Of([_melt.Fill(ActualWidth, ActualHeight, _radius)], filled: true);
+        _stroke.Data = OutlinePath.Of(_melt.Stroke(ActualWidth, ActualHeight, _radius, Fluent.Hairline), filled: false);
     }
 
     private void Rebuild()

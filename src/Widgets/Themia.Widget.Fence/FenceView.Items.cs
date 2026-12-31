@@ -228,7 +228,7 @@ internal sealed partial class FenceView
     private SelectionPalette Look
         => SelectionLook.DesktopIconOver(ItemFill.For(this, ItemRole.Row) is SolidColorBrush { Opacity: >= SelectionLook.CoversFrom, Color: { A: 255 } fill }
             ? !SelectionLook.LightGround(new RgbColor(fill.R, fill.G, fill.B))
-            : Family.Brush(ColourRole.TextPrimary) is SolidColorBrush text
+            : ThemeBrush.On(this, ColourRoles.WidgetKey(ColourRole.TextPrimary), default) is SolidColorBrush text
                 && SelectionLook.LightGround(new RgbColor(text.Color.R, text.Color.G, text.Color.B)));
 
     private void PaintCell(Cell cell)

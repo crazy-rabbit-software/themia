@@ -50,5 +50,5 @@ public static class UsedColours
         (ColourUse.Border, design.BorderColours.In(dark)),
     ];
 
-    private static string OfFill(FillChoice fill, bool dark) => fill.Kind == FillKind.Colour ? fill.Colours.In(dark) : string.Empty;
+    private static string OfFill(FillChoice fill, bool dark) => fill.Kind == FillKind.Colour ? fill.Colours.Ground(dark) : string.Empty;
 }

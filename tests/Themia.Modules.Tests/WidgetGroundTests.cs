@@ -135,7 +135,7 @@ public sealed class WidgetGroundTests
         // The offer reads the card there is.
         Assert.Equal("#101010", QuickSet.For(state, all, view.Id).Background?.Colours.Dark);
 
-        Assert.Equal(1, QuickSet.SetBackground(view, ["a", "b"], state.Design.Background, FillChoice.Of("#334455", 1)));
+        Assert.Equal(1, QuickSet.SetBackground(view, ["a", "b"], state.Design.Background, FillChoice.Of("#334455", 0.5)));
         Assert.Equal(1, QuickSet.SetBackgroundImage(view, ["a", "b"], state.Design.Background, Lake));
         Assert.Equal(FillKind.Transparent, view.Find("b")!.Background.Kind);
         Assert.Null(view.Find("b")!.BackgroundImage);

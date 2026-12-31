@@ -54,6 +54,9 @@ public readonly record struct BorderInk(RgbColor? Colour, string? ThemeKey, doub
 /// <param name="Opacity">0 to 1: the default's for the theme and ground, 0 for transparent, the choice's own for a colour.</param>
 public readonly record struct CardFill(FillKind Kind, RgbColor? Colour, double Opacity)
 {
+    /// <summary>[S-24885] Whether what stands on the card is the dark theme's: the mode's own, or the other's on a colour of the user's that asks for it.</summary>
+    public bool Dark { get; init; }
+
     /// <summary>Whether anything is painted at all.</summary>
     public bool Painted => Kind != FillKind.Transparent && Opacity > 0;
 }
@@ -168,9 +171,14 @@ public static class DesignLook
     public static RgbColor? Accent(DesignState design, bool dark)
     {
         ArgumentNullException.ThrowIfNull(design);
-        return HexColor.TryParse(design.AccentColours.Shared(dark), out var r, out var g, out var b)
-            ? ReadableColour.Accent(new RgbColor(r, g, b), Card(design.Background, dark, frosted: false).Colour ?? NeutralCard(dark), dark)
-            : null;
+        if (!HexColor.TryParse(design.AccentColours.Shared(dark), out var r, out var g, out var b))
+        {
+            return null;
+        }
+
+        // [S-24885] A card that goes against the mode takes the other mode's shade of it; the mode's own is held against Themia's card.
+        var card = Card(design.Background, dark, frosted: false);
+        return ReadableColour.Accent(new RgbColor(r, g, b), card is { Colour: { } ground } && card.Dark == dark ? ground : NeutralCard(dark), dark);
     }
 
     /// <summary>Every key <see cref="AccentShade"/> knows, for the engine to recolour.</summary>
@@ -212,8 +220,7 @@ public static class DesignLook
     /// [S-823] [S-6563] [S-2100] What a card's fill is for its effective background choice
     /// (<see cref="FillChoice.Effective"/>): Default is Themia's neutral card for the theme
     /// (<see cref="DarkCard"/> or <see cref="LightCard"/>) at <see cref="DefaultCardOpacity"/>,
-    /// Transparent nothing, a colour that colour of the mode at its opacity, [S-24342] moved where the theme's text would
-    /// not read on it. A colour choice whose colour does not parse (load validation never leaves one) is the default.
+    /// Transparent nothing, a colour that colour of the mode at its opacity, as picked, [S-24885] with the ink that reads on it (<see cref="CardFill.Dark"/>). A colour choice whose colour does not parse (load validation never leaves one) is the default.
     /// </summary>
     /// <param name="fill">The effective background choice.</param>
     /// <param name="dark">Whether the effective theme is dark.</param>
@@ -227,13 +234,20 @@ public static class DesignLook
 
         return fill.Kind switch
         {
-            FillKind.Transparent => new CardFill(FillKind.Transparent, null, 0),
+            FillKind.Transparent => new CardFill(FillKind.Transparent, null, 0) { Dark = dark },
             FillKind.Colour when fill.Colours.SameAs(NeutralCards)
-                => new CardFill(FillKind.Default, NeutralCard(dark), FillChoice.ClampOpacity(fill.Opacity)),
-            FillKind.Colour when HexColor.TryParse(fill.Colours.In(dark), out var r, out var g, out var b)
-                => new CardFill(FillKind.Colour, ReadableColour.Ground(new RgbColor(r, g, b), dark), FillChoice.ClampOpacity(fill.Opacity)),
-            _ => new CardFill(FillKind.Default, NeutralCard(dark), DefaultCardOpacity(dark, frosted)),
+                => new CardFill(FillKind.Default, NeutralCard(dark), FillChoice.ClampOpacity(fill.Opacity)) { Dark = dark },
+            FillKind.Colour when HexColor.TryParse(fill.Colours.Ground(dark), out var r, out var g, out var b)
+                => Coloured(new RgbColor(r, g, b), FillChoice.ClampOpacity(fill.Opacity), dark),
+            _ => new CardFill(FillKind.Default, NeutralCard(dark), DefaultCardOpacity(dark, frosted)) { Dark = dark },
         };
+    }
+
+    /// <summary>[S-24885] A card of the user's own colour: what shows through a see-through one is taken to be Themia's card of the mode.</summary>
+    private static CardFill Coloured(RgbColor colour, double opacity, bool dark)
+    {
+        var (fill, ink) = ReadableColour.Ground(colour, FillChoice.Alpha(opacity), NeutralCard(dark), dark);
+        return new CardFill(FillKind.Colour, fill, opacity) { Dark = ink };
     }
 
     /// <summary>
@@ -290,7 +304,8 @@ public static class DesignLook
     /// read exactly like no border at all. The opacity is not part of the ink: it stays the line's own,
     /// so it fades without swapping.
     /// </summary>
-    public static BorderInk Ink(BorderLook border, ColourPair colours, bool dark)
+    /// <param name="onDark">[S-24885] Whether the card is a dark one (<see cref="CardFill.Dark"/>), whose own hairline and strong stroke it has; none: as the mode.</param>
+    public static BorderInk Ink(BorderLook border, ColourPair colours, bool dark, bool? onDark = null)
     {
         ArgumentNullException.ThrowIfNull(colours);
         if (HexColor.TryParse(colours.In(dark), out var r, out var g, out var b))
@@ -299,7 +314,7 @@ public static class DesignLook
         }
 
         var hairline = border.Dashes.Count == 0 && border.Thickness <= 1;
-        return hairline ? (dark ? DarkHairline : LightHairline) : new BorderInk(null, StrongStrokeKey);
+        return hairline ? (onDark ?? dark ? DarkHairline : LightHairline) : new BorderInk(null, StrongStrokeKey);
     }
 
     /// <summary>

@@ -97,9 +97,9 @@ public static class ItemLook
     /// on it at its opacity, and a state moves it toward the theme's contrast by a fixed step
     /// (<see cref="HoverShift"/> and its siblings) — so hover, press and selection are derived from
     /// the item colour, never from the card's. A track stands <see cref="TrackShift"/> off it.
-    /// Disabled is the rest fill at <see cref="DisabledFade"/> of the opacity. [S-24342] The colour is the mode's, moved where
-    /// the theme's text would not read on it; items with a text colour of their own (<paramref name="ownText"/>) keep
-    /// theirs, and the text is moved instead ([S-24343]). A state that would lift a fill past where text reads takes it
+    /// Disabled is the rest fill at <see cref="DisabledFade"/> of the opacity. [S-24885] The colour is drawn as picked,
+    /// and what stands on it is the theme's that reads there (<see cref="On"/>); items with a text colour of their own (<paramref name="ownText"/>)
+    /// are never moved, their text is ([S-24343]). A state that would lift a fill past where text reads takes it
     /// the other way.
     /// </summary>
     /// <remarks>
@@ -107,9 +107,11 @@ public static class ItemLook
     /// fill is the theme's ink at <see cref="LookRules.Inner"/>'s opacity instead: a Default layer's every item, and a
     /// transparent layer's lit rows. A colour of the user's own stays theirs.
     /// </remarks>
-    public static ItemInk Ink(ItemRole role, ItemState state, FillChoice fill, bool dark, LookTokens? tokens = null, bool ownText = false)
+    /// <param name="card">[S-24885] The card the items lie on; none: Themia's own of the mode. A theme key of the answer is <see cref="On"/>'s theme's.</param>
+    public static ItemInk Ink(ItemRole role, ItemState state, FillChoice fill, bool dark, LookTokens? tokens = null, bool ownText = false, CardFill? card = null)
     {
         ArgumentNullException.ThrowIfNull(fill);
+        var ground = On(fill, dark, card);
         var vibrant = tokens is { InnerSurface: InnerSurface.Vibrant };
 
         if (fill.Kind == FillKind.Transparent)
@@ -118,16 +120,16 @@ public static class ItemLook
                 && state is ItemState.Hover or ItemState.Pressed or ItemState.Selected or ItemState.SelectedHover;
             if (lit && vibrant)
             {
-                return new ItemInk(LookRules.Ink(dark), null, LookRules.Inner(ItemRole.Row, state, tokens!));
+                return new ItemInk(LookRules.Ink(ground.Dark), null, LookRules.Inner(ItemRole.Row, state, tokens!));
             }
 
             return lit ? new ItemInk(null, ThemeKey(ItemRole.Row, state), 1) : new ItemInk(null, ThemeKey(role, state), 0);
         }
 
-        if (fill.Kind != FillKind.Colour || !HexColor.TryParse(fill.Colours.In(dark), out var r, out var g, out var b))
+        if (fill.Kind != FillKind.Colour || !HexColor.TryParse(fill.Colours.Ground(dark), out var r, out var g, out var b))
         {
             return vibrant
-                ? new ItemInk(LookRules.Ink(dark), null, LookRules.Inner(role, state, tokens!))
+                ? new ItemInk(LookRules.Ink(ground.Dark), null, LookRules.Inner(role, state, tokens!))
                 : new ItemInk(null, ThemeKey(role, state), 1);
         }
 
@@ -143,14 +145,30 @@ public static class ItemLook
         };
 
         var own = new RgbColor(r, g, b);
-        var colour = ownText ? own : ReadableColour.Ground(own, dark);
-        var shown = shift > 0 ? DesignLook.Over(FillChoice.Alpha(shift), LookRules.Ink(dark), colour) : colour;
-        if (shift > 0 && role != ItemRole.Track && !ownText && ReadableColour.OfText(shown, dark) < ReadableColour.Text)
+        var alpha = FillChoice.Alpha(fill.Opacity);
+        var colour = ownText ? own : ReadableColour.Ground(own, alpha, ground.Under, card?.Dark ?? dark).Fill;
+        var shown = shift > 0 ? DesignLook.Over(FillChoice.Alpha(shift), LookRules.Ink(ground.Dark), colour) : colour;
+        if (shift > 0 && role != ItemRole.Track && !ownText && ReadableColour.OfText(DesignLook.Over(alpha, shown, ground.Under), ground.Dark) < ReadableColour.Text)
         {
-            shown = DesignLook.Over(FillChoice.Alpha(shift), LookRules.Ink(!dark), colour);
+            shown = DesignLook.Over(FillChoice.Alpha(shift), LookRules.Ink(!ground.Dark), colour);
         }
 
         return new ItemInk(shown, null, opacity);
+    }
+
+    /// <summary>
+    /// [S-24885] What stands on the items: whether it is the dark theme's, and the ground their fill lies over. A colour of their own asks for the ink
+    /// that reads on it over the card; items without one are on the card and take its.
+    /// </summary>
+    public static (bool Dark, RgbColor Under) On(FillChoice fill, bool dark, CardFill? card = null)
+    {
+        ArgumentNullException.ThrowIfNull(fill);
+        var neutral = DesignLook.NeutralCard(dark);
+        var under = card is { Painted: true, Colour: { } own } painted ? DesignLook.Over(FillChoice.Alpha(painted.Opacity), own, neutral) : neutral;
+        var on = card?.Dark ?? dark;
+        return fill.Kind == FillKind.Colour && HexColor.TryParse(fill.Colours.Ground(dark), out var r, out var g, out var b)
+            ? (ReadableColour.Ground(new RgbColor(r, g, b), FillChoice.Alpha(fill.Opacity), under, on).Dark, under)
+            : (on, under);
     }
 
     /// <summary>
@@ -186,7 +204,7 @@ public static class ItemLook
     {
         var card = DesignLook.Card(FillChoice.Effective(design.Background, widget?.Background), dark, frosted: false).Colour;
         var fill = Effective(design, widget, previewed);
-        return fill.Kind == FillKind.Colour && HexColor.TryParse(fill.Colours.In(dark), out var r, out var g, out var b)
+        return fill.Kind == FillKind.Colour && HexColor.TryParse(fill.Colours.Ground(dark), out var r, out var g, out var b)
             ? card is { } under
                 ? DesignLook.Over(FillChoice.Alpha(fill.Opacity), new RgbColor(r, g, b), under)
                 : FillChoice.ClampOpacity(fill.Opacity) >= SelectionLook.CoversFrom ? new RgbColor(r, g, b) : null
@@ -195,7 +213,7 @@ public static class ItemLook
 
     /// <summary>[S-20215] Black or white, whichever reads on <paramref name="fill"/> where it covers its ground; empty where it does not.</summary>
     private static string ReadsOn(FillChoice fill, bool dark)
-        => fill.Kind == FillKind.Colour && FillChoice.ClampOpacity(fill.Opacity) >= SelectionLook.CoversFrom && HexColor.TryParse(fill.Colours.In(dark), out var r, out var g, out var b)
+        => fill.Kind == FillKind.Colour && FillChoice.ClampOpacity(fill.Opacity) >= SelectionLook.CoversFrom && HexColor.TryParse(fill.Colours.Ground(dark), out var r, out var g, out var b)
             ? SelectionLook.LightGround(new RgbColor(r, g, b)) ? "#FFFFFF" : "#000000"
             : string.Empty;
 
@@ -206,7 +224,7 @@ public static class ItemLook
     public static FenceItemInk OnFence(DesignState design, WidgetInstance fence, bool dark, FillChoice? previewed = null)
     {
         var fill = Effective(design, fence, previewed);
-        var colour = fill.Kind == FillKind.Colour ? HexColor.Normalise(fill.Colours.In(dark)) : string.Empty;
+        var colour = fill.Kind == FillKind.Colour ? HexColor.Normalise(fill.Colours.Ground(dark)) : string.Empty;
         var apart = fence.Config is IHoldsDesktopItems held && ItemLayout.Apart(held.Style, WidgetGrounds.Of(design.Background, fence));
         return new(colour, colour.Length > 0 ? FillChoice.ClampOpacity(fill.Opacity) : 0, TextColour(design, fence, dark, previewed), apart ? DesignLook.CornerRadius(design.CornerRadiusPx) : null);
     }

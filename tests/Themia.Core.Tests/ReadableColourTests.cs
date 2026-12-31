@@ -121,12 +121,14 @@ public sealed class ReadableColourTests
                 // Picked in this mode, and followed from the other one.
                 foreach (var fill in Modes.Select(picked => FillChoice.Default().With(picked, Hex(colour), 1)))
                 {
-                    var card = DesignLook.Card(fill, dark, frosted: false).Colour!.Value;
-                    Assert.True(ReadableColour.OfText(card, dark) >= ReadableColour.Text, $"card {Hex(colour)}, dark {dark}: {Hex(card)}");
+                    var drawn = DesignLook.Card(fill, dark, frosted: false);
+                    var card = drawn.Colour!.Value;
+                    Assert.True(ReadableColour.OfText(card, drawn.Dark) >= ReadableColour.Text, $"card {Hex(colour)}, dark {dark}: {Hex(card)}");
                     foreach (var state in new[] { ItemState.Rest, ItemState.Hover, ItemState.Pressed, ItemState.Selected, ItemState.SelectedHover })
                     {
+                        var ink = ItemLook.On(fill, dark);
                         var item = ItemLook.Ink(ItemRole.Row, state, fill, dark).Colour!.Value;
-                        Assert.True(ReadableColour.OfText(item, dark) >= ReadableColour.Text, $"item {Hex(colour)} {state}, dark {dark}: {Hex(item)}");
+                        Assert.True(ReadableColour.OfText(item, ink.Dark) >= ReadableColour.Text, $"item {Hex(colour)} {state}, dark {dark}: {Hex(item)}");
                     }
                 }
             }
@@ -136,11 +138,36 @@ public sealed class ReadableColourTests
     [Fact]
     public void S24342_a_colour_text_reads_on_is_drawn_exactly_and_one_it_does_not_keeps_its_hue()
     {
-        Assert.Equal(new RgbColor(0x33, 0x66, 0x99), ReadableColour.Ground(new RgbColor(0x33, 0x66, 0x99), dark: true));
+        Assert.Equal((new RgbColor(0x33, 0x66, 0x99), true), Ground(new RgbColor(0x33, 0x66, 0x99), dark: true));
 
-        var moved = ReadableColour.Ground(new RgbColor(0xFF, 0xD0, 0x80), dark: true);
-        Assert.InRange(ColorFormats.ToHsl(moved).H, 36, 40);
-        Assert.InRange(ReadableColour.OfText(moved, dark: true), ReadableColour.Text, 4.7);
+        // [S-24885] The whole way from black to white is drawn as picked but for the few greys on which neither black nor white text reads.
+        var moved = Modes.Sum(dark => Enumerable.Range(0, 256).Count(i => Ground(new RgbColor((byte)i, (byte)i, (byte)i), dark).Fill != new RgbColor((byte)i, (byte)i, (byte)i)));
+        Assert.InRange(moved, 0, 40);
+    }
+
+    private static (RgbColor Fill, bool Dark) Ground(RgbColor fill, bool dark) => ReadableColour.Ground(fill, byte.MaxValue, fill, dark);
+
+    /// <summary>[S-24885] The fault this ends: a card picked black was drawn almost white in light mode, for one black text had to read on every card.</summary>
+    [Theory]
+    [InlineData("#000000", false, true)]
+    [InlineData("#000000", true, true)]
+    [InlineData("#FFFFFF", true, false)]
+    [InlineData("#FFFFFF", false, false)]
+    [InlineData("#FFD080", true, false)]
+    public void S24885_a_picked_card_is_drawn_as_picked_and_its_text_follows_it(string colour, bool dark, bool ink)
+    {
+        var card = DesignLook.Card(FillChoice.Default().With(dark, colour, 1), dark, frosted: false);
+        Assert.Equal((colour, ink), (Hex(card.Colour!.Value), card.Dark));
+        Assert.True(ReadableColour.OfText(card.Colour.Value, ink) >= ReadableColour.Text);
+    }
+
+    [Fact]
+    public void S24885_an_item_on_a_card_stands_on_the_cards_ink_not_the_modes()
+    {
+        var plain = DesignLook.Card(FillChoice.Default(), dark: false, frosted: false);
+        Assert.False(plain.Dark);
+        Assert.True(BackgroundImage.InkDark(plain with { Dark = true }, plain with { Kind = FillKind.Transparent }, shows: 0.2, dark: false));
+        Assert.False(BackgroundImage.InkDark(plain with { Dark = true }, new CardFill(FillKind.Transparent, null, 0), shows: 1, dark: false));
     }
 
     [Fact]
@@ -228,7 +255,7 @@ public sealed class ReadableColourTests
     public void S24350_the_neutral_card_at_an_opacity_of_its_own_follows_the_mode_and_takes_the_accent()
     {
         var half = FillChoice.Of(DesignLook.NeutralCards, 0.5);
-        Assert.Equal(new CardFill(FillKind.Default, DesignLook.DarkCard, 0.5), DesignLook.Card(half, dark: true, frosted: true));
+        Assert.Equal(new CardFill(FillKind.Default, DesignLook.DarkCard, 0.5) { Dark = true }, DesignLook.Card(half, dark: true, frosted: true));
         Assert.Equal(new CardFill(FillKind.Default, DesignLook.LightCard, 0.5), DesignLook.Card(half, dark: false, frosted: true));
     }
 

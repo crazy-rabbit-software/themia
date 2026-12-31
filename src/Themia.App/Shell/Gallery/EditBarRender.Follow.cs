@@ -30,7 +30,7 @@ internal static partial class EditBarRender
         screen.Children.Add(canvas);
         Blobs(canvas);
 
-        var bar = Bar(new EditBarState(null, 0, SettingsPageId.Views, false, ScreenWidth - (2 * ShellMetricsBarTop)));
+        var bar = Bar(new EditBarState(null, 0, SettingsPageId.Views, false, ScreenWidth - (2 * ShellMetricsBarSide)));
         var barRect = PlaceBar(canvas, bar, ScreenWidth);
         // Two views: the page with a card opened stays under 70 % of the work area, so only the trigger can shrink it back.
         var host = new RenderViewsHost(2);

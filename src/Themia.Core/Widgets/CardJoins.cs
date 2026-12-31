@@ -323,7 +323,7 @@ public readonly record struct DividerLine(double X1, double Y1, double X2, doubl
 public sealed record GlassPart(DipRect Body, IReadOnlyList<DividerLine> Dividers);
 
 /// <summary>A piece of a border's path: a line to (X, Y), or with an arc radius a clockwise quarter arc to it.</summary>
-public readonly record struct OutlineSegment(double X, double Y, double ArcRadius);
+public readonly record struct OutlineSegment(double X, double Y, double ArcRadius, bool Outward = false);
 
 /// <summary>One unbroken run of a border's path, from (StartX, StartY).</summary>
 public sealed record OutlineFigure(double StartX, double StartY, IReadOnlyList<OutlineSegment> Segments, bool Closed);

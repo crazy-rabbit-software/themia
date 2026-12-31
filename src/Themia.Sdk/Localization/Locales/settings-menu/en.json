@@ -21,7 +21,6 @@
   "settingsMenu.themia1GitHub": "GitHub",
   "settingsMenu.themia1ClaudeUsage": "Claude usage",
   "settingsMenu.themia1WebElement": "Web element",
-  "settingsMenu.themia1Apps": "Apps",
   "settingsMenu.themia1Calculator": "Calculator",
   "settingsMenu.themia1ColorSwatch": "Color swatch",
   "settingsMenu.themia1MoodTracker": "Mood tracker",
@@ -36,7 +35,7 @@
     "settingsMenu.themia1GitHub",
     "settingsMenu.themia1ClaudeUsage",
     "settingsMenu.themia1WebElement",
-    "settingsMenu.themia1Apps",
+
     "settingsMenu.themia1Calculator",
     "settingsMenu.themia1ColorSwatch",
     "settingsMenu.themia1MoodTracker",

@@ -61,6 +61,9 @@ internal sealed partial class DesktopWindow
     /// <summary>[S-23581] Whether the pointer moves or resizes widgets of this display now: past the first step, not at the press.</summary>
     internal bool HoldsWidgets => !_closed && (_move is { Moved: true } || _blockResize is { Stepped: true } || _sizing is not null);
 
+    /// <summary>[S-24884] Whether an edit-mode lasso is drawn on this display now: past its dead zone, not at the press.</summary>
+    internal bool DrawsLasso => !_closed && _band is { Kind: BandKind.Lasso, Gesture.Drawn: true };
+
     /// <summary>
     /// [S-24581] What the pointer holds here is given up, everything back where it was and nothing stored: its display goes or pauses, or
     /// the widget it holds is gone. No release is heard for it any more.
@@ -128,7 +131,7 @@ internal sealed partial class DesktopWindow
             CancelAddView();
         }
 
-        var to = EditChrome.Wanted(EditMode, holds, _host.JudgesLook, AddsView);
+        var to = EditChrome.Wanted(EditMode, holds, _host.JudgesLook, AddsView, _host.DrawsLasso);
         if (holds)
         {
             var held = HeldCards().ToHashSet();

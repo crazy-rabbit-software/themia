@@ -93,8 +93,9 @@ internal sealed partial class AddViewBar : Grid
         var inside = new Grid { ColumnDefinitions = { new ColumnDefinition(), new ColumnDefinition { Width = GridLength.Auto } }, Children = { _scroll, commands } };
         SetColumn(commands, 1);
         var frame = new Border { Child = inside, Padding = new Thickness(ShellMetrics.Bar.Pad) };
-        EditBar.Frame(frame);
+        var rim = new MeltedRim(frame, new Themia.Core.Widgets.EdgeMelt(Left: false, Top: false, Right: false, Bottom: true));
         Children.Add(frame);
+        Children.Add(rim);
         UiLanguage.ApplyFlow(this);
 
         // A press on the bar's ground is the bar's.
@@ -118,17 +119,17 @@ internal sealed partial class AddViewBar : Grid
     public void Stand(double strength)
     {
         Opacity = strength;
-        _slide.Y = -EditChrome.Lift(strength, (ActualHeight > 0 ? ActualHeight : ShellMetrics.Bar.Height) + ShellMetrics.Bar.Top);
+        _slide.Y = -EditChrome.Lift(strength, (ActualHeight > 0 ? ActualHeight : ShellMetrics.Bar.Height) + ShellMetrics.Bar.Side);
     }
 
-    /// <summary>[S-852] At the foot of <paramref name="work"/>, the display's own work area, on a display of <paramref name="metrics"/>.</summary>
+    /// <summary>[S-852] [S-24882] On the foot of <paramref name="work"/>, the display's own work area, on a display of <paramref name="metrics"/>.</summary>
     public void Place(DipRect work, ScreenMetrics metrics)
     {
         Margin = new Thickness(
-            work.X + ShellMetrics.Bar.Top,
+            work.X + ShellMetrics.Bar.Side,
             0,
-            Math.Max(0, metrics.Display.Width - (work.X + work.Width)) + ShellMetrics.Bar.Top,
-            Math.Max(0, metrics.Display.Height - (work.Y + work.Height)) + ShellMetrics.Bar.Top);
+            Math.Max(0, metrics.Display.Width - (work.X + work.Width)) + ShellMetrics.Bar.Side,
+            Math.Max(0, metrics.Display.Height - (work.Y + work.Height)));
     }
 
     /// <summary>The view chosen now wears the ring and is scrolled into sight; <paramref name="focus"/>: it takes the keyboard too.</summary>

@@ -422,7 +422,7 @@ internal sealed partial class DesktopWindow
     }
 
     /// <summary>How much of the display's foot the bar of views takes: the notices stand over it.</summary>
-    private double AddViewBarRoom => _addView?.Bar is { ActualHeight: > 0 and var tall } ? tall + ShellMetrics.Bar.Top : 0;
+    private double AddViewBarRoom => _addView?.Bar is { ActualHeight: > 0 and var tall } ? tall : 0;
 
     /// <summary>[S-24393] A key while the mode is on; whether the mode has the keys. What it does not know goes nowhere.</summary>
     private bool AddViewKeyDown(KeyRoutedEventArgs args)

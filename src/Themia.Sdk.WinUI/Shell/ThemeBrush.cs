@@ -14,6 +14,7 @@ public static class ThemeBrush
 {
     private static Func<string, Color, Brush>? _resolve;
     private static Func<ElementTheme>? _theme;
+    private static Func<FrameworkElement, string, Brush?>? _on;
 
     /// <summary>
     /// [S-24779] Themia's own theme now, for a part that is made before it stands under anything (a menu's bar): left to itself it
@@ -29,12 +30,24 @@ public static class ThemeBrush
     public static Brush Of(string key, Color fallback)
         => (Volatile.Read(ref _resolve) ?? throw new InvalidOperationException("no theme brushes installed: the host installs them before any part is drawn"))(key, fallback);
 
-    /// <summary>The host's design engine. Once per process.</summary>
-    internal static void Install(Func<string, Color, Brush> resolve, Func<ElementTheme> theme)
+    /// <summary>
+    /// [S-24885] <see cref="Of"/> for a part that copies its colour instead of drawing with the brush: as it is on the card <paramref name="element"/> stands on,
+    /// whose own colour may ask for the other mode's. Ask again when its <c>ActualTheme</c> changes. What draws with the brush needs none of this.
+    /// </summary>
+    public static Brush On(FrameworkElement element, string key, Color fallback)
     {
+        ArgumentNullException.ThrowIfNull(element);
+        return Volatile.Read(ref _on)?.Invoke(element, key) ?? Of(key, fallback);
+    }
+
+    /// <summary>The host's design engine. Once per process.</summary>
+    internal static void Install(Func<string, Color, Brush> resolve, Func<ElementTheme> theme, Func<FrameworkElement, string, Brush?> on)
+    {
+        ArgumentNullException.ThrowIfNull(on);
         ArgumentNullException.ThrowIfNull(resolve);
         ArgumentNullException.ThrowIfNull(theme);
         Volatile.Write(ref _theme, theme);
+        Volatile.Write(ref _on, on);
         if (Interlocked.CompareExchange(ref _resolve, resolve, null) is not null)
         {
             throw new InvalidOperationException("the theme brushes are installed once per process");

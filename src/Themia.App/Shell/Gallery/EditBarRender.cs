@@ -150,7 +150,7 @@ internal static partial class EditBarRender
         var clock = new BarSelection(clockKind.Name, clockKind.Glyph);
         var two = new BarSelection(Core.Shell.SelectionPage.Words(new QuickSetOffer(2, null, null, null) { CommonKind = new WidgetId("clock") }, id => ModuleCatalog.Of(id).Name)!, clock.Glyph);
         var mixed = new BarSelection(Str.Shell_Views_WidgetCount.Plural(3), Glyphs.Apps);
-        var wide = ScreenWidth - (2 * ShellMetricsBarTop);
+        var wide = ScreenWidth - (2 * ShellMetricsBarSide);
 
         await Shot(screen, Bar(new EditBarState(null, 0, null, false, wide)), outDir, $"editbar-{theme}.png").ConfigureAwait(true);
         await Shot(screen, Bar(new EditBarState(clock, 0, null, true, wide)), outDir, $"editbar-{theme}-widget.png").ConfigureAwait(true);
@@ -160,8 +160,8 @@ internal static partial class EditBarRender
         await Shot(screen, Bar(new EditBarState(null, 0, SettingsPageId.General, false, wide)), outDir, $"editbar-{theme}-open.png").ConfigureAwait(true);
         var longName = new BarSelection("Weather in San Francisco and the Bay Area", ModuleCatalog.Of(new WidgetId("weatherNow")).Glyph);
 
-        await Shot(screen, Bar(new EditBarState(longName, 0, null, true, 900 - (2 * ShellMetricsBarTop))), outDir, $"editbar-{theme}-narrow.png", room: 900).ConfigureAwait(true);
-        await Shot(screen, Bar(new EditBarState(longName, 0, null, true, 640 - (2 * ShellMetricsBarTop))), outDir, $"editbar-{theme}-narrowest.png", room: 640).ConfigureAwait(true);
+        await Shot(screen, Bar(new EditBarState(longName, 0, null, true, 900 - (2 * ShellMetricsBarSide))), outDir, $"editbar-{theme}-narrow.png", room: 900).ConfigureAwait(true);
+        await Shot(screen, Bar(new EditBarState(longName, 0, null, true, 640 - (2 * ShellMetricsBarSide))), outDir, $"editbar-{theme}-narrowest.png", room: 640).ConfigureAwait(true);
 
         // [S-16728] Add widget lit: the widget gallery open under it.
         await Shot(screen, Bar(new EditBarState(null, 0, null, false, wide) { AddOpen = true }), outDir, $"editbar-{theme}-gallery.png").ConfigureAwait(true);
@@ -194,7 +194,7 @@ internal static partial class EditBarRender
         return bar;
     }
 
-    /// <summary>One picture: the bar centred 8 DIPs under the display's top.</summary>
+    /// <summary>One picture: the bar centred on the display's top edge.</summary>
     private static async Task Shot(Grid screen, FrameworkElement bar, string outDir, string name, double? room = null)
     {
         screen.Children.Clear();
@@ -207,7 +207,7 @@ internal static partial class EditBarRender
         bar.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         var barX = Math.Round(((room ?? ScreenWidth) - bar.DesiredSize.Width) / 2);
         Canvas.SetLeft(bar, barX);
-        Canvas.SetTop(bar, ShellMetricsBarTop);
+        Canvas.SetTop(bar, 0);
 
         await RenderHarness.SettleAsync(screen, name).ConfigureAwait(true);
         await RenderHarness.SaveAsync(screen, System.IO.Path.Combine(outDir, name), "editbar").ConfigureAwait(true);
@@ -229,7 +229,7 @@ internal static partial class EditBarRender
         screen.Children.Add(canvas);
         Blobs(canvas);
 
-        var bar = Bar(new EditBarState(null, 0, page, false, ScreenWidth - (2 * ShellMetricsBarTop)));
+        var bar = Bar(new EditBarState(null, 0, page, false, ScreenWidth - (2 * ShellMetricsBarSide)));
         var barRect = PlaceBar(canvas, bar, ScreenWidth);
         UiLanguage.ApplyFlow(view);
         var area = new DipRect(0, 0, ScreenWidth, OpenHeight);

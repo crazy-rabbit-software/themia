@@ -9,6 +9,7 @@ using Themia.Core.Localization;
 using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Scratchpad;
 
@@ -175,8 +176,8 @@ internal sealed partial class ScratchpadView
         var line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = FamilySpace.S1 };
         var flyout = StillParts.Flyout(new Flyout { Content = line, Placement = FlyoutPlacementMode.Top, ShouldConstrainToRootBounds = false });
 
-        // [S-3727] The popup is outside the tree that carries Themia's theme: without this it takes Windows'.
-        flyout.FlyoutPresenterStyle = new Style(typeof(FlyoutPresenter)) { Setters = { new Setter(RequestedThemeProperty, ActualTheme) } };
+        // [S-3727] The popup is outside the tree that carries Themia's theme: without this it takes Windows'. [S-24885] Never the card's, whose colour may ask for the other mode's.
+        flyout.FlyoutPresenterStyle = new Style(typeof(FlyoutPresenter)) { Setters = { new Setter(RequestedThemeProperty, ThemeBrush.Theme) } };
         _flyoutSet.Marks.Clear();
         for (var i = 0; i < count; i++)
         {

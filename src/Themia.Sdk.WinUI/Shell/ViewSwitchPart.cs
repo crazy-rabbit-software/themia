@@ -869,6 +869,9 @@ public abstract partial class ViewSwitchPart : Grid
         Setters =
         {
             new Setter(FrameworkElement.MaxHeightProperty, double.IsFinite(maxHeight) ? Math.Max(4 * Fluent.Space6, maxHeight) : double.PositiveInfinity),
+
+            // [S-24885] Themia's own theme: the bar or the card it opens from may be of the other mode's colours.
+            new Setter(FrameworkElement.RequestedThemeProperty, ThemeBrush.Theme),
         },
     };
 

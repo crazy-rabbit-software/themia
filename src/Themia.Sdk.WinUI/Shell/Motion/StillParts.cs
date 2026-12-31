@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Themia.Core.Diagnostics;
+using Themia.Sdk.WinUI;
 
 namespace Themia.App.Shell.Motion;
 
@@ -69,6 +70,14 @@ public static class StillParts
     {
         ArgumentNullException.ThrowIfNull(flyout);
         flyout.AreOpenCloseAnimationsEnabled = SystemMotion.AnimationsEnabled;
+
+        // [S-24885] Its content is drawn in Themia's theme, so its ground is: it would take that of the card it opens from, whose own colour may ask
+        // for the other mode's.
+        if (flyout is Flyout { FlyoutPresenterStyle: null } plain)
+        {
+            plain.FlyoutPresenterStyle = new Style(typeof(FlyoutPresenter)) { Setters = { new Setter(FrameworkElement.RequestedThemeProperty, ThemeBrush.Theme) } };
+        }
+
         return flyout;
     }
 

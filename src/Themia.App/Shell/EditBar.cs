@@ -51,7 +51,7 @@ internal sealed record EditBarState(BarSelection? Selection, int Errors, Setting
 
 /// <summary>
 /// [S-2320]..[S-2324] The edit bar, Karpo's command bar (karpo-app, docs/widgets.md §575, §578, §596, §608;
-/// <c>Dock.EditDeck</c>): one row 48 tall at the top centre of each display's work area, 8 under its top,
+/// <c>Dock.EditDeck</c>): one row 48 tall at the top centre of each display's work area, on its top edge and one shape with it ([S-24882]),
 /// one width whatever is selected. Left to right: the pages' entries (General, Accounts, Display, Views,
 /// Appearance) 4 apart, no fill until pointed at, the open one on the subtle fill with the accent's pill at
 /// its foot; 8, a hairline 20 tall while something is selected, 8; the selection's entry in its 256 room;
@@ -92,9 +92,10 @@ internal sealed partial class EditBar : Grid
     public EditBar(EditBarCommands commands)
     {
         _commands = commands ?? throw new ArgumentNullException(nameof(commands));
-        Frame(_frame);
+        var rim = new MeltedRim(_frame, new Themia.Core.Widgets.EdgeMelt(Left: false, Top: true, Right: false, Bottom: false));
         _frame.Padding = new Thickness(0, B.Pad, 0, B.Pad);
         Children.Add(_frame);
+        Children.Add(rim);
         Height = B.Height;
         HorizontalAlignment = HorizontalAlignment.Center;
         VerticalAlignment = VerticalAlignment.Top;
@@ -105,7 +106,7 @@ internal sealed partial class EditBar : Grid
         _frame.KeyDown += OnKey;
     }
 
-    /// <summary>[S-2325] The look the bar and the pages' flyouts share: Windows' ground, [S-24842] a rim in the accent, radius 8, a flyout's shadow.</summary>
+    /// <summary>[S-2325] The look the bar ([S-24882] melted into the screen's edge, <see cref="MeltedRim"/>) and the pages' flyouts share: Windows' ground, [S-24842] a rim in the accent, radius 8, a flyout's shadow.</summary>
     internal static void Frame(Border border)
     {
         ArgumentNullException.ThrowIfNull(border);

@@ -55,6 +55,7 @@ public sealed partial class LevelSlider : Grid
         _slider.AddHandler(PointerCanceledEvent, release, true);
         Children.Add(_slider);
         Loaded += (_, _) => Follow();
+        ActualThemeChanged += (_, _) => Copy();
         Unloaded += (_, _) => Unfollow();
         Copy();
     }
@@ -153,7 +154,8 @@ public sealed partial class LevelSlider : Grid
 
     private void Copy()
     {
-        if (Family.Brush(_role) is SolidColorBrush role)
+        // [S-24885] A copy: as it is on the card it stands on.
+        if (ThemeBrush.On(this, ColourRoles.WidgetKey(_role), default) is SolidColorBrush role)
         {
             (_fill.Color, _fill.Opacity) = (role.Color, role.Opacity);
         }

@@ -484,7 +484,8 @@ internal sealed partial class DesktopWindow
             Math.Max(0, metrics.Display.Width - (allowed.X + allowed.Width)),
             0);
 
-        _editBar.Margin = margin;
+        // [S-24882] The bar stands on the edge, the hint a gap under it.
+        _editBar.Margin = margin with { Top = allowed.Y };
         _placementHint.Margin = margin;
     }
 

@@ -49,7 +49,7 @@ public static class CardSolidity
     }
 
     /// <summary>The cards' own colour in the mode; empty for the theme's.</summary>
-    public static string Colour(DesignState design, bool dark) => Colours(design).In(dark);
+    public static string Colour(DesignState design, bool dark) => Colours(design).Ground(dark);
 
     /// <summary>Give them <paramref name="colours"/>, as solid as they are; cards that were not there come back solid. None is the theme's colour.</summary>
     public static void SetColour(DesignState design, ColourPair colours, bool dark)

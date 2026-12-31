@@ -57,6 +57,21 @@ public sealed record ColourPair
     /// </summary>
     public string In(bool dark) => Own(dark) is { Length: > 0 } own ? own : Mirrored(Own(!dark));
 
+    /// <summary>
+    /// [S-24885] The colour a ground (a card, an item) has in the mode: its own side, or the other's, mirrored as <see cref="In"/> has it only where
+    /// it went with the mode it was picked in (a cream card in light mode). One picked against its mode, a black card in light mode, was
+    /// wanted black: it stays as it is, never a white one in dark mode.
+    /// </summary>
+    public string Ground(bool dark)
+        => Own(dark).Length > 0 || !HexColor.TryParse(Own(!dark), out var r, out var g, out var b) || Pale(r, g, b) == dark ? In(dark) : Own(!dark);
+
+    /// <summary>Whether a colour is a light ground: black reads on it better than white (WCAG's relative luminance).</summary>
+    private static bool Pale(byte r, byte g, byte b)
+    {
+        static double Linear(byte channel) => channel / 255.0 is var c && c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+        return (0.2126 * Linear(r)) + (0.7152 * Linear(g)) + (0.0722 * Linear(b)) > 0.179;
+    }
+
     /// <summary>[S-24341] The colour for the mode where a colour stands for itself in both (an accent): its own side, or the other's as it is.</summary>
     public string Shared(bool dark) => Own(dark) is { Length: > 0 } own ? own : Own(!dark);
 

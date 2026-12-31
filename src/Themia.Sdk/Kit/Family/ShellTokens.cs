@@ -57,8 +57,8 @@ public static class ShellMetrics
 
         public const double Height = Pad + Control + Pad;
 
-        /// <summary>The bar's top under the work area's.</summary>
-        public const double Top = 8;
+        /// <summary>[S-24882] The least the bar keeps to the display's sides: the room its corners need on the screen's edge.</summary>
+        public const double Side = 8;
 
         /// <summary>Between two entries, and between the errors' room and Add.</summary>
         public const double EntryGap = 4;

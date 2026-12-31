@@ -119,7 +119,7 @@ internal sealed partial class StylePicture : Grid
             : fill.Painted && fill.Colour is { } colour ? new SolidColorBrush(HexBrush.Colour(colour, fill.Opacity))
             : null;
         var accent = new SolidColorBrush(HexBrush.Colour(DesignLook.AccentFill(DesignLook.Accent(design, dark) ?? ColourOf(ShellColours.WindowsAccent), dark)));
-        var text = new SolidColorBrush(HexBrush.Colour(LiquidGlass.Text(dark)));
+        var text = new SolidColorBrush(HexBrush.Colour(LiquidGlass.Text(fill.Dark)));
         var font = DesignLook.FontFamilyName(design.FontFamily) is { } family ? new FontFamily(family) : null;
 
         var name = Words(Str.Details_Network_Download.Text(), text, font);

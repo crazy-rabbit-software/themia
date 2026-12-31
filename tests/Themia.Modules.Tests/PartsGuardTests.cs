@@ -22,6 +22,7 @@ public sealed class PartsGuardTests
         ["CalendarDayConfig.ShowBirthdays"] = "a filter, which items the list holds, not a piece of the face (the birthdays read with the events)",
         ["CalendarStripConfig.ShowBirthdays"] = "a filter, which items the list holds, not a piece of the face (the birthdays read with the events)",
         ["CalendarWeekConfig.ShowBirthdays"] = "a filter, which items the list holds, not a piece of the face (the birthdays read with the events)",
+        ["AppsConfig.ShowExtensions"] = "the Folder's own setting; an app's name has no extension and its page no line for it ([S-24891])",
         ["CalendarWidgetConfig.ShowBirthdays"] = "a filter, which items the list holds, not a piece of the face (the birthdays read with the events)",
         ["CalendarYearConfig.ShowBirthdays"] = "a filter, which items the list holds, not a piece of the face (the birthdays read with the events)",
         ["DeviceBatteriesConfig.ShowCharging"] = "a filter, which items the list holds, not a piece of the face (a charging device is left out)",

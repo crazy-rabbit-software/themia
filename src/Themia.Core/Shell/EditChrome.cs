@@ -50,8 +50,10 @@ public static class EditChrome
     /// display (or a placement aims them) the centre lines and the held widgets' own marks alone. [S-24183]
     /// <paramref name="judgesLook"/>: an Appearance page stands open on any display, so nothing but the bar is drawn over or under the widgets. [S-24390] <paramref name="addsView"/>: add-view mode shows a view here, and nothing of edit mode stands round it.
     /// </summary>
-    public static EditChromeLook Wanted(bool editing, bool holds, bool judgesLook = false, bool addsView = false)
-        => !editing ? EditChromeLook.None
+    /// <param name="lassos">[S-24884] A lasso is drawn over the widgets of any display: the bar is out of its way, the grid and the marks stay, for they say what it catches.</param>
+    public static EditChromeLook Wanted(bool editing, bool holds, bool judgesLook = false, bool addsView = false, bool lassos = false)
+        => lassos ? Wanted(editing, holds, judgesLook, addsView) with { Bar = 0 }
+            : !editing ? EditChromeLook.None
             : addsView ? new EditChromeLook(1, 0, 0, 0, 0, 0)
             : holds ? new EditChromeLook(1, 0, 0, 1, 1, 0)
             : judgesLook ? new EditChromeLook(1, 1, 0, 0, 0, 0)
@@ -59,7 +61,7 @@ public static class EditChrome
 
     /// <summary>[S-23582] How long the change to <paramref name="to"/> takes: leaving edit mode, stepping aside, or coming (back).</summary>
     public static double Ms(EditChromeLook to)
-        => to == EditChromeLook.None ? GoMs : to.Grid < 1 ? AsideMs : ComeMs;
+        => to == EditChromeLook.None ? GoMs : to.Grid < 1 || to.Bar < 1 ? AsideMs : ComeMs;
 
     /// <summary>[S-23582] Where the change from <paramref name="from"/> to <paramref name="to"/> stands <paramref name="elapsedMs"/> in: every part on the shell's one glide (a cubic ease-out).</summary>
     public static EditChromeLook At(EditChromeLook from, EditChromeLook to, double elapsedMs)

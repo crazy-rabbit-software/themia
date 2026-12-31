@@ -112,11 +112,11 @@ public sealed class DesignEngineTests
     [Fact]
     public void S2100_default_is_themias_neutral_translucent_card_transparent_is_nothing()
     {
-        Assert.Equal(new CardFill(FillKind.Default, new RgbColor(0x1C, 0x1C, 0x1C), 0.72), Fluent);
+        Assert.Equal(new CardFill(FillKind.Default, new RgbColor(0x1C, 0x1C, 0x1C), 0.72) { Dark = true }, Fluent);
         Assert.True(Fluent.Painted);
 
         var none = Card(FillChoice.Transparent());
-        Assert.Equal(new CardFill(FillKind.Transparent, null, 0), none);
+        Assert.Equal(new CardFill(FillKind.Transparent, null, 0) { Dark = true }, none);
         Assert.False(none.Painted);
     }
 
@@ -140,7 +140,7 @@ public sealed class DesignEngineTests
     public void S2100_a_colour_or_transparent_ignores_the_ground(bool dark, bool frosted)
     {
         Assert.Equal(DesignLook.Card(FillChoice.Of("#1B2030", 0.5), dark, !frosted), DesignLook.Card(FillChoice.Of("#1B2030", 0.5), dark, frosted));
-        Assert.Equal(Card(FillChoice.Transparent()), DesignLook.Card(FillChoice.Transparent(), dark, frosted));
+        Assert.Equal(new CardFill(FillKind.Transparent, null, 0) { Dark = dark }, DesignLook.Card(FillChoice.Transparent(), dark, frosted));
     }
 
     [Fact]

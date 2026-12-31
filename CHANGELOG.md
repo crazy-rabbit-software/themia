@@ -19,6 +19,10 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - The processor's temperature is also read from OpenHardwareMonitor, while its remote web server runs.
 - Title bar text: set the words in any widget's title bar, first under Content.
 - Image opacity: make a widget's background image as faint as you like.
+- Apps: a widget with all your apps, those from the Store too. One click starts one, and Hide from list takes out those you don't want to see. The Apps widget of Themia 1 comes over with an import.
+- System widgets: No graph, a layout style that shows only your metrics.
+- System widgets: put the metrics in the order you like, and choose which of them the title bar shows.
+- System widgets: the reading itself, like utilization, memory in use, download or upload, is a metric too.
 
 ### Changed
 
@@ -35,9 +39,16 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - An account is removed with a bin, called Remove; its counts of mails and events are only inside its card, where its nickname comes first.
 - Import, Export and Reset are three buttons in one row, Settings, under Data.
 - The edit bar and everything that opens from it have an outline in your accent colour.
+- The edit bar and the view bar grow out of the edge of the screen instead of floating beside it.
+- The edit bar steps aside while you draw a selection on the desktop.
 
 ### Fixed
 
+- A card has exactly the colour you pick, black in light mode too: its text turns light or dark to stay readable.
+- A widget's background image has no settings while its card's colour covers it.
+- Image opacity shows the right percentage below 50 %.
+- Refresh takes effect at once in every system widget, also with several selected.
+- CPU: with Show each processor on, every graph keeps its place and size, however idle its processor is.
 - In light mode, widgets and fences in Themia's own style are as bright as the edit bar and its menus.
 - The widget gallery is light in light mode when Windows itself is dark, and its headings are readable on any wallpaper.
 - Picking an icon or a font no longer rebuilds the whole list and scrolls it away.

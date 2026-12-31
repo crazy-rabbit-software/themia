@@ -190,7 +190,7 @@ public sealed class FillChoiceTests
         own.Background = FillChoice.Transparent();
 
         var shared = DesignLook.Card(FillChoice.Effective(design.Background, follows.Background), dark: true, frosted: true);
-        Assert.Equal(new CardFill(FillKind.Colour, new RgbColor(0x20, 0x20, 0x20), 0.5), shared);
+        Assert.Equal(new CardFill(FillKind.Colour, new RgbColor(0x20, 0x20, 0x20), 0.5) { Dark = true }, shared);
 
         var dropped = DesignLook.Card(FillChoice.Effective(design.Background, own.Background), dark: true, frosted: true);
         Assert.False(dropped.Painted);

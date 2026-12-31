@@ -112,7 +112,7 @@ public sealed class MenuColour
 
     /// <summary>The swatch that holds (ringed and ticked), or empty for none.</summary>
     public string Chosen => IsFill
-        ? (Fill is { Kind: FillKind.Colour } colour ? HexColor.Normalise(colour.Colours.In(Dark)) : string.Empty)
+        ? (Fill is { Kind: FillKind.Colour } colour ? HexColor.Normalise(colour.Colours.Ground(Dark)) : string.Empty)
         : Hex ?? string.Empty;
 
     /// <summary>[S-24846] The colours picked from its row itself, the one that holds among them; [S-24848] those in use first.</summary>
