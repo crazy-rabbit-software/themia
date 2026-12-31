@@ -1,4 +1,5 @@
 {
+  "$englishOnly": ["cpuFacts.card.open"],
   "widgetsA.catalog.cpu.label": "CPU",
   "widgetsA.catalog.cpu.description": "Processor load across all cores",
   "cpu.processors": "Show each processor",
@@ -14,6 +15,7 @@
   "cpuFacts.card.inProcesses": "in {count} processes",
   "cpuFacts.card.lastRestartAt": "last restart {when}",
   "cpuFacts.card.libre": "LibreHardwareMonitor",
+  "cpuFacts.card.open": "OpenHardwareMonitor",
   "cpuFacts.card.loadIs": "CPU load {percent}",
   "cpuFacts.card.loadIsShort": "load {percent}",
   "cpuFacts.card.logicalCpus": "Logical CPUs",

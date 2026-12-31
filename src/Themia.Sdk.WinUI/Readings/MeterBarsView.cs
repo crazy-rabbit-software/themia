@@ -94,7 +94,7 @@ public sealed partial class MeterBarsView : Panel
     {
         var scale = _scale = XamlRoot?.RasterizationScale ?? 1;
         var (wide, high) = (Math.Max(0, width - (2 * _field.Side)), Math.Max(0, height - _field.Top - _field.Bottom));
-        var traced = _chart != ChartType.Bars && _facts is { } read && MeterTraces.Draws(read);
+        var traced = _chart != ChartType.Bars && _facts is { } read && MeterTraces.Draws(read, wide, high);
         var step = _glide.Step(_facts is { } history ? MeterBars.Live(history, traced, wide) : null, wide);
         var on = CardPixels.Edges(new(_field.Side, _field.Top, wide, high), scale);
         Clip = traced || step.Moved > 0 ? new RectangleGeometry { Rect = new Rect(on.X, 0, on.Width, traced ? on.Y + on.Height : height) } : null;

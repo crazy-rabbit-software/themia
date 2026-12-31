@@ -404,6 +404,7 @@ internal static partial class EditBarRender
         PropsCard[] two = [new(new WidgetId("clock"), 120, 160, 220, 160, true), new(new WidgetId("clock"), 120, 360, 220, 160, true)];
         PropsCard[] toggle = [new(new WidgetId("quickToggle"), 200, 260, 120, 120, true)];
         PropsCard[] weather = [new(new WidgetId("weatherNow"), 140, 160, 300, 200, true)];
+        PropsCard[] cpu = [new(new WidgetId("cpu"), 140, 160, 300, 170, true, Config: """{"metrics":["temperature","speed"]}""")];
         PropsCard[] air = [new(new WidgetId("airQuality"), 140, 160, 300, 200, true)];
         PropsCard[] icon = [new(new WidgetId("desktopItem"), 200, 260, 76, 100, true)];
 
@@ -547,6 +548,9 @@ internal static partial class EditBarRender
 
             // [S-16700] The quick setting's Toggles line open: every target by its name (the module's English words).
             (toggle, "toggle-target", "w/Toggles", null, null),
+            // [S-24830] [S-24835] A system widget's page: its metrics, the time span and the refresh of them all.
+            (cpu, "cpu", null, null, null),
+            (cpu, "cpu-metrics", "w/" + Str.Readings_Metrics.Text(), null, null),
             (weather, "weather", null, null, null),
             (weather, "weather-location", "w/" + Str.Shell_Place_Location.Text(), "zur", null),
             (weather, "weather-location-open", "w/" + Str.Shell_Place_Location.Text(), null, null),

@@ -47,7 +47,7 @@ public abstract class NetworkReadingModule : IWidgetModule
             Description = description,
             Glyph = glyph,
             // [S-20959] The meters' one design at every size, under its title bar.
-            Sizing = c => HeadLayout.Over(MeterLayout.NaturalIn(((NetworkReadingConfig)c).Style, two: role == NetworkRole.Both), ((NetworkReadingConfig)c).Head),
+            Sizing = c => HeadLayout.Over(MeterLayout.NaturalIn((NetworkReadingConfig)c, two: role == NetworkRole.Both), ((NetworkReadingConfig)c).Head),
             Links = LinkUse.Of([], [LinkTopicId.HoveredInstant]),
             Add = new(AddFolderId.System, 0, rank),
         };

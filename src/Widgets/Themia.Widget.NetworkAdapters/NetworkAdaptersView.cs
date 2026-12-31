@@ -218,7 +218,7 @@ internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSi
             _courses[adapter.Id] = watch = hub.WatchSeries(new SeriesInterest(FeedKey.Create(SystemSource.Network), adapter.Id), static _ => { });
         }
 
-        var slots = 60 / SystemCadence.PeriodSeconds(SystemSource.Network);
+        const int slots = DeskThingTile.GraphSlots;
         var (total, up) = AdapterCourse.Of(watch.History(slots));
         return new ItemGraph(total, up, High: Sources.NetworkChartFloor, Scale: ItemGraphScale.Peak, Slots: slots, Added: watch.Added, Type: ChartLooks.Drawn(_config)) { Flush = true };
     }

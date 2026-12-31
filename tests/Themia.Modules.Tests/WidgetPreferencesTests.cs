@@ -110,24 +110,24 @@ public sealed class WidgetPreferencesTests
     {
         var defaults = RefreshPreferences.WithDefaults();
 
-        Assert.Equal(30, UpdateCadence.Minutes(defaults, HostCadences.Weather));
-        Assert.Equal(5, UpdateCadence.Minutes(defaults, HostCadences.Markets));
-        Assert.Equal(30, UpdateCadence.Minutes(defaults, HostCadences.Feeds));
-        Assert.Equal(2, UpdateCadence.Minutes(defaults, HostCadences.Accounts));
+        Assert.Equal(30, UpdateCadence.Amount(defaults, HostCadences.Weather));
+        Assert.Equal(5, UpdateCadence.Amount(defaults, HostCadences.Markets));
+        Assert.Equal(30, UpdateCadence.Amount(defaults, HostCadences.Feeds));
+        Assert.Equal(2, UpdateCadence.Amount(defaults, HostCadences.Accounts));
         Assert.Empty(UpdateCadence.Repair(defaults));
-        Assert.All(HostCadences.All, row => Assert.Contains(row.DefaultMinutes, row.Choices));
+        Assert.All(HostCadences.All, row => Assert.Contains(row.Default, row.Choices));
 
         // A row without an entry follows its default: an empty map reads exactly as the defaults.
-        Assert.All(HostCadences.All, row => Assert.Equal(UpdateCadence.Minutes(defaults, row), UpdateCadence.Minutes(new RefreshPreferences(), row)));
+        Assert.All(HostCadences.All, row => Assert.Equal(UpdateCadence.Amount(defaults, row), UpdateCadence.Amount(new RefreshPreferences(), row)));
         Assert.Empty(UpdateCadence.Repair(new RefreshPreferences()));
     }
 
     [Fact]
-    public void S3780_the_rows_are_the_hosts_four_in_order_keyed_by_cadence_id()
+    public void S3780_the_rows_are_the_hosts_in_order_keyed_by_cadence_id()
     {
-        Assert.Equal(["weather", "markets", "feeds", "accounts"], UpdateCadence.Rows.Select(r => r.Id.Value));
+        Assert.Equal(["weather", "markets", "feeds", "accounts", "system"], UpdateCadence.Rows.Select(r => r.Id.Value));
         Assert.Equal(
-            """{"weather":30,"markets":5,"feeds":30,"accounts":2}""",
+            """{"weather":30,"markets":5,"feeds":30,"accounts":2,"system":1}""",
             System.Text.Json.JsonSerializer.Serialize(RefreshPreferences.WithDefaults(), Themia.Core.Storage.AppStateJsonContext.Default.RefreshPreferences).Replace(" ", "", StringComparison.Ordinal).ReplaceLineEndings(""));
     }
 
@@ -156,7 +156,7 @@ public sealed class WidgetPreferencesTests
         var preferences = new RefreshPreferences();
         UpdateCadence.Set(preferences, source, stored);
 
-        Assert.Equal(expected, UpdateCadence.Minutes(preferences, source));
+        Assert.Equal(expected, UpdateCadence.Amount(preferences, source));
         Assert.Equal(TimeSpan.FromMinutes(expected), UpdateCadence.Interval(preferences, source));
     }
 

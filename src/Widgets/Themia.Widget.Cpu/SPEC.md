@@ -24,8 +24,8 @@ Owning files: everything in this folder: `CpuModule.cs` (descriptor, sizing, JSO
   dropped by the load, loudly). Tests `CpuMergeTests.S17479_`.
 
 Needs a manual pass: the reading on a live desktop (the load moving, the programs of a large card).
-- **[S-22610]** **Show each processor** (`CpuConfig.Processors`, off): in the Bars style a bar for each logical processor with its load now, in place of
-  the hour. Read only while a card shows them (`SystemSource.CpuCores`).
+- **[S-22610]** **Show each processor** (`CpuConfig.Processors`, off): in the graph style each logical processor's own history in place of
+  the whole's (root [S-24834]), on a card too small for them a bar each with its load now. The time span and the graph type are of them. Read only while a card shows them (`SystemSource.CpuCores`).
 
 ## CPU facts (CPU-FACTS)
 

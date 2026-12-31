@@ -44,7 +44,7 @@ public sealed class MemoryModule : IWidgetModule
     };
 
     /// <summary>[S-20959] The meters' one design at every size, under its title bar.</summary>
-    internal static WidgetSizing Sizing(MemoryConfig config) => HeadLayout.Over(MeterLayout.NaturalIn(config.Style), config.Head);
+    internal static WidgetSizing Sizing(MemoryConfig config) => HeadLayout.Over(MeterLayout.NaturalIn(config), config.Head);
 
     /// <summary>[S-20965] The span its graph, its peak and its average are of.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)

@@ -339,7 +339,7 @@ public static partial class DeskThings
             var key = power.Charging ? Str.Desktop_Thing_Tip_BatteryCharging : low ? Str.Desktop_Thing_Tip_BatteryLow : Str.Desktop_Thing_Tip_Battery;
             return new(DeskThingState.Here, Name, Picture, [new(figure, whole, Bolt: power.Charging)], [Say(Locale, key, "percent", figure)],
                 Alarm: low,
-                Shows: new LevelTile(Picture.Glyph, percent / 100.0, power.OnMains ? ColourRole.Accent : DeviceItems.BatteryRole(percent, DeviceRules.LowBattery))
+                Shows: new LevelTile(Picture.Glyph, percent / 100.0, power.OnMains ? ColourRole.Accent : MeterPlan.Role(MeterPressures.For(PressureScale.Charge, percent / 100.0), absent: false))
                 {
                     Number = TileNumber.Of(figure, whole),
                     Reading = true,
@@ -372,14 +372,14 @@ public static partial class DeskThings
 
     /// <summary>A load's newest updates, a share of the whole, in its colour now.</summary>
     private static ItemGraph LoadCourse(IReadOnlyList<SeriesPoint> points, long added, ColourRole role)
-        => new([.. points.Select(p => p.First)], Role: role, Slots: 60 / SystemCadence.TickSeconds, Added: added) { Flush = true };
+        => new([.. points.Select(p => p.First)], Role: role, Slots: DeskThingTile.GraphSlots, Added: added) { Flush = true };
 
     /// <summary>A host's last answers, a column a probe; one not answered leaves its column out.</summary>
     private static ItemGraph PingCourse(IReadOnlyList<SeriesPoint> points, long added)
         => new([.. points.Skip(Math.Max(0, points.Count - PingSlots)).Select(p => p.Answer ?? double.NaN)], High: 1, Scale: ItemGraphScale.Peak, Slots: PingSlots, Added: added, Type: ChartType.Bars) { Flush = true };
 
-    /// <summary>The most columns of a ping: a minute of them.</summary>
-    private const int PingSlots = 60 / SystemCadence.PingSeconds;
+    /// <summary>The most columns of a ping: a minute of them at its usual five seconds.</summary>
+    private const int PingSlots = 12;
 
     /// <summary>[S-24066] What is on the page's own icons: a made-up PC's figures, so opening Add icon starts no reading and no probe.</summary>
     public static DeskReadingRead SampleRead(DeskReading reading)

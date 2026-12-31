@@ -43,7 +43,7 @@ public sealed class PingModule : IWidgetModule
     };
 
     /// <summary>[S-20959] The meters' one design at every size, under its title bar.</summary>
-    internal static WidgetSizing Sizing(PingConfig config) => HeadLayout.Over(MeterLayout.NaturalIn(config.Style), config.Head);
+    internal static WidgetSizing Sizing(PingConfig config) => HeadLayout.Over(MeterLayout.NaturalIn(config), config.Head);
 
     /// <summary>[S-3719] Every option is on the selection's page: the widget has no settings page.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)

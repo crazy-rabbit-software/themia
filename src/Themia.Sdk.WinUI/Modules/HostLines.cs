@@ -30,7 +30,7 @@ public static class HostLines
         }
 
         // [S-20660] Refresh, on every kind whose data has a shared cadence.
-        if (config is IInterests { Cadence: { } use })
+        if (CadenceUse.Of(config) is { } use)
         {
             RefreshLine.AddTo(menu.Lines, RefreshLine.Of(use, UpdateCadence.Current, minutes => SettingsHost.SetRefresh(use.Row, minutes)));
         }

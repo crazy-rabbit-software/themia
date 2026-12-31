@@ -217,13 +217,19 @@ public sealed class MeterLayoutTests
     }
 
     [Fact]
-    public void S22609_a_batterys_last_fifth_counts_only_while_the_charge_is_in_it()
+    public void S24831_a_charge_is_red_to_a_fifth_amber_to_a_half_and_never_of_two_colours()
     {
-        MeterFacts At(double share) => Battery with { Share = share, Regions = [new(0, 0.2, ColourRole.Critical)], Plot = Plot(1, [.. Enumerable.Repeat(share, 3600)]) };
-        Assert.Equal(MeterTone.Critical, Assert.Single(Read(At(0.15), 300, 100).Select(b => b.Tone).Distinct()));
-        Assert.Equal(MeterTone.First, Assert.Single(Read(At(0.78), 300, 100).Select(b => b.Tone).Distinct()));
-        MeterArch Ring(double share) => MeterWalk.Fit(At(share), 300, 130, gauge: true).Parts.OfType<MeterArch>().Single();
-        Assert.Equal((null, ColourRole.Accent), (Ring(0.15).Role, Ring(0.78).Role));
+        MeterFacts At(double share) => Battery with { Share = share, Regions = MeterPressures.Sections(PressureScale.Charge), Plot = Plot(1, [.. Enumerable.Repeat(share, 3600)]) };
+        foreach (var (share, tone, role) in new[]
+        {
+            (0.15, MeterTone.Critical, ColourRole.Critical), (0.20, MeterTone.Critical, ColourRole.Critical), (0.21, MeterTone.Caution, ColourRole.Caution),
+            (0.50, MeterTone.Caution, ColourRole.Caution), (0.51, MeterTone.First, ColourRole.Accent), (1.0, MeterTone.First, ColourRole.Accent),
+        })
+        {
+            Assert.Equal(tone, Assert.Single(Read(At(share), 300, 100).Select(b => b.Tone).Distinct()));
+            Assert.All(MeterTraces.Of(At(share), ChartType.Area, 300, 100, smooth: false) is var trace ? [.. trace.Lines, .. trace.Washes] : Array.Empty<MeterShape>(), s => Assert.Equal(role, s.Role));
+            Assert.Equal(role, MeterWalk.Fit(At(share), 300, 130, gauge: true).Parts.OfType<MeterArch>().Single().Role);
+        }
     }
 
     [Fact]

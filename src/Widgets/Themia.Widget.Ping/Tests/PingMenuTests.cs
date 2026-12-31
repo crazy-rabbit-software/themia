@@ -22,11 +22,11 @@ public sealed class PingMenuTests
         return menu;
     }
 
-    /// <summary>The host's line; the time span always ends the menu ([S-20965]).</summary>
+    /// <summary>The host's line; the metrics and the time span always end the menu ([S-24835], [S-20965]).</summary>
     private static SettingsLine Host(WidgetMenuLines menu)
     {
-        Assert.Equal(Str.Readings_TimeSpan.Text(), menu.Lines[^1].Text);
-        return Assert.Single(menu.Lines.SkipLast(1));
+        Assert.Equal([Str.Readings_Metrics.Text(), Str.Readings_TimeSpan.Text()], menu.Lines.TakeLast(2).Select(static l => l.Text));
+        return Assert.Single(menu.Lines.SkipLast(2));
     }
 
     [Fact]

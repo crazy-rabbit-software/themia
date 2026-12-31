@@ -1,6 +1,9 @@
+using System.Text.Json.Serialization;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Readings;
+using Themia.Widget.Disk;
 
 namespace Themia.Core.Model;
 
@@ -15,6 +18,13 @@ public abstract class DiskRateConfig : MeterConfig, IReadsSystem, IDiskScope
 
     /// <summary>[S-1160] The drive to report on, as a root (<c>C:\</c>). Empty means the system drive.</summary>
     public string Drive { get; set; } = string.Empty;
+
+    /// <summary>[S-24833] Its operations per second (IOPS): both, the reads, the writes.</summary>
+    [JsonIgnore]
+    public override IReadOnlyList<MeterMetric> Offered { get; } =
+    [
+        new(DiskOperations.Both, DiskStr.Disk_Iops.Local()), new(DiskOperations.Reads, DiskStr.Disk_Iops_Read.Local()), new(DiskOperations.Writes, DiskStr.Disk_Iops_Write.Local()),
+    ];
 
     /// <summary>[S-2513] The disk activity of its series (<see cref="DiskScopes.Instance"/>).</summary>
     public SystemInterests SystemWants(string systemRoot) => DiskScopes.Wants(this, systemRoot);

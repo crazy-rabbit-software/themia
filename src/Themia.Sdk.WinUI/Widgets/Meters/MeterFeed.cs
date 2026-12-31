@@ -203,6 +203,15 @@ public sealed class MeterFeed : IMeterFeed
         }
     }
 
+    /// <summary>[S-24835] The hub reads the metrics' sources after the reading's: without this they would be as old as the cadence is long.</summary>
+    public void MetricsRead()
+    {
+        if (_absent is null && _last is { } last && _config is MeterConfig { Shown.Count: > 0 })
+        {
+            Present(last);
+        }
+    }
+
     // ---- [S-20964] the reading as facts --------------------------------------------------------------
 
     private MeterSpanTrack[]? _tracks;
@@ -226,7 +235,7 @@ public sealed class MeterFeed : IMeterFeed
         reading = old ?? reading;
         var told = new MeterTold(reading, spans, Now)
         {
-            Points = () => MeterPoints.Of(_watch, _standIn, MeterTiming.Points(MeterTiming.MaxSpanSeconds, (int)Period.TotalSeconds), _tracks is { Length: > 0 } tracks ? tracks[0].Added : 0),
+            Points = () => MeterPoints.Of(_watch, _standIn, SeriesHistory.Points((int)Period.TotalSeconds), _tracks is { Length: > 0 } tracks ? tracks[0].Added : 0),
         };
         var facts = reading.Available ? Source.Say(told) : Source.SayMissing(told with { Reading = missing with { Reason = MeterStale.Sentence(missing.Reason) } });
         var titles = Source.Titles;
@@ -235,8 +244,9 @@ public sealed class MeterFeed : IMeterFeed
             ShortTitles = facts.ShortTitles.Count > 0 ? facts.ShortTitles : [.. titles.Skip(1)],
             Regions = facts.Regions.Count > 0 ? facts.Regions : Source.Sections,
             Role = facts.Role == ColourRole.TextPrimary ? MeterWarning.Figure(Source.PressureOf(reading), reading.Available) : facts.Role,
-            Tooltip = facts.Tooltip.Length > 0 ? facts.Tooltip : Tooltip(facts),
+            Rows = _config is MeterConfig { Shown: { Count: > 0 } shown } ? [.. shown.Select(m => MeterRow.Of(m.Name.Text(), Source.Metric(told, m.Key)))] : [],
         };
+        facts = facts with { Tooltip = MeterWords.With(facts.Tooltip.Length > 0 ? facts.Tooltip : Tooltip(facts), facts.Rows) };
         if (old is not null)
         {
             var at = TimeOnly.FromDateTime(_readAt.LocalDateTime);
@@ -286,7 +296,8 @@ public sealed class MeterFeed : IMeterFeed
     private MeterSpan[] Spans()
     {
         var watch = _watch;
-        if (_tracks is null)
+        // [S-24830] Read at another cadence: its history lies on other seconds.
+        if (_tracks is null || _tracks[0].PeriodSeconds != (int)Period.TotalSeconds)
         {
             var seconds = _config is ITimeSpan span ? span.SpanInForce : MeterTiming.Automatic;
             _tracks = [.. Enumerable.Range(0, Source.SpanCount).Select(_ => new MeterSpanTrack(seconds, (int)Period.TotalSeconds, Source.AtRest))];

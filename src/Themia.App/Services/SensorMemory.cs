@@ -29,16 +29,14 @@ internal static unsafe partial class SensorMemory
     private static readonly Dictionary<string, string> _faults = new(StringComparer.Ordinal);
     private static CpuTemperatureSource? _lastSource;
 
-    /// <summary>Core Temp, else HWiNFO, else LibreHardwareMonitor ([S-24329]); null when none has a reading.</summary>
+    /// <summary>Core Temp, else HWiNFO, else LibreHardwareMonitor ([S-24329]) or OpenHardwareMonitor ([S-24832]); null when none has a reading.</summary>
     public static CpuTemperature? Read()
     {
         var temperature = ReadCoreTemp() is { } coreTemp
             ? new CpuTemperature(coreTemp, CpuTemperatureSource.CoreTemp)
             : ReadHwInfo() is { } hwInfo
                 ? new CpuTemperature(hwInfo, CpuTemperatureSource.HwInfo)
-                : SensorWeb.Read() is { } libre
-                    ? new CpuTemperature(libre, CpuTemperatureSource.LibreHardwareMonitor)
-                    : (CpuTemperature?)null;
+                : SensorWeb.Read();
 
         Report(temperature?.Source);
         return temperature;

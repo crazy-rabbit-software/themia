@@ -1,6 +1,9 @@
+using System.Text.Json.Serialization;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Readings;
+using Themia.Widget.Gpu;
 
 namespace Themia.Core.Model;
 
@@ -15,6 +18,10 @@ public sealed class GpuConfig : MeterConfig, IReadsSystem, IGpuAdapter
     /// the adapter driving the primary display first, so the default 0 is that one, else the first.
     /// </summary>
     public int Adapter { get; set; }
+
+    /// <inheritdoc />
+    [JsonIgnore]
+    public override IReadOnlyList<MeterMetric> Offered { get; } = MeterMetric.Of(GpuKinds.All);
 
     /// <summary>[S-2513] Every adapter's sample, and its adapter's series (the history's and the engines' too).</summary>
     public SystemInterests SystemWants(string systemRoot) => GpuInterests.Of(Adapter);

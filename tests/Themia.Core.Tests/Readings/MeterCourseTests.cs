@@ -38,7 +38,10 @@ public sealed class MeterCourseTests
                 var drawn = facts.Select(f => type == ChartType.Bars
                     ? string.Join(';', MeterBars.Of(f, width, 90).Select(b => $"{b.X} {b.Top}"))
                     : string.Join(';', MeterTraces.Of(f, type, width, 90, true).Lines.SelectMany(l => l.Points))).ToList();
-                Assert.True(drawn.Distinct().Count() == facts.Count, $"{type} at {width}: {drawn.Distinct().Count()} graphs of {facts.Count} times");
+
+                // A card with room for just that many updates draws one span's graph by itself.
+                var times = MeterTiming.SpanChoices.Contains(MeterBars.Updates(width)) ? facts.Count - 1 : facts.Count;
+                Assert.True(drawn.Distinct().Count() == times && drawn.Skip(1).Distinct().Count() == facts.Count - 1, $"{type} at {width}: {drawn.Distinct().Count()} graphs of {facts.Count} times");
             }
         }
     }

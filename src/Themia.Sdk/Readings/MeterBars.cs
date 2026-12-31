@@ -1,5 +1,6 @@
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases.Gauge;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 
 namespace Themia.Sdk.Readings;
@@ -38,6 +39,9 @@ public static class MeterBars
     /// <summary>The least a bar takes with the gap after it, and that gap.</summary>
     public const double Pitch = FamilySpace.S2, Gap = FamilyShape.Stroke;
 
+    /// <summary>[S-24834] The same in one processor's small graph.</summary>
+    private const double FinePitch = FamilySpace.S1, FineGap = FamilyShape.Hairline;
+
     /// <summary>The least height of a bar, so a reading of nothing is a bar still and only a gap is none.</summary>
     public const double Least = FamilyShape.Stroke;
 
@@ -58,7 +62,7 @@ public static class MeterBars
     };
 
     /// <summary>How many updates stand in <paramref name="width"/>, in the bars and in a line alike.</summary>
-    internal static int Updates(double width) => Math.Min(Slots(width, Pitch), MeterSpanTrack.MostReadings);
+    internal static int Updates(double width, bool fine = false) => Math.Min(Slots(width, fine ? FinePitch : Pitch, fine ? FineGap : Gap), MeterSpanTrack.MostReadings);
 
     /// <summary>
     /// [S-23522] Where the history of <paramref name="facts"/> stands in a field <paramref name="width"/> wide, as bars or as a
@@ -88,7 +92,11 @@ public static class MeterBars
 
         if (facts.Cores.Count > 0)
         {
-            return Cores(facts, width, height);
+            // [S-24834] Each processor's history where they all have room for one, else each one's load now.
+            var cells = Cells(facts, width, height);
+            return cells.Count == 0 ? Cores(facts, width, height)
+                : [.. cells.SelectMany((cell, i) => Bars(facts, [facts.CoreCourses[i]], facts.CoreCourses[i], cell.Width, cell.Height, 0, fine: true)
+                    .Select(bar => bar with { X = bar.X + cell.X, Top = bar.Top + cell.Y, Bottom = bar.Bottom + cell.Y }))];
         }
 
         if (facts is { Level: true, Share: { } share })
@@ -99,6 +107,10 @@ public static class MeterBars
         MeterPlot?[] plots = facts.Directions.Count > 1 ? [facts.Directions[0].Plot, facts.Directions[1].Plot] : [facts.Plot];
         return plots.OfType<MeterPlot>().FirstOrDefault() is { } plot ? Bars(facts, plots, plot, width, height, lead) : [];
     }
+
+    /// <summary>[S-24834] The cells of the processors' histories; empty: there are none, or no room for them.</summary>
+    internal static IReadOnlyList<GraphBox> Cells(MeterFacts facts, double width, double height)
+        => facts.CoreCourses.Count == 0 || facts.CoreCourses.Count != facts.Cores.Count ? [] : CoreGrid.Of(facts.Cores.Count, width, height);
 
     /// <summary>[S-22605] A share without a history: bars of the field's height, as many as the share fills of the width.</summary>
     private static List<MeterBar> Filled(MeterFacts facts, double share, double width, double height)
@@ -132,6 +144,12 @@ public static class MeterBars
 
         share = Math.Min(share, 1);
 
+        // [S-24831] What runs down has one colour, that of how much is left: a full charge is not red at its foot.
+        if (Falls(facts))
+        {
+            return [(0, share, ToneOf(At(facts.Regions, share), plain))];
+        }
+
         // [S-24694] Under every region it is one part, as most bars of a graph are: nothing to work out for each.
         if (Under(facts.Regions, share))
         {
@@ -139,21 +157,25 @@ public static class MeterBars
         }
 
         var parts = new List<(double From, double To, MeterTone Tone)>();
-        foreach (var region in GaugeSegments.Whole(Regions(facts, share)))
+        foreach (var region in GaugeSegments.Whole(facts.Regions))
         {
             if (region.From < share)
             {
-                var tone = region.Role switch { ColourRole.Critical => MeterTone.Critical, ColourRole.Caution => MeterTone.Caution, _ => plain };
-                parts.Add((region.From, Math.Min(region.To, share), tone));
+                parts.Add((region.From, Math.Min(region.To, share), ToneOf(region.Role, plain)));
             }
         }
 
         return parts;
     }
 
-    /// <summary>[S-22609] The regions that count at <paramref name="share"/>: a low one only while the share is in it.</summary>
-    internal static IReadOnlyList<GaugeSegment> Regions(MeterFacts facts, double share)
-        => [.. facts.Regions.Where(r => r.Role is null || r.From > 0 || MeterPressures.AsRead(share) <= r.To)];
+    /// <summary>[S-24831] Whether little is what warns (a battery's charge): its first region has a colour.</summary>
+    internal static bool Falls(MeterFacts facts) => facts.Regions is [{ Role: not null }, ..];
+
+    /// <summary>[S-24831] The colour of the region <paramref name="share"/> is in, its upper end with it; null: none.</summary>
+    internal static ColourRole? At(IReadOnlyList<GaugeSegment> regions, double share)
+        => regions.Where(r => MeterPressures.AsRead(share) <= r.To).Select(static r => r.Role).FirstOrDefault();
+
+    private static MeterTone ToneOf(ColourRole? role, MeterTone plain) => role switch { ColourRole.Critical => MeterTone.Critical, ColourRole.Caution => MeterTone.Caution, _ => plain };
 
     private static bool Under(IReadOnlyList<GaugeSegment> regions, double share)
     {
@@ -169,11 +191,11 @@ public static class MeterBars
     }
 
     /// <summary>How many bars of at least <paramref name="pitch"/> with their gap stand in <paramref name="width"/>.</summary>
-    private static int Slots(double width, double pitch) => Math.Max(1, (int)Math.Floor((width + Gap) / pitch));
+    private static int Slots(double width, double pitch, double gap = Gap) => Math.Max(1, (int)Math.Floor((width + gap) / pitch));
 
     /// <summary>The bar at <paramref name="index"/> from the left: the first begins at one side, the last ends at the other, none is cut.</summary>
-    internal static (double From, double To) Slot(int index, int slots, double width)
-        => (Math.Round(index * (width + Gap) / slots), Math.Round((index + 1) * (width + Gap) / slots) - Gap);
+    internal static (double From, double To) Slot(int index, int slots, double width, double gap = Gap)
+        => (Math.Round(index * (width + gap) / slots), Math.Round((index + 1) * (width + gap) / slots) - gap);
 
     /// <summary>[S-22610] A bar a processor, side by side over the whole field, each up to its load now.</summary>
     private static List<MeterBar> Cores(MeterFacts facts, double width, double height)
@@ -213,10 +235,10 @@ public static class MeterBars
     }
 
     /// <summary>[S-22604] One update, one bar, or [S-24221] one step of a chosen span: the newest is the bar at the right, the next one pushes it on as it is. No bar is drawn over again.</summary>
-    private static List<MeterBar> Bars(MeterFacts facts, MeterPlot?[] plots, MeterPlot plot, double width, double height, int lead)
+    private static List<MeterBar> Bars(MeterFacts facts, MeterPlot?[] plots, MeterPlot plot, double width, double height, int lead, bool fine = false)
     {
         var bars = new List<MeterBar>();
-        var steps = MeterCourse.Of(plots, width);
+        var steps = MeterCourse.Of(plots, width, fine);
         var slots = steps.Slots;
         double Value(int series, int fromNow) => steps.Value(series, fromNow);
         double Sum(int fromNow)
@@ -240,7 +262,7 @@ public static class MeterBars
         double Tall(double value) => Math.Round(Math.Clamp(value / top, 0, 1) * height);
         void Add(int fromNow, double from, double to, MeterTone tone)
         {
-            var (x, end) = lead > 0 ? Even(slots - 1 - fromNow) : Slot(slots - 1 - fromNow, slots, width);
+            var (x, end) = lead > 0 ? Even(slots - 1 - fromNow) : Slot(slots - 1 - fromNow, slots, width, fine ? FineGap : Gap);
             if (end > x && to > from)
             {
                 bars.Add(new(x, end - x, height - to, height - from, tone));

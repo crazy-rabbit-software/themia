@@ -1,12 +1,20 @@
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Items;
 
 namespace Themia.Sdk.Readings;
 
 /// <summary>[S-20956] How the system meters write a rate, an amount moved, and what their span did. Pure.</summary>
 public static class MeterWords
 {
+    /// <summary>[S-24835] A card's words on hover with those of the metrics added to it, the ones too many for the card with them.</summary>
+    public static string With(string tooltip, IReadOnlyList<MeterRow> rows)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        return rows.Count == 0 ? tooltip : ReadingTexts.Values([tooltip, .. rows.Select(static r => $"{r.Names[0]}: {r.Figures[0].Text}")]);
+    }
+
     private const double Step = 1024;
 
     /// <summary>[S-20957] Under half a kilobyte a second is nothing: written as 0, and at rest for "Quiet for 3m".</summary>

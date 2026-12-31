@@ -15,7 +15,7 @@ public static class RefreshLine
     /// <summary>The line's key among its page's lines.</summary>
     public const string Key = "refresh";
 
-    /// <summary>The line over the stored cadences; <paramref name="set"/> stores the minutes picked, never the ones that hold.</summary>
+    /// <summary>The line over the stored cadences; <paramref name="set"/> stores the step picked, never the ones that hold.</summary>
     public static SettingsSteps Of(CadenceUse use, RefreshPreferences refresh, Action<int> set)
     {
         ArgumentNullException.ThrowIfNull(use);
@@ -23,8 +23,8 @@ public static class RefreshLine
             Key,
             Str.Common_Refresh.Text(),
             Glyphs.Refresh,
-            [.. use.Choices.Select(minutes => (minutes, UpdateCadence.Every(minutes)))],
-            use.Minutes(refresh),
+            [.. use.Choices.Select(amount => (amount, UpdateCadence.Every(use.Row, amount)))],
+            use.Amount(refresh),
             set) with
         {
             Shares = SharedSettings.RefreshKey(use.Row),

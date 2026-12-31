@@ -122,13 +122,19 @@ public sealed record MeterFacts(string Title, MeterWord Figure)
     public bool Worded { get; init; }
 
     /// <summary>
-    /// [S-22609] The regions of the share that say something (from 70 % Caution, from 90 % Critical), the rest neutral; empty: none. A region that
-    /// begins at nothing (a battery's last fifth) counts only while the share is in it.
+    /// [S-22609] The regions of the share that say something (from 70 % Caution, from 90 % Critical), the rest neutral; empty: none. Where the first
+    /// has a colour ([S-24831], a battery's last fifth) all that is filled has the colour of the region the share is in.
     /// </summary>
     public IReadOnlyList<GaugeSegment> Regions { get; init; } = [];
 
     /// <summary>[S-22610] Each logical processor's load now, not a number where it is not known; empty: the graph is of the whole.</summary>
     public IReadOnlyList<double> Cores { get; init; } = [];
+
+    /// <summary>[S-24834] Each logical processor's history, in the order of <see cref="Cores"/>; empty: only its load now is known.</summary>
+    public IReadOnlyList<MeterPlot> CoreCourses { get; init; } = [];
+
+    /// <summary>[S-24835] The metrics the user added to the card, each with its name, in rows of their own (<see cref="MeterRows"/>).</summary>
+    public IReadOnlyList<MeterRow> Rows { get; init; } = [];
 
     /// <summary>[S-22605] Whether what it reads has no history (a drive): the bars from the start to <see cref="Share"/> are the filled ones.</summary>
     public bool Level { get; init; }

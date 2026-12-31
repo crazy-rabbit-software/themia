@@ -38,8 +38,8 @@ public static class BatteryFacts
             Role = answer.Warning ?? ColourRole.TextPrimary,
             Share = percent / 100.0,
             Contexts = answer.Ahead is null ? Worded(words.Context, widest.Context) : Worded(words.Small, widest.Small),
-            // [S-22609] The last fifth, while it is not charging.
-            Regions = answer.Standing == BatteryStanding.Charging ? [] : [new(0, BatteryAnswer.Low / 100.0, ColourRole.Critical)],
+            // [S-24831] What is left says itself in the graph's colour, while it is not charging.
+            Regions = answer.Standing == BatteryStanding.Charging ? [] : MeterPressures.Sections(PressureScale.Charge),
             Hover = asides,
             Plot = new MeterPlot(span, 1),
             Tooltip = ReadingTexts.Values([titles[0], words.Lead.Text, words.Share, words.Context[0], asides]),

@@ -34,7 +34,14 @@ internal sealed partial class SystemHub : ISystemFeeds, IDisposable
 
     private SystemInterests _interests = SystemInterests.None;
     private IDisposable? _tick;
+
+    /// <summary>What <see cref="_tick"/> was asked for.</summary>
+    private TimeSpan _every;
+
+    /// <summary>[S-24830] The cadence the histories are spaced by.</summary>
+    private int _seconds = SystemCadence.TickSeconds;
     private bool _ticking;
+    private bool _subscribing;
     private bool _joinedDuringTick;
     private bool _disposed;
 
@@ -58,7 +65,7 @@ internal sealed partial class SystemHub : ISystemFeeds, IDisposable
         SystemSource.Memory => Make(key, Sources.Memory, SeriesProjections.Memory),
         SystemSource.Performance => Make(key, Sources.Performance),
         SystemSource.Processor => Make(key, Sources.Processor),
-        SystemSource.CpuCores => Make(key, Sources.CpuCores),
+        SystemSource.CpuCores => Make(key, Sources.CpuCores, SeriesProjections.Cores),
         SystemSource.Processes => Make(key, Sources.Processes),
         SystemSource.DiskActivity => Make(key, Sources.DiskActivity, SeriesProjections.Disk),
         SystemSource.LocalAddresses => Make(key, Sources.LocalAddresses),
@@ -296,14 +303,58 @@ internal sealed partial class SystemHub : ISystemFeeds, IDisposable
             return false;
         }
 
-        if (_tick is not null)
+        // A subscription ticks at once, and that tick may end what asked for the quick one: looked at again here, never from inside it.
+        if (_subscribing)
         {
             return false;
         }
 
-        _tick = _ticker.SubscribeUnscoped(SystemCadence.Tick, OnTick);
+        _subscribing = true;
+        var subscribed = false;
+        try
+        {
+            while (!_disposed && (Pace() is var every) && (_tick is null || every != _every))
+            {
+                _tick?.Dispose();
+                _every = every;
+                _tick = _ticker.SubscribeUnscoped(every, OnTick);
+                subscribed = true;
+            }
+        }
+        finally
+        {
+            _subscribing = false;
+        }
+
         UpdateLead();
-        return true;
+        return subscribed;
+    }
+
+    /// <summary>[S-24830] How often the hub wakes for the feeds that are open.</summary>
+    private TimeSpan Pace() => TimeSpan.FromSeconds(SystemCadence.WakeSeconds(_order.Select(static f => (f.Key.Source, f.Reads))));
+
+    /// <summary>
+    /// [S-24830] The user's cadence as it is now: every history is spaced anew, so its graphs go on, and each source is read next on the new
+    /// one's own tick. Nothing where it is the same.
+    /// </summary>
+    public void ApplyCadence()
+    {
+        if (_disposed || SystemCadence.TickSeconds == _seconds)
+        {
+            return;
+        }
+
+        var before = _seconds;
+        _seconds = SystemCadence.TickSeconds;
+        var now = DateTimeOffset.Now;
+        foreach (var feed in _order)
+        {
+            feed.Space(SystemCadence.PeriodSeconds(feed.Key.Source, before));
+            SystemCadence.IsDue(feed.LastPeriod, now, feed.Key.Source, out var period, idle: !feed.Wanted, reads: feed.Reads);
+            feed.LastPeriod = feed.Reads == 0 ? feed.LastPeriod : period;
+        }
+
+        UpdateTicker();
     }
 
     /// <summary>The feeds just made, read now (each is due: it has never been read).</summary>
@@ -361,6 +412,12 @@ internal sealed partial class SystemHub : ISystemFeeds, IDisposable
         {
             _ticking = false;
         }
+
+        // [S-24830] Once every rate has its second read the tick is the user's.
+        if (_tick is not null)
+        {
+            UpdateTicker();
+        }
     }
 
     /// <summary>[S-2501] [S-2503] Read each source whose own period moved on, in source order.</summary>
@@ -370,8 +427,15 @@ internal sealed partial class SystemHub : ISystemFeeds, IDisposable
         {
             if (!feed.Closed && SystemCadence.IsDue(feed.LastPeriod, now, feed.Key.Source, out var period, idle: !feed.Wanted, reads: feed.Reads))
             {
-                feed.LastPeriod = period;
+                var began = SystemCadence.Begins(feed.Key.Source, feed.Reads);
                 feed.Reads = Math.Min(feed.Reads + 1, 2);
+                if (began && !SystemCadence.Begins(feed.Key.Source, feed.Reads))
+                {
+                    // The next is a period's: never an instant after this one, over which a rate would be measured.
+                    SystemCadence.IsDue(feed.LastPeriod, now, feed.Key.Source, out period, idle: !feed.Wanted, reads: feed.Reads);
+                }
+
+                feed.LastPeriod = period;
                 feed.Read(point: true);
             }
         }

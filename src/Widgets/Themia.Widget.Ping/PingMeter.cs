@@ -7,6 +7,7 @@ using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Devices;
+using Themia.Sdk.Facts;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI.Readings;
@@ -78,6 +79,14 @@ internal sealed partial class PingMeter : MeterSource
     {
         ArgumentNullException.ThrowIfNull(told);
         return Answered(told);
+    }
+
+    /// <summary>[S-24835] One statistic of the probes in the span its graph is of.</summary>
+    public override FactCard? Metric(MeterTold told, string key)
+    {
+        ArgumentNullException.ThrowIfNull(told);
+        var held = told.Held;
+        return PingCards.Of(told.Locale, key, new PingRead(_host, MeterTiming.Points(told.Span.Seconds, SystemCadence.PeriodSeconds(SystemSource.Ping)), held.Points, held.Added));
     }
 
     /// <summary>[S-21386] No answer is a state of its own, the graph and the rows still there; before the first probe is back nothing is.</summary>

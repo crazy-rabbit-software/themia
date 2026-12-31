@@ -1,4 +1,5 @@
 {
+  "$englishOnly": ["widgetPrefs.updates.system", "widgetPrefs.updates.allSystem"],
   "$comment": "[S-3770] [S-3780] The formats' lines and the Refresh line of the widgets' pages: the regional formats and update cadences every widget shares.",
   "widgetPrefs.formats.allWidgets": "All widgets",
   "widgetPrefs.updates.weather": "Weather",
@@ -9,6 +10,8 @@
   "widgetPrefs.updates.allMarkets": "All stock widgets",
   "widgetPrefs.updates.allFeeds": "All news feed widgets",
   "widgetPrefs.updates.allAccounts": "All mail, calendar and task widgets",
+  "widgetPrefs.updates.system": "This PC",
+  "widgetPrefs.updates.allSystem": "All system widgets",
   "widgetPrefs.updates.everyHours": {
     "one": "Every {count} hour",
     "other": "Every {count} hours"

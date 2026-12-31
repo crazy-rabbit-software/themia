@@ -75,19 +75,31 @@ public sealed class MeterFrameworkTests
     }
 
     [Theory]
-    [InlineData(0, 60)]
-    [InlineData(45, 60)]
-    [InlineData(200, 300)]
-    [InlineData(1200, 900)]
+    [InlineData(1, 30)]
+    [InlineData(50, 60)]
+    [InlineData(200, 180)]
+    [InlineData(1200, 1200)]
     [InlineData(99999, 3600)]
     public void S1121_a_stored_span_lands_on_the_nearest_offered_one(int stored, int expected)
         => Assert.Equal(expected, MeterTiming.NearestSpan(stored));
 
     [Fact]
-    public void S1121_the_offered_spans_are_one_minute_to_one_hour()
-        => Assert.Equal([60, 300, 900, 1800, 3600], MeterTiming.SpanChoices);
+    public void S1121_the_offered_spans_are_half_a_minute_to_one_hour()
+        => Assert.Equal([30, 60, 120, 180, 300, 600, 900, 1200, 1800, 3600], MeterTiming.SpanChoices);
 
     [Theory]
+    [InlineData(1, 30)]
+    [InlineData(15, 30)]
+    [InlineData(30, 60)]
+    [InlineData(60, 120)]
+    public void S24830_a_time_is_offered_only_with_two_updates_in_it(int seconds, int shortest)
+    {
+        Assert.Equal(shortest, MeterTiming.SpansOf(seconds)[0]);
+        Assert.All(MeterTiming.SpansOf(seconds), s => Assert.Equal(s, MeterTiming.Points(s, seconds) * seconds));
+    }
+
+    [Theory]
+    [InlineData(30, "30 seconds")]
     [InlineData(60, "1 minute")]
     [InlineData(300, "5 minutes")]
     [InlineData(900, "15 minutes")]
@@ -141,7 +153,7 @@ public sealed class MeterFrameworkTests
 
         Assert.Equal(0.9, MeterPressures.AsRead(0.895));
         Assert.Empty(MeterPressures.Sections(PressureScale.None));
-        Assert.Empty(MeterPressures.Sections(PressureScale.Charge));
+        Assert.Equal([(0, 0.2, ColourRole.Critical), (0.2, 0.5, ColourRole.Caution), (0.5, 1, (ColourRole?)null)], MeterPressures.Sections(PressureScale.Charge).Select(s => (s.From, s.To, s.Role)));
     }
 
     // ---- S-1124: chart scale ---------------------------------------------------------------------

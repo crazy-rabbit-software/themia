@@ -1,4 +1,5 @@
 using Themia.Core.Model;
+using Themia.Core.Sync;
 
 namespace Themia.Core.SystemData;
 
@@ -55,4 +56,12 @@ public interface IReadsSystem
 {
     /// <param name="systemRoot">The drive Windows runs from (<c>C:\</c>).</param>
     SystemInterests SystemWants(string systemRoot);
+
+    /// <summary>
+    /// [S-24830] The shared cadence of this PC's figures, whose Refresh line its page has; null for one that reads none that moves with it (the
+    /// address the internet sees, a list that reads no rates).
+    /// </summary>
+    CadenceUse? Cadence => SystemWants(@"C:\").Feeds.Where(static f => SystemCadence.Follows(f.Source)).Select(static f => SystemCadence.LeastSeconds(f.Source)).ToList() is { Count: > 0 } least
+        ? new(HostCadences.System, least.Min())
+        : null;
 }

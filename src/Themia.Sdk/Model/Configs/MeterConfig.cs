@@ -1,9 +1,11 @@
 using System.Text.Json.Serialization;
 using Themia.Core.Localization;
+using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 
 namespace Themia.Core.Model;
 
@@ -82,14 +84,46 @@ public abstract class MeterConfig : WidgetConfig, IHeaded, ITimeSpan, IMeterStyl
     /// <inheritdoc />
     public int TimeSpanSeconds { get; set; } = MeterTiming.Automatic;
 
-    int ITimeSpan.SpanInForce => DrawsCourse ? TimeSpanSeconds : MeterTiming.Automatic;
+    int ITimeSpan.SpanInForce => DrawsCourse ? SpanSeconds : MeterTiming.Automatic;
+
+    /// <summary>[S-24830] How far apart the graph's bars lie at the closest: the hub's reads.</summary>
+    protected virtual int BarSeconds => SystemCadence.TickSeconds;
+
+    /// <summary>[S-24830] The spans its graph can be of at the cadence set.</summary>
+    [JsonIgnore]
+    public IReadOnlyList<int> Spans => MeterTiming.SpansOf(BarSeconds);
+
+    /// <summary>[S-24830] The span its graph is of: the one chosen, or while that is too short for the cadence the shortest there is; the choice is kept.</summary>
+    [JsonIgnore]
+    public int SpanSeconds => TimeSpanSeconds == MeterTiming.Automatic ? TimeSpanSeconds : Math.Max(TimeSpanSeconds, Spans[0]);
+
+    /// <summary>[S-24835] The keys of the metrics the user added to the card; none by default.</summary>
+    public List<string> Metrics { get; set; } = [];
+
+    /// <summary>[S-24835] The metrics the kind can show beside its reading, in their order.</summary>
+    [JsonIgnore]
+    public virtual IReadOnlyList<MeterMetric> Offered => [];
+
+    /// <summary>[S-24835] The added ones, in the order they are offered.</summary>
+    [JsonIgnore]
+    public IReadOnlyList<MeterMetric> Shown => Metrics.Count == 0 ? [] : [.. Offered.Where(m => Metrics.Contains(m.Key))];
+
+    /// <summary>[S-24835] Add a metric to the card, or take it off.</summary>
+    public void Show(string key, bool on)
+    {
+        Metrics.RemoveAll(m => m == key);
+        if (on)
+        {
+            Metrics.Add(key);
+        }
+    }
 
     /// <summary>What this class holds, for a kind's <see cref="WidgetConfig.Clone"/>.</summary>
     protected T With<T>(T copy)
         where T : MeterConfig
     {
         ArgumentNullException.ThrowIfNull(copy);
-        (copy.Head, copy.TimeSpanSeconds, copy.Style, copy.Chart) = (Head.Clone(), TimeSpanSeconds, Style, Chart);
+        (copy.Head, copy.TimeSpanSeconds, copy.Style, copy.Chart, copy.Metrics) = (Head.Clone(), TimeSpanSeconds, Style, Chart, [.. Metrics]);
         return copy;
     }
 
@@ -101,6 +135,14 @@ public abstract class MeterConfig : WidgetConfig, IHeaded, ITimeSpan, IMeterStyl
             var nearest = MeterTiming.NearestSpan(TimeSpanSeconds);
             said.Add($"{Kind}: a time span of {TimeSpanSeconds} s is none offered; it is {nearest} s");
             TimeSpanSeconds = nearest;
+        }
+
+        Metrics ??= [];
+        var known = Metrics.Distinct(StringComparer.Ordinal).Where(key => Offered.Any(m => m.Key == key)).ToList();
+        if (known.Count != Metrics.Count)
+        {
+            said.Add($"{Kind}: {Metrics.Count - known.Count} of its metrics are none it has, or there twice; left out");
+            Metrics = known;
         }
 
         return said;

@@ -1,4 +1,5 @@
 {
+  "$englishOnly": ["battery.metric.power"],
   "shell.meters.batteryDescription": "Charge level",
   "widget.battery.label": "Battery",
   "battery.lead.left": "{time} left",
@@ -10,5 +11,6 @@
   "battery.small.fullIn": "Full in {time}",
   "battery.state.pluggedIn": "Plugged in",
   "battery.aside.used": "{percent} used",
-  "battery.aside.gained": "{percent} gained"
+  "battery.aside.gained": "{percent} gained",
+  "battery.metric.power": "Power"
 }

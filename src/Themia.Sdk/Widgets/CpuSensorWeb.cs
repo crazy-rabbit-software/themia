@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using Themia.Core.Diagnostics;
 
@@ -7,18 +8,28 @@ namespace Themia.Core.Widgets;
 /// [S-24329] What LibreHardwareMonitor's own web server (its menu's Options › Remote web server › Run) says of the processor's
 /// temperature, parsed. The whole list of sensors is asked for once, to find the processor's; from then on that one sensor
 /// alone, an answer of a few dozen bytes. Its <c>value</c> is always in °C, whatever unit and language the program shows.
+/// <para>
+/// [S-24832] OpenHardwareMonitor, which LibreHardwareMonitor came from, has the same server on the same port, but its list names no sensor by an
+/// id and offers none alone: its temperature is read from the list itself (<see cref="Named"/>).
+/// </para>
 /// Pure: the host does the asking.
 /// </summary>
 public static class CpuSensorWeb
 {
-    /// <summary>The port LibreHardwareMonitor offers its readings on unless the user changed it.</summary>
+    /// <summary>The port both programs offer their readings on unless the user changed it.</summary>
     public const int Port = 8085;
 
     /// <summary>With nobody answering, the next try is this much later: a program that is not there is not asked on every tick.</summary>
     public static readonly TimeSpan Retry = TimeSpan.FromSeconds(30);
 
-    /// <summary>A reading older than this is no reading: the program stopped answering.</summary>
-    public static readonly TimeSpan Fresh = TimeSpan.FromSeconds(10);
+    /// <summary>[S-24832] A program whose whole list is read each time is asked no more often.</summary>
+    public static readonly TimeSpan Whole = TimeSpan.FromSeconds(5);
+
+    /// <summary>
+    /// A reading older than this is no reading: the program stopped answering. [S-24830] An answer is shown at the read after the one that asked
+    /// for it, so it may be as old as the time between two.
+    /// </summary>
+    public static TimeSpan Fresh(TimeSpan between) => between + TimeSpan.FromSeconds(9);
 
     private const int MaxDepth = 32;
 
@@ -48,6 +59,65 @@ public static class CpuSensorWeb
             Search(document.RootElement, ref best);
             return best.Id;
         }
+    }
+
+    /// <summary>
+    /// [S-24832] The processor's temperature in OpenHardwareMonitor's list, in °C: under a processor (its picture is <c>cpu.png</c>) the package,
+    /// else AMD's control temperature, else the hottest of its cores. Null when the list has none, or is LibreHardwareMonitor's, whose sensors have ids.
+    /// </summary>
+    public static double? Named(string json)
+    {
+        if (Parse(json) is not { } document)
+        {
+            return null;
+        }
+
+        using (document)
+        {
+            var found = new List<(string Name, double Celsius)>();
+            Listed(document.RootElement, false, false, found);
+            return found.Where(s => s.Name == "CPU Package").Select(s => (double?)s.Celsius).Max()
+                ?? found.Where(s => s.Name == "CPU Tctl").Select(s => (double?)s.Celsius).Max()
+                ?? found.Select(s => (double?)s.Celsius).Max();
+        }
+    }
+
+    /// <param name="processor">Whether the node is a processor's.</param>
+    /// <param name="heat">Whether it is among its temperatures.</param>
+    private static void Listed(JsonElement node, bool processor, bool heat, List<(string Name, double Celsius)> found)
+    {
+        if (node.ValueKind != JsonValueKind.Object || Text(node, "SensorId") is not null)
+        {
+            return;
+        }
+
+        var picture = Text(node, "ImageURL") ?? string.Empty;
+        processor |= picture.EndsWith("/cpu.png", StringComparison.Ordinal);
+        if (processor && heat && Text(node, "Text") is { } name && Written(Text(node, "Value")) is { } celsius)
+        {
+            found.Add((name, celsius));
+        }
+
+        if (node.TryGetProperty("Children", out var children) && children.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var child in children.EnumerateArray())
+            {
+                Listed(child, processor, picture.EndsWith("/temperature.png", StringComparison.Ordinal), found);
+            }
+        }
+    }
+
+    /// <summary>"45.0 °C", "45,0 °C" or "113.0 °F" as the program's language and unit write it, in °C; null for "-" and for what no processor has.</summary>
+    private static double? Written(string? value)
+    {
+        var parts = (value ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length != 2 || !double.TryParse(parts[0].Replace(',', '.'), NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var read))
+        {
+            return null;
+        }
+
+        var celsius = parts[1].EndsWith('F') ? (read - 32) / 1.8 : parts[1].EndsWith('C') ? read : double.NaN;
+        return celsius is >= CpuDetailRules.MinCelsius and <= CpuDetailRules.MaxCelsius ? celsius : null;
     }
 
     /// <summary>The temperature in one sensor's answer, in °C; null when the sensor is gone, empty or absurd.</summary>

@@ -14,31 +14,38 @@ public static class HostCadences
     public static readonly CadenceRow Weather = new()
     {
         Id = new("weather"), Label = Str.WidgetPrefs_Updates_Weather.Local(), Everyone = Str.WidgetPrefs_Updates_AllWeather.Local(),
-        LeastMinutes = 15, DefaultMinutes = 30, Rank = 0,
+        Least = 15, Default = 30, Rank = 0,
     };
 
     /// <summary>[S-3781] Markets (Yahoo, CoinGecko): a minute is the floor, as both quote services are unauthenticated.</summary>
     public static readonly CadenceRow Markets = new()
     {
         Id = new("markets"), Label = Str.WidgetPrefs_Updates_Markets.Local(), Everyone = Str.WidgetPrefs_Updates_AllMarkets.Local(),
-        LeastMinutes = 1, DefaultMinutes = 5, Rank = 1,
+        Least = 1, Default = 5, Rank = 1,
     };
 
     /// <summary>[S-3781] News feeds: publishers rarely post more than a few times an hour.</summary>
     public static readonly CadenceRow Feeds = new()
     {
         Id = new("feeds"), Label = Str.WidgetPrefs_Updates_Feeds.Local(), Everyone = Str.WidgetPrefs_Updates_AllFeeds.Local(),
-        LeastMinutes = 15, DefaultMinutes = 30, Rank = 2,
+        Least = 15, Default = 30, Rank = 2,
     };
 
     /// <summary>[S-3781] Mail, calendars and task lists of the signed-in accounts: mail is probed cheaply (counts only), so it may go to a minute.</summary>
     public static readonly CadenceRow Accounts = new()
     {
         Id = new("accounts"), Label = Str.WidgetPrefs_Updates_Accounts.Local(), Everyone = Str.WidgetPrefs_Updates_AllAccounts.Local(),
-        LeastMinutes = 1, DefaultMinutes = 2, Rank = 3,
+        Least = 1, Default = 2, Rank = 3,
     };
 
-    public static IReadOnlyList<CadenceRow> All { get; } = [Weather, Markets, Feeds, Accounts];
+    /// <summary>[S-24830] This PC's own figures (the meters, their facts, the process list): in seconds, every second unless the user says less often.</summary>
+    public static readonly CadenceRow System = new()
+    {
+        Id = new("system"), Label = Str.WidgetPrefs_Updates_System.Local(), Everyone = Str.WidgetPrefs_Updates_AllSystem.Local(),
+        InSeconds = true, Least = 1, Default = 1, Rank = 4,
+    };
+
+    public static IReadOnlyList<CadenceRow> All { get; } = [Weather, Markets, Feeds, Accounts, System];
 }
 
 /// <summary>
@@ -63,11 +70,16 @@ public static class UpdateCadence
     /// </summary>
     public static IReadOnlyList<int> Steps { get; } = [1, 2, 5, 15, 30, 60, 3 * 60, 6 * 60, 12 * 60, 24 * 60];
 
-    /// <summary>The steps a source takes that may be asked no more often than every <paramref name="least"/> minutes; never none.</summary>
-    public static IReadOnlyList<int> From(int least)
+    /// <summary>[S-24830] The row of this PC's own figures, in seconds, up to the minute the shared ticker takes at most.</summary>
+    public static IReadOnlyList<int> SecondSteps { get; } = [1, 2, 5, 10, 15, 30, 60];
+
+    /// <summary>The steps a source takes that may be asked no more often than every <paramref name="least"/>; never none.</summary>
+    /// <param name="seconds">Of <see cref="SecondSteps"/> in place of the minutes.</param>
+    public static IReadOnlyList<int> From(int least, bool seconds = false)
     {
-        var steps = Steps.Where(s => s >= least).ToList();
-        return steps.Count > 0 ? steps : [Steps[^1]];
+        var all = seconds ? SecondSteps : Steps;
+        var steps = all.Where(s => s >= least).ToList();
+        return steps.Count > 0 ? steps : [all[^1]];
     }
 
     /// <summary>Every cadence: the host's, then the providers' own, by rank.</summary>
@@ -81,27 +93,30 @@ public static class UpdateCadence
         set => _current = (value ?? throw new ArgumentNullException(nameof(value))).Clone();
     }
 
-    /// <summary>The stored minutes for <paramref name="row"/>, snapped to an offered choice; its default when none is stored.</summary>
-    public static int Minutes(RefreshPreferences preferences, CadenceRow row)
+    /// <summary>The stored amount for <paramref name="row"/>, in its minutes or seconds, snapped to an offered choice; its default when none is stored.</summary>
+    public static int Amount(RefreshPreferences preferences, CadenceRow row)
     {
         ArgumentNullException.ThrowIfNull(preferences);
         ArgumentNullException.ThrowIfNull(row);
 
-        return preferences.TryGetValue(row.Id.Value, out var stored) ? Snap(stored, row.Choices) : row.DefaultMinutes;
+        return preferences.TryGetValue(row.Id.Value, out var stored) ? Snap(stored, row.Choices) : row.Default;
     }
 
     public static TimeSpan Interval(RefreshPreferences preferences, CadenceRow row)
-        => TimeSpan.FromMinutes(Minutes(preferences, row));
+    {
+        var amount = Amount(preferences, row);
+        return row.InSeconds ? TimeSpan.FromSeconds(amount) : TimeSpan.FromMinutes(amount);
+    }
 
     /// <summary>The running app's interval for <paramref name="row"/>.</summary>
     public static TimeSpan Interval(CadenceRow row) => Interval(_current, row);
 
-    public static void Set(RefreshPreferences preferences, CadenceRow row, int minutes)
+    public static void Set(RefreshPreferences preferences, CadenceRow row, int amount)
     {
         ArgumentNullException.ThrowIfNull(preferences);
         ArgumentNullException.ThrowIfNull(row);
 
-        preferences[row.Id.Value] = Snap(minutes, row.Choices);
+        preferences[row.Id.Value] = Snap(amount, row.Choices);
     }
 
     /// <summary>
@@ -130,7 +145,7 @@ public static class UpdateCadence
             var after = Snap(before, row.Choices);
             if (after != before)
             {
-                repairs.Add($"refresh: {row.Id} every {before} min is not offered; every {after} min");
+                repairs.Add($"refresh: {row.Id} every {before} {(row.InSeconds ? "s" : "min")} is not offered; every {after}");
                 preferences[key] = after;
             }
         }
@@ -150,6 +165,19 @@ public static class UpdateCadence
         _ when minutes % 60 == 0 => Strings.Plural(locale, Str.WidgetPrefs_Updates_EveryHours, minutes / 60),
         _ => Strings.Plural(locale, Str.Shell_Refresh_EveryMinutes, minutes),
     };
+
+    /// <summary>[S-24830] A step of <paramref name="row"/> in words: "Every 5 minutes", of a row in seconds "Every second", "Every 5 seconds", "Every minute".</summary>
+    public static string Every(CadenceRow row, int amount) => Every(Strings.Current, row, amount);
+
+    /// <summary><see cref="Every(CadenceRow, int)"/> in <paramref name="locale"/>.</summary>
+    public static string Every(Locale locale, CadenceRow row, int amount)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        return !row.InSeconds ? Every(locale, amount)
+            : amount == 1 ? Strings.Get(locale, Str.Shell_Refresh_EverySecond)
+            : amount % 60 == 0 ? Every(locale, amount / 60)
+            : Strings.Plural(locale, Str.Shell_Refresh_EverySeconds, amount);
+    }
 
     /// <summary>The nearest offered choice; a tie goes to the slower one (kinder to the service).</summary>
     public static int Snap(int minutes, IReadOnlyList<int> choices)

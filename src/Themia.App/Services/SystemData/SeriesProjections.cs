@@ -16,6 +16,12 @@ internal static class SeriesProjections
     /// <summary>[S-1140] Load across all cores.</summary>
     public static MeterSample Cpu(MeterReading snapshot, string instance) => MeterSample.Of(snapshot, ChartScale.Share);
 
+    /// <summary>[S-24834] One logical processor's load; the instance is its place in the counter's list.</summary>
+    public static MeterSample Cores(IReadOnlyList<double> snapshot, string instance)
+        => int.TryParse(instance, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var index) && index < snapshot.Count && double.IsFinite(snapshot[index])
+            ? MeterSample.Of(new MeterReading(snapshot[index], Formatting.Percent(snapshot[index]), true), ChartScale.Share)
+            : new MeterSample(new MeterReading(null, "--", false), null);
+
     /// <summary>[S-1130] Physical memory in use.</summary>
     public static MeterSample Memory(MemorySnapshot? snapshot, string instance)
         => snapshot is { } s && MemoryFigures.UsedFraction(s) is { } fraction

@@ -116,8 +116,8 @@ public sealed class FeatureSet : IEquatable<FeatureSet>
 
 /// <summary>
 /// [S-3780] One shared refresh cadence for every widget of a kind of source, set on any of those widgets' pages
-/// ([S-20660]): the least minutes its service takes and its default. Its steps are the one row every cadence has
-/// ([S-20662]).
+/// ([S-20660]): the least its service takes and its default. Its steps are the one row every cadence has
+/// ([S-20662]); [S-24830] this PC's own figures have theirs in seconds.
 /// </summary>
 public sealed record CadenceRow
 {
@@ -128,14 +128,17 @@ public sealed record CadenceRow
     /// <summary>[S-20661] Whom it is for, as the mark on its line says it: "All weather widgets".</summary>
     public required LocalText Everyone { get; init; }
 
-    /// <summary>The fewest minutes its service takes; the steps below it are not offered.</summary>
-    public required int LeastMinutes { get; init; }
+    /// <summary>[S-24830] Whether its amounts are seconds: this PC's own figures alone. All others are minutes.</summary>
+    public bool InSeconds { get; init; }
 
-    /// <summary>[S-20662] The offered minutes, ascending: <see cref="Themia.Core.Sync.UpdateCadence.Steps"/> from <see cref="LeastMinutes"/> on.</summary>
-    public IReadOnlyList<int> Choices => Themia.Core.Sync.UpdateCadence.From(LeastMinutes);
+    /// <summary>The least its service takes, in minutes (<see cref="InSeconds"/>: in seconds); the steps below it are not offered.</summary>
+    public required int Least { get; init; }
+
+    /// <summary>[S-20662] The offered amounts, ascending: <see cref="Themia.Core.Sync.UpdateCadence.Steps"/> from <see cref="Least"/> on.</summary>
+    public IReadOnlyList<int> Choices => Themia.Core.Sync.UpdateCadence.From(Least, InSeconds);
 
     /// <summary>What a new state, or one without this row's entry, uses; one of <see cref="Choices"/>.</summary>
-    public required int DefaultMinutes { get; init; }
+    public required int Default { get; init; }
 
     /// <summary>Its place among the cadences (lower first).</summary>
     public required int Rank { get; init; }

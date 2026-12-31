@@ -32,6 +32,12 @@ public sealed class FactSeries
                 return null;
             }
 
+            if (track.PeriodSeconds != _series.Key.PeriodSeconds)
+            {
+                // [S-24830] Read at another cadence: its history lies on other seconds.
+                _track = track = Track(_series);
+            }
+
             if (watch.Added != track.Added)
             {
                 var missing = watch.Added < track.Added ? watch.Added : watch.Added - track.Added;
@@ -59,9 +65,12 @@ public sealed class FactSeries
 
         Release();
         _series = series;
-        _track = new MeterSpanTrack(MeterTiming.Automatic, series.Key.PeriodSeconds, barSeconds: series.Key.Source == SystemSource.Battery ? MeterTiming.ChargeBarSeconds : 0);
+        _track = Track(series);
         _watch = hub.WatchSeries(series, _ => changed());
     }
+
+    private static MeterSpanTrack Track(SeriesInterest series)
+        => new(MeterTiming.Automatic, series.Key.PeriodSeconds, barSeconds: series.Key.Source == SystemSource.Battery ? MeterTiming.ChargeBarSeconds : 0);
 
     /// <summary>Let go; safe when nothing is held.</summary>
     public void Release()

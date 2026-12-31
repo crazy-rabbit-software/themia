@@ -7,6 +7,7 @@ using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Devices;
+using Themia.Sdk.Facts;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI.Readings;
 using Themia.Widget.Network;
@@ -32,6 +33,11 @@ internal sealed class NetworkMeter(NetworkRole role) : MeterSource
 {
     private string? _adapter;
     private string? _adapterName;
+    private readonly WatchSlot<IReadOnlyDictionary<string, string>> _addresses = new();
+    private readonly WatchSlot<ThroughputSample?> _traffic = new();
+    private ISystemFeeds? _hub;
+    private bool _measured;
+    private bool _addressed;
 
     /// <summary>[S-11912] At a moment pointed at on a history of its subject, the reading shows its value then.</summary>
     public override LinkTopic<InstantLink>? Instant => LinkTopics.HoveredInstant;
@@ -82,7 +88,56 @@ internal sealed class NetworkMeter(NetworkRole role) : MeterSource
     ];
 
     public override void ApplyConfig(WidgetConfig config, IMeterFeed host)
-        => (_adapter, _adapterName) = config is NetworkReadingConfig reading ? (reading.Adapter, reading.AdapterName) : (null, null);
+    {
+        (_adapter, _adapterName) = config is NetworkReadingConfig reading ? (reading.Adapter, reading.AdapterName) : (null, null);
+        (_measured, _addressed) = config is NetworkReadingConfig { Shown.Count: > 0 } picked ? (true, picked.Addressed) : (false, false);
+        WatchFacts();
+    }
+
+    public override void Watch(ISystemFeeds hub, IMeterFeed host)
+    {
+        ArgumentNullException.ThrowIfNull(hub);
+        _hub = hub;
+        WatchFacts();
+    }
+
+    public override void Unwatch()
+    {
+        _hub = null;
+        _addresses.Release();
+        _traffic.Release();
+    }
+
+    /// <summary>[S-24835] The adapters and their addresses, only while a metric out of them is on the card.</summary>
+    private void WatchFacts()
+    {
+        if (!_addressed)
+        {
+            _addresses.Release();
+        }
+        else if (_hub is { } hub)
+        {
+            _addresses.Hold(hub, Sources.LocalAddresses, static _ => { });
+        }
+
+        if (!_measured)
+        {
+            _traffic.Release();
+        }
+        else if (_hub is { } hub)
+        {
+            _traffic.Hold(hub, Sources.Network, static _ => { });
+        }
+    }
+
+    /// <summary>[S-24835] One of the connection's facts, as its own card says it.</summary>
+    public override FactCard? Metric(MeterTold told, string key)
+    {
+        ArgumentNullException.ThrowIfNull(told);
+        return _hub is { } hub && _traffic.HasValue
+            ? NetworkCards.Of(told.Locale, key, new NetworkRead(_traffic.Value, _addresses.HasValue ? _addresses.Value : new Dictionary<string, string>(), new PublicAddressReading(PublicAddressState.Off), _adapter, _adapterName) { Running = hub.Now - hub.Started })
+            : null;
+    }
 
     /// <summary>[S-1195] The download's and the upload's span, out of the one series; the one span of a single direction.</summary>
     public override int SpanCount => role == NetworkRole.Both ? 2 : 1;

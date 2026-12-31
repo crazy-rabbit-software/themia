@@ -25,6 +25,8 @@ internal static class DiskMetrics
     private static bool _queryFailed;
     private static PdhCounter? _readBytes;
     private static PdhCounter? _writeBytes;
+    private static PdhCounter? _readOperations;
+    private static PdhCounter? _writeOperations;
 
     /// <summary>Hold the I/O counters open; dispose to let them go.</summary>
     public static IDisposable Acquire()
@@ -56,7 +58,11 @@ internal static class DiskMetrics
             ? DiskRules.Pair(query.Doubles(r), query.Doubles(w))
             : new Dictionary<string, DiskRates>();
 
-        return new DiskActivity(rates);
+        var operations = _readOperations is { } reads && _writeOperations is { } writes
+            ? DiskRules.Pair(query.Doubles(reads), query.Doubles(writes))
+            : null;
+
+        return new DiskActivity(rates, operations);
     }
 
     private static PdhQuery? Open()
@@ -78,6 +84,10 @@ internal static class DiskMetrics
         // Each is optional: a counter this machine lacks leaves its figure out rather than guessed.
         _readBytes = _query.Add(@"\LogicalDisk(*)\Disk Read Bytes/sec");
         _writeBytes = _query.Add(@"\LogicalDisk(*)\Disk Write Bytes/sec");
+
+        // [S-24833] The operations beside the bytes, out of the same collection.
+        _readOperations = _query.Add(@"\LogicalDisk(*)\Disk Reads/sec");
+        _writeOperations = _query.Add(@"\LogicalDisk(*)\Disk Writes/sec");
         return _query;
     }
 
@@ -93,7 +103,7 @@ internal static class DiskMetrics
         _query?.Dispose();
         _query = null;
         _queryFailed = false;
-        _readBytes = _writeBytes = null;
+        _readBytes = _writeBytes = _readOperations = _writeOperations = null;
     }
 
     /// <summary>One widget's hold on the counters. Disposing twice releases once.</summary>

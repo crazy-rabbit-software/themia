@@ -86,7 +86,7 @@ internal static class SpansCheck
 
     /// <summary>The times its menu offers now, and what choosing one does.</summary>
     private static List<(string Name, Action<WidgetConfig> Put)> Times(WidgetConfig config)
-        => SharedSettings.TimeSpan.Holds(config) ? [.. MeterTiming.SpanChoices.Prepend(MeterTiming.Automatic).Select(s => ($"{s}s", (Action<WidgetConfig>)(c => ((ITimeSpan)c).TimeSpanSeconds = s)))]
+        => SharedSettings.TimeSpan.Holds(config) ? [.. ((config as MeterConfig)?.Spans ?? MeterTiming.SpanChoices).Prepend(MeterTiming.Automatic).Select(s => ($"{s}s", (Action<WidgetConfig>)(c => ((ITimeSpan)c).TimeSpanSeconds = s)))]
             : SharedSettings.MetricSpan.Holds(config) && config is IMetricSpan { Kind.Hours: { } hours } ? [.. hours.Choices.Select(h => ($"{h}h", (Action<WidgetConfig>)(c => ((IMetricSpan)c).Span = h)))]
             : [];
 

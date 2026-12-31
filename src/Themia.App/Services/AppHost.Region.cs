@@ -31,5 +31,8 @@ internal sealed partial class AppHost
         RegionFormat.Chosen = State.Preferences.Region;
         RegionFormat.Apply(RegionFormat.For(State.Preferences.Region));
         UpdateCadence.Current = State.Preferences.Refresh;
+
+        // [S-24830] This PC's own figures are read by the hub, not the sync.
+        _system.ApplyCadence();
     }
 }

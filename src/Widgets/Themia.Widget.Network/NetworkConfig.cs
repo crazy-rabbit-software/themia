@@ -1,5 +1,8 @@
+using System.Text.Json.Serialization;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
+using Themia.Sdk.Readings;
+using Themia.Widget.Network;
 
 namespace Themia.Core.Model;
 
@@ -15,8 +18,19 @@ public abstract class NetworkReadingConfig : MeterConfig, IReadsSystem, IHoldsAd
     /// <summary>[S-14960] Its name as last seen, for when it is not connected.</summary>
     public string? AdapterName { get; set; }
 
+    /// <summary>[S-24835] The connection's facts but the public address: that asks a service on the internet, which only a widget added for it does ([S-2417]).</summary>
+    [JsonIgnore]
+    public override IReadOnlyList<MeterMetric> Offered { get; } = MeterMetric.Of(NetworkKinds.All, NetworkDetailRules.PublicAddressKey);
+
+    /// <summary>[S-24835] Whether the addresses are read.</summary>
+    internal bool Addressed => Shown.Any(static m => m.Key == "localAddress");
+
     /// <summary>[S-2513] The throughput's series, the history's too; [S-14963] the chosen adapter's own.</summary>
-    public SystemInterests SystemWants(string systemRoot) => SystemInterests.Chart(SystemSource.Network, NetworkAdapterRules.Normalise(Adapter) ?? string.Empty);
+    public SystemInterests SystemWants(string systemRoot)
+    {
+        var traffic = SystemInterests.Chart(SystemSource.Network, NetworkAdapterRules.Normalise(Adapter) ?? string.Empty);
+        return Addressed ? traffic with { Feeds = [FeedKey.Create(SystemSource.LocalAddresses), .. traffic.Feeds] } : traffic;
+    }
 
     /// <summary>A new config of the same kind, for <see cref="Clone"/>.</summary>
     protected abstract NetworkReadingConfig Blank();

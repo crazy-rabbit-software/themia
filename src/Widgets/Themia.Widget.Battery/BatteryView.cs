@@ -138,13 +138,21 @@ internal sealed partial class BatteryView : Grid, IWidgetView, IWidgetOpens, IWi
         }
 
         var answer = BatteryAnswer.Of(read, power, pack);
-        _frame.Show(BatteryFacts.Of(Strings.Current, answer, new BatteryWords(Strings.Current, answer, now, TimeZoneInfo.Local), Span()));
+        var facts = BatteryFacts.Of(Strings.Current, answer, new BatteryWords(Strings.Current, answer, now, TimeZoneInfo.Local), Span());
+        var rows = BatteryPackRows.Of(Strings.Current, _config.Shown, pack);
+        _frame.Show(facts with { Rows = rows, Tooltip = MeterWords.With(facts.Tooltip, rows) });
     }
 
     /// <summary>What the charge did over the config's span, only the readings come in since the last time folded.</summary>
     private MeterSpan Span()
     {
         var period = SystemInterests.Chart(SystemSource.Battery).Series[0].Key.PeriodSeconds;
+        if (_track?.PeriodSeconds != period)
+        {
+            // None yet, or [S-24830] read at another cadence.
+            _track = null;
+        }
+
         var track = _track ??= new MeterSpanTrack(((ITimeSpan)_config).SpanInForce, period, barSeconds: MeterTiming.ChargeBarSeconds);
         if (_held is { } held)
         {

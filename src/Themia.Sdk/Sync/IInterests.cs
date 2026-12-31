@@ -21,21 +21,24 @@ public interface IInterests
 }
 
 /// <summary>
-/// [S-20660] A widget's use of a shared cadence: the row, and the fewest minutes this widget's own source takes where that is
+/// [S-20660] A widget's use of a shared cadence: the row, and the least this widget's own source takes where that is
 /// more than the row's (air quality on the weather's cadence is never asked more than hourly, [S-5101]).
 /// </summary>
-public sealed record CadenceUse(CadenceRow Row, int LeastMinutes)
+public sealed record CadenceUse(CadenceRow Row, int Least)
 {
     public CadenceUse(CadenceRow row)
-        : this(row, row?.LeastMinutes ?? throw new ArgumentNullException(nameof(row)))
+        : this(row, row?.Least ?? throw new ArgumentNullException(nameof(row)))
     {
     }
 
     /// <summary>The steps this widget's page offers.</summary>
-    public IReadOnlyList<int> Choices => UpdateCadence.From(Math.Max(LeastMinutes, Row.LeastMinutes));
+    public IReadOnlyList<int> Choices => UpdateCadence.From(Math.Max(Least, Row.Least), Row.InSeconds);
 
-    /// <summary>How often this widget's source is asked under <paramref name="preferences"/>.</summary>
-    public int Minutes(RefreshPreferences preferences) => Math.Max(LeastMinutes, UpdateCadence.Minutes(preferences, Row));
+    /// <summary>How often this widget's source is asked under <paramref name="preferences"/>, in the row's minutes or seconds.</summary>
+    public int Amount(RefreshPreferences preferences) => Math.Max(Least, UpdateCadence.Amount(preferences, Row));
+
+    /// <summary>[S-20660] The cadence <paramref name="config"/>'s data is read at: its online source's, else [S-24830] this PC's figures'; null: none.</summary>
+    public static CadenceUse? Of(WidgetConfig config) => (config as IInterests)?.Cadence ?? (config as SystemData.IReadsSystem)?.Cadence;
 }
 
 /// <summary>

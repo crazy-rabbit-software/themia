@@ -30,6 +30,9 @@ host's `DiskHostTests`.
 - **[S-21413]** **The title is the kind with its drive** as Windows writes it, "Disk (C:)", "Disk read (C:)", "Disk write
   (C:)"; every drive together is the kind alone, "Disk". A narrow title bar
   says "Read (C:)", then "Read"; the drive's label ("System") is the tooltip's. Tests `DiskCardTests`.
+- **[S-24833]** **IOPS** (owner, 2026-12-31: "bring back the IOPS"; `DiskOperations`): **IOPS**, **Read IOPS** and **Write IOPS** are the metrics a disk card can have
+  under its graph (root [S-24835]): operations per second of its drive, or of all drives together, from `\LogicalDisk(*)\Disk Reads/sec` and `Disk Writes/sec` in the same
+  collection as the bytes; "--" where Windows does not count them. Test `DiskCardTests.S24833_`.
 - **[S-21414]** **One card, what of the drive it shows as data** (`DiskSource` with its `DiskRole`, `DiskCard`). `disk` shows
   the two directions ([S-20954]), never their sum: each its rate, its peak, its average, what it moved in the span and its own
   graph on its own scale, the writes in the second series' shade; a graph that fits a box stands in every larger one. `diskRead` and `diskWrite` lead with their rate and what was moved in the span, at rest with how long it has been

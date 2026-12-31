@@ -729,16 +729,16 @@ Strings in `Locales/language-region` and `Locales/widget-prefs`. Tests `WidgetPr
   switch. Before that (and in the tests) it is the language's habit.
 - **[S-3780]** How often online sources are asked is `AppPreferences.Refresh`, one cadence per kind of
   source, set on the page of any widget it feeds ([S-20660]): Weather (now and forecast, rain, air quality: [S-5101]), Stocks, News feeds, and
-  Mail, calendars and tasks. No widget has one of its own. Each row is a
-  `CadenceRow` (the host's four are `HostCadences`; a provider module may add its own, [S-6910]) and
-  `Refresh` is a map from the row's `CadenceId` to minutes: `"refresh": { "weather": 30, "markets": 5,
-  "feeds": 30, "accounts": 2 }` (schema changed in place, [S-1050]: the four `…Minutes` properties of
+  Mail, calendars and tasks; and, in seconds, how often this PC's own figures are read ([S-24830]). No widget has one of its own. Each row is a
+  `CadenceRow` (the host's five are `HostCadences`; a provider module may add its own, [S-6910]) and
+  `Refresh` is a map from the row's `CadenceId` to minutes, `system` to seconds: `"refresh": { "weather": 30, "markets": 5,
+  "feeds": 30, "accounts": 2, "system": 1 }` (schema changed in place, [S-1050]: the four `…Minutes` properties of
   before are entries no row has, dropped on load, so those cadences start at their defaults again).
 - **[S-3781]** The choices are the one row of [S-20662], from the least each service takes: weather 15 minutes (open-meteo
   publishes every 15; default 30), stocks 1 (default 5), feeds 15 (default 30), accounts 1 (default 2). No default is
   under its least, and none changed with the row. A stored value off the list snaps to the nearest step, a tie to the
   slower one, and says so (the 2 hours of before 2026-12-23 become 3). An entry that is no row's id is dropped and said; a
-  row without an entry follows its default (not a repair). A new state writes the host's four at their defaults.
+  row without an entry follows its default (not a repair). A new state writes the host's five at their defaults.
 - **[S-3782]** The accounts cadence probes every mail folder, asks the calendars' near window and
   every task list (`SyncInterests.AccountInterval`); contacts stay at 15 minutes and the calendar's
   whole window at 6 hours. The sync reads the cadences from the state itself
@@ -753,13 +753,13 @@ Strings in `Locales/language-region` and `Locales/widget-prefs`. Tests `WidgetPr
   quality and the air readings follow the weather's cadence from an hour on ([S-5101]): their slider starts at "Every hour" and
   says what they are asked at. A pick is stored with no relayout and every open page shows it.
 - **[S-20661]** **The mark of a setting for all**: under its name a small globe and whom it is for, "All weather widgets", "All
-  stock widgets", "All news feed widgets", "All mail, calendar and task widgets" (`SettingsLine.ForAll`, drawn by `RowFrame.Lay` alone,
+  stock widgets", "All news feed widgets", "All mail, calendar and task widgets", "All system widgets" (`SettingsLine.ForAll`, drawn by `RowFrame.Lay` alone,
   so it is the same everywhere; a screen reader says it with the name). Every line of a widget's page that is stored once for
   all of them has it: Refresh, and the screen time's Hidden apps ([S-3322], "All screen time widgets"). Several widgets
   selected: Refresh stands once among what they share, never Mixed (`SharedSetting.OneForAll`, [S-11751]).
 - **[S-20662]** **One row of intervals** (WR-161: "the intervalls that can be selected should be the same for all the different
   types"): 1, 2, 5, 15 and 30 minutes, 1, 3, 6 and 12 hours, 1 day (`UpdateCadence.Steps`). A service that may not be asked so often
-  has the same row without the steps below its least ([S-3781]).
+  has the same row without the steps below its least ([S-3781]). This PC's figures have a row of seconds ([S-24830]).
 - **[S-3790]** Stocks has no market choice. A search pick sets the symbol, its service (Yahoo or CoinGecko) and its
   name together (`StockQuoteConfig.Choose`); a symbol typed in full is a listed one (`ChooseTyped`: Yahoo quotes coins
   too, as `BTC-USD`) and drops the old name. The name row is gone: the pick's name is the header title, and the card's
@@ -768,8 +768,8 @@ Strings in `Locales/language-region` and `Locales/widget-prefs`. Tests `WidgetPr
   the feed's `title`, the ping host's `hostLabel` (meter and statistics).
 - **[S-3792]** Every gallery re-reads its folder or Bing's photo hourly (`GallerySourceKey.RescanInterval`);
   "Refresh images" reads now. No refresh setting.
-- **[S-3793]** Local readings have no refresh setting: meters and system details read on the system
-  hub's one cadence ([S-1120], [S-2401], [S-2503]); a stored `intervalSeconds` is ignored. Bluetooth
+- **[S-3793]** No local reading has a refresh setting of its own: meters and system details read on the system
+  hub's one cadence, one setting for all ([S-24830], [S-1120], [S-2401], [S-2503]); a stored `intervalSeconds` is ignored. Bluetooth
   enumerates every 30 seconds ([S-3794]). The camera's snapshot interval stays the stream's own
   ([S-470]): it is how a camera is read, not how often a service is asked.
 - [S-3794]: moved with the Bluetooth widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Bluetooth/`).

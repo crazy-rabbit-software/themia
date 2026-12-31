@@ -1,5 +1,5 @@
 {
-  "$englishOnly": ["shell.license.notFinished", "shell.license.notSignedIn", "shell.license.storeNotInstalled", "shell.license.storeBlocked", "shell.license.notOpened", "shell.license.withCode", "shell.license.whoCanBuy", "shell.license.restoreNone", "shell.license.openStore", "shell.license.contactSupport", "shell.license.quotaIcons"],
+  "$englishOnly": ["shell.license.notFinished", "shell.license.notSignedIn", "shell.license.storeNotInstalled", "shell.license.storeBlocked", "shell.license.notOpened", "shell.license.withCode", "shell.license.whoCanBuy", "shell.license.restoreNone", "shell.license.openStore", "shell.license.contactSupport", "shell.license.quotaIcons", "shell.refresh.everySecond", "shell.refresh.everySeconds"],
   "shell.time.justNow": "Just now",
   "shell.fetch.notConfigured": "Not set up yet",
   "shell.fetch.loading": "Loading",
@@ -304,6 +304,11 @@
     "other": "Every {count} minutes"
   },
   "shell.refresh.everyMinute": "Every minute",
+  "shell.refresh.everySecond": "Every second",
+  "shell.refresh.everySeconds": {
+    "one": "Every {count} second",
+    "other": "Every {count} seconds"
+  },
   "shell.refresh.everyHour": "Every hour",
   "shell.color.spectrum": "Colour spectrum",
   "shell.color.hue": "Hue",

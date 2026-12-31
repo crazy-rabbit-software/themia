@@ -1,4 +1,5 @@
 {
+  "$englishOnly": ["disk.iops", "disk.iops.read", "disk.iops.write"],
   "widgetsA.catalog.disk.description": "Disk reads and writes per second",
   "widgetsA.catalog.disk.label": "Disk",
   "widgetsA.catalog.diskRead.description": "A drive's reads per second",
@@ -6,5 +7,8 @@
   "widgetsA.catalog.diskWrite.description": "A drive's writes per second",
   "widgetsA.catalog.diskWrite.label": "Disk write",
   "disk.readMark": "R",
-  "disk.writeMark": "W"
+  "disk.writeMark": "W",
+  "disk.iops": "IOPS",
+  "disk.iops.read": "Read IOPS",
+  "disk.iops.write": "Write IOPS"
 }

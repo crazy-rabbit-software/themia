@@ -70,8 +70,8 @@ public static class DeskThingTile
     /// <summary>[S-24022] The unit goes where it would make the figure smaller than this much of its best.</summary>
     private const double UnitWorth = 0.7;
 
-    /// <summary>[S-23772] The most updates a course shows: a minute of them; how many a tile has room for is the graph's ([S-24120]).</summary>
-    public static int GraphSlots => 60 / SystemCadence.PeriodSeconds(SystemSource.Network);
+    /// <summary>[S-23772] The most updates a course shows: a minute of them where each second is read; how many a tile has room for is the graph's ([S-24120]).</summary>
+    public const int GraphSlots = 60;
 
     /// <summary>[S-23772] An adapter's traffic as the tile draws it: what goes out on what comes in, never scaled up under the network graphs' floor.</summary>
     /// <param name="points">Its series, oldest first; <paramref name="added"/> how many it ever had.</param>

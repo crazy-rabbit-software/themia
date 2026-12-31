@@ -51,8 +51,11 @@ public static partial class MeterLayout
     {
         ArgumentNullException.ThrowIfNull(facts);
         ArgumentNullException.ThrowIfNull(ruler);
+        var rows = MeterRows.Of(facts, room, ruler);
+        room = rows.Under(room);
         var pen = new Pen(facts, room, MeterSize.Of(room, MeterSize.Alone(facts, room), Graphed(facts)), ruler);
         pen.Draw();
+        pen.Rows(rows);
         return new MeterFace(pen.Parts);
     }
 

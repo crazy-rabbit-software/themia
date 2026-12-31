@@ -1,0 +1,136 @@
+using Themia.Core.Model;
+using Themia.Core.Widgets;
+using Themia.Sdk.Cards;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+
+namespace Themia.Sdk.Readings;
+
+/// <summary>[S-24835] The room the added metrics take under a meter's graph, by the card's size and their number alone.</summary>
+/// <param name="Columns">How many stand side by side.</param>
+/// <param name="Lines">How many lines of them stand; 0: there is no room.</param>
+/// <param name="Whole">A bit for each that can be said whole in its column; the others are said on hover alone.</param>
+public readonly record struct MeterRows(int Columns, int Lines, ulong Whole = ulong.MaxValue)
+{
+    /// <summary>The least a column is wide beside another, and the least the graph keeps over the lines.</summary>
+    private const double Column = 120, Least = FamilySpace.S4;
+
+    private static double Line => MeterSteps.Line(MeterStep.Caption);
+
+    /// <summary>What they take of the body's height, the gap over them with it.</summary>
+    public double Taken => Lines == 0 ? 0 : (Lines * Line) + FamilySpace.S2;
+
+    /// <summary>
+    /// As many whole lines of <paramref name="count"/> metrics as leave the graph its least; none on a card that says its value in words, or that is
+    /// too narrow for a name beside a figure.
+    /// </summary>
+    public static MeterRows Of(int count, MeterFacts? facts, MeterRoom room)
+    {
+        var (side, end) = MeterLayout.Edge(room);
+        var inner = Math.Floor(room.Width) - (2 * side);
+        if (count == 0 || inner < CardForms.Of(80) || !MeterSize.Alone(facts, room))
+        {
+            return default;
+        }
+
+        var columns = Math.Clamp((int)((inner + FamilySpace.S4) / (CardForms.Of(Column) + FamilySpace.S4)), 1, count);
+        var free = room.Height - room.Bar - (2 * end) - FamilySpace.S2 - Least;
+        var rows = new MeterRows(columns, Math.Min((count + columns - 1) / columns, (int)Math.Max(0, free / Line)));
+
+        // Without a title bar the graph's own card must not become so low that it is a line of words.
+        return MeterSize.Alone(facts, rows.Under(room)) ? rows : default;
+    }
+
+    /// <summary>The same for what <paramref name="facts"/> has: only metrics whose name, in some wording, is whole beside their widest figure.</summary>
+    public static MeterRows Of(MeterFacts? facts, MeterRoom room, MeterRuler ruler)
+    {
+        ArgumentNullException.ThrowIfNull(ruler);
+        var all = Of(facts?.Rows.Count ?? 0, facts, room);
+        if (facts is null || all.Lines == 0)
+        {
+            return default;
+        }
+
+        var wide = all.ColumnIn(room);
+        var whole = 0UL;
+        for (var i = 0; i < Math.Min(facts.Rows.Count, 64); i++)
+        {
+            var row = facts.Rows[i];
+            whole |= row.Figures.Any(f => Said(row.Names[^1], f, ruler) <= wide) ? 1UL << i : 0;
+        }
+
+        var rows = Of(System.Numerics.BitOperations.PopCount(whole), facts, room);
+        return rows.Lines == 0 ? default : rows with { Whole = whole };
+    }
+
+    /// <summary>How wide a column of them is.</summary>
+    internal double ColumnIn(MeterRoom room) => Math.Floor((Math.Floor(room.Width) - (2 * MeterLayout.Edge(room).Side) - ((Columns - 1) * FamilySpace.S4)) / Columns);
+
+    /// <summary>What a name takes beside the widest its figure can become.</summary>
+    internal static double Said(string name, MeterWording figure, MeterRuler ruler)
+        => Math.Ceiling(ruler(name, MeterStep.Caption)) + FamilySpace.S2 + Math.Ceiling(Math.Max(ruler(figure.Text, MeterStep.Caption), ruler(figure.Held, MeterStep.Caption)));
+
+    /// <summary>The room that is left over them.</summary>
+    public MeterRoom Under(MeterRoom room) => room with { Height = room.Height - Taken };
+
+    /// <summary>A new card's size with <paramref name="count"/> metrics in it: its graph as large as without them.</summary>
+    internal static WidgetSizing Natural(WidgetSizing sizing, int count)
+    {
+        if (count == 0)
+        {
+            return sizing;
+        }
+
+        var (width, height) = (sizing.Natural.Width, Math.Max(sizing.Natural.Height, (2 * FamilySpace.Inset) + Least));
+        var rows = Of(count, null, new MeterRoom(width, height + (count * Line) + FamilySpace.S2 + 1, 1));
+        return WidgetSizing.Of(width, height + rows.Taken);
+    }
+}
+
+public static partial class MeterLayout
+{
+    /// <summary>[S-24835] A new card of <paramref name="config"/>, without its title bar: its style's, and the lines its metrics need.</summary>
+    /// <param name="two">Whether it says two directions.</param>
+    public static WidgetSizing NaturalIn(MeterConfig config, bool two = false)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        return MeterRows.Natural(NaturalIn(config.Style, two), config.Shown.Count);
+    }
+
+    private sealed partial class Pen
+    {
+        /// <summary>
+        /// [S-24835] The added metrics under the graph, in the order they are offered, row by row: the name at its column's start, the figure at its end.
+        /// Those that have no room are said on hover alone.
+        /// </summary>
+        public void Rows(MeterRows rows)
+        {
+            if (rows.Lines == 0)
+            {
+                return;
+            }
+
+            var (side, end) = Edge(room);
+            var wide = rows.ColumnIn(room);
+            var top = _h - end + FamilySpace.S2;
+            var line = MeterSteps.Line(MeterStep.Caption);
+            var shown = f.Rows.Where((_, i) => i < 64 && (rows.Whole >> i & 1) != 0).Take(rows.Lines * rows.Columns)
+                .Select(row => (row.Names, Figure: row.Figures.First(w => MeterRows.Said(row.Names[^1], w, ruler) <= wide))).ToList();
+
+            // All in the wording of one length: never "Data received" over "Sent since start".
+            var brief = 0;
+            while (shown.Exists(r => brief < r.Names.Count - 1 && MeterRows.Said(r.Names[brief], r.Figure, ruler) > wide))
+            {
+                brief++;
+            }
+
+            foreach (var ((names, figure), i) in shown.Select(static (row, i) => (row, i)))
+            {
+                var (x, y) = (side + (i % rows.Columns * (wide + FamilySpace.S4)), top + (i / rows.Columns * line));
+                var taken = Wide(figure.Text, MeterStep.Caption);
+                Text(names[Math.Min(brief, names.Count - 1)], MeterStep.Caption, Quiet, x, y, wide - taken - FamilySpace.S2);
+                Text([new(figure.Text, MeterStep.Caption, Dim ? ColourRole.TextTertiary : ColourRole.TextPrimary)], x + wide - taken, y, line, atEnd: true, most: wide);
+            }
+        }
+    }
+}

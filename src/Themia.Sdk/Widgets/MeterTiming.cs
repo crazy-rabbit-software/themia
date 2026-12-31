@@ -5,7 +5,7 @@ namespace Themia.Core.Widgets;
 
 /// <summary>
 /// [S-1121] How much history a chart spans — the one timing setting a meter has. How often it is
-/// sampled is not a setting: every system figure moves on the hub's one cadence ([S-2503]).
+/// sampled is every system widget's at once ([S-24830]): the hub's one cadence ([S-2503]).
 /// <para>
 /// The span is a duration, not a sample count: the number of points the chart holds follows from it
 /// and the source's spacing ([S-2512]). A chart narrower than its points in slots folds neighbouring
@@ -16,7 +16,10 @@ namespace Themia.Core.Widgets;
 public static class MeterTiming
 {
     /// <summary>The spans the settings offer, in seconds. A closed set, so the choice row can never show a blank.</summary>
-    public static IReadOnlyList<int> SpanChoices { get; } = [60, 300, 900, 1800, 3600];
+    public static IReadOnlyList<int> SpanChoices { get; } = [30, 60, 120, 180, 300, 600, 900, 1200, 1800, 3600];
+
+    /// <summary>[S-24830] Those with two updates at least, a reading every <paramref name="barSeconds"/>: a graph of fewer would be of a longer time than it says.</summary>
+    public static IReadOnlyList<int> SpansOf(int barSeconds) => [.. SpanChoices.Where(s => s >= 2 * barSeconds)];
 
     /// <summary>[S-24221] No span chosen: the graph is of the newest updates, as many as have a bar each in the card.</summary>
     public const int Automatic = 0;
@@ -145,11 +148,11 @@ public static class MeterTiming
         return best;
     }
 
-    /// <summary>A span in words, for the choice row: "1 minute", "15 minutes", "1 hour".</summary>
+    /// <summary>A span in words, for the choice row: "30 seconds", "1 minute", "15 minutes", "1 hour".</summary>
     public static string SpanLabel(int seconds) => SpanLabel(Strings.Current, seconds);
 
     /// <summary><see cref="SpanLabel(int)"/> in <paramref name="locale"/>.</summary>
-    public static string SpanLabel(Locale locale, int seconds) => seconds % 3600 == 0
-        ? Strings.Plural(locale, Str.WidgetsB_Meters_SpanHours, seconds / 3600)
+    public static string SpanLabel(Locale locale, int seconds) => seconds < 60 ? Strings.Plural(locale, Str.WidgetsB_Meters_SpanSeconds, seconds)
+        : seconds % 3600 == 0 ? Strings.Plural(locale, Str.WidgetsB_Meters_SpanHours, seconds / 3600)
         : Strings.Plural(locale, Str.WidgetsB_Meters_SpanMinutes, (long)Math.Max(1, Math.Round(seconds / 60.0)));
 }

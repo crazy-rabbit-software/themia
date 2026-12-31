@@ -7,6 +7,7 @@ using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Devices;
+using Themia.Sdk.Facts;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI.Readings;
@@ -17,7 +18,10 @@ namespace Themia.App.Widgets.Meters;
 /// <summary>[S-1130] Physical memory as the meters' facts: am I running out, and what holds it.</summary>
 internal sealed partial class MemoryMeter : MeterSource
 {
+    private readonly WatchSlot<PerformanceSnapshot> _counts = new();
     private IFeedWatch<MemorySnapshot?>? _memory;
+    private ISystemFeeds? _hub;
+    private bool _counted;
 
     /// <summary>[S-11912] At a moment pointed at on a history of its subject, the reading shows its value then.</summary>
     public override LinkTopic<InstantLink>? Instant => LinkTopics.HoveredInstant;
@@ -37,6 +41,28 @@ internal sealed partial class MemoryMeter : MeterSource
     public override IReadOnlyList<Themia.Sdk.Bases.Gauge.GaugeSegment> Sections => MeterPressures.Sections(PressureScale.Usage);
 
     public override IReadOnlyList<string> Titles => [ReadingName, MemoryStr.Styles_Memory_Short.Text()];
+
+    /// <summary>[S-24835] One of the memory's facts, as its own card says it.</summary>
+    public override FactCard? Metric(MeterTold told, string key) => _counts.HasValue ? MemoryCards.Of(told.Locale, key, _counts.Value) : null;
+
+    /// <summary>[S-24835] Windows' counts are read only while a metric out of them is on the card.</summary>
+    public override void ApplyConfig(WidgetConfig config, IMeterFeed host)
+    {
+        _counted = config is MemoryConfig { Shown.Count: > 0 };
+        WatchCounts(host);
+    }
+
+    private void WatchCounts(IMeterFeed host)
+    {
+        if (!_counted)
+        {
+            _counts.Release();
+        }
+        else if (_hub is { } hub)
+        {
+            _counts.Hold(hub, Sources.Performance, _ => host.MetricsRead());
+        }
+    }
 
     public override MeterFacts Say(MeterTold told)
     {
@@ -94,12 +120,16 @@ internal sealed partial class MemoryMeter : MeterSource
         ArgumentNullException.ThrowIfNull(hub);
         Unwatch();
         _memory = hub.Watch(Sources.Memory, _ => { });
+        _hub = hub;
+        WatchCounts(host);
     }
 
     public override void Unwatch()
     {
         _memory?.Dispose();
         _memory = null;
+        _counts.Release();
+        _hub = null;
     }
 
     /// <summary>[S-1917] A debug render's made-up memory in place of the one read; nothing in the shipped app (Preview/).</summary>

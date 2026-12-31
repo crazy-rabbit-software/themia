@@ -31,11 +31,14 @@ public static class MeterTraces
     /// <summary>How wide a point alone between two gaps is.</summary>
     private const double Alone = FamilySpace.S1;
 
-    /// <summary>Whether <paramref name="facts"/> has a course over time a line can show: the processors side by side and a share without a history have none.</summary>
-    public static bool Draws(MeterFacts facts)
+    /// <summary>
+    /// Whether <paramref name="facts"/> has a course over time a line can show in a field <paramref name="width"/> by <paramref name="height"/>: a share
+    /// without a history has none, nor have the processors where only their loads now have room ([S-24834]).
+    /// </summary>
+    public static bool Draws(MeterFacts facts, double width, double height)
     {
         ArgumentNullException.ThrowIfNull(facts);
-        return !facts.Bare && facts.Cores.Count == 0 && !facts.Level && Plots(facts).Any(p => p is not null);
+        return !facts.Bare && !facts.Level && (facts.Cores.Count == 0 ? Plots(facts).Any(p => p is not null) : MeterBars.Cells(facts, width, height).Count > 0);
     }
 
     /// <summary>The history of <paramref name="facts"/> in a field <paramref name="width"/> by <paramref name="height"/>.</summary>
@@ -43,14 +46,28 @@ public static class MeterTraces
     /// <param name="lead">[S-23522] While it glides, how many updates that left the field are drawn before its first.</param>
     public static MeterTrace Of(MeterFacts facts, ChartType type, double width, double height, bool smooth, int lead = 0)
     {
-        if (!Draws(facts) || width <= Alone || height <= 2 * Air)
+        ArgumentNullException.ThrowIfNull(facts);
+        if (!Draws(facts, width, height) || width <= Alone || height <= 2 * Air)
         {
             return MeterTrace.None;
         }
 
-        var plots = Plots(facts);
+        // [S-24834] Each processor's own, in its cell.
+        if (facts.Cores.Count > 0)
+        {
+            var each = MeterBars.Cells(facts, width, height).Select((cell, i) => (Cell: cell, Trace: Of(facts, [facts.CoreCourses[i]], type, cell.Width, cell.Height, smooth, 0, fine: true))).ToList();
+            IReadOnlyList<MeterShape> Placed(Func<MeterTrace, IReadOnlyList<MeterShape>> of)
+                => [.. each.SelectMany(e => of(e.Trace).Select(s => s with { Points = [.. s.Points.Select(p => p with { X = p.X + e.Cell.X, Y = p.Y + e.Cell.Y })] }))];
+            return new(Placed(static t => t.Washes), Placed(static t => t.Lines), []);
+        }
+
+        return Of(facts, Plots(facts), type, width, height, smooth, lead);
+    }
+
+    private static MeterTrace Of(MeterFacts facts, MeterPlot?[] plots, ChartType type, double width, double height, bool smooth, int lead, bool fine = false)
+    {
         var plot = plots.First(p => p is not null)!;
-        var steps = MeterCourse.Of(plots, width);
+        var steps = MeterCourse.Of(plots, width, fine);
         var slots = steps.Slots;
         var shown = Math.Min(slots + lead, steps.Known);
 

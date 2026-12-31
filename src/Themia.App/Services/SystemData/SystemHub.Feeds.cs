@@ -82,6 +82,15 @@ internal sealed partial class SystemHub
             }
         }
 
+        /// <summary>[S-24830] Space every history as the feed is read now; <paramref name="before"/>: how far apart its points lie.</summary>
+        public void Space(int before)
+        {
+            foreach (var series in Series.Values)
+            {
+                series.Space(before, Key.PeriodSeconds);
+            }
+        }
+
         /// <summary>Drop a series nothing wants or watches (a drive the meter no longer shows).</summary>
         public void Release(Series series)
         {
@@ -354,7 +363,23 @@ internal sealed partial class SystemHub
     {
         public string Instance { get; } = instance;
 
-        public SampleRing<SeriesPoint> Ring { get; } = new(capacity);
+        public SampleRing<SeriesPoint> Ring { get; private set; } = new(capacity);
+
+        /// <summary>[S-24830] The same history on points <paramref name="to"/> seconds apart (<see cref="SeriesHistory.Spaced"/>).</summary>
+        public void Space(int from, int to)
+        {
+            if (from == to)
+            {
+                return;
+            }
+
+            var points = SeriesHistory.Spaced(Ring.Newest(Ring.Count), from, to);
+            Ring = new(SeriesHistory.Points(to));
+            foreach (var point in points)
+            {
+                Ring.Add(point);
+            }
+        }
 
         public MeterReading? Latest { get; set; }
 

@@ -1,4 +1,8 @@
+using System.Text.Json.Serialization;
 using Themia.Core.SystemData;
+using Themia.Core.Widgets;
+using Themia.Sdk.Readings;
+using Themia.Widget.Battery;
 
 namespace Themia.Core.Model;
 
@@ -10,6 +14,13 @@ public sealed class BatteryConfig : MeterConfig, IReadsSystem, IShowsFormats
 {
     /// <summary>[S-24370] When the charge is full or gone.</summary>
     WidgetFormats IShowsFormats.Formats => WidgetFormats.Clock;
+
+    /// <inheritdoc />
+    [JsonIgnore]
+    public override IReadOnlyList<MeterMetric> Offered { get; } = BatteryPackRows.All;
+
+    /// <summary>[S-22604] A bar a minute.</summary>
+    protected override int BarSeconds => Math.Max(MeterTiming.ChargeBarSeconds, base.BarSeconds);
 
     /// <summary>
     /// [S-2513] [S-21442] The charge and its series (the hour behind), and the pack (the time to full, the power, the energy, the health). The

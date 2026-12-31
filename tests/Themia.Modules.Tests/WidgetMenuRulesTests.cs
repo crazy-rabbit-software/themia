@@ -1,3 +1,5 @@
+using Themia.Core.Model;
+using Themia.Core.Widgets;
 using Themia.App.Widgets;
 using Themia.Core.Settings;
 using Themia.Modules.Tests.Modules;
@@ -99,7 +101,7 @@ public sealed class WidgetMenuRulesTests
             most = Math.Max(most, menu.StyleLines.Concat(menu.Lines).OfType<SettingsSteps>().Select(s => s.Stops.Count).DefaultIfEmpty().Max());
         }
 
-        Assert.Equal(9, most);
+        Assert.Equal(MeterTiming.SpanChoices.Count + 1, most);
         const double thumb = 18;
         Assert.True(ShellMetrics.Page.StopAt(1, most, ShellMetrics.Page.SlideTrack, thumb) - ShellMetrics.Page.StopAt(0, most, ShellMetrics.Page.SlideTrack, thumb) >= ShellMetrics.Page.Tick * 3);
     }

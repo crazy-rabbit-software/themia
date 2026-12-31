@@ -41,7 +41,7 @@ public enum BatteryStanding
 public sealed record BatteryAnswer(BatteryStanding Standing, int? Percent = null, TimeSpan? Ahead = null)
 {
     /// <summary>The charge a draining battery warns at: Windows' battery saver comes on at 20 % by default.</summary>
-    public const int Low = 20;
+    public const int Low = MeterPressures.ChargeCritical;
 
     /// <summary>An estimate past two days is noise, not a time (as the pack's own, <see cref="BatteryDetailRules"/>).</summary>
     public static readonly TimeSpan Longest = TimeSpan.FromHours(48);
@@ -83,8 +83,8 @@ public sealed record BatteryAnswer(BatteryStanding Standing, int? Percent = null
     }
 
     /// <summary>
-    /// [S-21444] The colour of the leading figure and of the track's filled part: Critical at or under <see cref="Low"/> while it is not
-    /// charging, else none (the figure stands in the text's own colour, the track in the accent).
+    /// [S-21444] The colour of the leading figure: Critical at or under <see cref="Low"/> while it is not charging, else none (the figure
+    /// stands in the text's own colour). The graph has its Caution step besides ([S-24831]).
     /// </summary>
     public ColourRole? Warning => Percent <= Low && Standing != BatteryStanding.Charging ? ColourRole.Critical : null;
 

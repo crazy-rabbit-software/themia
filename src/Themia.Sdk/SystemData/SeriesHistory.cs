@@ -93,12 +93,30 @@ public static class SeriesHistory
 
     /// <summary>
     /// Every series of a source holds the longest history any chart can ask for
-    /// (<see cref="MeterTiming.MaxSpanSeconds"/> at the source's spacing), and a ping series at least
-    /// the widest statistics window, so a span made longer shows the longer history at once.
+    /// (<see cref="MeterTiming.MaxSpanSeconds"/> at the source's spacing), and at least the widest
+    /// statistics window and a bar each for the widest card, so a span made longer shows the longer
+    /// history at once.
     /// </summary>
-    public static int Capacity(SystemSource source)
+    public static int Capacity(SystemSource source) => Points(SystemCadence.PeriodSeconds(source));
+
+    /// <summary>How many points a series spaced <paramref name="periodSeconds"/> apart holds.</summary>
+    public static int Points(int periodSeconds) => Math.Max(MeterTiming.MaxSpanSeconds / Math.Max(1, periodSeconds), Math.Max(MaxPingWindow, Themia.Sdk.Readings.MeterSpanTrack.MostReadings));
+
+    /// <summary>
+    /// [S-24830] A history spaced <paramref name="from"/> seconds apart as one spaced <paramref name="to"/>, the newest point the newest: what a graph
+    /// goes on from when the user reads less or more often, or an hour would be drawn as a minute. Each point is the one that stood then.
+    /// </summary>
+    public static SeriesPoint[] Spaced(IReadOnlyList<SeriesPoint> points, int from, int to)
     {
-        var points = MeterTiming.MaxSpanSeconds / SystemCadence.PeriodSeconds(source);
-        return source == SystemSource.Ping ? Math.Max(points, MaxPingWindow) : points;
+        ArgumentNullException.ThrowIfNull(points);
+        ArgumentOutOfRangeException.ThrowIfLessThan(from, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(to, 1);
+        if (points.Count == 0)
+        {
+            return [];
+        }
+
+        var count = Math.Min(((points.Count - 1) * from / to) + 1, Points(to));
+        return [.. Enumerable.Range(0, count).Select(i => points[points.Count - 1 - ((count - 1 - i) * to / from)])];
     }
 }

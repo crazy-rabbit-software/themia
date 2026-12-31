@@ -705,22 +705,34 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
 - **[S-22606]** **The gauge** (`MeterArch`, `MeterArches`): a band up the left side, along the top and down the right, round at the corners, a fifth
   of the shorter side thick (8 to 24), so it fills a card of any shape. A rate fills it up to its highest in the span. Two directions are one band, the
   second going on where the first ends, against the most both moved together (`MeterLayout.Combined`); so in the bar.
-- **[S-22607]** **A larger card says no more** (WR-180), its graph is larger. The span's peak and what else is known are on hover.
-- **[S-22608]** **No body holds both a text and a graph**, at any size, in any style (WR-187); the stock's alone has its prices and times round its graph ([S-24230], the module's SPEC). The title bar says the figures at its right end
+- **[S-22607]** **A larger card says no more by itself** (WR-180), its graph is larger; only the metrics the user added are more ([S-24835]). The span's peak and what else is known are on hover.
+- **[S-22608]** **No graph has a text on it or beside it**, at any size, in any style (WR-187); the metrics the user added stand under it ([S-24835]); the stock's alone has its prices and times round its graph ([S-24230], the module's SPEC). The title bar says the figures at its right end
   (`MeterLayout.Overview`), in the longest wording that is whole beside the name. Hidden by the user, or under 100 wide, nothing is said and the graph
   has the whole card; hover says it. Why there is no reading is said in the graph's place.
-- **[S-22609]** **Regions** (`MeterFacts.Regions`): usage from 70 % Caution, from 90 % Critical; a battery's last fifth Critical, only while the
-  charge is in it and it is not charging. The gauge's and the bar's empty track is divided where a region begins but is plain: a region has its colour only where the
+- **[S-22609]** **Regions** (`MeterFacts.Regions`): usage from 70 % Caution, from 90 % Critical; a battery by its charge ([S-24831]). The gauge's and the bar's empty track is divided where a region begins but is plain: a region has its colour only where the
   value fills it (WR-186); of a chart's bar only the part inside a region has its colour. A picture that is a scale (the UV index, pollen;
   `MeterArch.Scale`) keeps its colours on the track; the air's is not filled but has a point ([S-23390]). Tests `MeterLayoutTests`.
 - **[S-22966]** **Every graph is bars, an area or a line** (WR-198, `IGraphLook`, `ChartLooks.Graphs`, `MeterTraces`): the shared setting **Graph type**
   ([S-6752], `chartType`) on every system widget's graph style, the single values with a history, the weather, rain, the network adapters, the battery and the
-  stock, whose bars have open and close and so have **Candles** first. It is offered only while a graph is drawn (not for the gauge, the bar, the
-  processors side by side). The area and the line have the bars' place and scale, a point an update; a gap stays a gap; two directions are stacked in an
+  stock, whose bars have open and close and so have **Candles** first. It is offered only while a graph is drawn (not for the gauge and the bar). The area and the line have the bars' place and scale, a point an update; a gap stays a gap; two directions are stacked in an
   area and cross as lines; only what stands in a region has its colour; an hour ahead keeps its bar's colour. Tests `MeterTracesTests`, `ChartLooksTests`.
 - **[S-22967]** **A graph in a frame** (`MeterFramed`): words and icons round a graph, in lines of their own or free over its bars, never on what is drawn (WR-187); the kind says
   for a field and a graph type which steps there is room for, the graph's box and what stands round it, and the graph is drawn as every other is. Tests `WeatherNowTests.S21195_`, `S23380_`.
-- The processors, a bar each in place of the hour, are the CPU's own setting (its `SPEC.md`).
+- **[S-24831]** **A battery's graph is amber to a half and red to a fifth** (owner, 2026-12-31: "add amber battery step"; `MeterPressures.Sections`,
+  `MeterBars.Falls`): not charging, 0–20 % Critical, 21–50 % Caution, else the accent. Little is what warns here, so all that is filled has the one
+  colour of the region the charge is in: a full battery's foot is not red. Each moment of a history has its own. Its desktop icon too; the figure
+  turns only at the fifth ([S-21444]). Test `MeterLayoutTests.S24831_`.
+- **[S-24834]** **Each processor has a graph of its own** (owner, 2026-12-31: "bring back ... the per core history"; `CoreGrid`, `MeterFacts.CoreCourses`): the CPU's
+  **Show each processor** draws each logical processor's history in a cell of one size, in a grid that fills the graph's place with cells near twice as wide as
+  high, 8 apart, at least 24 by 12, with no hole in the last row where a full grid has room, as bars, areas or lines over the time span, its slots half as wide as a whole graph's. Where they have no room each processor
+  has a bar of its load now ([S-22610]). The hub keeps the histories while the card is on any view ([S-2513]). Tests `MeterRowsTests.S24834_`.
+- **[S-24835]** **The user adds metrics to a system widget** (owner, 2026-12-31, WR-236: "add a metric picker which adds the metrics to the widget again";
+  `MeterConfig.Metrics`, `.Offered`, `MeterMetric`, `MeterRow`, `MeterRows`): **Metrics** on the page of CPU, memory, GPU, disk, network, ping and battery, a switch each,
+  none on in a new one. The picked stand under the graph, in every style, in the order they are offered: name and figure at 12, in columns of at least 120, as many whole
+  lines as leave the graph 16 of height; the others are said on hover, and so is one whose shortest name is not whole beside its figure. All
+  names are of one length, none is cut. Each says what its own one-fact widget says (its `FactCard`), "--" where there is
+  nothing to read. A new card with them is as much taller. What a metric needs is read only while it is picked. The public address is not offered: it asks a service on the
+  internet, which only its own widget does ([S-2417]). Tests `MeterRowsTests.S24835_`, `MeterConfigTests.S24835_`.
 - **[S-22611]** **One-fact system widgets** (`FactMeter` over `FactCard`, WR-181): a family of the processor, graphics, memory, battery, drives, network
   and ping stands on this card with its name, its figure and one line, and a graph only of the fact itself. No rows, no causes, nothing asked of
   the hub for them. A share of a whole is said in percent, the amount its line.
@@ -868,7 +880,7 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
   colour's own ground under the whole card (`ColourRole.CriticalGround`, [S-21058], `CautionGround`), with the card's own corners
   (`IWidgetCorners`, [S-11883]) and sides; never
   coloured text on a bare wallpaper. Tests `MeterLayoutTests.S20969_`.
-- **[S-20965]** **Time span** (`ITimeSpan`, `MeterConfig`, `MeterMenuLines.Span`, `SharedSettings.TimeSpan`): Automatic, or 1, 5, 15, 30 or 60 minutes: the
+- **[S-20965]** **Time span** (`ITimeSpan`, `MeterConfig`, `MeterMenuLines.Span`, `SharedSettings.TimeSpan`): Automatic, or 30 seconds, 1, 2, 3, 5, 10, 15, 20, 30 or 60 minutes: the
   time the graph is of ([S-24221]), and with it the peak and the average on hover. A stored span none of these becomes the nearest, said. Tests `MeterConfigTests.S20965_`.
 - **[S-24221]** **A chosen time is what the graph shows** (`MeterCourse`, `MeterSpan.Covers`; owner, 2026-12-26: "timespan setting in PM10 display does not seem to
   change anything, fix everywhere"). **Automatic**, the default, is one update, one bar, as many of the newest as have room ([S-22604]), so it moves with every update

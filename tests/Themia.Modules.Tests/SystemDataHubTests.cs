@@ -1,4 +1,5 @@
 using Themia.Core.Model;
+using Themia.Core.Sync;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
@@ -84,7 +85,6 @@ public sealed class SystemDataHubTests
     public void S2512_a_ping_probes_every_fifth_tick_on_the_same_boundaries()
     {
         Assert.Equal(5, SystemCadence.PeriodSeconds(SystemSource.Ping));
-        Assert.Equal(0, SystemCadence.PingSeconds % SystemCadence.TickSeconds);
 
         var start = new DateTimeOffset(2026, 10, 12, 12, 0, 0, TimeSpan.Zero);
         long cpu = long.MinValue, ping = long.MinValue;
@@ -161,6 +161,50 @@ public sealed class SystemDataHubTests
         Assert.True(reads.Count <= 7, string.Join(", ", reads));
     }
 
+    [Theory]
+    [InlineData(1, 1, 5)]
+    [InlineData(2, 2, 5)]
+    [InlineData(5, 5, 5)]
+    [InlineData(15, 15, 15)]
+    [InlineData(60, 60, 60)]
+    public void S24830_every_source_is_read_as_the_user_says_and_never_more_often_than_it_may(int tick, int load, int ping)
+    {
+        Assert.Equal((load, ping), (SystemCadence.PeriodSeconds(SystemSource.Cpu, tick), SystemCadence.PeriodSeconds(SystemSource.Ping, tick)));
+        Assert.All(Enum.GetValues<SystemSource>(), s => Assert.Equal(0, SystemCadence.PeriodSeconds(s, tick) % SystemCadence.WakeSeconds([(s, 2)], tick)));
+        Assert.Equal(tick, SystemCadence.WakeSeconds([(SystemSource.Cpu, 2), (SystemSource.Memory, 0)], tick));
+        Assert.Equal(1, SystemCadence.WakeSeconds([(SystemSource.Memory, 2), (SystemSource.Cpu, 1)], tick));
+    }
+
+    [Fact]
+    public void S24830_a_rate_has_its_second_read_a_second_after_its_first_however_slow_the_cadence()
+    {
+        var start = new DateTimeOffset(2026, 12, 31, 12, 0, 1, TimeSpan.Zero);
+        SystemCadence.IsDue(long.MinValue, start, SystemSource.Cpu, out var first, reads: 0, tick: 60);
+
+        Assert.True(SystemCadence.IsDue(first, start.AddSeconds(1), SystemSource.Cpu, out _, reads: 1, tick: 60));
+        SystemCadence.IsDue(long.MinValue, start.AddSeconds(1), SystemSource.Cpu, out var second, tick: 60);
+        Assert.False(SystemCadence.IsDue(second, start.AddSeconds(58), SystemSource.Cpu, out _, tick: 60));
+        Assert.True(SystemCadence.IsDue(second, start.AddSeconds(59), SystemSource.Cpu, out _, tick: 60));
+        Assert.False(SystemCadence.Begins(SystemSource.Memory, 0));
+    }
+
+    [Fact]
+    public void S24830_a_history_goes_on_at_another_cadence_over_the_same_time()
+    {
+        SeriesPoint[] seconds = [.. Enumerable.Range(0, 3600).Select(i => new SeriesPoint(i))];
+        var tens = SeriesHistory.Spaced(seconds, 1, 10);
+        Assert.Equal((360, 9d, 3599d), (tens.Length, tens[0].First, tens[^1].First));
+        Assert.All(tens.Zip(tens.Skip(1)), p => Assert.Equal(10, p.Second.First - p.First.First));
+
+        var back = SeriesHistory.Spaced(tens, 10, 1);
+        Assert.Equal((3591, 3599d, 3599d, 3589d), (back.Length, back[^1].First, back[^10].First, back[^11].First));
+        Assert.Empty(SeriesHistory.Spaced([], 1, 60));
+        Assert.Equal(7, Assert.Single(SeriesHistory.Spaced([new SeriesPoint(7)], 60, 1)).First);
+
+        // A widest card has a bar an update at every cadence.
+        Assert.All(HostCadences.System.Choices, s => Assert.True(SeriesHistory.Points(s) >= Themia.Sdk.Readings.MeterSpanTrack.MostReadings));
+    }
+
     [Fact]
     public void S2503_a_source_read_this_second_is_not_due_again_in_it()
     {
@@ -233,7 +277,7 @@ public sealed class SystemDataHubTests
     {
         Assert.Equal(MeterTiming.MaxSpanSeconds, SeriesHistory.Capacity(SystemSource.Cpu));
         Assert.Equal(MeterTiming.Points(MeterTiming.SpanChoices.Max(), SystemCadence.TickSeconds), SeriesHistory.Capacity(SystemSource.Gpu));
-        Assert.Equal(MeterTiming.Points(MeterTiming.SpanChoices.Max(), SystemCadence.PingSeconds), SeriesHistory.Capacity(SystemSource.Ping));
+        Assert.Equal(MeterTiming.Points(MeterTiming.SpanChoices.Max(), SystemCadence.PeriodSeconds(SystemSource.Ping)), SeriesHistory.Capacity(SystemSource.Ping));
         Assert.True(SeriesHistory.Capacity(SystemSource.Ping) >= Themia.Widget.Ping.PingMetricConfig.MaxWindow);
     }
 

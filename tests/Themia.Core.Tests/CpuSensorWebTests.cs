@@ -57,6 +57,39 @@ public sealed class CpuSensorWebTests
     public void S24329_one_sensors_answer_is_its_celsius_or_nothing(string body, double? expected)
         => Assert.Equal(expected, CpuSensorWeb.Celsius(body));
 
+    /// <summary>OpenHardwareMonitor's list, as its HttpServer writes it: no ids, no types, each value in words.</summary>
+    private static string Open(string hardware, params (string Name, string Value)[] sensors)
+        => $$"""{"id": 0, "Text": "Sensor", "Children": [{"id": 1, "Text": "PC", "Children": [{"id": 2, "Text": "Chip", "Children": [{"id": 3, "Text": "Temperatures", "Children": [{{string.Join(", ", sensors.Select(s => $$"""{"id": 4, "Text": "{{s.Name}}", "Children": [], "Min": "1.0 °C", "Value": "{{s.Value}}", "Max": "99.0 °C", "ImageURL": "images/transparent.png"}"""))}}], "Min": "", "Value": "", "Max": "", "ImageURL": "images_icon/temperature.png"}, {"id": 9, "Text": "Powers", "Children": [{"id": 10, "Text": "CPU Package", "Children": [], "Min": "1.0 W", "Value": "88.0 W", "Max": "99.0 W", "ImageURL": "images/transparent.png"}], "Min": "", "Value": "", "Max": "", "ImageURL": "images_icon/power.png"}], "Min": "", "Value": "", "Max": "", "ImageURL": "images_icon/{{hardware}}.png"}], "Min": "", "Value": "", "Max": "", "ImageURL": "images_icon/computer.png"}], "Min": "Min", "Value": "Value", "Max": "Max", "ImageURL": ""}""";
+
+    [Fact]
+    public void S24832_open_hardware_monitors_package_is_read_from_its_list_whatever_language_and_unit_it_shows()
+    {
+        Assert.Equal(45.5, CpuSensorWeb.Named(Open("cpu", ("CPU Core #1", "60.0 °C"), ("CPU Package", "45.5 °C"))));
+        Assert.Equal(45.5, CpuSensorWeb.Named(Open("cpu", ("CPU Package", "45,5 °C"))));
+        Assert.Equal(45, CpuSensorWeb.Named(Open("cpu", ("CPU Package", "113.0 °F")))!.Value, 6);
+
+        // An older chip has its cores alone: the hottest.
+        Assert.Equal(61, CpuSensorWeb.Named(Open("cpu", ("CPU Core #1", "58.0 °C"), ("CPU Core #2", "61.0 °C"))));
+        Assert.Equal(52, CpuSensorWeb.Named(Open("cpu", ("Core #1 - #4", "52.0 °C"))));
+    }
+
+    [Fact]
+    public void S24832_a_graphics_card_a_missing_value_and_the_other_programs_list_are_no_processors_temperature()
+    {
+        Assert.Null(CpuSensorWeb.Named(Open("nvidia", ("GPU Core", "70.0 °C"))));
+        Assert.Null(CpuSensorWeb.Named(Open("cpu", ("CPU Package", "-"), ("CPU Core #1", "0.0 °C"))));
+        Assert.Null(CpuSensorWeb.Named(Tree(Sensor("Core Average", "/intelcpu/0/temperature/8"))));
+        Assert.Null(CpuSensorWeb.Named("<html></html>"));
+        Assert.Null(CpuSensorWeb.Find(Open("cpu", ("CPU Package", "45.5 °C"))));
+    }
+
+    [Fact]
+    public void S24830_an_answer_lasts_until_the_read_after_it_however_far_apart_they_are()
+    {
+        Assert.Equal(TimeSpan.FromSeconds(10), CpuSensorWeb.Fresh(TimeSpan.FromSeconds(1)));
+        Assert.True(CpuSensorWeb.Fresh(TimeSpan.FromMinutes(1)) > TimeSpan.FromMinutes(1));
+    }
+
     [Fact]
     public void S24329_only_this_computer_is_asked()
     {

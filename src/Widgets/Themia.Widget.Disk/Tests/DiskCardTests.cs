@@ -1,3 +1,4 @@
+using Themia.Core.Model;
 using Themia.App.Widgets.Meters;
 using Themia.App.Services;
 using Themia.App.Services.SystemData;
@@ -142,6 +143,17 @@ public sealed class DiskCardTests
         Assert.Equal(0, DiskCard.RateIn(DiskRole.Read, new SeriesPoint(1_000_000, 1_500_000)));
         Assert.True(double.IsNaN(DiskCard.RateIn(DiskRole.Read, new SeriesPoint(4_000_000))));
         Assert.True(double.IsNaN(DiskCard.RateIn(DiskRole.Write, new SeriesPoint(4_000_000))));
+    }
+
+    [Fact]
+    public void S24833_a_drives_operations_are_its_own_all_drives_their_sum_and_none_counted_is_no_zero()
+    {
+        var read = new DiskActivity(new Dictionary<string, DiskRates>(), new Dictionary<string, DiskRates> { ["C:"] = new(1200.4, 34), ["D:"] = new(10, 0) });
+        string? Said(string key, DiskScope scope, DiskActivity? activity) => DiskOperations.Of(Locale.En, key, activity, scope, "C:\\")?.Figures[0].Text;
+        Assert.Equal(("1,234", "1,200", "34"), (Said("iops", DiskScope.OneDrive, read), Said("readIops", DiskScope.OneDrive, read), Said("writeIops", DiskScope.OneDrive, read)));
+        Assert.Equal("1,244", Said("iops", DiskScope.AllDrives, read));
+        Assert.Null(Said("iops", DiskScope.OneDrive, read with { Operations = null }));
+        Assert.Null(Said("iops", DiskScope.OneDrive, null));
     }
 
     [Fact]

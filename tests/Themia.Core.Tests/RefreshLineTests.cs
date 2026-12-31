@@ -13,10 +13,10 @@ public sealed class RefreshLineTests
     public void S20662_every_cadence_has_the_one_row_of_intervals_from_what_its_service_takes()
     {
         Assert.Equal([1, 2, 5, 15, 30, 60, 180, 360, 720, 1440], UpdateCadence.Steps);
-        Assert.All(HostCadences.All, row => Assert.Equal(UpdateCadence.Steps.Where(s => s >= row.LeastMinutes), row.Choices));
+        Assert.All(HostCadences.All, row => Assert.Equal((row.InSeconds ? UpdateCadence.SecondSteps : UpdateCadence.Steps).Where(s => s >= row.Least), row.Choices));
         Assert.Equal(
-            [("weather", 15, 30), ("markets", 1, 5), ("feeds", 15, 30), ("accounts", 1, 2)],
-            HostCadences.All.Select(r => (r.Id.Value, r.LeastMinutes, r.DefaultMinutes)));
+            [("weather", 15, 30), ("markets", 1, 5), ("feeds", 15, 30), ("accounts", 1, 2), ("system", 1, 1)],
+            HostCadences.All.Select(r => (r.Id.Value, r.Least, r.Default)));
 
         // Never none, whatever a service asks for.
         Assert.Equal([1440], UpdateCadence.From(100_000));
@@ -30,6 +30,17 @@ public sealed class RefreshLineTests
     [InlineData(1440, "Every day")]
     public void S20662_an_interval_reads_as_windows_writes_one(int minutes, string text)
         => Assert.Equal(text, UpdateCadence.Every(minutes));
+
+    [Theory]
+    [InlineData(1, "Every second")]
+    [InlineData(5, "Every 5 seconds")]
+    [InlineData(60, "Every minute")]
+    public void S24830_the_pcs_own_figures_are_read_in_seconds(int seconds, string text)
+    {
+        Assert.Equal([1, 2, 5, 10, 15, 30, 60], HostCadences.System.Choices);
+        Assert.Equal(text, UpdateCadence.Every(HostCadences.System, seconds));
+        Assert.Equal(TimeSpan.FromSeconds(seconds), UpdateCadence.Interval(new RefreshPreferences { ["system"] = seconds }, HostCadences.System));
+    }
 
     [Fact]
     public void S20660_a_step_picked_is_the_one_stored_and_the_one_that_holds_stores_nothing()

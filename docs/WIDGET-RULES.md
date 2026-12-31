@@ -986,6 +986,11 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   individual widgets that use the setting and mark them as global, like the refresh settings"; "in general the language should be the first setting";
   "data should be moved into the general tab again"; "data sources should be behind an expand panel, move the versions over to about as well, hide
   them behind an expand panel as well." Built: [S-24370]..[S-24375]. This changes WR-131's open sections (its version notes are on the website since 2026-12-29, [S-24768]), and WR-231's place in About.
+- **WR-236 System widgets: one refresh interval, time spans, added metrics, each processor's history.** 2026-12-31, after asking what the old
+  Themia's system graphs had that this one has not: "add a global refresh interval to the widget settings that sets the refresh interval for all
+  system widgets", "add graph span selector back as well", "add a metric picker which adds the metrics to the widget again", "read openhardwaremonitor
+  again", "add amber battery step", "bring back the IOPS, the per core history as well". Built: [S-24830]..[S-24835].
+  This changes WR-180, WR-181 and WR-187 for the metrics the user adds to a card, and for those alone.
 
 ## Content
 

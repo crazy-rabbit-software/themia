@@ -7,6 +7,7 @@ using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Devices;
+using Themia.Sdk.Facts;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI.Readings;
 using Themia.Widget.Gpu;
@@ -64,6 +65,9 @@ internal sealed partial class GpuMeter : MeterSource
         _snapshots?.Dispose();
         _snapshots = null;
     }
+
+    /// <summary>[S-24835] One of the adapter's facts, as its own card says it.</summary>
+    public override FactCard? Metric(MeterTold told, string key) => Detail() is { } detail ? GpuCards.Of(told.Locale, key, detail) : null;
 
     public override MeterFacts Say(MeterTold told)
     {

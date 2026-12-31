@@ -2,6 +2,8 @@ using System.Text.Json.Serialization;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Readings;
+using Themia.Widget.Ping;
 
 namespace Themia.Core.Model;
 
@@ -17,6 +19,10 @@ public sealed class PingConfig : MeterConfig, IReadsSystem, IPingHost
     /// <summary>The host actually probed. Never empty, so the widget always has something to show.</summary>
     [JsonIgnore]
     public string EffectiveHost => PingHosts.Effective(this);
+
+    /// <inheritdoc />
+    [JsonIgnore]
+    public override IReadOnlyList<MeterMetric> Offered { get; } = MeterMetric.Of(PingKinds.All);
 
     /// <summary>[S-2513] Probes of its host and their history (the history atom's and the facts' too).</summary>
     public SystemInterests SystemWants(string systemRoot) => PingHosts.Wants(this);

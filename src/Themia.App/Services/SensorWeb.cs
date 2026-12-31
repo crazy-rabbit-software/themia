@@ -1,11 +1,12 @@
 using Themia.App.Services.Web;
 using Themia.Core.Diagnostics;
+using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 
 namespace Themia.App.Services;
 
 /// <summary>
-/// [S-24329] The processor temperature LibreHardwareMonitor offers on this PC (<see cref="CpuSensorWeb"/>), for a PC where
+/// [S-24329] [S-24832] The processor temperature LibreHardwareMonitor or OpenHardwareMonitor offers on this PC (<see cref="CpuSensorWeb"/>), for a PC where
 /// neither Core Temp nor HWiNFO has one. <see cref="Read"/> never waits: it returns the last answer while that is fresh and
 /// starts at most one request for the next, on the processor source's own due tick ([S-2501]). Only this computer is asked.
 /// </summary>
@@ -17,12 +18,12 @@ internal static class SensorWeb
     private static CancellationTokenSource? _run;
     private static bool _asking;
     private static string? _sensor;
-    private static double? _celsius;
+    private static CpuTemperature? _read;
     private static long _readAt;
     private static long _notBefore;
 
     /// <summary>The last reading, or null; asks for the next one.</summary>
-    public static double? Read()
+    public static CpuTemperature? Read()
     {
         lock (_gate)
         {
@@ -34,7 +35,7 @@ internal static class SensorWeb
                 _ = AskAsync(_run, _sensor);
             }
 
-            return now - _readAt <= CpuSensorWeb.Fresh.TotalMilliseconds ? _celsius : null;
+            return now - _readAt <= CpuSensorWeb.Fresh(SystemCadence.Tick).TotalMilliseconds ? _read : null;
         }
     }
 
@@ -47,27 +48,29 @@ internal static class SensorWeb
             _run = null;
             _asking = false;
             _sensor = null;
-            _celsius = null;
+            _read = null;
             _notBefore = 0;
         }
     }
 
     private static async Task AskAsync(CancellationTokenSource run, string? sensor)
     {
-        double? celsius = null;
+        CpuTemperature? read = null;
 
         try
         {
             if (sensor is null)
             {
                 var all = await WebFetch.GetAsync(CpuSensorWeb.All, "application/json", run.Token, NetReach.ThisMachine).ConfigureAwait(false);
-                sensor = all.Status == FetchStatus.Ok ? CpuSensorWeb.Find(all.Body) : null;
+                var list = all.Status == FetchStatus.Ok ? all.Body : null;
+                sensor = list is null ? null : CpuSensorWeb.Find(list);
+                read = list is not null && sensor is null && CpuSensorWeb.Named(list) is { } named ? new CpuTemperature(named, CpuTemperatureSource.OpenHardwareMonitor) : null;
             }
 
             if (sensor is not null)
             {
                 var one = await WebFetch.GetAsync(CpuSensorWeb.Of(sensor), "application/json", run.Token, NetReach.ThisMachine).ConfigureAwait(false);
-                celsius = one.Status == FetchStatus.Ok ? CpuSensorWeb.Celsius(one.Body) : null;
+                read = one.Status == FetchStatus.Ok && CpuSensorWeb.Celsius(one.Body) is { } celsius ? new CpuTemperature(celsius, CpuTemperatureSource.LibreHardwareMonitor) : null;
             }
         }
         catch (OperationCanceledException)
@@ -76,7 +79,7 @@ internal static class SensorWeb
         }
         catch (Exception ex)
         {
-            Log.Warn(Scope, "LibreHardwareMonitor could not be asked for the temperature", ex);
+            Log.Warn(Scope, "the hardware monitor could not be asked for the temperature", ex);
         }
 
         lock (_gate)
@@ -88,10 +91,10 @@ internal static class SensorWeb
 
             // No reading: the sensor is looked for again, later (the program was closed, or its hardware list changed).
             _asking = false;
-            _sensor = celsius is null ? null : sensor;
-            _celsius = celsius;
+            _sensor = read is null ? null : sensor;
+            _read = read;
             _readAt = Environment.TickCount64;
-            _notBefore = celsius is null ? _readAt + (long)CpuSensorWeb.Retry.TotalMilliseconds : 0;
+            _notBefore = read is null ? _readAt + (long)CpuSensorWeb.Retry.TotalMilliseconds : _sensor is null ? _readAt + (long)CpuSensorWeb.Whole.TotalMilliseconds : 0;
         }
     }
 }

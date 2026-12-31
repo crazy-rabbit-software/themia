@@ -178,7 +178,8 @@
       "weather": 30,
       "markets": 5,
       "feeds": 30,
-      "accounts": 2
+      "accounts": 2,
+      "system": 1
     },
     "recentColours": [],
     "runAtStartup": false

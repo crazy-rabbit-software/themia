@@ -119,7 +119,7 @@ public static class SamplePc
         SystemSource.Memory => Memory(),
         SystemSource.Performance => new List<PerformanceSnapshot> { Performance() },
         SystemSource.Processor => new List<CpuFigures> { Processor() },
-        SystemSource.CpuCores => new List<IReadOnlyList<double>> { CoreSeries(1)[^1].Select(l => l ?? double.NaN).ToList() },
+        SystemSource.CpuCores => CoreSeries(SeriesHistory.Capacity(SystemSource.CpuCores)).Select(static row => (IReadOnlyList<double>)[.. row.Select(l => l ?? double.NaN)]).ToList(),
         SystemSource.Processes => new List<IReadOnlyList<ProcessSample>?> { Processes() },
         SystemSource.DiskActivity => Disk(),
         SystemSource.LocalAddresses => new List<IReadOnlyDictionary<string, string>> { new Dictionary<string, string> { [WifiId] = LocalAddress, [VpnId] = VpnAddress, [SwitchId] = SwitchAddress } },
@@ -389,7 +389,9 @@ public static class SamplePc
                 [DiskRules.Instance(SystemRoot)] = new(systemRead[t], systemWrite[t]),
                 [DiskRules.Instance(DataRoot)] = new(dataRead[t], dataWrite[t]),
             };
-            list.Add(new DiskSnapshot(volumes, new DiskActivity(rates)));
+            // An operation moves 48 KB on average, as a desktop's do.
+            var operations = rates.ToDictionary(r => r.Key, r => new DiskRates(Math.Round(r.Value.Read / (48 * Kb)), Math.Round(r.Value.Write / (48 * Kb))), StringComparer.OrdinalIgnoreCase);
+            list.Add(new DiskSnapshot(volumes, new DiskActivity(rates, operations)));
         }
 
         return list;

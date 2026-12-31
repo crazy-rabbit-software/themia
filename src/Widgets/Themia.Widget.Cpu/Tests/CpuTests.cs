@@ -61,4 +61,25 @@ public sealed class CpuTests
         Assert.True(Reads((CpuConfig)new CpuConfig { Processors = true }.Clone()));
         Assert.False(Reads(new CpuConfig { Processors = true, Style = MeterStyle.Gauge }));
     }
+
+    [Fact]
+    public void S22610_each_processors_history_is_kept_while_the_card_is_on_a_view_and_its_time_span_is_a_setting()
+    {
+        static int Kept(CpuConfig config) => SystemInterests.For(config, @"C:\").Series.Count(s => s.Key.Source == SystemSource.CpuCores);
+        Assert.Equal((0, Environment.ProcessorCount), (Kept(new CpuConfig()), Kept(new CpuConfig { Processors = true })));
+        Assert.True(SharedSettings.TimeSpan.Holds(new CpuConfig { Processors = true }));
+    }
+
+    [Fact]
+    public void S1140_the_temperature_is_offered_by_that_name_whichever_source_it_has()
+        => Assert.Equal("Temperature", Assert.Single(new CpuConfig().Offered, static m => m.Key == "temperature").Name.Text());
+
+    [Fact]
+    public void S1140_windows_counts_are_read_only_for_a_metric_out_of_them_and_before_the_processor()
+    {
+        static List<SystemSource> Reads(params List<string> metrics) => [.. SystemInterests.For(new CpuConfig { Metrics = metrics }, @"C:\").Feeds.Select(f => f.Source)];
+        Assert.DoesNotContain(SystemSource.Performance, Reads("temperature"));
+        var both = Reads("threads");
+        Assert.True(both.IndexOf(SystemSource.Performance) is >= 0 and var counts && counts < both.IndexOf(SystemSource.Processor));
+    }
 }

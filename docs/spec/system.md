@@ -308,17 +308,18 @@ and differ in a `MeterSource` per kind, each in its module project (`src/Widgets
 where the number comes from, what the chart plots and how it is coloured. Layout is the SDK's `MeterLayout` (tests
 `MeterLayoutTests`).
 
-- **[S-1120]** Every meter reads on the system hub's one cadence ([S-2503]): every second, a ping every
-  five ([S-2512]). How often is not a setting and not a config field; a stored `intervalSeconds` is
+- **[S-1120]** Every meter reads on the system hub's one cadence ([S-2503]): every second or as set for all of them ([S-24830]), a ping every
+  five at the most often ([S-2512]). It is no config field; a stored `intervalSeconds` is
   not read. CPU, memory, disk, network, battery and GPU tiles side by side move on the same second.
-- **[S-1121]** Every meter has one timing setting, its history length (`MeterConfig.TimeSpanSeconds`, [S-20965]: Automatic, 1, 5, 15
-  or 30 min or 1 h; load snaps anything else to the nearest). The chart holds span / spacing points
+- **[S-1121]** Every meter has one timing setting, its history length (`MeterConfig.TimeSpanSeconds`, [S-20965]: Automatic, or half a minute
+  to an hour; load snaps anything else to the nearest). The chart holds span / spacing points
   (`MeterTiming.Points`; 3600 for an hour, 720 for an hour of probes). A chart with fewer 2-DIP slots than that folds
   neighbouring points into one slot (`MeterTiming.BucketSize`, `Fold`): the mean on a share chart, the peak on a rate
   or latency chart, so the whole span is always on screen and a burst is not averaged away. Slots are fixed by each
   point's absolute position (`SampleRing.Added`), so only the newest slot moves as points arrive.
 - **[S-1122]** A meter's history lines are shared (`MeterMenuLines`): the graph's type while the style draws one
-  ([S-22966]), and the time span it is of ([S-20965], [S-24223]); no Refresh, no interval ([S-1120]), no Show history. The kind's own lines
+  ([S-22966]), and the time span it is of ([S-20965], [S-24223]); and the metrics added to the card ([S-24835]); no Show history. Refresh, the one of
+  all system widgets ([S-24830]), is the host's line. The kind's own lines
   (a drive, a host, adapters) stand on the first level, after Appearance; CPU, memory, battery and network have none.
 - **[S-1123]** Pressure colours, as the original: usage accent < 70 %, caution 70–89 %, critical
   ≥ 90 % (CPU, memory); a battery accent > 50 %, caution 21–50 %, critical ≤ 20 %, accent while
@@ -361,7 +362,7 @@ where the number comes from, what the chart plots and how it is coloured. Layout
   figure, the gauge's and the ring's sweep, a bar's fill (cores, memory, disk, GPU engines), the
   battery's fill, a core tile's shade and every pressure colour — shows each reading **at once, when
   it arrives**, and stands still until the next: on the hub's one cadence ([S-2503]: every second; a
-  ping every five, [S-2512]), which is not a setting ([S-1120]). Nothing runs between two readings:
+  ping every five, [S-2512]), or as the user set it for all of them ([S-24830]). Nothing runs between two readings:
   no frame callback, no timer, no storyboard or compositor animation (but a live line's glide where the user
   turned Smooth graphs on, [S-6334]), no setting to turn any of it
   on. The reading and its point are never delayed. Not the clock's flip, the intros or the menus'
@@ -802,10 +803,19 @@ Tests `SystemDataHubTests` (`S25xx_`).
   the battery's charge before the pack.
 - **[S-2502]** A feed is a source and a target (the ping host, trimmed and lower-cased; empty otherwise,
   `FeedKey`); there is no cadence in it. Every widget asking for one key shares one feed and one history.
-- **[S-2503]** **One cadence for every system figure, not a setting** (`SystemCadence`): the hub holds one
-  ticker subscription, every second, while any feed is open, and a source is read when its own period
+- **[S-24830]** **One refresh interval for all system widgets** (owner, 2026-12-31, WR-236: "add a global refresh interval to the widget settings
+  that sets the refresh interval for all system widgets"): **Refresh** on the page of every widget that reads this PC's figures, marked "All system
+  widgets" ([S-20660], [S-20661]): every 1, 2, 5, 10, 15, 30 or 60 seconds (`UpdateCadence.SecondSteps`, `HostCadences.System`, stored in seconds
+  under `refresh.system`), 1 by default. What is read less often by itself (a ping, the battery pack, the process list) keeps its least; its slider starts at 5 seconds
+  (at 2 the hub wakes each second for it, and reads the others every second time). A time span is offered only with two updates in it, and one stored that is shorter is
+  drawn as the shortest there is. The internet's address of this PC does not follow it. A figure
+  that is a difference of two reads has its second read a second after the first, whatever the interval. A change is heard at once, with no relayout,
+  and a history already kept is spaced anew (`SeriesHistory.Spaced`), so an hour stays an hour on every graph. Tests `SystemDataHubTests.S24830_`,
+  `RefreshLineTests.S24830_`.
+- **[S-2503]** **One cadence for every system figure** (`SystemCadence`), [S-24830]'s: the hub holds one
+  ticker subscription, every second by default, while any feed is open, and a source is read when its own period
   index moves on. CPU, memory, disk activity and space, network, addresses, the battery's
-  charge and GPU are read every second, so every tile on the desktop moves on the same second (a ping,
+  charge and GPU are read every second by default, so every tile on the desktop moves on the same second (a ping,
   the battery pack and the process list every fifth, on the same boundaries: [S-2512], [S-2514], [S-24310]). A new feed is read at once.
 - **[S-24310]** **The process list is read every 5 s** (owner, 2026-12-26, asked how often it should refresh: "every 5 seconds";
   `SystemCadence.ProcessesSeconds`): the list widget and the busiest programs on the CPU and memory cards, for they share one read ([S-2501]). Windows
@@ -992,7 +1002,7 @@ Shared strings in `Locales/widgets-details`.
   Every source is Win32, PDH, `NtQuerySystemInformation`, DXGI, D3DKMT or a battery IOCTL: no WMI, no
   `PerformanceCounter`, no driver, no admin rights. Every figure is a hub feed ([S-2500]), watched in `Attach` and let go in
   `Detach` ([S-1881]); a parked widget holds none.
-- **[S-2401]** A detail widget reads on the hub's one cadence ([S-2503]); no detail config has a cadence
+- **[S-2401]** A detail widget reads on the hub's one cadence ([S-2503], [S-24830]); no detail config has a cadence
   of its own and a stored `intervalSeconds` is not read.
 - **[S-2403]** A fact Windows does not report on this machine is left out, never "--"; a fact that can be
   read but is not available right now (a lost probe) is a dimmed "--". A thing that is not on the machine
@@ -1013,7 +1023,7 @@ Shared strings in `Locales/widgets-details`.
   zone (`\Thermal Zone Information(*)\Temperature`), labelled "Thermal zone" because it is the board's
   zone, not the package; 1–150 °C or left out. Many desktop boards expose none (issue 95).
 - **[S-2434]** The temperature's sources, in order: Core Temp's shared memory ([S-2435]), HWiNFO's
-  ([S-2436]), LibreHardwareMonitor ([S-24329]), the thermal zone ([S-2407]); nothing found is no temperature fact. The reading carries its
+  ([S-2436]), LibreHardwareMonitor ([S-24329]), OpenHardwareMonitor ([S-24832]), the thermal zone ([S-2407]); nothing found is no temperature fact. The reading carries its
   source (`CpuTemperature`), and the fact is labelled "CPU package" for a tool's reading, "Thermal zone"
   for the zone. A mapping is opened read-only on the processor source's own tick and closed before
   its copy is parsed (`CpuSensorMemory`, pure): no handle is held between reads (it would outlive the
@@ -1038,7 +1048,12 @@ Shared strings in `Locales/widgets-details`.
   the processor's sensor (`/intelcpu/` or `/amdcpu/`; best first "CPU Package", "Core (Tctl/Tdie)", "Core (Tdie)", "Core (Tctl)",
   "CPU Cores", "Core Max"), then that sensor alone (`/Sensor?action=Get`, always °C). Asked only when Core Temp and HWiNFO
   have nothing, on the processor source's own tick, one request at a time, never waited for; without an answer again after
-  30 s; a reading older than 10 s is none. Another port, a password or a single network address in its settings is not read.
+  30 s; a reading older than the interval ([S-24830]) and 9 s is none. Another port, a password or a single network address in its settings is not read.
+- **[S-24832]** OpenHardwareMonitor (owner, 2026-12-31: "read openhardwaremonitor again"): its own web server, the same address and, like
+  LibreHardwareMonitor's, off until its user turns on Options › Remote Web Server › Run; its WMI is not read (no WMI, `CLAUDE.md`). Its `/data.json`
+  names no sensor by an id and offers none alone, so the list itself is the reading (`CpuSensorWeb.Named`): under a processor (picture `cpu.png`), among
+  its temperatures, "CPU Package", else "CPU Tctl", else the hottest of them. A value is read as the program writes it, with a comma or a point, in °C
+  or °F; 1–150 °C or left out. The whole list is asked for every 5 s at the most. Tests `CpuSensorWebTests.S24832_`.
 - **[S-2408]** Memory details: in use as the hero, "41% of 64 GB"; available, committed (of the commit
   limit), cached, paged pool, non-paged pool (`GetPerformanceInfo`), page file.
 - **[S-2409]** The page file is `NtQuerySystemInformation(SystemPageFileInformation)`, every file summed
@@ -1110,10 +1125,8 @@ Shared strings in `Locales/widgets-details`.
   asked no more.
 - **[S-22241]** The caps' own warning and maximum temperature are read with them (`GpuSensors.Limits`): a pair from 40 to 150 °C, the warning
   under the maximum, else none. Test `SystemDetailsTests.S22241_`.
-- Not ported / dropped: CPU fan speed and package temperature (no Windows source without a driver or a
-  third-party monitor; the original's hardware-monitor bridge stays out); GPU power draw and
-  encode/decode (D3DKMT gives power only as an unlabelled share, NVML is NVIDIA-only); the per-core grid;
-  IOPS and per-disk I/O (the disk meter is I/O); the Wi-Fi name (Windows 11 gates it behind location
+- Not ported / dropped: CPU fan speed (no Windows source without a driver or a third-party monitor); GPU power draw and
+  encode/decode (D3DKMT gives power only as an unlabelled share, NVML is NVIDIA-only); the Wi-Fi name (Windows 11 gates it behind location
   consent).
 
 ## Mixer and Volume (SYS-P5)

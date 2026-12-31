@@ -132,7 +132,7 @@ internal static class PingCards
         }
 
         var highest = peak < 0 ? double.NaN : values[peak];
-        var span = new MeterSpan(size * SystemCadence.PingSeconds, values, values, added - 1)
+        var span = new MeterSpan(size * SystemCadence.PeriodSeconds(SystemSource.Ping), values, values, added - 1)
         {
             // [S-24121] What the bars and the line are drawn from, each probe one.
             Readings = values,
@@ -140,7 +140,7 @@ internal static class PingCards
             Highest = highest,
             Now = values[^1],
             PeakPart = peak,
-            PeakAgo = TimeSpan.FromSeconds((values.Length - 1 - peak) * SystemCadence.PingSeconds),
+            PeakAgo = TimeSpan.FromSeconds((values.Length - 1 - peak) * SystemCadence.PeriodSeconds(SystemSource.Ping)),
         };
         return (span, Math.Max(Floor, peak < 0 ? Floor : highest));
     }
@@ -163,7 +163,7 @@ internal static class PingCards
         return new FactWords(PingStr.PingFacts_Card_LastLength.Format(locale, ("length", length)), length);
     }
 
-    private static string Length(Locale locale, int probes) => Formatting.Duration(locale, TimeSpan.FromSeconds(probes * SystemCadence.PingSeconds), 1);
+    private static string Length(Locale locale, int probes) => Formatting.Duration(locale, TimeSpan.FromSeconds(probes * SystemCadence.PeriodSeconds(SystemSource.Ping)), 1);
 
     private static IReadOnlyList<string> Names(Locale locale, string key) => key switch
     {

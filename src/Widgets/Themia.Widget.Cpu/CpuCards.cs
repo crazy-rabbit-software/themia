@@ -76,6 +76,7 @@ internal static class CpuCards
                 CpuTemperatureSource.CoreTemp => CpuStr.CpuFacts_Card_CoreTemp,
                 CpuTemperatureSource.HwInfo => CpuStr.CpuFacts_Card_Hwinfo,
                 CpuTemperatureSource.LibreHardwareMonitor => CpuStr.CpuFacts_Card_Libre,
+                CpuTemperatureSource.OpenHardwareMonitor => CpuStr.CpuFacts_Card_Open,
                 _ => CpuStr.CpuFacts_Card_BoardSensor,
             }).Text())),
         };

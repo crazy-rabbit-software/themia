@@ -46,6 +46,9 @@ public static class MeterPressures
     /// <summary>[S-1123] [S-18662] The whole percent a load turns Critical at.</summary>
     public const int UsageCritical = 90;
 
+    /// <summary>[S-1123] [S-24831] The whole percent a charge is still Critical, and still Caution, at.</summary>
+    public const int ChargeCritical = 20, ChargeCaution = 50;
+
     /// <summary>
     /// [S-1123] A reading's share as it reads and is coloured: in whole percent, as the original compared (0.895 reads
     /// "90%" and is coloured as it reads); not finite stays so.
@@ -57,7 +60,8 @@ public static class MeterPressures
     /// [S-18662] The gauge's segments of a scale, from the same thresholds as <see cref="For"/> (one rule, so the item
     /// style's colour and the gauge's segments agree; owner, 2026-12-09, WR-37: "or for cpu you should have a critical
     /// section like the last 5% or so. same for other metrics"): a load neutral to 70 %, Caution to 90 %, Critical to
-    /// the end, each in the role its pressure paints (<see cref="MeterPlan.Role"/>); a scale without thresholds none.
+    /// the end, each in the role its pressure paints (<see cref="MeterPlan.Role"/>); [S-24831] a charge
+    /// Critical up to 20 %, Caution up to 50 %, neutral above; a scale without thresholds none.
     /// </summary>
     public static IReadOnlyList<GaugeSegment> Sections(PressureScale scale) => scale switch
     {
@@ -66,6 +70,12 @@ public static class MeterPressures
             new GaugeSegment(0, UsageCaution / 100.0),
             new GaugeSegment(UsageCaution / 100.0, UsageCritical / 100.0, MeterPlan.Role(MeterPressure.Elevated, absent: false)),
             new GaugeSegment(UsageCritical / 100.0, 1, MeterPlan.Role(MeterPressure.Critical, absent: false)),
+        ],
+        PressureScale.Charge =>
+        [
+            new GaugeSegment(0, ChargeCritical / 100.0, MeterPlan.Role(MeterPressure.Critical, absent: false)),
+            new GaugeSegment(ChargeCritical / 100.0, ChargeCaution / 100.0, MeterPlan.Role(MeterPressure.Elevated, absent: false)),
+            new GaugeSegment(ChargeCaution / 100.0, 1),
         ],
         _ => [],
     };
@@ -87,7 +97,7 @@ public static class MeterPressures
 
             // Charging is good news whatever the level, so it is the accent, not a warning.
             PressureScale.Charge when charging => MeterPressure.Normal,
-            PressureScale.Charge => percent <= 20 ? MeterPressure.Critical : percent <= 50 ? MeterPressure.Elevated : MeterPressure.Healthy,
+            PressureScale.Charge => percent <= ChargeCritical ? MeterPressure.Critical : percent <= ChargeCaution ? MeterPressure.Elevated : MeterPressure.Healthy,
             _ => MeterPressure.Normal,
         };
     }

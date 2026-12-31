@@ -257,14 +257,14 @@ public static class SharedSettings
     }
 
     /// <summary>[S-20660] How often a source the widgets share is asked, one per cadence: the one stored value of all its widgets.</summary>
-    private static SharedSetting<IInterests> Refresh(Themia.Sdk.CadenceRow row) => new(
+    private static SharedSetting<WidgetConfig> Refresh(Themia.Sdk.CadenceRow row) => new(
         RefreshKey(row),
         (_, _) => true,
         (_, _) =>
         {
             // ignore: one value for all, stored by the line; there is no copy on a widget to write.
         },
-        held => held.Cadence?.Row == row)
+        held => CadenceUse.Of(held)?.Row == row)
     {
         OneForAll = true,
     };

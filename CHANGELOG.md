@@ -9,6 +9,19 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ## [Unreleased]
 
+### Added
+
+- System widgets: Refresh sets how often all of them read this PC, from every second to every minute.
+- System widgets: Metrics adds more values under the graph, like the processor's temperature, clock speed or processes, video memory, or a battery's health.
+- Disk: operations per second (IOPS), as metrics you can add.
+- CPU: Show each processor draws a history for each one, not only its load now.
+- Time span of system graphs: 30 seconds, 2, 3, 10 and 20 minutes too.
+- The processor's temperature is also read from OpenHardwareMonitor, while its remote web server runs.
+
+### Changed
+
+- A battery's graph is amber from 50 % down and red from 20 % down.
+
 ## [2.4.1] - 2026-12-31
 
 Mostly fixes for what you reported.

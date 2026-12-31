@@ -126,9 +126,9 @@ public static partial class MeterLayout
                 return (Combined(f).First, ColourRole.Accent);
             }
 
-            // A low region the share is not in stays on the track, the value over it plain.
+            // [S-24831] What runs down is filled in the one colour of how much is left.
             var share = ShareOf(f);
-            return (share, f.Regions.Count == 0 || MeterBars.Regions(f, share).Count < f.Regions.Count ? f.Fill : null);
+            return (share, MeterBars.Falls(f) ? MeterBars.At(f.Regions, share) ?? f.Fill : f.Regions.Count == 0 ? f.Fill : null);
         }
 
         private void Gauges((double Share, ColourRole? Role) filled, IReadOnlyList<GaugeSegment> regions, bool scale = false, int? held = null)

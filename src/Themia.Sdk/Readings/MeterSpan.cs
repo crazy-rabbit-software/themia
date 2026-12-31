@@ -119,8 +119,11 @@ public sealed class MeterSpanTrack
 
         // Half as much again: the oldest step of a graph is then whole however few of them there are, and stands until it leaves.
         _most = _whole ? Math.Max(MostReadings, Points * 3 / 2) : MostReadings;
-        Wanted = Math.Max(Points, MeterTiming.Points(_most * _every * _period, _period));
+        Wanted = Math.Max(Points, Math.Min(_most * _every, SeriesHistory.Points(_period)));
     }
+
+    /// <summary>[S-24830] The spacing it was made for: a series read at another is another's to fold.</summary>
+    public int PeriodSeconds => _period;
 
     /// <summary>The readings a span holds.</summary>
     public int Points { get; }

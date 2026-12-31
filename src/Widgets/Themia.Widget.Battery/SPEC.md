@@ -26,8 +26,8 @@ hour behind says), `BatteryFacts.cs` (all of it as the card's facts), `BatteryVi
   against its last, over the minutes it holds; nothing with under a minute held, with no change, or where the charge went the other
   way (just unplugged after a charge). The hub keeps the series from the readings the widget asked for before, one a second: 3600
   points in memory, no further read of the battery.
-- **[S-21444]** The leading figure and the track turn Critical at or under 20 % (`BatteryAnswer.Low`, Windows' battery saver's default) while it is
-  not charging; at every other charge neither has a colour but the text's and the accent.
+- **[S-21444]** The leading figure turns Critical at or under 20 % (`BatteryAnswer.Low`, Windows' battery saver's default) while it is
+  not charging; at every other charge it has the text's own colour. The graph, the gauge and the bar are amber from 21 to 50 % besides (root [S-24831]).
 - **[S-21445]** **One design**: the item's Row, Thin row and Tile, and the choice of its parts, are gone. A placed battery that still names one
   (`base`, `hiddenParts`, `partOrder`, an older `style`) loads as the one design in its box, the key dropped with one repair line ([S-1050]).
 - **[S-21446]** **Its card** (`BatteryFacts`): the time leads in Big 28 ("3h 41m left"), the charge at its end, "Lasts until 14:23" and "13% used in the

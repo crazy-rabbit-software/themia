@@ -8,10 +8,12 @@ using Themia.Core.Shell;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Facts;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Readings;
+using Themia.Widget.Disk;
 
 namespace Themia.App.Widgets.Meters;
 
@@ -110,6 +112,13 @@ internal sealed partial class DiskSource(IWidgetHost widgetHost, DiskRole role) 
     public override MeterFacts Say(MeterTold told) => Facts(told, told.Reading.Value is { } sum && told.Reading.Second is { } write ? new DiskRates(Math.Max(0, sum - write), write) : null);
 
     public override MeterFacts SayMissing(MeterTold told) => Facts(told, null);
+
+    /// <summary>[S-24833] The operations per second, of the snapshot the rates are of.</summary>
+    public override FactCard? Metric(MeterTold told, string key)
+    {
+        ArgumentNullException.ThrowIfNull(told);
+        return DiskOperations.Of(told.Locale, key, _snapshots is { HasValue: true, Value: { } read } ? read.Activity : null, _config.Scope, _root);
+    }
 
     private MeterFacts Facts(MeterTold told, DiskRates? now)
     {

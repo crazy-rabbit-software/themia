@@ -73,8 +73,8 @@ public sealed class RefreshLineTests
         var wrong = new List<string>();
         foreach (var (name, config) in Widgets())
         {
-            var said = (config as IInterests)?.Cadence?.Row;
-            wrong.AddRange(UpdateCadence.Rows.Where(row => Follows(config, row) != (said == row)).Select(row => $"{name}: {row.Id}, says {said?.Id.Value ?? "none"}"));
+            var said = CadenceUse.Of(config)?.Row;
+            wrong.AddRange(UpdateCadence.Rows.Where(row => row != HostCadences.System).Where(row => Follows(config, row) != (said == row)).Select(row => $"{name}: {row.Id}, says {said?.Id.Value ?? "none"}"));
         }
 
         Assert.True(wrong.Count == 0, "a widget's cadence is not the one its data is asked at: " + string.Join("; ", wrong));
@@ -87,8 +87,8 @@ public sealed class RefreshLineTests
         {
             var menu = new WidgetMenuLines(() => { });
             HostLines.Add(menu, config);
-            var lines = menu.Lines.Concat(menu.StyleLines).OfType<SettingsSteps>().ToList();
-            if ((config as IInterests)?.Cadence is not { } use)
+            var lines = menu.Lines.Concat(menu.StyleLines).OfType<SettingsSteps>().Where(l => l.Key == "refresh" || l.Text == "Refresh").ToList();
+            if (CadenceUse.Of(config) is not { } use)
             {
                 Assert.True(lines.Count == 0, $"{name} has a Refresh line for data with no cadence");
                 continue;
@@ -98,8 +98,22 @@ public sealed class RefreshLineTests
             Assert.Contains(line, menu.Lines);
             Assert.Equal(("Refresh", use.Row.Everyone.Text()), (line.Text, line.ForAll));
             Assert.True(SharedSettings.Find(line.Shares)?.OneForAll, name);
-            Assert.Equal(use.Choices.Select(UpdateCadence.Every), line.Stops.Select(s => s.Text));
+            Assert.Equal(use.Choices.Select(amount => UpdateCadence.Every(use.Row, amount)), line.Stops.Select(s => s.Text));
         }
+    }
+
+    [Fact]
+    public void S24830_every_widget_of_this_pcs_figures_follows_the_one_system_cadence()
+    {
+        foreach (var (name, config) in Widgets())
+        {
+            var reads = (config as Themia.Core.SystemData.IReadsSystem)?.SystemWants(@"C:\").Feeds.Any(f => Themia.Core.SystemData.SystemCadence.Follows(f.Source)) ?? false;
+            Assert.True(reads == (CadenceUse.Of(config)?.Row == HostCadences.System), name);
+        }
+
+        // A prober asks nobody more often than every five seconds, and its line does not say it does.
+        var ping = CadenceUse.Of(new WidgetPick(new WidgetId("ping")).CreateConfig())!;
+        Assert.Equal((5, 5, 30), (ping.Choices[0], ping.Amount(new RefreshPreferences()), ping.Amount(new RefreshPreferences { ["system"] = 30 })));
     }
 
     [Fact]

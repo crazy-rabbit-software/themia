@@ -8,6 +8,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Gauge;
 using Themia.Sdk.Items;
+using Themia.Sdk.Facts;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI.Readings;
@@ -19,6 +20,9 @@ public interface IMeterFeed
 {
     /// <summary>[S-1167] [S-2510] Read now rather than at the next tick (a Refresh command).</summary>
     void SampleNow();
+
+    /// <summary>[S-24835] What a metric on the card is read from came in, after the reading it stands under: say the card again.</summary>
+    void MetricsRead();
 
     /// <summary>
     /// [S-433] [S-1940] The thing measured is not there (no adapter at the chosen place), with why, or is
@@ -166,6 +170,9 @@ public abstract class MeterSource
         ArgumentNullException.ThrowIfNull(told);
         return new MeterFacts(Titles[0], MeterWord.Of(told.Reading.Primary));
     }
+
+    /// <summary>[S-24835] One of the metrics its config offers (<see cref="MeterConfig.Offered"/>), as that metric's own widget says it; null: nothing is read yet.</summary>
+    public virtual FactCard? Metric(MeterTold told, string key) => null;
 
     /// <summary>[S-20964] The facts without a reading: "--" and why, or that it is being read.</summary>
     public virtual MeterFacts SayMissing(MeterTold told)

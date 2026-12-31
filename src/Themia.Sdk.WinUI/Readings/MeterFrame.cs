@@ -39,6 +39,12 @@ public sealed partial class MeterFrame : Grid
     private MeterStyle _style;
     private MeterField? _field;
 
+    /// <summary>[S-24835] The lines of added metrics under the graph, and the room they were counted in.</summary>
+    private MeterRows _rows;
+    private MeterRoom _rowsRoom;
+
+    private MeterRows Rows(MeterRoom room) => MeterRows.Of(_facts, room, Wide);
+
     /// <summary>[S-22608] Whether the body is the graph alone.</summary>
     private bool _alone;
     private readonly Border _plate = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
@@ -109,7 +115,7 @@ public sealed partial class MeterFrame : Grid
             _frame.Retitle();
         }
 
-        if (_area.IsMeasured && (Body() != asked || MeterSize.Alone(_facts, new MeterRoom(_area.Width, _area.Height, 0, _head.Place != HeadPlace.Hidden)) != _alone))
+        if (_area.IsMeasured && (Body() != asked || Rows(_rowsRoom) != _rows || MeterSize.Alone(_facts, new MeterRoom(_area.Width, _area.Height, 0, _head.Place != HeadPlace.Hidden)) != _alone))
         {
             Stand(_frame.Size(_area));
         }
@@ -238,12 +244,16 @@ public sealed partial class MeterFrame : Grid
 
         // The area's height is the card's less the inset the frame takes back, the slot's with it.
         var room = new MeterRoom(_area.Width, _area.IsMeasured ? _area.Height - ListEdge.Margin.Top : 0, bar, _head.Place != HeadPlace.Hidden, Style: _style);
-        var size = MeterSize.Of(room, _alone = MeterSize.Alone(_facts, room));
+        _alone = MeterSize.Alone(_facts, room);
+        (_rowsRoom, _rows) = (room, Rows(room));
+        room = _rows.Under(room);
+        var size = MeterSize.Of(room, _alone);
 
         var (side, edge) = MeterLayout.Edge(room);
         side = _edgeless ? 0 : side;
 
-        // The bars never go into the header, at the card's top or at its foot.
+        // The bars never go into the header, at the card's top or at its foot, nor on the metrics under them.
+        edge += _rows.Taken;
         _field = _style != MeterStyle.Bars || size.Graph is not { } top ? default(MeterField?) : _head.Place == HeadPlace.Bottom ? new(top, bar + edge, side) : new(bar + top, edge, side);
         Bars();
     }

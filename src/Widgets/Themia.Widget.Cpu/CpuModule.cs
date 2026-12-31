@@ -44,7 +44,7 @@ public sealed class CpuModule : IWidgetModule
     };
 
     /// <summary>[S-20959] The meters' one design at every size, under its title bar.</summary>
-    internal static WidgetSizing Sizing(CpuConfig config) => HeadLayout.Over(MeterLayout.NaturalIn(config.Style), config.Head);
+    internal static WidgetSizing Sizing(CpuConfig config) => HeadLayout.Over(MeterLayout.NaturalIn(config), config.Head);
 
     /// <summary>[S-22610] Whether its graph is of the processors; else the span ([S-20965]) its graph, its peak and its average are of.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)

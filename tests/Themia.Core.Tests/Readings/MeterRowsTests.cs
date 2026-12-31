@@ -1,0 +1,157 @@
+using Themia.Core.Model;
+using Themia.Core.Widgets;
+using Themia.Sdk.Facts;
+using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
+using Xunit;
+
+namespace Themia.Core.Tests.Readings;
+
+/// <summary>[S-24834] [S-24835] The processors' own graphs and the metrics the user adds under a meter's graph.</summary>
+public sealed class MeterRowsTests
+{
+    private static MeterPlot Plot(double value = 0.4)
+    {
+        var track = new MeterSpanTrack(MeterTiming.Automatic, 1);
+        track.Take([.. Enumerable.Repeat(value, 600)], 600);
+        return new MeterPlot(track.Read(), 1);
+    }
+
+    private static MeterFacts Load(int rows) => new("CPU", new MeterWord("31", "%", Held: "888"))
+    {
+        Share = 0.31,
+        Plot = Plot(),
+        Rows = [.. Enumerable.Range(0, rows).Select(i => new MeterRow([$"Logical processors {i}", $"CPUs {i}"], [new MeterWording("4.87 GHz", "8.88 GHz")]))],
+    };
+
+    private static double Ruler(string text, MeterStep step) => text.Length * MeterSteps.Of(step).FontSize * 0.55;
+
+    private static readonly double[] Widths = [20, 60, 90, 120, 160, 200, 300, 440, 800], Heights = [20, 40, 60, 80, 100, 130, 200, 400];
+
+    [Fact]
+    public void S24835_added_metrics_stand_whole_under_the_graph_and_never_on_it_at_any_size()
+    {
+        var drawn = 0;
+        foreach (var style in new[] { MeterStyle.Bars, MeterStyle.Gauge, MeterStyle.Bar })
+        {
+            foreach (var width in Widths)
+            {
+                foreach (var height in Heights)
+                {
+                    foreach (var bar in height >= 60 && width >= 100 ? new[] { 0.0, 32.0 } : [0.0])
+                    {
+                        foreach (var count in new[] { 1, 4, 9 })
+                        {
+                            var room = new MeterRoom(width, height, bar, Named: bar > 0, Style: style);
+                            var facts = Load(count);
+                            var rows = MeterRows.Of(facts, room, Ruler);
+                            if (rows.Lines == 0)
+                            {
+                                continue;
+                            }
+
+                            var texts = MeterLayout.Fit(facts, room, Ruler).Parts.OfType<MeterText>().ToList();
+                            drawn += texts.Count;
+                            var under = rows.Under(room);
+                            var foot = under.Height - bar - MeterLayout.Edge(under).End;
+                            Assert.True(foot - MeterLayout.Edge(under).End >= FamilySpace.S4, $"{style} {width}x{height}: the graph has {foot} left");
+                            Assert.All(texts, t =>
+                            {
+                                Assert.False(t.Cut, $"{style} {width}x{height}: a metric is cut");
+                                Assert.True(t.Box.Y >= foot + FamilySpace.S2 && t.Box.Y + t.Box.Height <= height - bar, $"{style} {width}x{height}: a metric at {t.Box}");
+                                Assert.True(t.Box.X >= 0 && t.Box.X + t.Box.Width <= width, $"{style} {width}x{height}: a metric at {t.Box}");
+                            });
+                            foreach (var line in texts.GroupBy(static t => t.Box.Y))
+                            {
+                                var across = line.OrderBy(static t => t.Box.X).ToList();
+                                Assert.All(across.Zip(across.Skip(1)), p => Assert.True(p.First.Box.X + p.First.Box.Width <= p.Second.Box.X, $"{width}x{height}: {p.First.Box} on {p.Second.Box}"));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Assert.True(drawn > 0);
+    }
+
+    [Fact]
+    public void S24835_a_metric_with_no_whole_name_stands_not_at_all_and_all_say_theirs_in_one_length()
+    {
+        var facts = Load(0) with
+        {
+            Rows = [new(["Received since start", "Data received"], ["6.9 GB"]), new(["Sent since start", "Data sent"], ["638 MB"]), new(["Local address", "Local IP"], ["192.168.100.142"])],
+        };
+        string[] Said(double width) => [.. MeterLayout.Fit(facts, new MeterRoom(width, 200, 32), Ruler).Parts.OfType<MeterText>().Select(static t => string.Concat(t.Runs.Select(static r => r.Text)))];
+        Assert.Equal(["Received since start", "6.9 GB", "Sent since start", "638 MB", "Local address", "192.168.100.142"], Said(230));
+        Assert.Equal(["Data received", "6.9 GB", "Data sent", "638 MB", "Local IP", "192.168.100.142"], Said(190));
+        Assert.Equal(["Data received", "6.9 GB", "Data sent", "638 MB"], Said(165));
+    }
+
+    [Fact]
+    public void S24835_a_new_card_has_room_for_every_metric_picked_and_without_one_is_as_it_was()
+    {
+        foreach (var style in new[] { MeterStyle.Bars, MeterStyle.Gauge, MeterStyle.Bar })
+        {
+            Assert.Equal(MeterLayout.NaturalIn(style).Natural, MeterRows.Natural(MeterLayout.NaturalIn(style), 0).Natural);
+            foreach (var count in new[] { 1, 3, 9 })
+            {
+                var size = MeterRows.Natural(MeterLayout.NaturalIn(style), count).Natural;
+                var rows = MeterRows.Of(count, Load(count), new MeterRoom(size.Width, size.Height + 32, 32, Style: style));
+                Assert.True(rows.Lines * rows.Columns >= count, $"{style}: {rows} of {count} in {size}");
+            }
+        }
+
+        Assert.Equal(default, MeterRows.Of(0, Load(0), new MeterRoom(300, 130, 32)));
+    }
+
+    [Fact]
+    public void S24835_a_metric_says_its_own_cards_figure_and_two_dashes_without_one()
+    {
+        var card = new FactCard(["CPU temperature", "Temp"], [FactFigure.Read("52 \u00B0C")]) { ShortFigure = "52\u00B0" };
+        var row = MeterRow.Of("Temperature", card);
+        Assert.Equal(["Temperature", "Temp"], row.Names);
+        Assert.Equal(["52 \u00B0C", "52\u00B0"], row.Figures.Select(static f => f.Text));
+        Assert.Equal("--", Assert.Single(MeterRow.Of("Temperature", null).Figures).Text);
+        Assert.Equal("--", Assert.Single(MeterRow.Of("Temperature", FactCard.Unread(["Temperature"], [], "Not reported")).Figures).Text);
+    }
+
+    [Fact]
+    public void S24834_the_grid_has_no_hole_where_a_full_one_has_room()
+        => Assert.All(new[] { 4, 6, 8, 12, 16, 20, 24, 32 }, count => Assert.Equal(count,
+            CoreGrid.Of(count, 276, 78) is { Count: > 0 } cells ? cells.Select(static c => c.X).Distinct().Count() * cells.Select(static c => c.Y).Distinct().Count() : count));
+
+    [Theory]
+    [InlineData(4)]
+    [InlineData(16)]
+    [InlineData(24)]
+    [InlineData(64)]
+    public void S24834_every_processor_has_a_graph_of_its_own_in_a_cell_of_one_size(int count)
+    {
+        var cells = CoreGrid.Of(count, 576, 300);
+        Assert.Equal(count, cells.Count);
+        Assert.Equal(count, cells.Select(static c => (c.X, c.Y)).Distinct().Count());
+        Assert.All(cells, c =>
+        {
+            Assert.True(c is { X: >= 0, Y: >= 0, Width: >= CoreGrid.LeastWidth, Height: >= CoreGrid.LeastHeight } && c.X + c.Width <= 576 && c.Y + c.Height <= 300, $"{c}");
+            Assert.True(Math.Abs(c.Width - cells[0].Width) <= 1 && Math.Abs(c.Height - cells[0].Height) <= 1);
+        });
+
+        var facts = new MeterFacts("CPU", new MeterWord("40", "%")) { Cores = [.. Enumerable.Repeat(0.4, count)], CoreCourses = [.. Enumerable.Range(0, count).Select(static _ => Plot())] };
+        var bars = MeterBars.Of(facts, 576, 300);
+        Assert.All(cells, c => Assert.True(bars.Count(b => b.X >= c.X && b.X + b.Width <= c.X + c.Width && b.Top >= c.Y && b.Bottom <= c.Y + c.Height) > 1, $"no history in {c}"));
+        Assert.Equal(bars.Count, cells.Sum(c => bars.Count(b => b.X >= c.X && b.X < c.X + c.Width && b.Bottom > c.Y && b.Bottom <= c.Y + c.Height)));
+        Assert.Equal(count, MeterTraces.Of(facts, ChartType.Line, 576, 300, smooth: false).Lines.Count);
+    }
+
+    [Fact]
+    public void S24834_where_the_histories_have_no_room_each_processor_has_its_load_now_in_every_graph_type()
+    {
+        var facts = new MeterFacts("CPU", new MeterWord("40", "%")) { Cores = [.. Enumerable.Repeat(0.4, 64)], CoreCourses = [.. Enumerable.Range(0, 64).Select(static _ => Plot())] };
+        Assert.Empty(CoreGrid.Of(64, 200, 60));
+        Assert.Equal(64, MeterBars.Of(facts, 200, 60).Select(static b => b.X).Distinct().Count());
+
+        // The view then draws the bars: a line has nothing to show.
+        Assert.False(MeterTraces.Draws(facts, 200, 60));
+    }
+}
