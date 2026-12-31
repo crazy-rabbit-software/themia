@@ -23,7 +23,7 @@ public static class ChartMenuLines
             menu.StyleLines.Add(WidgetMenuLines.Shared(SharedSettings.ChartType, menu.Choice(Glyphs.ChartType, Str.Chart_Type.Text(),
                 [.. looks.ChartTypes.Select(type => (type, Label(type)))],
                 ChartLooks.Effective(looks),
-                type => looks.Chart = type) with { Look = ChoiceLook.Buttons }));
+                type => looks.Chart = type)));
         }
     }
 

@@ -253,7 +253,7 @@
   "shell.accounts.unavailable": "帐户当前不可用。请查看 themia.log。",
   "shell.accounts.none": "还没有帐户。请在下方添加。",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "要从 {name} 注销吗？",
+  "shell.accounts.removeConfirm": "要移除 {name} 吗？",
   "shell.accounts.signOutBody": "Themia 将在此电脑上忘记此帐户及其登录信息。读取该帐户的小组件会变为空白，直到你重新添加。{provider} 中不会有任何更改。",
   "shell.accounts.menuImap": "邮件服务器 (IMAP)",
   "shell.accounts.menuCalDav": "日历服务器 (CalDAV)",

@@ -22,6 +22,9 @@ namespace Themia.App.Shell;
 /// <summary>What one <see cref="ColorChoice"/> offers.</summary>
 public sealed class ColorChoiceOptions
 {
+    /// <summary>[S-24848] What the colour is for: its row offers those set for the same first.</summary>
+    public required ColourUse Use { get; init; }
+
     /// <summary>The swatches, in rows of <see cref="ColorPresets.Columns"/>. Windows' accent palette by default.</summary>
     public IReadOnlyList<ColorPreset> Presets { get; init; } = ColorPresets.Windows;
 
@@ -45,6 +48,9 @@ public sealed class ColorChoiceOptions
 /// <summary>[S-3724] What a fill line of a menu offers (<see cref="Themia.Sdk.WinUI.MenuColour.OfFill"/>).</summary>
 public sealed class FillChoiceOptions
 {
+    /// <summary>[S-24848] What the fill is for: its row offers the colours set for the same first.</summary>
+    public required ColourUse Use { get; init; }
+
     /// <summary>The label of Default: "Default" on a widget (the app-wide fill), "Theme colour" app-wide.</summary>
     public required string DefaultLabel { get; init; }
 
@@ -109,6 +115,19 @@ public static class ColorChoice
 
     /// <summary>[S-1575] The recent colours, newest first; none where the host keeps none (a render).</summary>
     internal static IReadOnlyList<string> Recent => _recent is { } recent ? ColourPicker.Recent(recent.Read()) : [];
+
+    /// <summary>[S-24848] The host's colours in use, by what a colour is for.</summary>
+    private static Func<ColourUse, IReadOnlyList<string>>? _used;
+
+    /// <summary>[S-24848] The host's colours in use (<c>UsedColours</c>); a render gives its own state's.</summary>
+    internal static void InstallUsed(Func<ColourUse, IReadOnlyList<string>> used)
+    {
+        ArgumentNullException.ThrowIfNull(used);
+        _used = used;
+    }
+
+    /// <summary>[S-24848] The colours in use, those for <paramref name="use"/> first; none where no host is.</summary>
+    internal static IReadOnlyList<string> Used(ColourUse use) => _used?.Invoke(use) ?? [];
 
     /// <summary>[S-1575] A colour kept from the mixer, the hex box or the eyedropper: first of the recent colours.</summary>
     internal static void Remember(string hex)

@@ -111,6 +111,8 @@ internal static partial class EditBarRender
             Looks = new StyleGround(new ScreenMetrics(1920, 1080), () => new DesignState()),
         };
 
+        // [S-24848] The rows offer the colours the drawn state uses.
+        ColorChoice.InstallUsed(use => UsedColours.Of(state, use, DesignApplier.IsDark, selection.Ids));
         var kinds = view.Widgets.Where(w => selection.Contains(w.Id)).Select(w => WidgetPick.Of(w.Config)).Distinct().ToList();
         page = new PageView(() => SelectionPage.Of(state, selection, view.Design) is { } model
             ? SelectionRows.Of(model, commands, kinds)

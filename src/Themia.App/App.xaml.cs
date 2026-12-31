@@ -48,6 +48,9 @@ public partial class App : Application
         Shell.ColorChoice.InstallRecent(
             () => _host?.State.Preferences.RecentColours ?? [],
             hex => _host?.Mutate(s => s.Preferences.RecentColours = [.. Themia.Core.Settings.ColourPicker.Remember(s.Preferences.RecentColours, hex)], relayout: false, undo: null));
+
+        // [S-24848] A colour's row offers the colours in use first.
+        Shell.ColorChoice.InstallUsed(use => _host is { } host ? Themia.Core.Settings.UsedColours.Of(host.State, use, Shell.DesignApplier.IsDark, host.Selection.Ids) : []);
         Shell.Config.PlaceSearch.InstallLookup(Services.Web.WeatherService.FindAsync);
         Themia.Sdk.SymbolLookup.Install(Services.Web.MarketService.SearchAsync);
         Themia.Sdk.DriveList.Install(() => Services.AppServices.Lists.Drives());

@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Themia.Core.Settings;
 using Themia.Sdk.Bases.Head;
 using Themia.App.Shell;
 using Themia.Core.Localization;
@@ -39,8 +40,12 @@ public sealed class InkStroke
 /// [S-24565] The scratchpad's options: which of the drawings kept on this PC it shows, its pen, its parts and its title bar. The drawing itself is a
 /// document of its own (<see cref="PadDrawing"/>): it outlives the widget, and two widgets can show one.
 /// </summary>
-public sealed class ScratchpadConfig : WidgetConfig, IHeaded, IHasParts<ScratchpadPart>
+public sealed class ScratchpadConfig : WidgetConfig, IHeaded, IHasParts<ScratchpadPart>, IColoured
 {
+    /// <inheritdoc/>
+    public IEnumerable<(ColourUse Use, string Hex)> SetColours()
+        => string.Equals(PenColor, DefaultPenColor, StringComparison.OrdinalIgnoreCase) ? [] : [(ColourUse.Pen, PenColor)];
+
     /// <summary>The pen a new pad starts with: the first ink, the palette's default blue (also the app's own).</summary>
     public static readonly string DefaultPenColor = InkPalette.Inks[0].Hex;
 

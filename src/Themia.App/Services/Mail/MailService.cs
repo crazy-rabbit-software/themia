@@ -39,7 +39,7 @@ namespace Themia.App.Services.Mail;
 /// the state has one writer and needs no lock. IMAP socket work runs on the thread pool.
 /// </para>
 /// </summary>
-internal sealed class MailService : IMailSource, IDisposable
+internal sealed class MailService : IMailSource, IDisposable, IAccountSyncs
 {
     private const string Scope = "mail";
 
@@ -59,12 +59,29 @@ internal sealed class MailService : IMailSource, IDisposable
             // More rows wanted than held is a reason to ask, whatever the schedule says.
             AlsoDue = f => f.Rows > f.Held && f.LastFetch is not null && f.Schedule.Status == FetchStatus.Ok,
         };
-        _engine.Changed += _ => PublishAll();
+        _engine.Changed += _ =>
+        {
+            PublishAll();
+            _sync.RunChanged();
+        };
         _engine.Polled += DrainAll;
         _accounts.AccountsChanged += OnAccountsChanged;
         _sync.InterestsChanged += Reconcile;
+        _sync.Follow(this);
         _sync.NetworkAvailable += OnNetworkAvailable;
         Reconcile();
+    }
+
+    public AccountSync SyncOf(string accountId) => _engine.State(f => f.Box.AccountId == accountId);
+
+    public void SyncNow(string accountId)
+    {
+        if (_boxes.TryGetValue(accountId, out var box))
+        {
+            box.Drain.Wake();
+        }
+
+        _engine.ForceWanted(f => f.Box.AccountId == accountId);
     }
 
     public event Action? AccountsChanged;

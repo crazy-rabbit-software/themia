@@ -3,6 +3,7 @@ using Themia.App.Shell;
 using Themia.Core.Accounts;
 using Themia.Core.Localization;
 using Themia.Core.Sync;
+using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Services;
 
@@ -12,9 +13,9 @@ namespace Themia.Core.Settings;
 /// [S-3550]..[S-3555] [S-2312] The Accounts page: who Themia is signed in to, what each account holds on this PC,
 /// and the ways to add, rename and sign out of one, after Karpo's Accounts page (karpo-app,
 /// Karpo.Core/OptionAccountRows.cs <c>Page</c>, docs/widgets.md §535, §638, §685): under "Your accounts" every account
-/// a card that opens (its provider's icon, its name, its address and provider under it, what it holds at its head's
-/// end while shut, Sign out at its end); under "Add an account" every provider and every password server a card that opens
-/// on its way in ([S-20337]): the sign-in in the browser, or the form's fields. What a line starts says how it goes under
+/// a card that opens (its provider's icon, its name, its address and provider under it,
+/// Remove at its end); under "Add an account" every provider a row with Add at its end, every password server a card that opens
+/// on its form's fields ([S-20337]). What a line starts says how it goes under
 /// it. Nothing is a page of its own.
 /// </summary>
 public static partial class SettingsMenu
@@ -65,14 +66,14 @@ public static partial class SettingsMenu
     /// <summary>
     /// [S-3551] [S-2312] One account's card, Karpo's thing: its provider's icon (a warning while it needs signing in
     /// again), its name, its address and provider under it (its provider alone where it is named by its address), at
-    /// its head's end while shut what it holds on this PC ("1,240 messages · 386 events", Karpo's §638) or Sign in
-    /// again, and Sign out, asked first. Opened: what holds against it and the way back in ([S-3552]); a reading per
-    /// kind its provider feeds, with what is stored and when it last synced ([S-3821]); its Nickname; how a sign-out went.
+    /// its head's end Sign in again where it needs that, and Remove, asked first. Opened: what holds against it and the way back in ([S-3552]); its Nickname; a
+    /// switch per kind its provider feeds, with what is stored and when it last synced ([S-3821]); how a sign-out went.
     /// </summary>
     private static SettingsSubmenu Account(ISettingsMenuHost settings, IAccountsMenuHost host, AccountInfo account)
     {
         var key = AccountKey(account.Id);
         var provider = account.Provider.Label();
+        var id = account.Id;
         var lines = new List<SettingsLine>();
 
         if (account.Problem is { } problem)
@@ -82,22 +83,7 @@ public static partial class SettingsMenu
             lines.Add(new SettingsSeparator(key + "/-kinds"));
         }
 
-        // [S-3563] A switch per category its provider offers (WR-106), what is stored of it and how it synced under it.
-        var id = account.Id;
-        var kinds = SyncStats.Summarize(account.Offered, host.Stats(account.Id));
-        foreach (var kind in kinds)
-        {
-            var category = SyncStats.Feature(kind.Kind);
-            var on = account.Features.Has(category);
-            var row = key + "/kind/" + kind.Kind;
-            lines.Add(new SettingsToggle(row, SyncStats.Label(kind.Kind), KindGlyph(kind.Kind), on, now => host.SetCategory(id, category, now, row))
-            {
-                Value = on ? Synced(kind, host.Now) : Str.Shell_Accounts_Stats_Off.Text(),
-            });
-            lines.Add(StatusNote(host, row));
-        }
-
-        lines.Add(new SettingsSeparator(key + "/-own"));
+        // Its own name first (owner, 2026-12-31); only what is wrong with it stands over that.
         lines.Add(new SettingsAsk(
             key + "/nickname",
             Str.Connect_Field_Nickname.Text(),
@@ -111,10 +97,25 @@ public static partial class SettingsMenu
             Value = account.Nickname,
         });
         lines.Add(StatusNote(host, key + "/nickname"));
+        lines.Add(new SettingsSeparator(key + "/-own"));
+
+        // [S-3563] A switch per category its provider offers (WR-106), what is stored of it and how it synced under it.
+        var kinds = SyncStats.Summarize(account.Offered, host.Stats(account.Id));
+        lines.AddRange(SyncLines(host, account, kinds, key + "/sync"));
+        foreach (var kind in kinds)
+        {
+            var category = SyncStats.Feature(kind.Kind);
+            var on = account.Features.Has(category);
+            var row = key + "/kind/" + kind.Kind;
+            lines.Add(new SettingsToggle(row, SyncStats.Label(kind.Kind), KindGlyph(kind.Kind), on, now => host.SetCategory(id, category, now, row))
+            {
+                Value = on ? Synced(kind, host.Now) : Str.Shell_Accounts_Stats_Off.Text(),
+            });
+            lines.Add(StatusNote(host, row));
+        }
+
         lines.Add(StatusNote(host, key + "/signout"));
 
-        // What it holds, its first two kinds switched on (the head's end has room for two; opened, every kind is a row).
-        var holds = string.Join(" · ", kinds.Where(k => account.Features.Has(SyncStats.Feature(k.Kind))).Select(SyncStats.Count).Where(c => c.Length > 0).Take(2));
         return new SettingsSubmenu(key, account.Label, account.NeedsSignIn ? Glyphs.Warning : ProviderGlyph(account.Provider), lines)
         {
             Card = true,
@@ -124,21 +125,46 @@ public static partial class SettingsMenu
             Caption = string.Equals(account.Label, account.Address, StringComparison.Ordinal)
                 ? provider
                 : Str.Shell_Accounts_Detail.Format(("address", account.Address), ("provider", provider)),
-            Value = account.NeedsSignIn ? Str.Shell_Accounts_Reconnect.Text() : holds.Length > 0 ? holds : null,
+            Value = account.NeedsSignIn ? Str.Shell_Accounts_Reconnect.Text() : null,
             Tools =
             [
                 // [S-2351] Asked first, in place in its card.
-                new SettingsTool(key + "/signout", Glyphs.SignOut, Str.Account_SignOut.Text(), SettingsToolKey.Delete)
+                new SettingsTool(key + "/signout", Glyphs.Delete, Str.Common_Remove.Text(), SettingsToolKey.Delete)
                 {
                     Confirm = new SettingsConfirm(
-                        Str.Shell_Accounts_SignOutConfirm.Format(("name", account.Label)),
-                        Str.Account_SignOut.Text(),
+                        Str.Shell_Accounts_RemoveConfirm.Format(("name", account.Label)),
+                        Str.Common_Remove.Text(),
                         () => host.SignOut(id, key + "/signout"),
                         Str.Shell_Accounts_SignOutBody.Format(("provider", provider)),
                         Danger: true),
                 },
             ],
         };
+    }
+
+    /// <summary>
+    /// [S-24880] When the account last synced and how often it does ("5 min. ago · Every 5 minutes"), Sync now at the row's end; what is wrong
+    /// with it under the row. Only what a widget shows is synced: with none, the row says that and there is nothing to press.
+    /// </summary>
+    private static IEnumerable<SettingsLine> SyncLines(IAccountsMenuHost host, AccountInfo account, IReadOnlyList<KindSummary> kinds, string row)
+    {
+        var (id, sync) = (account.Id, host.SyncOf(account.Id));
+        var last = kinds.Where(k => account.Features.Has(SyncStats.Feature(k.Kind))).Max(k => k.Stats?.LastSync);
+        var when = last is { } at ? FetchState.Freshness(at, host.Now) : Str.Shell_Accounts_NotYet.Text();
+        yield return new SettingsReading(row, Str.Shell_Accounts_LastSynced.Text(), Glyphs.Refresh, null)
+        {
+            Caption = sync.Busy ? Str.Shell_Accounts_Syncing.Text()
+                : sync.Every is { } every ? when + " · " + UpdateCadence.Every(Math.Max(1, (int)every.TotalMinutes))
+                : Str.Shell_Accounts_NoWidget.Text(),
+            Beside =
+            [
+                new SettingsCommand(row + "/run", Str.Shell_Accounts_SyncNow.Text(), null, () => host.SyncNow(id))
+                {
+                    Disabled = sync.Every is null || sync.Busy || account.NeedsSignIn,
+                },
+            ],
+        };
+        yield return new SettingsNote(row + "/trouble", account.NeedsSignIn || sync.Busy ? string.Empty : FetchState.Message(sync.Trouble)) { Critical = true };
     }
 
     /// <summary>
@@ -165,7 +191,12 @@ public static partial class SettingsMenu
         var lines = new List<SettingsLine>();
         foreach (var provider in ProviderCatalog.Offered.Where(p => p.SignIn is not null))
         {
-            lines.Add(Provider(host, provider));
+            if (lines.Count > 0)
+            {
+                lines.Add(new SettingsSeparator(Keys.AddAccount + "/-" + provider.Id.Value));
+            }
+
+            lines.AddRange(Provider(host, provider));
         }
 
         foreach (var (form, text, glyph, services) in new[]
@@ -197,14 +228,27 @@ public static partial class SettingsMenu
         => string.Join(", ", SyncStats.Summarize(ProviderCatalog.FeaturesOf(provider), []).Select(k => SyncStats.Label(k.Kind)));
 
     /// <summary>
-    /// [S-3553] [S-20337] A provider in "Add an account": a card named for it, what it brings under its name, opening on its
-    /// sign-in's command with what stands under it.
+    /// [S-3553] [S-20337] A provider in "Add an account": a row named for it, what it brings (or why this build cannot sign in to it)
+    /// under its name, and Add at its end, which starts its sign-in in the browser; Cancel in its place while that waits. How it goes
+    /// stands under the row.
     /// </summary>
-    private static SettingsSubmenu Provider(IAccountsMenuHost host, IProviderModule provider)
+    private static IEnumerable<SettingsLine> Provider(IAccountsMenuHost host, IProviderModule provider)
     {
         var row = Keys.AddAccount + "/" + provider.Id.Value;
-        var ways = SignInLines(host, provider.Id, row + "/browser", Str.SettingsPages_Accounts_SignInBrowser.Text()).ToList();
-        return new SettingsSubmenu(row, provider.Label.Text(), ProviderGlyph(provider.Id), ways) { Card = true, Inline = true, Picture = provider.Logo, Caption = Brings(provider.Id) };
+        var browser = row + "/browser";
+        var unavailable = host.Unavailable(provider.Id);
+        yield return new SettingsReading(row, provider.Label.Text(), ProviderGlyph(provider.Id), null)
+        {
+            Picture = provider.Logo,
+            Caption = unavailable ?? Brings(provider.Id),
+            Beside =
+            [
+                host.Menu.Status(browser) is { Busy: true }
+                    ? new SettingsCommand(browser + "/cancel", Str.Common_Cancel.Text(), null, () => host.Cancel(browser))
+                    : new SettingsCommand(browser, Str.Common_Add.Text(), null, () => host.SignIn(provider.Id, browser)) { Disabled = unavailable is not null },
+            ],
+        };
+        yield return StatusNote(host, browser);
     }
 
     /// <summary>

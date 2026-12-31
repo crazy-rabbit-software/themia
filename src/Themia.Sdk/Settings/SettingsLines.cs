@@ -117,8 +117,8 @@ public sealed record SettingsReading(string Key, string Text, string? Glyph, str
     /// <summary>[S-3580] A line under its words (Karpo's note card, §579: Themia's version, what Lometics is).</summary>
     public string? Caption { get; init; }
 
-    /// <summary>[S-2318] A button standing in its line at its end (Karpo's <c>Beside</c>, §638: Lometics' site); null for none.</summary>
-    public SettingsCommand? Beside { get; init; }
+    /// <summary>[S-2318] The buttons standing in its line at its end (Karpo's <c>Beside</c>, §638: Lometics' site); a caption is a button's tooltip.</summary>
+    public IReadOnlyList<SettingsCommand> Beside { get; init; } = [];
 }
 
 /// <summary>[S-3571] One gauge of <see cref="SettingsGauges"/>: what it counts, how much of it ("2 of 3"), and how far that fills it (0..1, more is full).</summary>
@@ -211,8 +211,23 @@ public sealed record SettingsChoice(string Key, string Text, string? Glyph, IRea
     /// </summary>
     public string? Filter { get; init; }
 
-    /// <summary>How it stands on its page.</summary>
-    public ChoiceLook Look { get; init; }
+    /// <summary>[S-24881] The most fixed options that stand as buttons in the row.</summary>
+    public const int MostButtons = 3;
+
+    private readonly ChoiceLook? _look;
+
+    /// <summary>
+    /// [S-24881] Its options are what is found (this PC's drives, the accounts signed in, the views): as many as there are and named by others,
+    /// so a list however few. False: the options are Themia's own, the same everywhere.
+    /// </summary>
+    public bool Found { get; init; }
+
+    /// <summary>How it stands on its page: [S-24881] two or three fixed options are buttons in the row, all else opens on its list, unless it says so.</summary>
+    public ChoiceLook Look
+    {
+        get => _look ?? (!Found && Options.Count is > 1 and <= MostButtons ? ChoiceLook.Buttons : ChoiceLook.List);
+        init => _look = value;
+    }
 
     /// <summary>[S-24352] A line beside its name on its page (the styles').</summary>
     public string? Caption { get; init; }
@@ -263,6 +278,9 @@ public sealed record SliderEnds(string Least, string Most);
 /// </summary>
 public sealed record SettingsColour(string Key, string Text, string Current, Action<string> Set, string? DefaultText, IReadOnlyList<ColorPreset> Presets) : SettingsLine(Key)
 {
+    /// <summary>[S-24848] What it colours.</summary>
+    public required ColourUse Use { get; init; }
+
     public bool DefaultIsWindowsAccent { get; init; }
 
     /// <summary>[S-20503] Every colour's one glyph.</summary>
@@ -275,6 +293,9 @@ public sealed record SettingsColour(string Key, string Text, string Current, Act
 /// <summary>[S-3724] A fill (<see cref="FillChoice"/>): the one colour submenu with Transparent and Opacity.</summary>
 public sealed record SettingsFill(string Key, string Text, FillChoice Current, Action<FillChoice> Set, string DefaultText) : SettingsLine(Key)
 {
+    /// <summary>[S-24848] What it colours.</summary>
+    public required ColourUse Use { get; init; }
+
     /// <summary>[S-20503] A colour's glyph.</summary>
     public string Glyph => Themia.App.Shell.Glyphs.Eyedropper;
 }

@@ -79,6 +79,28 @@ public sealed class SyncEngineTests
     }
 
     [Fact]
+    public void S24880_the_state_and_sync_now_are_of_the_picked_entries_a_widget_reads()
+    {
+        using var engine = Engine();
+        Answer("b", _ => Task.FromResult(new SyncRun(FetchStatus.Forbidden)));
+        engine.Reconcile(() =>
+        {
+            engine.Entries.Want("a", () => Make("a"));
+            engine.Entries.Want("b", () => Make("b"));
+        });
+        engine.Entries.Hold("c", () => Make("c"));
+        engine.Entries.Find("b")!.Schedule.Interval = TimeSpan.FromMinutes(2);
+
+        Assert.Equal(new AccountSync(TimeSpan.FromMinutes(5), false, FetchStatus.Ok), engine.State(e => e.Key == "a"));
+        Assert.Equal(new AccountSync(TimeSpan.FromMinutes(2), false, FetchStatus.Forbidden), engine.State(_ => true));
+        Assert.Equal(AccountSync.None, engine.State(e => e.Key == "c"));
+
+        _runs.Clear();
+        engine.ForceWanted(e => e.Key != "b");
+        Assert.Equal([("a", true)], _runs);
+    }
+
+    [Fact]
     public void S2691_a_failure_backs_off_never_before_the_providers_own_time()
     {
         using var engine = Engine();

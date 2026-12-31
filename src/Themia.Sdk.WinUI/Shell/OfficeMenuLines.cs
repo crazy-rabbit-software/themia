@@ -182,7 +182,7 @@ public static class OfficeMenuLines
         }
 
         var chosen = config.CalendarColors.TryGetValue(key, out var hex) && CalendarRules.IsHexColor(hex) ? hex : string.Empty;
-        return menu.Colour(text, chosen, value => config.CalendarColors = SetColour(config.CalendarColors, key, value), presets,
+        return menu.Colour(ColourUse.Calendar, text, chosen, value => config.CalendarColors = SetColour(config.CalendarColors, key, value), presets,
             Str.WidgetsA_Calendar_Settings_ColorAuto.Text(), HexColor.TryParse(automatic, out _, out _, out _) ? automatic : null) with { Key = "colour/" + key };
     }
 

@@ -137,7 +137,7 @@ public static class ViewsMenu
 
             // [S-3810] The colour its mark is drawn in.
             new SettingsColour(Keys.Colour(id), Str.Shell_View_Colour.Text(), view.Color ?? string.Empty,
-                value => host.Mutate(s => ViewOps.SetColor(s, id, value), relayout: false), Str.Shell_View_ColourDefault.Text(), ColorPresets.Windows),
+                value => host.Mutate(s => ViewOps.SetColor(s, id, value), relayout: false), Str.Shell_View_ColourDefault.Text(), ColorPresets.Windows) { Use = ColourUse.View },
 
             // [S-24430] How its desktop icons are drawn, the setting its desktop's own View › menu sets too.
             new SettingsChoice(Keys.IconSize(id), Str.Desktop_ViewIcons_Size.Text(), Glyphs.View,

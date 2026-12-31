@@ -3,6 +3,7 @@ using Themia.Core.Accounts;
 using Themia.Core.Localization;
 using Themia.Core.Settings;
 using Themia.Core.Sync;
+using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Services;
 using Xunit;
@@ -56,6 +57,14 @@ public sealed partial class SettingsMenuTests
         public void Cancel(string row) => Cancelled.Add(row);
 
         public void Rename(string accountId, string nickname, string row) => Renamed.Add((accountId, nickname, row));
+
+        public AccountSync Sync { get; set; } = new(TimeSpan.FromMinutes(5), false, FetchStatus.Ok);
+
+        public List<string> Synced { get; } = [];
+
+        public AccountSync SyncOf(string accountId) => Sync;
+
+        public void SyncNow(string accountId) => Synced.Add(accountId);
 
         public void SignOut(string accountId, string row) => SignedOut.Add(accountId);
 
@@ -137,7 +146,7 @@ public sealed partial class SettingsMenuTests
     // ---- [S-3551] an account ----------------------------------------------------------------------
 
     [Fact]
-    public void S3551_an_account_holds_its_address_what_is_stored_its_nickname_and_sign_out()
+    public void S3551_an_account_holds_its_address_what_is_stored_its_nickname_and_remove()
     {
         var (host, fake) = WithAccounts(Microsoft);
         fake.Shelves["ms-1"] = [new ShelfStats(SyncKind.Mail, 1240, 3, fake.Now.AddMinutes(-4), 2)];
@@ -146,9 +155,9 @@ public sealed partial class SettingsMenuTests
 
         Assert.Equal("Alex Wilber", account.Text);
 
-        // [S-2312] Its address and provider under its name; what it holds at its head's end while shut (Karpo's §638).
+        // [S-2312] Its address and provider under its name; its counts are its opened card's alone (owner, 2026-12-31).
         Assert.Equal("alex@contoso.com  ·  Microsoft", account.Caption);
-        Assert.Equal("1,240 messages", account.Value);
+        Assert.Null(account.Value);
 
         // [S-3563] Each kind a switch, on, what is stored of it and how it synced under its name.
         var mail = Assert.IsType<SettingsToggle>(account.Lines.Single(l => l.Key == key + "/kind/Mail"));
@@ -160,12 +169,14 @@ public sealed partial class SettingsMenuTests
         Assert.Equal(
             [key + "/kind/Mail", key + "/kind/Calendar", key + "/kind/Contacts", key + "/kind/Tasks"],
             account.Lines.OfType<SettingsToggle>().Select(r => r.Key));
-        Assert.Contains(account.Lines, l => l.Key == key + "/nickname");
-        Assert.Equal([(key + "/signout", Themia.App.Shell.Glyphs.SignOut)], account.Tools.Select(t => (t.Key, t.Glyph)));
+
+        // Its nickname first (owner, 2026-12-31).
+        Assert.Equal(key + "/nickname", account.Lines[0].Key);
+        Assert.Equal([(key + "/signout", Themia.App.Shell.Glyphs.Delete, "Remove")], account.Tools.Select(t => (t.Key, t.Glyph, t.Name)));
     }
 
     [Fact]
-    public void S3551_sign_out_asks_first_as_a_dangerous_question_and_only_the_answer_signs_out()
+    public void S3551_remove_asks_first_as_a_dangerous_question_and_only_the_answer_signs_out()
     {
         var (host, fake) = WithAccounts(Microsoft);
         var key = SettingsMenu.AccountKey("ms-1");
@@ -176,8 +187,8 @@ public sealed partial class SettingsMenuTests
         Assert.Empty(fake.SignedOut);
         var asked = Assert.IsType<SettingsConfirm>(signOut.Confirm);
         Assert.True(asked.Danger);
-        Assert.Equal("Sign out of Alex Wilber?", asked.Question);
-        Assert.Equal(Str.Account_SignOut.Text(), asked.Accept);
+        Assert.Equal("Remove Alex Wilber?", asked.Question);
+        Assert.Equal("Remove", asked.Accept);
         Assert.Contains("Microsoft", asked.Detail, StringComparison.Ordinal);
 
         asked.Done();
@@ -215,6 +226,40 @@ public sealed partial class SettingsMenuTests
         Assert.Equal(string.Empty, Assert.IsType<SettingsNote>(Flat(Root(host)).Single(l => l.Key == key + "/nickname/status")).Text);
     }
 
+    // ---- [S-24880] when it synced ---------------------------------------------------------------------
+
+    [Fact]
+    public void S24880_an_account_says_when_it_last_synced_and_how_often_with_sync_now()
+    {
+        var (host, fake) = WithAccounts(Microsoft with { Off = HostFeatures.Mail });
+        fake.Shelves["ms-1"] =
+        [
+            new ShelfStats(SyncKind.Mail, 1240, 3, fake.Now.AddMinutes(-1), 0),
+            new ShelfStats(SyncKind.Calendar, 386, 2, fake.Now.AddMinutes(-12), 0),
+            new ShelfStats(SyncKind.Contacts, 9, 0, fake.Now.AddHours(-3), 0),
+        ];
+        var key = SettingsMenu.AccountKey("ms-1");
+        SettingsReading Row() => At<SettingsReading>(host, "accounts", key, key + "/sync");
+
+        // The latest of what is switched on, then the cadence.
+        Assert.Equal(("Last synced", FetchState.Freshness(fake.Now.AddMinutes(-12), fake.Now) + " · Every 5 minutes"), (Row().Text, Row().Caption));
+        var now = Assert.Single(Row().Beside);
+        Assert.Equal(("Sync now", false), (now.Text, now.Disabled));
+        now.Run();
+        Assert.Equal(["ms-1"], fake.Synced);
+
+        fake.Sync = fake.Sync with { Busy = true };
+        Assert.Equal(("Syncing…", true), (Row().Caption, Row().Beside[0].Disabled));
+
+        fake.Sync = AccountSync.None;
+        Assert.Equal(("Not synced: no widget shows it", true), (Row().Caption, Row().Beside[0].Disabled));
+
+        fake.Sync = new(TimeSpan.FromMinutes(15), false, FetchStatus.Offline);
+        fake.Shelves.Clear();
+        Assert.Equal("Not yet · Every 15 minutes", Row().Caption);
+        Assert.Equal(FetchState.Message(FetchStatus.Offline), At<SettingsNote>(host, "accounts", key, key + "/sync/trouble").Text);
+    }
+
     // ---- [S-3563] an account's categories ------------------------------------------------------------
 
     [Fact]
@@ -233,7 +278,7 @@ public sealed partial class SettingsMenuTests
     }
 
     [Fact]
-    public void S3563_a_category_switched_off_shows_off_says_it_is_not_synced_and_leaves_what_the_card_holds()
+    public void S3563_a_category_switched_off_shows_off_and_says_it_is_not_synced()
     {
         var (host, fake) = WithAccounts(Microsoft with { Off = HostFeatures.Mail });
         fake.Shelves["ms-1"] =
@@ -248,9 +293,6 @@ public sealed partial class SettingsMenuTests
         Assert.False(mail.On);
         Assert.Equal(Str.Shell_Accounts_Stats_Off.Text(), mail.Value);
         Assert.True(Assert.IsType<SettingsToggle>(account.Lines.Single(l => l.Key == key + "/kind/Calendar")).On);
-
-        // What it holds at the head's end counts what it syncs.
-        Assert.Equal("386 events", account.Value);
     }
 
     [Fact]
@@ -299,33 +341,35 @@ public sealed partial class SettingsMenuTests
     {
         var (host, _) = WithAccounts();
         var add = AddAnAccount(host);
-        var kinds = add.Lines.OfType<SettingsSubmenu>().Select(l => l.Key).ToArray();
+        var kinds = add.Lines.Where(l => l is SettingsReading or SettingsSubmenu).Select(l => l.Key).ToArray();
 
         // [S-3562] Google is held back: no line of its own.
         Assert.Equal(["accounts/add/microsoft", "accounts/add/imap", "accounts/add/caldav", "accounts/add/carddav"], kinds);
 
-        // [S-20337] Every way in is one kind of row: a card that opens on it, what it brings under its name.
-        Assert.All(add.Lines, l => Assert.True(l is SettingsSubmenu { Card: true, Caption.Length: > 0 }, l.Key));
-        Assert.All(add.Lines.OfType<SettingsSubmenu>().Skip(1), s => Assert.Contains(s.Lines, l => l is SettingsField { Masked: true }));
+        // [S-20337] A provider has its button in its row, nothing opens; a server opens on its form. What each brings is under its name.
+        Assert.Equal((true, "Add"), (At<SettingsReading>(host, "accounts", "accounts/add/microsoft") is { Caption.Length: > 0 }, AddMicrosoft(host).Text));
+        Assert.All(add.Lines.OfType<SettingsSubmenu>(), s => Assert.True(s is { Card: true, Caption.Length: > 0 } && s.Lines.Any(l => l is SettingsField { Masked: true }), s.Key));
     }
 
+    private static SettingsCommand AddMicrosoft(FakeHost host) => Assert.Single(At<SettingsReading>(host, "accounts", "accounts/add/microsoft").Beside);
+
     [Fact]
-    public void S3553_a_sign_in_starts_from_its_line_and_while_it_waits_says_so_with_cancel()
+    public void S3553_a_sign_in_starts_from_its_row_and_while_it_waits_says_so_with_cancel()
     {
         var (host, fake) = WithAccounts();
-        At<SettingsCommand>(host, "accounts", "accounts/add/microsoft", "accounts/add/microsoft/browser").Run();
+        AddMicrosoft(host).Run();
         Assert.Equal("accounts/add/microsoft/browser", Assert.Single(fake.SignIns).Row);
 
         fake.Menu.Say("accounts/add/microsoft/browser", new AccountStatus("Waiting for the browser.", Busy: true));
-        var add = At<SettingsSubmenu>(host, "accounts", "accounts/add/microsoft");
-
-        Assert.True(Assert.IsType<SettingsCommand>(add.Lines.Single(l => l.Key == "accounts/add/microsoft/browser")).Disabled);
-        var status = Assert.IsType<SettingsNote>(add.Lines.Single(l => l.Key == "accounts/add/microsoft/browser/status"));
+        var status = At<SettingsNote>(host, "accounts", "accounts/add/microsoft/browser/status");
         Assert.True(status.Busy);
         Assert.Equal("Waiting for the browser.", status.Text);
 
-        At<SettingsCommand>(host, "accounts", "accounts/add/microsoft", "accounts/add/microsoft/browser/cancel").Run();
+        // Cancel stands in Add's place.
+        Assert.Equal("Cancel", AddMicrosoft(host).Text);
+        AddMicrosoft(host).Run();
         Assert.Equal(["accounts/add/microsoft/browser"], fake.Cancelled);
+        Assert.Single(fake.SignIns);
     }
 
     [Fact]
@@ -333,10 +377,8 @@ public sealed partial class SettingsMenuTests
     {
         var (host, fake) = WithAccounts();
         fake.Refusing[HostProviders.Microsoft] = "Microsoft sign-in is not set up in this build of Themia.";
-        var add = At<SettingsSubmenu>(host, "accounts", "accounts/add/microsoft");
 
-        var signIn = Assert.IsType<SettingsCommand>(add.Lines.Single(l => l.Key == "accounts/add/microsoft/browser"));
-        Assert.Equal((true, fake.Refusing[HostProviders.Microsoft]), (signIn.Disabled, signIn.Why));
+        Assert.Equal((true, fake.Refusing[HostProviders.Microsoft]), (AddMicrosoft(host).Disabled, At<SettingsReading>(host, "accounts", "accounts/add/microsoft").Caption));
         Assert.Empty(fake.SignIns);
     }
 
@@ -367,7 +409,7 @@ public sealed partial class SettingsMenuTests
     }
 
     [Fact]
-    public void S3562_a_google_account_already_signed_in_stays_with_its_kinds_sign_in_again_and_sign_out()
+    public void S3562_a_google_account_already_signed_in_stays_with_its_kinds_sign_in_again_and_remove()
     {
         var (host, fake) = WithAccounts(Google with { Problem = "Google wants you to sign in again." });
         var key = SettingsMenu.AccountKey(Google.Id);
@@ -568,7 +610,6 @@ public sealed partial class SettingsMenuTests
         Assert.Equal(["Gmail", "iCloud", "Yahoo Mail", "GMX", "Fastmail"], Names(HostProviders.Imap));
         Assert.Equal(["iCloud", "Nextcloud", "Fastmail", "Synology"], Names(HostProviders.CalDav));
         Assert.Equal(Names(HostProviders.CalDav), Names(HostProviders.CardDav));
-        Assert.Empty(Names(HostProviders.Microsoft));
     }
 
     /// <summary>[S-20650] The logo stands on the account's card and on the card that adds one; a warning in its place while it needs signing in.</summary>
@@ -579,11 +620,11 @@ public sealed partial class SettingsMenuTests
         accounts.List.Add(new AccountInfo("ms", HostProviders.Microsoft, "alex@contoso.example", "Alex", null, null, null));
         accounts.List.Add(new AccountInfo("out", HostProviders.Microsoft, "sam@contoso.example", "Sam", null, null, "Signed out"));
         accounts.List.Add(new AccountInfo("imap", HostProviders.Imap, "alex@fabrikam.example", "Alex", null, null, null));
-        var lines = SettingsMenu.Accounts(new FakeHost { Accounts = accounts }).Lines.OfType<SettingsSubmenu>().ToDictionary(l => l.Key);
+        var lines = SettingsMenu.Accounts(new FakeHost { Accounts = accounts }).Lines.ToDictionary(l => l.Key);
 
         Assert.Equal(MenuPicture.MicrosoftLogo, lines[SettingsMenu.AccountKey("ms")].Picture);
-        Assert.Equal((null, Themia.App.Shell.Glyphs.Warning), (lines[SettingsMenu.AccountKey("out")].Picture, lines[SettingsMenu.AccountKey("out")].Glyph));
-        Assert.Equal((null, Themia.App.Shell.Glyphs.Mail), (lines[SettingsMenu.AccountKey("imap")].Picture, lines[SettingsMenu.AccountKey("imap")].Glyph));
+        Assert.Equal((null, Themia.App.Shell.Glyphs.Warning), (lines[SettingsMenu.AccountKey("out")].Picture, ((SettingsSubmenu)lines[SettingsMenu.AccountKey("out")]).Glyph));
+        Assert.Equal((null, Themia.App.Shell.Glyphs.Mail), (lines[SettingsMenu.AccountKey("imap")].Picture, ((SettingsSubmenu)lines[SettingsMenu.AccountKey("imap")]).Glyph));
         Assert.Equal(MenuPicture.MicrosoftLogo, lines[SettingsMenu.Keys.AddAccount + "/microsoft"].Picture);
     }
 }

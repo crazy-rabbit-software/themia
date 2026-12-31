@@ -269,7 +269,7 @@
   "shell.accounts.unavailable": "Conturile nu sunt disponibile acum. Vezi themia.log.",
   "shell.accounts.none": "Niciun cont încă. Adaugă unul mai jos.",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "Te deconectezi de la {name}?",
+  "shell.accounts.removeConfirm": "Elimini {name}?",
   "shell.accounts.signOutBody": "Themia uită acest cont și conectarea lui pe acest PC. Widgeturile care citesc din el rămân goale până îl adaugi din nou. La {provider} nu se schimbă nimic.",
   "shell.accounts.menuImap": "Server de e-mail (IMAP)",
   "shell.accounts.menuCalDav": "Server de calendar (CalDAV)",

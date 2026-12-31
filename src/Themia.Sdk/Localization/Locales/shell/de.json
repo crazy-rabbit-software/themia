@@ -261,7 +261,7 @@
   "shell.accounts.unavailable": "Konten sind gerade nicht verfügbar. Details stehen in themia.log.",
   "shell.accounts.none": "Noch keine Konten. Füge unten eines hinzu.",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "Von {name} abmelden?",
+  "shell.accounts.removeConfirm": "{name} entfernen?",
   "shell.accounts.signOutBody": "Themia vergisst dieses Konto und seine Anmeldung auf diesem PC. Widgets, die daraus lesen, bleiben leer, bis du es wieder hinzufügst. Bei {provider} ändert sich nichts.",
   "shell.accounts.menuImap": "E-Mail-Server (IMAP)",
   "shell.accounts.menuCalDav": "Kalenderserver (CalDAV)",

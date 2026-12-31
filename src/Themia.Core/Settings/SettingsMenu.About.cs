@@ -61,32 +61,32 @@ public static partial class SettingsMenu
             {
                 Picture = MenuPicture.Lometics,
                 Caption = Str.Shell_About_Studio.Text(),
-                Beside = Opens(Keys.About + "/lometics/site", "lometics.com", LometicsSite), // not-ui: an address
+                Beside = [Opens(Keys.About + "/lometics/site", "lometics.com", LometicsSite)], // not-ui: an address
             },
             // [S-24768] The notes of every version, on the website alone.
             new SettingsSeparator(Keys.About + "/-new"),
             new SettingsReading(Keys.About + "/new", Str.Shell_About_WhatsNew.Text(), Glyphs.History, null)
             {
-                Beside = Opens(Keys.About + "/new/page", "themia.app", AboutLinks.Changelog), // not-ui: an address
+                Beside = [Opens(Keys.About + "/new/page", "themia.app", AboutLinks.Changelog)], // not-ui: an address
             },
 
             // [S-24709] Rating Themia, in the Store.
             new SettingsSeparator(Keys.About + "/-rate"),
             new SettingsReading(Keys.About + "/rate", Str.Shell_About_Rate.Text(), Glyphs.Important, null)
             {
-                Beside = Opens(Keys.About + "/rate/store", "Microsoft Store", AboutLinks.Rate), // not-ui: the name
+                Beside = [Opens(Keys.About + "/rate/store", "Microsoft Store", AboutLinks.Rate)], // not-ui: the name
             },
             new SettingsSeparator(Keys.About + "/-support"),
 
             // [S-1072] What the Store listing points to as well.
             new SettingsReading(Keys.About + "/support", Str.Shell_About_Support.Text(), Glyphs.Mail, null)
             {
-                Beside = Opens(Keys.About + "/support/mail", AboutLinks.SupportAddress, AboutLinks.Support),
+                Beside = [Opens(Keys.About + "/support/mail", AboutLinks.SupportAddress, AboutLinks.Support)],
             },
             new SettingsSeparator(Keys.About + "/-privacy"),
             new SettingsReading(Keys.About + "/privacy", Str.Shell_About_Privacy.Text(), Glyphs.Shield, null)
             {
-                Beside = Opens(Keys.About + "/privacy/page", Str.Common_Open.Text(), AboutLinks.Privacy(Strings.Current)),
+                Beside = [Opens(Keys.About + "/privacy/page", Str.Common_Open.Text(), AboutLinks.Privacy(Strings.Current))],
             },
             new SettingsSubmenu(Keys.About + "/sources", Str.Shell_About_Sources.Text(), Glyphs.Globe, [.. DataSources.All.SelectMany(source => Source(source, Opens))]) { Card = true, Inline = true },
         };
@@ -105,7 +105,7 @@ public static partial class SettingsMenu
         yield return new SettingsReading(key, source.Name, source.Glyph, null)
         {
             Caption = source.Used.Text(),
-            Beside = opens(key + "/site", host.StartsWith("www.", StringComparison.Ordinal) ? host[4..] : host, source.Site),
+            Beside = [opens(key + "/site", host.StartsWith("www.", StringComparison.Ordinal) ? host[4..] : host, source.Site)],
         };
         if (source.Credit is { } credit)
         {
@@ -116,7 +116,7 @@ public static partial class SettingsMenu
         {
             yield return new SettingsReading(key + "/licence", Str.Shell_About_SourceLicence.Format(("name", source.Name)), Glyphs.Info, null)
             {
-                Beside = opens(key + "/licence/text", licence.Name, licence.Text),
+                Beside = [opens(key + "/licence/text", licence.Name, licence.Text)],
             };
         }
     }
@@ -133,7 +133,7 @@ public static partial class SettingsMenu
         {
             // [S-24269] The one thing of Themia's that goes to a site of ours is said where it is asked for ([S-1554]).
             Caption = Str.SettingsMenu_UninstallSurvey.Text(),
-            Beside = new SettingsCommand(Keys.Uninstall + "/run", Str.SettingsMenu_UninstallEllipsis.Text(), null, host.About.AskUninstall),
+            Beside = [new SettingsCommand(Keys.Uninstall + "/run", Str.SettingsMenu_UninstallEllipsis.Text(), null, host.About.AskUninstall)],
         };
     }
 }

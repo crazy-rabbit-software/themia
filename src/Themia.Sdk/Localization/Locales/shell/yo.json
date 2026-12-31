@@ -253,7 +253,7 @@
   "shell.accounts.unavailable": "Àwọn àkáǹtì kò sí báyìí. Wo themia.log.",
   "shell.accounts.none": "Kò sí àkáǹtì síbẹ̀. Ṣàfikún ọ̀kan nísàlẹ̀.",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "Jáde nínú {name}?",
+  "shell.accounts.removeConfirm": "Yọ {name} kúrò?",
   "shell.accounts.signOutBody": "Themia yóò gbàgbé àkáǹtì yìí àti ìwọlé rẹ̀ lórí PC yìí. Àwọn wíjẹ́ẹ̀tì tó ń kà láti inú rẹ̀ yóò ṣófo títí o fi tún un ṣàfikún. Kò sí nǹkan tó máa yípadà ní {provider}.",
   "shell.accounts.menuImap": "Sáfà ímeèlì (IMAP)",
   "shell.accounts.menuCalDav": "Sáfà kàlẹ́ńdà (CalDAV)",

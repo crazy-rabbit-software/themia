@@ -359,7 +359,7 @@ internal static partial class EditBarRender
         var menu = new WidgetMenuLines(() => { });
         IReadOnlyList<SettingsLine> Lines() =>
         [
-            menu.Colour("Colour", turns % 2 == 0 ? "#112233" : "#112244", _ => { }),
+            menu.Colour(ColourUse.Accent, "Colour", turns % 2 == 0 ? "#112233" : "#112244", _ => { }),
             menu.Icon("Icon", null, $"none {turns}", _ => { }),
         ];
         var rows = PageRows.Of(Lines(), "w");

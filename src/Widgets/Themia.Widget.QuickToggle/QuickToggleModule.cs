@@ -126,7 +126,7 @@ public sealed class QuickToggleModule : IWidgetModule
         }
 
         (QuickToggle, string)[] targets = [.. QuickToggleTargets.All.Select(e => (e.Toggle, QuickToggleRules.Name(e.Toggle)))];
-        menu.Lines.Add(menu.Choice(QuickToggleRules.Glyph(toggle.Target), QuickToggleStr.Toggles_Target_Label.Text(), targets, toggle.Target, value => toggle.Target = value));
+        menu.Lines.Add(menu.Choice(QuickToggleRules.Glyph(toggle.Target), QuickToggleStr.Toggles_Target_Label.Text(), targets, toggle.Target, value => toggle.Target = value, glyphs: target => QuickToggleRules.Glyph(target)));
     }
 }
 

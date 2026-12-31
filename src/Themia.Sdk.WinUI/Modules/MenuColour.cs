@@ -85,7 +85,7 @@ public sealed class MenuColour
 
         // ignore: what Repair reports was logged when the state loaded; here it only keeps the line total.
         _ = fill?.Repair("menu fill");
-        var colour = new ColorChoiceOptions { DefaultLabel = options.DefaultLabel, DefaultColor = options.DefaultColor, Presets = options.Presets };
+        var colour = new ColorChoiceOptions { DefaultLabel = options.DefaultLabel, DefaultColor = options.DefaultColor, Presets = options.Presets, Use = options.Use };
         return new MenuColour(null, fill, true, options.AllowTransparent, options.Dark, colour, null, set, preview);
     }
 
@@ -115,8 +115,8 @@ public sealed class MenuColour
         ? (Fill is { Kind: FillKind.Colour } colour ? HexColor.Normalise(colour.Colours.In(Dark)) : string.Empty)
         : Hex ?? string.Empty;
 
-    /// <summary>[S-24846] The colours picked from its row itself, the one that holds among them.</summary>
-    public IReadOnlyList<ColorPreset> Dots => ColorPresets.Dots(Options.Presets, Chosen);
+    /// <summary>[S-24846] The colours picked from its row itself, the one that holds among them; [S-24848] those in use first.</summary>
+    public IReadOnlyList<ColorPreset> Dots => ColorPresets.Dots(Options.Presets, Chosen, ColorChoice.Used(Options.Use));
 
     /// <summary>Default holds (the app-wide fill, or the colour that follows the theme).</summary>
     public bool DefaultHolds => IsFill ? Fill is { Kind: FillKind.Default or FillKind.Card } : Hex is { Length: 0 };

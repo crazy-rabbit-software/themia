@@ -261,7 +261,7 @@
   "shell.accounts.unavailable": "መለያዎች አሁን አይገኙም። themia.logን ይመልከቱ።",
   "shell.accounts.none": "እስካሁን መለያዎች የሉም። ከታች አንዱን ያክሉ።",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "ከ{name} ይውጡ?",
+  "shell.accounts.removeConfirm": "{name} ይወገድ?",
   "shell.accounts.signOutBody": "Themia ይህን መለያና በዚህ ፒሲ ላይ ያለውን መግቢያውን ይረሳል። ከእሱ የሚያነቡ ዊጀቶች እንደገና እስኪያክሉት ድረስ ባዶ ይሆናሉ። በ{provider} ላይ ምንም አይቀየርም።",
   "shell.accounts.menuImap": "የደብዳቤ አገልጋይ (IMAP)",
   "shell.accounts.menuCalDav": "የቀን መቁጠሪያ አገልጋይ (CalDAV)",

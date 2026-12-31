@@ -28,7 +28,7 @@ internal static class DriveMenu
         {
             config.Shows = value;
             config.Drive = string.Empty;
-        }));
+        }, glyphs: shown => OneDriveKinds.Of(shown).Glyph));
         if (kind.Group is not { } group)
         {
             menu.Lines.Add(DriveMenuLines.Drive(menu, config.Drive, value => config.Drive = value, drives));
@@ -46,6 +46,6 @@ internal static class DriveMenu
         }
 
         var held = options.First(o => string.Equals(o.Value, current, StringComparison.OrdinalIgnoreCase)).Value;
-        menu.Lines.Add(WidgetMenuLines.Shared(SharedSettings.Drive, menu.Choice(kind.Glyph, Str.Details_Disk_Drive.Text(), options, held, value => config.Drive = value)));
+        menu.Lines.Add(WidgetMenuLines.Shared(SharedSettings.Drive, menu.Choice(kind.Glyph, Str.Details_Disk_Drive.Text(), options, held, value => config.Drive = value, found: true)));
     }
 }

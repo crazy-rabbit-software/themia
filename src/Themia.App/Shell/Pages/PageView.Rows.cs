@@ -128,9 +128,9 @@ internal sealed partial class PageView
             return new Border();
         }
 
-        if (row.Beside is { } beside)
+        if (row.Beside.Count > 0)
         {
-            return CommandField.BesideRow(row, beside);
+            return CommandField.BesideRow(row);
         }
 
         if (row.Value is not null || row.Icon is not null)

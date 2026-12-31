@@ -15,7 +15,7 @@ namespace Themia.App.Shell.Gallery;
 /// with numbers, a mail server that needs signing in again, a calendar server): <c>-accounts</c>,
 /// <c>-account</c> (one account's card opened), <c>-account-again</c> (the one needing a sign-in),
 /// <c>-add</c> (Add an account),
-/// <c>-microsoft</c> (Microsoft's card opened, [S-20337]), <c>-signin</c> (Microsoft's browser sign-in waiting, Cancel under it), <c>-imap</c> (the mail
+/// <c>-signin</c> (Microsoft's browser sign-in waiting, Cancel in Add's place), <c>-imap</c> (the mail
 /// server's form, empty: Test and Add greyed with what is missing), <c>-imap-filled</c> (the address,
 /// the password as bullets, the server set by hand), <c>-imap-address</c> (the address's field level),
 /// <c>-imap-password</c> (the password's field level: bullets in a password box), <c>-imap-testing</c> (a test out: every field
@@ -37,8 +37,7 @@ internal static partial class EditBarRender
             ("-account", ms, null, null),
             ("-account-again", imap, null, null),
             ("-add", add, null, null),
-            ("-microsoft", add + "/microsoft", null, null),
-            ("-signin", add + "/microsoft", add + "/microsoft/browser", null),
+            ("-signin", add, add + "/microsoft/browser#beside", null),
             ("-imap", add + "/imap", null, null),
             ("-imap-filled", add + "/imap", null, FillImap),
             ("-imap-testing", add + "/imap", null, h =>
@@ -69,7 +68,7 @@ internal static partial class EditBarRender
             var host = new RenderSettingsHost { Accounts = accounts };
             await SettingsShot(screen, outDir, theme, "accounts" + (name == "-accounts" ? string.Empty : name), host, open, view =>
             {
-                // [S-2312] An account's Sign out is an icon button at its card's head's end.
+                // [S-2312] An account's Remove is an icon button at its card's head's end.
                 if (click is not null && click.StartsWith("<tool>", StringComparison.Ordinal))
                 {
                     var (row, tool) = (click[6..].Split('|')[0], int.Parse(click.Split('|')[1], System.Globalization.CultureInfo.InvariantCulture));
@@ -150,6 +149,13 @@ internal static partial class EditBarRender
         };
 
         public string? Unavailable(ProviderId provider) => null;
+
+        public AccountSync SyncOf(string accountId) => accountId == DavId ? AccountSync.None : new(TimeSpan.FromMinutes(5), false, Themia.Core.Widgets.FetchStatus.Ok);
+
+        public void SyncNow(string accountId)
+        {
+            // ignore: a render keeps no account.
+        }
 
         public void SignIn(ProviderId provider, string row)
             => Menu.Say(row, new AccountStatus(Str.Shell_Accounts_WaitingBrowser.Text(), Busy: true));

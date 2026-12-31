@@ -25,8 +25,8 @@ public interface IBackupMenuHost
 
 /// <summary>
 /// [S-3575]..[S-3578] [S-24374] Data, the General tab's last section, after Karpo's settings › Back up and reset
-/// (karpo-app, docs/widgets.md §339): Export settings, Import settings, each its button at its
-/// row's end, then Reset all settings… and Uninstall Themia…, each asked first in Windows' dialog.
+/// (karpo-app, docs/widgets.md §339): the settings' row with Import, Export and
+/// Reset at its end, then Uninstall Themia…; Reset and the uninstall are asked first in Windows' dialog.
 /// </summary>
 public static partial class SettingsMenu
 {
@@ -44,21 +44,23 @@ public static partial class SettingsMenu
         // [S-3576] While Windows' dialog is up, nothing else of the file is started.
         var busy = outcomes.Busy(Keys.BackupExport) || outcomes.Busy(Keys.BackupImport) || outcomes.Busy(Keys.BackupReset);
 
-        // [S-20313] A row that says what it is about, its button at its end, how it went under it.
-        static SettingsReading Row(string key, string text, string glyph, string act, Action run, bool disabled = false)
-            => new(key, text, glyph, null) { Beside = new SettingsCommand(key + "/run", act, null, run) { Disabled = disabled } };
+        SettingsCommand Button(string key, string act, string does, Action run) => new(key + "/run", act, null, run) { Caption = does, Disabled = busy };
 
         var lines = new List<SettingsLine>
         {
-            Row(Keys.BackupExport, Str.SettingsMenu_ExportSettings.Text(), Glyphs.Export, Str.SettingsPages_General_Export.Text(), backup.Export, busy) with { Caption = Str.SettingsMenu_ExportHolds.Text() },
-            OutcomeNote(outcomes, Keys.BackupExport),
-            new SettingsSeparator(Keys.Backup + "/-import"),
-            Row(Keys.BackupImport, Str.SettingsMenu_ImportSettings.Text(), Glyphs.Import, Str.Common_Import.Text(), backup.Import, busy) with { Caption = Str.SettingsMenu_ImportTakes.Text() },
+            // [S-3575] One row for the file. [S-3578] Reset's button only asks, in Windows' dialog (<see cref="ResetQuestion"/>), as Uninstall's does.
+            new SettingsReading(Keys.BackupFile, Str.Common_Settings.Text(), Glyphs.Settings, null)
+            {
+                Caption = Str.SettingsMenu_ExportHolds.Text(),
+                Beside =
+                [
+                    Button(Keys.BackupImport, Str.Common_Import.Text(), Str.SettingsMenu_ImportSettings.Text(), backup.Import),
+                    Button(Keys.BackupExport, Str.SettingsPages_General_Export.Text(), Str.SettingsMenu_ExportSettings.Text(), backup.Export),
+                    Button(Keys.BackupReset, Str.SettingsMenu_Reset.Text(), Str.SettingsMenu_ResetAll.Text(), backup.AskReset),
+                ],
+            },
             OutcomeNote(outcomes, Keys.BackupImport),
-            new SettingsSeparator(Keys.Backup + "/-reset"),
-
-            // [S-3578] Its button only asks, in Windows' dialog (<see cref="ResetQuestion"/>), as Uninstall's does.
-            Row(Keys.BackupReset, Str.SettingsMenu_ResetAll.Text(), Glyphs.Reset, Str.SettingsMenu_Reset.Text(), backup.AskReset, busy),
+            OutcomeNote(outcomes, Keys.BackupExport),
             OutcomeNote(outcomes, Keys.BackupReset),
             new SettingsSeparator(Keys.Uninstall + "/-"),
             Uninstall(host),

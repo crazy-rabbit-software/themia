@@ -101,18 +101,35 @@ internal static class CommandField
     }
 
     /// <summary>
-    /// [S-2318] A reading or a note that has a button standing in its line (Karpo's §638 <c>Beside</c>: Lometics'
-    /// site beside its name): the button at the line's end.
+    /// [S-2318] A reading or a note that has buttons standing in its line (Karpo's §638 <c>Beside</c>: Lometics'
+    /// site beside its name): at the line's end, several as wide as their words so that the row's own keep their room.
     /// </summary>
-    public static FrameworkElement BesideRow(PageRow row, PageRow beside)
+    public static FrameworkElement BesideRow(PageRow row)
     {
-        var button = RowButton(beside, beside.Text, null, beside.Run, row.Key + "#beside");
-        if (beside.Icon?.Invoke() is { } icon)
+        var end = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Fluent.Space2 };
+        foreach (var beside in row.Beside)
         {
-            ((StackPanel)button.Content).Children.Insert(0, IconSlot(icon, beside.Disabled));
+            var button = RowButton(beside, beside.Text, null, beside.Run, beside.Key + "#beside");
+            if (row.Beside.Count > 1)
+            {
+                button.MinWidth = 0;
+            }
+
+            if (beside.Caption is { Length: > 0 } does)
+            {
+                AutomationProperties.SetName(button, does);
+                ToolTipService.SetToolTip(button, does);
+            }
+
+            if (beside.Icon?.Invoke() is { } icon)
+            {
+                ((StackPanel)button.Content).Children.Insert(0, IconSlot(icon, beside.Disabled));
+            }
+
+            end.Children.Add(button);
         }
 
-        return Lay(row, button, row.Caption);
+        return Lay(row, end, row.Caption);
     }
 
     /// <summary>[S-2318] A standard button of words (and a chevron after them), 120 to 240 wide, its words the critical colour's for a danger.</summary>

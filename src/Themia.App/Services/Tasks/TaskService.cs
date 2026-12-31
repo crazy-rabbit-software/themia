@@ -121,7 +121,7 @@ internal sealed class TaskFeed : ITaskFeed
 /// says why.
 /// </para>
 /// </summary>
-internal sealed class TaskService : ITaskSource, IDisposable
+internal sealed class TaskService : ITaskSource, IDisposable, IAccountSyncs
 {
     private const string Scope = "tasks";
 
@@ -139,13 +139,22 @@ internal sealed class TaskService : ITaskSource, IDisposable
         _sync = sync;
         Local = local;
         _engine = new SyncEngine<Box>(new SyncEntries<Box>(Scope), static (box, _, cancellation) => box.SyncAsync(cancellation), () => DateTimeOffset.UtcNow, ticker.Subscribe, box => box.MaySend);
-        _engine.Changed += box => box.Raise();
+        _engine.Changed += box =>
+        {
+            box.Raise();
+            _sync.RunChanged();
+        };
         _engine.Polled += DrainAll;
         _remote.AccountsChanged += OnAccountsChanged;
         _sync.InterestsChanged += Reconcile;
+        _sync.Follow(this);
         _sync.NetworkAvailable += OnNetworkAvailable;
         Reconcile();
     }
+
+    public AccountSync SyncOf(string accountId) => _engine.State(b => b.AccountId == accountId);
+
+    public void SyncNow(string accountId) => _engine.ForceWanted(b => b.AccountId == accountId);
 
     /// <summary>Raised on the UI thread when the accounts that can feed tasks changed.</summary>
     public event Action? AccountsChanged;

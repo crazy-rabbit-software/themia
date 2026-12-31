@@ -46,6 +46,9 @@ public sealed class ShellTokensTests
         Assert.All(keys, k => Assert.EndsWith("Brush", k, StringComparison.Ordinal));
         Assert.All(keys, k => Assert.False(ColourRoles.IsRoleKey(k), $"{k} is a widget's colour role, not the shell's"));
 
+        // [S-24849] An acrylic is drawn in Windows' mode, not Themia's: the gallery's window was dark in light mode.
+        Assert.All(keys, k => Assert.DoesNotContain("Acrylic", k, StringComparison.Ordinal));
+
         // The card's own brushes are the card's: the shell's roles name them, the render walk allows them on every card.
         Assert.Contains(ShellRoles.Key(ShellRole.CardBase), ColourRoles.CardKeys);
         Assert.Contains(ShellRoles.Key(ShellRole.CardFill), ColourRoles.CardKeys);

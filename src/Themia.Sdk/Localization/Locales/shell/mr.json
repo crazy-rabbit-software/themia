@@ -261,7 +261,7 @@
   "shell.accounts.unavailable": "खाती सध्या उपलब्ध नाहीत. themia.log पहा.",
   "shell.accounts.none": "अद्याप खाती नाहीत. खाली एक जोडा.",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "{name} मधून साइन आउट करायचे?",
+  "shell.accounts.removeConfirm": "{name} काढायचे?",
   "shell.accounts.signOutBody": "Themia हे खाते आणि त्याचे साइन इन या PC वर विसरते. त्यातून वाचणारी विजेट तुम्ही ते पुन्हा जोडेपर्यंत रिकामी राहतात. {provider} वर काहीही बदलत नाही.",
   "shell.accounts.menuImap": "मेल सर्व्हर (IMAP)",
   "shell.accounts.menuCalDav": "कॅलेंडर सर्व्हर (CalDAV)",

@@ -261,7 +261,7 @@
   "shell.accounts.unavailable": "ప్రస్తుతం ఖాతాలు అందుబాటులో లేవు. themia.log చూడండి.",
   "shell.accounts.none": "ఇంకా ఖాతాలు లేవు. కింద ఒకదాన్ని జోడించండి.",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "{name} నుండి సైన్ అవుట్ చేయాలా?",
+  "shell.accounts.removeConfirm": "{name}ను తీసివేయాలా?",
   "shell.accounts.signOutBody": "Themia ఈ PCలో ఈ ఖాతాను మరియు దాని సైన్-ఇన్‌ను మరచిపోతుంది. దాని నుండి చదివే విడ్జెట్‌లు మీరు దాన్ని మళ్లీ జోడించే వరకు ఖాళీగా ఉంటాయి. {provider}లో ఏదీ మారదు.",
   "shell.accounts.menuImap": "మెయిల్ సర్వర్ (IMAP)",
   "shell.accounts.menuCalDav": "క్యాలెండర్ సర్వర్ (CalDAV)",

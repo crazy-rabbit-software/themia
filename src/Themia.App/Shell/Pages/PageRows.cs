@@ -182,7 +182,7 @@ internal static class PageRows
                 Value = reading.Value,
                 Caption = reading.Caption,
                 Icon = Icon(reading.Glyph),
-                Beside = reading.Beside is { } beside ? Of(beside) : null,
+                Beside = [.. reading.Beside.Select(b => Of(b))],
             },
 
             // [S-3556] A form's field, every letter handed to the form as it is typed; a password's masked.
@@ -283,12 +283,13 @@ internal static class PageRows
                 Icon = Icon(colour.Glyph),
                 Colour = MenuColour.Of(colour.Current, colour.Set, new ColorChoiceOptions
                 {
+                    Use = colour.Use,
                     DefaultLabel = colour.DefaultText,
                     Presets = colour.Presets,
                     DefaultColor = colour.DefaultIsWindowsAccent ? ColorChoice.WindowsAccent : colour.DefaultHex is { } hex ? () => HexColour(hex) : null,
                 }),
             },
-            SettingsFill fill => row with { Text = fill.Text, Icon = Icon(fill.Glyph), Colour = MenuColour.OfFill(fill.Current, fill.Set, new FillChoiceOptions { DefaultLabel = fill.DefaultText, Dark = DesignApplier.IsDark }) },
+            SettingsFill fill => row with { Text = fill.Text, Icon = Icon(fill.Glyph), Colour = MenuColour.OfFill(fill.Current, fill.Set, new FillChoiceOptions { Use = fill.Use, DefaultLabel = fill.DefaultText, Dark = DesignApplier.IsDark }) },
             SettingsFont font => row with
             {
                 Text = font.Text,

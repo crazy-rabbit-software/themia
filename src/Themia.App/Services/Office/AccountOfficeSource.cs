@@ -32,7 +32,7 @@ namespace Themia.App.Services.Office;
 /// UI thread throughout: the ticker and every caller are there, and each await resumes there.
 /// </para>
 /// </summary>
-internal sealed partial class AccountOfficeSource : IOfficeSource, IDisposable
+internal sealed partial class AccountOfficeSource : IOfficeSource, IDisposable, IAccountSyncs
 {
     private const string Scope = "office-sync";
 
@@ -60,12 +60,19 @@ internal sealed partial class AccountOfficeSource : IOfficeSource, IDisposable
             {
                 Raise();
             }
+
+            _sync.RunChanged();
         };
         _accounts.AccountsChanged += OnAccountsChanged;
         _sync.InterestsChanged += Reconcile;
+        _sync.Follow(this);
         _sync.NetworkAvailable += OnNetworkAvailable;
         Reconcile();
     }
+
+    public AccountSync SyncOf(string accountId) => _engine.State(e => e.AccountId == accountId);
+
+    public void SyncNow(string accountId) => _engine.ForceWanted(e => e.AccountId == accountId);
 
     public AccountService Service => _accounts;
 

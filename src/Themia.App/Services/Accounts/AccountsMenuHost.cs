@@ -46,6 +46,10 @@ internal sealed class AccountsMenuHost : IAccountsMenuHost, IDisposable
 
     public IReadOnlyList<ShelfStats> Stats(string accountId) => AppServices.Sync?.Ledger.For(accountId) ?? [];
 
+    public AccountSync SyncOf(string accountId) => AppServices.Sync?.SyncOf(accountId) ?? AccountSync.None;
+
+    public void SyncNow(string accountId) => AppServices.Sync?.SyncNow(accountId);
+
     public string? Unavailable(ProviderId provider) => AccountService.UnavailableReason(provider);
 
     /// <summary>[S-3559] A settings menu opened: the accounts and their numbers are followed while one is.</summary>

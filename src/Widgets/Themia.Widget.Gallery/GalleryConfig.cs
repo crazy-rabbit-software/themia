@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Themia.App.Shell;
 using Themia.Core.Accounts;
 using Themia.Core.Localization;
+using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
@@ -72,8 +73,12 @@ public enum GallerySetting
 /// desktop in front of whoever walks past, is a different kind of mistake.
 /// </para>
 /// </summary>
-public sealed class GalleryConfig : WidgetConfig, IStyled, IShownSettings<GallerySetting>, ISetupRule, IHeaded
+public sealed class GalleryConfig : WidgetConfig, IStyled, IShownSettings<GallerySetting>, ISetupRule, IHeaded, IColoured
 {
+    /// <inheritdoc/>
+    public IEnumerable<(ColourUse Use, string Hex)> SetColours()
+        => Outline && !string.Equals(OutlineColor, StickerRules.DefaultOutlineColor, StringComparison.OrdinalIgnoreCase) ? [(ColourUse.Outline, OutlineColor)] : [];
+
     /// <summary>[S-22842] What its title bar remembers: its name, shown, at the foot or hidden, as every widget's.</summary>
     public HeadConfig Head { get; set; } = new();
 

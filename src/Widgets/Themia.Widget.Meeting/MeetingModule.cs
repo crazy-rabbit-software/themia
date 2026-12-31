@@ -108,7 +108,7 @@ internal static class MeetingMenu
         {
             config.Pick = value.Length > 0 ? MeetingPick.Chosen : MeetingPick.Next;
             config.Chosen = value;
-        });
+        }, found: true);
     }
 }
 

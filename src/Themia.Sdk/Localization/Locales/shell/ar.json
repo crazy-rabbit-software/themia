@@ -293,7 +293,7 @@
   "shell.accounts.unavailable": "الحسابات غير متاحة حاليًا. راجع themia.log.",
   "shell.accounts.none": "لا توجد حسابات بعد. أضف حسابًا أدناه.",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "هل تريد تسجيل الخروج من {name}؟",
+  "shell.accounts.removeConfirm": "هل تريد إزالة {name}؟",
   "shell.accounts.signOutBody": "ينسى Themia هذا الحساب وبيانات تسجيل دخوله على هذا الكمبيوتر. تصبح الأدوات التي تقرأ منه فارغة حتى تضيفه مجددًا. لا يتغير شيء لدى {provider}.",
   "shell.accounts.menuImap": "خادم البريد (IMAP)",
   "shell.accounts.menuCalDav": "خادم التقويم (CalDAV)",

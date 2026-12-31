@@ -261,7 +261,7 @@
   "shell.accounts.unavailable": "এই মুহূর্তে অ্যাকাউন্ট উপলব্ধ নয়। themia.log দেখুন।",
   "shell.accounts.none": "এখনও কোনো অ্যাকাউন্ট নেই। নিচে একটি যোগ করুন।",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "{name} থেকে সাইন আউট করবেন?",
+  "shell.accounts.removeConfirm": "{name} সরাবেন?",
   "shell.accounts.signOutBody": "Themia এই PC-তে এই অ্যাকাউন্ট ও এর সাইন-ইন ভুলে যায়। যেসব উইজেট এটি থেকে তথ্য নেয়, অ্যাকাউন্টটি আবার যোগ না করা পর্যন্ত সেগুলো খালি থাকে। {provider}-এ কিছুই বদলায় না।",
   "shell.accounts.menuImap": "মেইল সার্ভার (IMAP)",
   "shell.accounts.menuCalDav": "ক্যালেন্ডার সার্ভার (CalDAV)",

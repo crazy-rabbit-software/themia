@@ -58,7 +58,7 @@ internal sealed class PageBinding(Func<PageModel> build)
                 Index(inner);
             }
 
-            if (row.Beside is { } beside)
+            foreach (var beside in row.Beside)
             {
                 Index(beside);
             }
@@ -101,7 +101,7 @@ internal sealed class PageBinding(Func<PageModel> build)
             Search = row.Search is { } search ? search with { Find = (typed, cancel) => (Live(key)?.Search ?? search).Find(typed, cancel) } : null,
             Tools = row.Tools is { } tools ? [.. tools.Select(t => Bound(t, () => Live(key)?.Tools))] : null,
             Order = row.Order is { } order ? order with { Move = (from, to) => Live(key)?.Order?.Move(from, to) } : null,
-            Beside = row.Beside is { } beside ? Bound(beside) : null,
+            Beside = [.. row.Beside.Select(Bound)],
         };
     }
 
@@ -223,7 +223,7 @@ internal sealed class PageBinding(Func<PageModel> build)
             Write(text, tool);
         }
 
-        if (row.Beside is { } beside)
+        foreach (var beside in row.Beside)
         {
             text.Append('b');
             Write(text, beside);

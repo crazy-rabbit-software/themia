@@ -261,7 +261,7 @@
   "shell.accounts.unavailable": "അക്കൗണ്ടുകൾ ഇപ്പോൾ ലഭ്യമല്ല. themia.log കാണുക.",
   "shell.accounts.none": "ഇതുവരെ അക്കൗണ്ടുകളില്ല. താഴെ ഒന്ന് ചേർക്കുക.",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "{name}-ൽ നിന്ന് സൈൻ ഔട്ട് ചെയ്യണോ?",
+  "shell.accounts.removeConfirm": "{name} നീക്കം ചെയ്യണോ?",
   "shell.accounts.signOutBody": "Themia ഈ PC-യിലെ ഈ അക്കൗണ്ടും അതിന്റെ സൈൻ ഇൻ വിവരങ്ങളും മറക്കും. അതിൽ നിന്ന് വായിക്കുന്ന വിജറ്റുകൾ നിങ്ങൾ അത് വീണ്ടും ചേർക്കുന്നതുവരെ ശൂന്യമാകും. {provider}-ൽ ഒന്നും മാറുന്നില്ല.",
   "shell.accounts.menuImap": "മെയിൽ സെർവർ (IMAP)",
   "shell.accounts.menuCalDav": "കലണ്ടർ സെർവർ (CalDAV)",

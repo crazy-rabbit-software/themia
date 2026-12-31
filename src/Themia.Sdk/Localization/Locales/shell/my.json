@@ -253,7 +253,7 @@
   "shell.accounts.unavailable": "အကောင့်များ ယခု မရနိုင်ပါ။ themia.log ကို ကြည့်ပါ။",
   "shell.accounts.none": "အကောင့် မရှိသေးပါ။ အောက်တွင် တစ်ခု ထည့်ပါ။",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "{name} မှ ထွက်မလား။",
+  "shell.accounts.removeConfirm": "{name} ကို ဖယ်ရှားမလား။",
   "shell.accounts.signOutBody": "Themia သည် ဤ PC ပေါ်ရှိ ဤအကောင့်နှင့် ၎င်း၏ ဝင်ရောက်မှုကို မေ့လိုက်မည်။ ၎င်းမှ ဖတ်သော ဝစ်ဂျက်များ ပြန်ထည့်သည်အထိ ဗလာ ဖြစ်မည်။ {provider} တွင် ဘာမှ မပြောင်းပါ။",
   "shell.accounts.menuImap": "မေးလ်ဆာဗာ (IMAP)",
   "shell.accounts.menuCalDav": "ပြက္ခဒိန် ဆာဗာ (CalDAV)",

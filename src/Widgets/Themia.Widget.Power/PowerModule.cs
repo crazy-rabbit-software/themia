@@ -103,7 +103,7 @@ public sealed class PowerModule : IWidgetModule
         }
 
         (PowerAction, string)[] actions = [.. PowerActions.All.Select(e => (e.Action, PowerActionRules.Label(e.Action)))];
-        menu.Lines.Add(menu.Choice(PowerActionRules.Glyph(power.Action), PowerStr.Power_Action_Label.Text(), actions, power.Action, value => power.Action = value));
+        menu.Lines.Add(menu.Choice(PowerActionRules.Glyph(power.Action), PowerStr.Power_Action_Label.Text(), actions, power.Action, value => power.Action = value, glyphs: PowerActionRules.Glyph));
     }
 }
 

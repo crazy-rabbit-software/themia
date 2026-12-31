@@ -411,6 +411,18 @@ public sealed class SyncEngine<TEntry> : IDisposable
         RefreshRound.Then(this, Poll);
     }
 
+    /// <summary>[S-24880] How the wanted entries <paramref name="of"/> picks (an account's) stand together.</summary>
+    public AccountSync State(Func<TEntry, bool> of) => Entries.All.Where(e => e.Wanted && of(e)).Aggregate(AccountSync.None, (all, e) => all.With(AccountSync.Of(e)));
+
+    /// <summary>[S-24880] The user's Refresh of the wanted entries <paramref name="of"/> picks.</summary>
+    public void ForceWanted(Func<TEntry, bool> of)
+    {
+        if (!Disposed)
+        {
+            Force([.. Entries.All.Where(e => e.Wanted && of(e))]);
+        }
+    }
+
     /// <summary>[S-2609] The network is back: every wait only about the network ends, and what is due runs.</summary>
     public void Wake()
     {

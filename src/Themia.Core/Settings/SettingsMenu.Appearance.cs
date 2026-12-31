@@ -158,6 +158,7 @@ public static partial class SettingsMenu
         return new SettingsColour(key, Str.SettingsPages_Appearance_Accent.Text(), current,
             v => host.Mutate(s => s.Design.AccentColours = Picked(host, s.Design.AccentColours, v, p => p.Accent)), Str.Common_Windows.Text(), ColorPresets.Windows)
         {
+            Use = ColourUse.Accent,
             DefaultIsWindowsAccent = true,
         };
     }
@@ -251,7 +252,7 @@ public static partial class SettingsMenu
         List<SettingsLine> lines =
         [
             new SettingsColour(key + "/colour", Str.SettingsPages_Appearance_CardColour.Text(), CardSolidity.Colour(design, InDark(host)),
-                v => host.Mutate(s => CardSolidity.SetColour(s.Design, Picked(host, CardSolidity.Colours(s.Design), v, p => p.Background.Colours), InDark(host))), Str.Shell_Appearance_ThemeColour.Text(), ColorPresets.Surfaces),
+                v => host.Mutate(s => CardSolidity.SetColour(s.Design, Picked(host, CardSolidity.Colours(s.Design), v, p => p.Background.Colours), InDark(host))), Str.Shell_Appearance_ThemeColour.Text(), ColorPresets.Surfaces) { Use = ColourUse.Card },
             Read(Choice(host, key + "/material", Str.SettingsPages_Appearance_Material.Text(), Glyphs.Surface,
                 [(CardMaterial.Solid, Str.SettingsPages_Appearance_Plain.Text()), (CardMaterial.LiquidGlass, Str.Settings_Style_Preset_Name_LiquidGlass.Text())],
                 design.Material, (s, v) => s.Design.Material = v), reach.OfCards),
@@ -283,7 +284,7 @@ public static partial class SettingsMenu
                 lines.Add(Read(new SettingsSlider(key + "/borderWidth", Str.Settings_Style_BorderWidth_Label.Text(), Glyphs.Fit, design.BorderWidthPx, DesignNumbers.BorderWidth.Min, DesignNumbers.BorderWidth.Max, DesignNumbers.BorderWidth.Step, v => Unit(v, "px"),
                     v => host.Mutate(s => s.Design.BorderWidthPx = v)), reach.OfCards));
                 lines.Add(Read(new SettingsColour(key + "/borderColour", Str.Shell_Appearance_BorderColour.Text(), design.BorderColours.In(InDark(host)),
-                    v => host.Mutate(s => s.Design.BorderColours = Picked(host, s.Design.BorderColours, v, p => p.Border)), Str.Shell_Appearance_ThemeColour.Text(), ColorPresets.Surfaces), reach.BorderInk));
+                    v => host.Mutate(s => s.Design.BorderColours = Picked(host, s.Design.BorderColours, v, p => p.Border)), Str.Shell_Appearance_ThemeColour.Text(), ColorPresets.Surfaces) { Use = ColourUse.Border }, reach.BorderInk));
                 lines.Add(Read(new SettingsSlider(key + "/borderOpacity", Str.SettingsPages_Appearance_BorderStrength.Text(), Glyphs.Opacity, design.BorderOpacity, DesignNumbers.BorderOpacity.Min, DesignNumbers.BorderOpacity.Max, DesignNumbers.BorderOpacity.Step, Percent,
                     v => host.Mutate(s => s.Design.BorderOpacity = v)), reach.BorderInk));
             }
@@ -302,9 +303,9 @@ public static partial class SettingsMenu
         List<SettingsLine> lines =
         [
             new SettingsFill(key + "/items", Str.Shell_Items_Background.Text(), design.ItemBackground,
-                v => host.Mutate(s => s.Design.ItemBackground = v), Str.Shell_Appearance_ThemeColour.Text()),
+                v => host.Mutate(s => s.Design.ItemBackground = v), Str.Shell_Appearance_ThemeColour.Text()) { Use = ColourUse.Item },
             new SettingsColour(key + "/itemText", Str.Shell_Items_Text.Text(), design.ItemTextColours.In(InDark(host)),
-                v => host.Mutate(s => s.Design.ItemTextColours = Picked(host, s.Design.ItemTextColours, v, p => p.ItemText)), Str.Shell_Appearance_ThemeColour.Text(), ColorPresets.Surfaces),
+                v => host.Mutate(s => s.Design.ItemTextColours = Picked(host, s.Design.ItemTextColours, v, p => p.ItemText)), Str.Shell_Appearance_ThemeColour.Text(), ColorPresets.Surfaces) { Use = ColourUse.ItemText },
             Read(TokenChoice(host, key + "/rowDividers", Str.SettingsPages_Look_RowDividers, Glyphs.ListLayout,
                 [(RowDivider.None, Str.Settings_Style_None), (RowDivider.Hairline, Str.SettingsPages_Look_DividerHairline), (RowDivider.Inset, Str.SettingsPages_Look_DividerInset)],
                 t => t.RowDividers, (t, v) => t.RowDividers = v), reach.RowLines),

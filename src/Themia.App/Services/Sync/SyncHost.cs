@@ -45,7 +45,7 @@ internal sealed class SyncHost : IDisposable
     /// <summary>[S-3823] Every shelf's latest numbers this run, as the services report them.</summary>
     public SyncLedger Ledger { get; } = new();
 
-    /// <summary>[S-3823] Raised on the UI thread when a shelf's numbers changed, or an owner's were forgotten.</summary>
+    /// <summary>[S-3823] Raised on the UI thread when a shelf's numbers changed, an owner's were forgotten, or a run started or ended.</summary>
     public event Action? StatsChanged;
 
     /// <summary>
@@ -59,6 +59,20 @@ internal sealed class SyncHost : IDisposable
             RaiseStats();
         }
     }
+
+    private readonly List<IAccountSyncs> _syncs = [];
+
+    /// <summary>[S-24880] A service that syncs accounts; it says each start and end of a run through <see cref="RunChanged"/>.</summary>
+    public void Follow(IAccountSyncs service) => _syncs.Add(service);
+
+    /// <summary>[S-24880] A run started or ended: an open accounts page follows it.</summary>
+    public void RunChanged() => RaiseStats();
+
+    /// <summary>[S-24880] How an account's sync stands, over every service.</summary>
+    public AccountSync SyncOf(string accountId) => _syncs.Aggregate(AccountSync.None, (all, s) => all.With(s.SyncOf(accountId)));
+
+    /// <summary>[S-24880] Sync now: everything of the account a widget reads.</summary>
+    public void SyncNow(string accountId) => _syncs.ForEach(s => s.SyncNow(accountId));
 
     /// <summary>[S-2607] Forget everything synced for a signed-out owner: its shelves and its numbers.</summary>
     public void Purge(string owner)

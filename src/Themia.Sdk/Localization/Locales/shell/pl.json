@@ -277,7 +277,7 @@
   "shell.accounts.unavailable": "Konta są teraz niedostępne. Zobacz themia.log.",
   "shell.accounts.none": "Nie ma jeszcze kont. Dodaj konto poniżej.",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "Wylogować z konta {name}?",
+  "shell.accounts.removeConfirm": "Usunąć {name}?",
   "shell.accounts.signOutBody": "Themia zapomni to konto i jego logowanie na tym komputerze. Widżety, które z niego korzystają, będą puste, dopóki nie dodasz go ponownie. W usłudze {provider} nic się nie zmieni.",
   "shell.accounts.menuImap": "Serwer poczty (IMAP)",
   "shell.accounts.menuCalDav": "Serwer kalendarza (CalDAV)",

@@ -277,7 +277,7 @@
   "shell.accounts.unavailable": "Облікові записи зараз недоступні. Див. themia.log.",
   "shell.accounts.none": "Ще немає облікових записів. Додай один нижче.",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "Вийти з {name}?",
+  "shell.accounts.removeConfirm": "Прибрати {name}?",
   "shell.accounts.signOutBody": "Themia забуде цей обліковий запис і вхід до нього на цьому ПК. Віджети, що з нього читають, будуть порожні, доки ти не додаси його знову. У {provider} нічого не зміниться.",
   "shell.accounts.menuImap": "Поштовий сервер (IMAP)",
   "shell.accounts.menuCalDav": "Сервер календаря (CalDAV)",

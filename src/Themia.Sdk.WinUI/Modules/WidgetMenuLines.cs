@@ -167,9 +167,10 @@ public sealed class WidgetMenuLines
 
     /// <summary>
     /// [S-3718] A choice of one: its options, the current one with Windows' dot. Picking the current one changes
-    /// nothing and stores nothing.
+    /// nothing and stores nothing. [S-24881] Two or three are buttons in the row, unless they are <paramref name="found"/> (drives, accounts:
+    /// what this PC has, not Themia's own); <paramref name="glyphs"/>: each one's icon before its words.
     /// </summary>
-    public SettingsChoice Choice<T>(string? glyph, string text, IReadOnlyList<(T Value, string Text)> options, T current, Action<T> set)
+    public SettingsChoice Choice<T>(string? glyph, string text, IReadOnlyList<(T Value, string Text)> options, T current, Action<T> set, bool found = false, Func<T, string?>? glyphs = null)
         where T : notnull
     {
         ArgumentNullException.ThrowIfNull(options);
@@ -186,10 +187,10 @@ public sealed class WidgetMenuLines
                     set(value);
                     _save();
                 }
-            }));
+            }) { Glyph = glyphs?.Invoke(value) });
         }
 
-        return new SettingsChoice(text, text, glyph, radios);
+        return new SettingsChoice(text, text, glyph, radios) { Found = found };
     }
 
     /// <summary>
@@ -334,7 +335,7 @@ public sealed class WidgetMenuLines
         ArgumentNullException.ThrowIfNull(lines);
         if (lines.Count > 0 && lines.All(l => l is SettingsRadio or SettingsSeparator) && lines.Any(l => l is SettingsRadio))
         {
-            var choice = new SettingsChoice(text, text, glyph, [.. lines.OfType<SettingsRadio>()]);
+            var choice = new SettingsChoice(text, text, glyph, [.. lines.OfType<SettingsRadio>()]) { Found = true };
             return value is null ? choice : choice with { Value = value };
         }
 
@@ -378,7 +379,7 @@ public sealed class WidgetMenuLines
     /// <see cref="ColorPresets.Windows"/> for an accent) and Default's own colour (<paramref name="defaultHex"/>).
     /// A pick sets and saves; the colour that holds changes nothing.
     /// </summary>
-    public SettingsColour Colour(string text, string current, Action<string> set, IReadOnlyList<ColorPreset>? presets = null, string? defaultText = "", string? defaultHex = null)
+    public SettingsColour Colour(ColourUse use, string text, string current, Action<string> set, IReadOnlyList<ColorPreset>? presets = null, string? defaultText = "", string? defaultHex = null)
     {
         ArgumentNullException.ThrowIfNull(set);
         return new SettingsColour(text, text, current ?? string.Empty, value =>
@@ -387,6 +388,7 @@ public sealed class WidgetMenuLines
             _save();
         }, defaultText is { Length: 0 } ? Str.Common_Default.Text() : defaultText, presets ?? ColorPresets.Surfaces)
         {
+            Use = use,
             DefaultHex = defaultHex,
         };
     }
@@ -396,7 +398,7 @@ public sealed class WidgetMenuLines
     /// and Transparent with the dot, the swatches, Opacity (a colour only), Custom colour… and Pick a
     /// colour from the screen. <paramref name="set"/> gets a fresh choice; a pick saves.
     /// </summary>
-    public SettingsFill Fill(string text, FillChoice current, Action<FillChoice> set)
+    public SettingsFill Fill(ColourUse use, string text, FillChoice current, Action<FillChoice> set)
     {
         ArgumentNullException.ThrowIfNull(current);
         ArgumentNullException.ThrowIfNull(set);
@@ -404,7 +406,10 @@ public sealed class WidgetMenuLines
         {
             set(value);
             _save();
-        }, Str.Common_Default.Text());
+        }, Str.Common_Default.Text())
+        {
+            Use = use,
+        };
     }
 
     /// <summary>

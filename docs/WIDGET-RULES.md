@@ -1001,7 +1001,12 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   the fences and widgets are not that bright, it seems like they are partially transparent. they definitely dont have the same lightness as the
   topbar and menus. fix that", "generally all the color pickers should be made like the accent color picker", "the icon picker should also have
   the same preview of a few icons as the color picker has with the colors" and "when i select an icon in the icon picker the whole list
-  refreshes. fix that". Built: [S-24836]..[S-24839], [S-24841]..[S-24844], [S-24846], [S-24847].
+  refreshes. fix that"; "the colors that are shown in the selectors should be the colors that
+  other widgets already have set for that are set for other properties (after the ones that are set for that specific property)". Built:
+  [S-24836]..[S-24839], [S-24841]..[S-24844], [S-24846]..[S-24848].
+- **WR-238 Two or three fixed options are picked in the row.** 2026-12-31: "when a select box only has two or three options (hardcoded ones) it
+  should be an inline selector and not an expand section. fix this everywhere. properly add text or icons to the select options where
+  applicable." Built: [S-24881].
 
 ## Content
 

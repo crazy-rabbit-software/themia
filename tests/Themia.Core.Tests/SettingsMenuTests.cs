@@ -369,17 +369,17 @@ public sealed partial class SettingsMenuTests
     [Fact]
     public void S24846_a_colours_dots_are_six_of_its_table_and_the_one_that_holds_before_them()
     {
-        Assert.Equal(ColorPresets.AccentDots, ColorPresets.Dots(ColorPresets.Windows, string.Empty));
-        Assert.Equal(ColorPresets.CardDots, ColorPresets.Dots(ColorPresets.Surfaces, null));
-        Assert.Equal(["#123456", .. ColorPresets.AccentDots.Select(p => p.Hex)], ColorPresets.Dots(ColorPresets.Windows, "#123456").Select(d => d.Hex));
+        Assert.Equal(ColorPresets.AccentDots, ColorPresets.Dots(ColorPresets.Windows, string.Empty, []));
+        Assert.Equal(ColorPresets.CardDots, ColorPresets.Dots(ColorPresets.Surfaces, null, []));
+        Assert.Equal(["#123456", .. ColorPresets.AccentDots.Select(p => p.Hex)], ColorPresets.Dots(ColorPresets.Windows, "#123456", []).Select(d => d.Hex));
 
         // One of the six is no seventh, however it is written.
-        Assert.Equal(6, ColorPresets.Dots(ColorPresets.Windows, ColorPresets.AccentDots[2].Hex.ToLowerInvariant()).Count);
+        Assert.Equal(6, ColorPresets.Dots(ColorPresets.Windows, ColorPresets.AccentDots[2].Hex.ToLowerInvariant(), []).Count);
 
         // A table of a kind's own gives its first.
         ColorPreset[] own = [.. ColorPresets.Windows.Skip(8).Take(9)];
-        Assert.Equal(own.Take(6), ColorPresets.Dots(own, string.Empty));
-        Assert.Equal(own[7].Hex, ColorPresets.Dots(own, own[7].Hex)[0].Hex);
+        Assert.Equal(own.Take(6), ColorPresets.Dots(own, string.Empty, []));
+        Assert.Equal(own[7].Hex, ColorPresets.Dots(own, own[7].Hex, [])[0].Hex);
     }
 
     [Fact]

@@ -261,7 +261,7 @@
   "shell.accounts.unavailable": "Hesaplar şu anda kullanılamıyor. themia.log dosyasına bakın.",
   "shell.accounts.none": "Henüz hesap yok. Aşağıdan bir tane ekleyin.",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "{name} hesabının oturumu kapatılsın mı?",
+  "shell.accounts.removeConfirm": "{name} kaldırılsın mı?",
   "shell.accounts.signOutBody": "Themia bu hesabı ve bu bilgisayardaki oturum bilgisini unutur. Ondan okuyan pencere öğeleri, hesabı yeniden ekleyene kadar boş kalır. {provider} tarafında hiçbir şey değişmez.",
   "shell.accounts.menuImap": "Posta sunucusu (IMAP)",
   "shell.accounts.menuCalDav": "Takvim sunucusu (CalDAV)",

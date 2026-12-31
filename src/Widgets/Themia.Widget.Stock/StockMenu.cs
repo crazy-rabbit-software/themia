@@ -29,7 +29,7 @@ internal static class StockMenu
         // [S-17700] What it shows first; under it that subject's own lines (the other's are kept for when it is shown again).
         (StockShows, string)[] shows = [(StockShows.Stock, StockStr.Stocks_Shows_Stock.Text()), (StockShows.ExchangeRate, StockStr.Stocks_Shows_ExchangeRate.Text())];
         var glyph = config.Shows == StockShows.ExchangeRate ? Glyphs.CurrencyExchange : Glyphs.Market;
-        lines.Add(menu.Choice(glyph, StockStr.Stocks_Shows.Text(), shows, config.Shows, value => config.Shows = value));
+        lines.Add(menu.Choice(glyph, StockStr.Stocks_Shows.Text(), shows, config.Shows, value => config.Shows = value, glyphs: shown => shown == StockShows.ExchangeRate ? Glyphs.CurrencyExchange : Glyphs.Market));
         if (config.Shows == StockShows.ExchangeRate)
         {
             // [S-5148] The pair: the base and the currency priced in it.

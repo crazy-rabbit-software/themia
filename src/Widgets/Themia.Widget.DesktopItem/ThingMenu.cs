@@ -89,7 +89,7 @@ internal static class ThingMenu
                 break;
             case DeskReading.Network:
                 var (options, current) = NetworkAdapterRules.Options(locale, lists.Networks().Adapters, thing.Which, null);
-                menu.Lines.Add(menu.Choice(Glyphs.Network, Str.NetworkAdapter_Label.Text(), options, current, Set));
+                menu.Lines.Add(menu.Choice(Glyphs.Network, Str.NetworkAdapter_Label.Text(), options, current, Set, found: true));
                 break;
         }
     }
@@ -222,7 +222,7 @@ internal static class ThingMenu
             var chosen = thing.Clone();
             chosen.Which = DeskThings.AccountOf(id);
             config.Thing = chosen;
-        }));
+        }, found: true));
     }
 
     /// <summary>The icon's instrument as the symbol's search holds it.</summary>
@@ -300,7 +300,7 @@ internal static class ThingMenu
             {
                 config.Thing = DeskThings.Of(Strings.Current, drive);
             }
-        });
+        }, found: true);
     }
 
     /// <summary>The devices or networks, a chosen one listed no more staying offered.</summary>
@@ -320,7 +320,7 @@ internal static class ThingMenu
             {
                 config.Thing = device.Thing.Clone();
             }
-        });
+        }, found: true);
     }
 
     /// <summary>[S-21766] The devices the choice offers (<see cref="DeskThings.Devices"/>).</summary>

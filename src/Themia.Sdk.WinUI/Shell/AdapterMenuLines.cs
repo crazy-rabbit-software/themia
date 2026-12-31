@@ -42,7 +42,7 @@ public static class AdapterMenuLines
             var id = NetworkAdapterRules.Normalise(value);
             held.Adapter = id;
             held.AdapterName = id is null ? null : NetworkAdapterRules.Find(adapters, id)?.Name ?? held.AdapterName;
-        }));
+        }, found: true));
     }
 
     /// <summary>

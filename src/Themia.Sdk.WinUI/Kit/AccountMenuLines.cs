@@ -181,7 +181,7 @@ public static class AccountMenuLines
     {
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(targets);
-        return targets.Count < 2 ? null : menu.Choice(Glyphs.Add, text, targets, current, set);
+        return targets.Count < 2 ? null : menu.Choice(Glyphs.Add, text, targets, current, set, found: true);
     }
 
     /// <summary>[S-20037] How much of an account's own sources is shown, at their line's end: the one's name, or "2 of 5".</summary>

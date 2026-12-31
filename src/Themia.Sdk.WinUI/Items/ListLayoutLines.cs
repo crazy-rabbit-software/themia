@@ -97,7 +97,7 @@ public static class ListLayoutLines
             Str.Kit_HeadPlace.Text(),
             [(HeadPlace.Top, Str.Kit_HeadPlaceTop.Text()), (HeadPlace.Bottom, Str.Kit_HeadPlaceBottom.Text()), (HeadPlace.Hidden, Str.Kit_HeadPlaceHidden.Text())],
             head.Place,
-            place => RollUps.Stand(head, place)) with { Look = ChoiceLook.Buttons }));
+            place => RollUps.Stand(head, place))));
 
         // [S-23800] By where the title stands. Like the title ([S-24837]) it is each widget's, never several's.
         var icon = menu.Icon(Str.Kit_HeadIcon.Text(), head.Icon, Str.Common_None.Text(), glyph => head.Icon = glyph ?? string.Empty);

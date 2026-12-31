@@ -253,7 +253,7 @@
   "shell.accounts.unavailable": "現在アカウントを利用できません。themia.log を確認してください。",
   "shell.accounts.none": "まだアカウントがありません。下で追加してください。",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "{name} からサインアウトしますか?",
+  "shell.accounts.removeConfirm": "{name} を削除しますか?",
   "shell.accounts.signOutBody": "Themia はこの PC でこのアカウントとサインイン情報を削除します。このアカウントを使うウィジェットは、再度追加するまで空になります。{provider} 側では何も変わりません。",
   "shell.accounts.menuImap": "メール サーバー (IMAP)",
   "shell.accounts.menuCalDav": "カレンダー サーバー (CalDAV)",

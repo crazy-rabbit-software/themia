@@ -28,6 +28,6 @@ public static class GpuAdapterLine
 
         var current = adapter >= 0 && adapter < adapters.Count ? adapter : 0;
         return WidgetMenuLines.Shared(SharedSettings.GpuAdapter, menu.Choice(Glyphs.Gpu, Str.Details_Settings_Gpu_Adapter_Label.Text(),
-            [.. adapters.Select(a => (a.Index, a.Name))], current, choose));
+            [.. adapters.Select(a => (a.Index, a.Name))], current, choose, found: true));
     }
 }

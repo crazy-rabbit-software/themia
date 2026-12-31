@@ -261,7 +261,7 @@
   "shell.accounts.unavailable": "Akaunti hazipatikani sasa hivi. Angalia themia.log.",
   "shell.accounts.none": "Bado hakuna akaunti. Ongeza moja hapa chini.",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "Ondoka kwenye {name}?",
+  "shell.accounts.removeConfirm": "Ondoa {name}?",
   "shell.accounts.signOutBody": "Themia husahau akaunti hii na kuingia kwake kwenye Kompyuta hii. Wijeti zinazosoma kutoka kwayo huwa tupu hadi uiongeze tena. Hakuna kinachobadilika kwa {provider}.",
   "shell.accounts.menuImap": "Seva ya barua (IMAP)",
   "shell.accounts.menuCalDav": "Seva ya kalenda (CalDAV)",

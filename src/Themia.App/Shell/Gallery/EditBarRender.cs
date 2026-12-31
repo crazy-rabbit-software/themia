@@ -776,8 +776,8 @@ internal static partial class EditBarRender
     private static void Vocabulary(WidgetMenuLines menu)
     {
         List<string> feeds = ["Blog feed", "News feed"];
-        menu.Lines.Add(menu.Colour("Accent", "#3A6EA5", _ => { }));
-        menu.Lines.Add(menu.Fill("Accent fill", FillChoice.Of("#3A6EA5", 0.6), _ => { }));
+        menu.Lines.Add(menu.Colour(ColourUse.Accent, "Accent", "#3A6EA5", _ => { }));
+        menu.Lines.Add(menu.Fill(ColourUse.Item, "Accent fill", FillChoice.Of("#3A6EA5", 0.6), _ => { }));
         menu.Lines.Add(menu.Number(Glyphs.Count, "Rows", 4, 1, 10, 1, Themia.Sdk.WinUI.Kit.KitMenuLines.Rows, _ => { }));
         menu.Lines.Add(menu.Number(Glyphs.Timer, "Refresh every", 30, 5, 600, 5, n => LocaleFormat.Integer(n) + " min", _ => { }));
         menu.Lines.Add(menu.Slider(Glyphs.Volume, "Volume", 40, 0, 100, 5, n => LocaleFormat.Percent(Strings.Current, n), _ => { }));
@@ -790,7 +790,7 @@ internal static partial class EditBarRender
         menu.Lines.Add(menu.Duration(Glyphs.Countdown, "Length", 25, 1, 180, 5, DurationUnit.Minutes, _ => { }));
         menu.Lines.Add(menu.Path(Glyphs.Globe, "Address", @"C:\Users\Me\Pictures", _ => { }, browse: _ => { }));
         menu.Lines.Add(menu.Date(Glyphs.Calendar, "Greyed day", new DateOnly(2026, 12, 24), _ => { }) with { Disabled = true, Why = "Choose a folder first" });
-        menu.Lines.Add(menu.Colour("Greyed colour", "#3A6EA5", _ => { }) with { Disabled = true, Why = "A transparent card has none" });
+        menu.Lines.Add(menu.Colour(ColourUse.Accent, "Greyed colour", "#3A6EA5", _ => { }) with { Disabled = true, Why = "A transparent card has none" });
         menu.Lines.Add(menu.PickFolder(Glyphs.Folder, "Folder", @"C:\Users\Me\Pictures\Wallpapers", _ => { }));
         menu.Lines.Add(menu.List(Glyphs.Rss, "Feeds", feeds, new MenuList<string>(f => f, "No feeds yet")
         {

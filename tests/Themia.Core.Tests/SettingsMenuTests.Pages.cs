@@ -32,7 +32,7 @@ public sealed partial class SettingsMenuTests
         Assert.Equal([SettingsMenu.Keys.General, SettingsMenu.Keys.Backup], page.Tabs[0].Sections);
         Assert.Equal("Data", page.Sections.Single(s => s.Key == SettingsMenu.Keys.Backup).Heading);
         Assert.Equal(
-            ["language/display", "startup", "gameMode", "backup/export", "backup/import", "backup/reset", "uninstall"],
+            ["language/display", "startup", "gameMode", "backup/file", "uninstall"],
             On(SettingsMenu.Keys.General).Where(l => l is not SettingsSeparator && !l.Key.EndsWith("/outcome", StringComparison.Ordinal)).Select(l => l.Key));
 
         // [S-24375] Nothing is folded away but the data sources, in a card of About.
@@ -50,7 +50,7 @@ public sealed partial class SettingsMenuTests
 
         // What asks for a row by name today: the free limit's See plans, the import's question.
         Assert.Equal([SettingsMenu.Keys.Pro], SettingsPages.PathTo(page, SettingsMenu.Keys.Pro));
-        Assert.Equal([SettingsMenu.Keys.Backup, SettingsMenu.Keys.BackupImport], SettingsPages.PathTo(page, SettingsMenu.Keys.BackupImport));
+        Assert.Equal([SettingsMenu.Keys.Backup, SettingsMenu.Keys.BackupFile], SettingsPages.PathTo(page, SettingsMenu.Keys.BackupFile));
     }
 
     /// <summary>[S-20311] Every key of <paramref name="page"/>, a tab's and a section's too, opens it on the tab it stands on.</summary>
@@ -231,8 +231,16 @@ public sealed partial class SettingsMenuTests
         Assert.Equal(SettingsRowKind.Note, SettingsRows.KindOf(new SettingsNote("n", "N")));
         Assert.Equal(SettingsRowKind.Note, SettingsRows.KindOf(new SettingsReading("r", "R", null, "1")));
         Assert.Equal(SettingsRowKind.Choice, SettingsRows.KindOf(new SettingsChoice("ch", "Ch", null, [])));
+
+        // [S-24881] Two or three fixed options are buttons in the row; more, or found ones (drives, accounts), open on their list.
+        static SettingsChoice Of(int options) => new("ch", "Ch", null, [.. Enumerable.Range(0, options).Select(i => new SettingsRadio("o" + i, "O" + i, i == 0, () => { }))]);
+        Assert.Equal(
+            [SettingsRowKind.Choice, SettingsRowKind.Buttons, SettingsRowKind.Buttons, SettingsRowKind.Choice],
+            new[] { 1, 2, 3, 4 }.Select(n => SettingsRows.KindOf(Of(n))));
+        Assert.Equal(SettingsRowKind.Choice, SettingsRows.KindOf(Of(2) with { Found = true }));
+        Assert.Equal(SettingsRowKind.Buttons, SettingsRows.KindOf(Of(4) with { Look = ChoiceLook.Buttons }));
         Assert.Equal(SettingsRowKind.Lookup, SettingsRows.KindOf(new SettingsChoice("lk", "Lk", null, []) { Filter = "Find" }));
-        Assert.Equal(SettingsRowKind.Colour, SettingsRows.KindOf(new SettingsColour("co", "Co", string.Empty, _ => { }, "Default", [])));
+        Assert.Equal(SettingsRowKind.Colour, SettingsRows.KindOf(new SettingsColour("co", "Co", string.Empty, _ => { }, "Default", []) { Use = ColourUse.Accent }));
         Assert.Equal(SettingsRowKind.Font, SettingsRows.KindOf(new SettingsFont("fo", "Fo", null, string.Empty, _ => { })));
         Assert.Equal(SettingsRowKind.Break, SettingsRows.KindOf(new SettingsSeparator("-")));
     }
@@ -340,7 +348,7 @@ public sealed partial class SettingsMenuTests
     public void S2306_a_deep_link_finds_its_row_by_its_key_through_its_section()
     {
         var page = SettingsPages.General(new FakeHost());
-        const string export = SettingsMenu.Keys.BackupExport;
+        const string export = SettingsMenu.Keys.BackupFile;
 
         var path = SettingsPages.PathTo(page, export);
 

@@ -24,14 +24,22 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 - A battery's graph is amber from 50 % down and red from 20 % down.
 - Every colour is picked from a few dots in its row, with a plus for all the others, like the accent colour. Icons too.
+- The dots are the colours your widgets already use: first those set for the same thing, then the others.
 - Background, Graph type and Title bar are buttons in their row, like Mode.
 - A widget's background image is chosen, replaced and removed right in its row.
 - Font is on the Appearance page itself.
+- Restore purchases stands beside Upgrade, and is gone once Pro is on.
+- Adding a Microsoft account is one click: Add is right in its row.
+- A setting with two or three options shows them as buttons in its row, with nothing to open first.
+- An account says when it last synced and how often it does, with Sync now beside it.
+- An account is removed with a bin, called Remove; its counts of mails and events are only inside its card, where its nickname comes first.
+- Import, Export and Reset are three buttons in one row, Settings, under Data.
 - The edit bar and everything that opens from it have an outline in your accent colour.
 
 ### Fixed
 
 - In light mode, widgets and fences in Themia's own style are as bright as the edit bar and its menus.
+- The widget gallery is light in light mode when Windows itself is dark, and its headings are readable on any wallpaper.
 - Picking an icon or a font no longer rebuilds the whole list and scrolls it away.
 
 ## [2.4.1] - 2026-12-31

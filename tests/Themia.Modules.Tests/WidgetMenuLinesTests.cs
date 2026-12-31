@@ -146,7 +146,7 @@ public sealed class WidgetMenuLinesTests
     public void S3724_a_colour_line_holds_its_colour_and_a_swatch_sets_it_and_saves()
     {
         var set = new List<string>();
-        var line = Lines().Colour("Accent", "#3a6ea5", set.Add);
+        var line = Lines().Colour(ColourUse.Accent, "Accent", "#3a6ea5", set.Add);
 
         Assert.False(line.IsSeparator);
         var colour = Assert.IsType<MenuColour>(line.Colour);
@@ -173,7 +173,7 @@ public sealed class WidgetMenuLinesTests
     public void S3724_a_colour_that_is_required_has_no_default_and_shows_its_first_swatch()
     {
         var set = new List<string>();
-        var colour = Lines().Colour("Ink", string.Empty, set.Add, ColorPresets.Windows, defaultText: null).Colour!;
+        var colour = Lines().Colour(ColourUse.Accent, "Ink", string.Empty, set.Add, ColorPresets.Windows, defaultText: null).Colour!;
 
         Assert.Equal(HexColor.Normalise(ColorPresets.Windows[0].Hex), colour.Chosen);
         Assert.False(colour.DefaultHolds);
@@ -185,7 +185,7 @@ public sealed class WidgetMenuLinesTests
     public void S3724_a_fill_keeps_its_opacity_on_a_swatch()
     {
         var set = new List<FillChoice>();
-        var colour = Lines().Fill("Accent fill", FillChoice.Of("#102030", 0.5), set.Add).Colour!;
+        var colour = Lines().Fill(ColourUse.Item, "Accent fill", FillChoice.Of("#102030", 0.5), set.Add).Colour!;
 
         Assert.True(colour.IsFill);
         Assert.Equal(0.5, colour.Opacity);
@@ -204,7 +204,7 @@ public sealed class WidgetMenuLinesTests
     public void S3724_a_fill_offers_default_and_transparent()
     {
         var set = new List<FillChoice>();
-        var colour = Lines().Fill("Accent fill", FillChoice.Transparent(), set.Add).Colour!;
+        var colour = Lines().Fill(ColourUse.Item, "Accent fill", FillChoice.Transparent(), set.Add).Colour!;
 
         Assert.True(colour.TransparentHolds);
         colour.ChooseTransparent();
@@ -219,7 +219,7 @@ public sealed class WidgetMenuLinesTests
     public void S3724_a_mixed_selection_holds_nothing_and_any_pick_sets_it()
     {
         var set = new List<FillChoice>();
-        var colour = MenuColour.OfFill(null, set.Add, new FillChoiceOptions { DefaultLabel = "Default", Dark = true });
+        var colour = MenuColour.OfFill(null, set.Add, new FillChoiceOptions { Use = ColourUse.Item, DefaultLabel = "Default", Dark = true });
 
         Assert.True(colour.Mixed);
         Assert.False(colour.DefaultHolds);

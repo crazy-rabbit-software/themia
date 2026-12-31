@@ -261,7 +261,7 @@
   "shell.accounts.unavailable": "Accounts zijn nu niet beschikbaar. Zie themia.log.",
   "shell.accounts.none": "Nog geen accounts. Voeg er hieronder een toe.",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "Afmelden bij {name}?",
+  "shell.accounts.removeConfirm": "{name} verwijderen?",
   "shell.accounts.signOutBody": "Themia vergeet dit account en de aanmelding ervan op deze pc. Widgets die eruit lezen, worden leeg tot je het opnieuw toevoegt. Bij {provider} verandert niets.",
   "shell.accounts.menuImap": "Mailserver (IMAP)",
   "shell.accounts.menuCalDav": "Agendaserver (CalDAV)",

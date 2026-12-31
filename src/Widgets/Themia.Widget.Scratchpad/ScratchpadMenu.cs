@@ -50,7 +50,7 @@ internal static class ScratchpadMenu
         menu.Lines.Add(SettingsLine.Separator);
 
         // A pen always has a colour: no Default line.
-        menu.Lines.Add(menu.Colour(ScratchpadStr.Scratchpad_PenColorLabel.Text(), config.EffectivePenColor, value => config.PenColor = value,
+        menu.Lines.Add(menu.Colour(ColourUse.Pen, ScratchpadStr.Scratchpad_PenColorLabel.Text(), config.EffectivePenColor, value => config.PenColor = value,
             PenColors(), defaultText: null));
 
         // The width is in pixels and stays in pixels however the widget is resized: a pen has a nib,

@@ -69,7 +69,7 @@ public sealed class DrivesModule : IWidgetModule
             list.Shows = value;
             list.Hidden = [];
             list.Order = [];
-        }));
+        }, glyphs: shown => DriveListKinds.Of(shown).Glyph));
         menu.Lines.Add(ItemMenuLines.Checklist(menu, list, [.. DriveRows.FullestFirst(DrivesRules.OfKind(drives, kind)).Select(d => new ItemChoice(d.Root, DriveRules.Title(locale, d), DriveRules.Glyph(d)))]));
 
         // [S-19927] The Layout tab: every list's.

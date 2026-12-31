@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Themia.Core.Office;
 using Themia.Core.Sync;
+using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 
@@ -67,8 +68,11 @@ public enum WeekFirstDay
 /// read leniently ([S-563]): a wrong one becomes its default rather than refusing the state file.
 /// The calendars by timespan ([S-17683]) and Next event build on it.
 /// </summary>
-public abstract class CalendarConfig : WidgetConfig, ISetupRule, IInterests
+public abstract class CalendarConfig : WidgetConfig, ISetupRule, IInterests, IColoured
 {
+    /// <inheritdoc/>
+    public IEnumerable<(ColourUse Use, string Hex)> SetColours() => CalendarColors.Values.Select(hex => (ColourUse.Calendar, hex));
+
     /// <summary>[S-20660] The accounts' shared cadence.</summary>
     CadenceUse? IInterests.Cadence => new(HostCadences.Accounts);
 

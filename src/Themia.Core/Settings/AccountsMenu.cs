@@ -90,6 +90,12 @@ public interface IAccountsMenuHost
     /// <summary>[S-3820] What is stored of an account on this PC, by kind, as the sync last reported it.</summary>
     IReadOnlyList<ShelfStats> Stats(string accountId);
 
+    /// <summary>[S-24880] How an account's sync stands: how often, whether it is out, what is wrong.</summary>
+    AccountSync SyncOf(string accountId);
+
+    /// <summary>[S-24880] Sync now: everything of the account a widget shows.</summary>
+    void SyncNow(string accountId);
+
     /// <summary>Now, for "synced 5 min. ago".</summary>
     DateTimeOffset Now { get; }
 

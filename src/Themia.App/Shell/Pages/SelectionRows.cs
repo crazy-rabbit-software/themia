@@ -284,7 +284,7 @@ internal static class SelectionRows
         IconKey = Glyphs.Eyedropper,
         Caption = offer.Background is null ? Mixed : null,
         Colour = MenuColour.OfFill(offer.Background, commands.SetBackground,
-            new FillChoiceOptions { DefaultLabel = Str.Common_Default.Text(), DefaultColor = AppBackgroundColour, AllowTransparent = false, Dark = DesignApplier.IsDark },
+            new FillChoiceOptions { Use = ColourUse.Card, DefaultLabel = Str.Common_Default.Text(), DefaultColor = AppBackgroundColour, AllowTransparent = false, Dark = DesignApplier.IsDark },
             fill => commands.Preview?.Invoke(fill is null ? null : new CardPreview(Background: fill))),
     };
 
@@ -295,7 +295,7 @@ internal static class SelectionRows
         IconKey = Glyphs.Eyedropper,
         Caption = offer.Items is null ? Mixed : null,
         Colour = MenuColour.OfFill(offer.Items, commands.SetItemBackground,
-            new FillChoiceOptions { DefaultLabel = Str.Common_Default.Text(), DefaultColor = AppItemColour, Dark = DesignApplier.IsDark },
+            new FillChoiceOptions { Use = ColourUse.Item, DefaultLabel = Str.Common_Default.Text(), DefaultColor = AppItemColour, Dark = DesignApplier.IsDark },
             fill => commands.Preview?.Invoke(fill is null ? null : new CardPreview(Items: fill))),
     };
 
@@ -306,7 +306,7 @@ internal static class SelectionRows
         IconKey = Glyphs.Eyedropper,
         Caption = offer.ItemText is null ? Mixed : null,
         Colour = MenuColour.OfPair(offer.ItemText, DesignApplier.IsDark, commands.SetItemText,
-            new ColorChoiceOptions { DefaultLabel = Str.Common_Default.Text(), Presets = ColorPresets.Surfaces, DefaultColor = AppItemTextColour }),
+            new ColorChoiceOptions { Use = ColourUse.ItemText, DefaultLabel = Str.Common_Default.Text(), Presets = ColorPresets.Surfaces, DefaultColor = AppItemTextColour }),
     };
 
     /// <summary>[S-6593] The background image, under the content; Windows' picker chooses one.</summary>

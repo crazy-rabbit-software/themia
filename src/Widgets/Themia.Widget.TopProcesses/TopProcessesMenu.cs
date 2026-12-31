@@ -21,7 +21,7 @@ internal static class TopProcessesMenu
 
         menu.Lines.Add(menu.Choice(Glyphs.Sort, TopProcessesStr.Details_Settings_Processes_Sort_Label.Text(),
             [(ProcessSort.Cpu, TopProcessesStr.Details_Settings_Processes_Sort_Cpu.Text()), (ProcessSort.Memory, TopProcessesStr.Details_Settings_Processes_Sort_Memory.Text())],
-            config.SortBy, value => config.SortBy = value));
+            config.SortBy, value => config.SortBy = value, glyphs: by => by == ProcessSort.Cpu ? Glyphs.Cpu : Glyphs.Memory));
         menu.Lines.Add(menu.Toggle(Glyphs.Group, TopProcessesStr.Details_Settings_Processes_Group_Label.Text(), config.GroupByName, on => config.GroupByName = on));
 
         // [S-19927] The Layout tab: every list's.

@@ -39,7 +39,7 @@ internal static class GalleryMenu
         {
             menu.StyleLines.Add(menu.Choice(Glyphs.Scale, GalleryStr.WidgetsB_Settings_Gallery_Fit_Label.Text(),
                 [(GalleryFit.Fill, GalleryStr.WidgetsB_Settings_Gallery_Fill.Text()), (GalleryFit.Fit, GalleryStr.WidgetsB_Settings_Gallery_FitChoice.Text())],
-                config.Fit, value => config.Fit = value));
+                config.Fit, value => config.Fit = value, glyphs: fit => fit == GalleryFit.Fill ? Glyphs.FullScreen : Glyphs.Fit));
         }
 
         // [S-20190] How many pictures stand at once and how large is the card's: no line sets it.
@@ -51,7 +51,7 @@ internal static class GalleryMenu
         lines.Add(SettingsLine.Separator);
         lines.Add(menu.Choice(GalleryModule.Glyph, GalleryStr.Gallery_SourceLabel.Text(),
             [(GallerySource.Folder, GalleryStr.WidgetsB_Settings_Gallery_SourceFolder.Text()), (GallerySource.File, GalleryStr.WidgetsB_Settings_Gallery_SourceFile.Text()), (GallerySource.Bing, GalleryStr.WidgetsB_Settings_Gallery_SourceBing.Text())],
-            config.Source, value => config.Source = value));
+            config.Source, value => config.Source = value, glyphs: from => from switch { GallerySource.Folder => Glyphs.Folder, GallerySource.File => Glyphs.Photo, _ => Glyphs.Globe }));
 
         if (config.Offers(GallerySetting.Folder))
         {
@@ -95,7 +95,7 @@ internal static class GalleryMenu
 
         if (config.Offers(GallerySetting.OutlineColor))
         {
-            lines.Add(menu.Colour(GalleryStr.WidgetsB_Settings_Gallery_OutlineColour_Label.Text(), config.EffectiveOutlineColor,
+            lines.Add(menu.Colour(ColourUse.Outline, GalleryStr.WidgetsB_Settings_Gallery_OutlineColour_Label.Text(), config.EffectiveOutlineColor,
                 value => config.OutlineColor = value, ColorPresets.Surfaces, defaultText: null));
         }
 

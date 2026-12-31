@@ -14,7 +14,6 @@
   "settingsMenu.resetDone": "Settings reset. The ones you had are kept as {backup}.",
   "settingsMenu.purchasing": "Waiting for the Microsoft Store…",
   "settingsMenu.uninstallEllipsis": "Uninstall…",
-  "settingsMenu.importTakes": "A file from Themia 1 works too.",
   "settingsMenu.themia1Accounts": "This file is from Themia 1. Your accounts don't come with it: sign in to them again afterwards.",
   "settingsMenu.themia1Missing": "Themia 2 has no widget for: {names}.",
   "settingsMenu.themia1Notes": "The text of your notes isn't in the file and wasn't found on this PC.",
@@ -30,7 +29,6 @@
   "settingsMenu.themia1OneDrive": "OneDrive",
   "settingsMenu.themia1Other": "other widgets",
   "$englishOnly": [
-    "settingsMenu.importTakes",
     "settingsMenu.themia1Accounts",
     "settingsMenu.themia1Missing",
     "settingsMenu.themia1Notes",

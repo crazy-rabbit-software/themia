@@ -334,7 +334,7 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   one of the user's own (a view, a display, an account) is a card that opens in place on its section (`SettingsSubmenu.Card`), never a
   section of its own: its head the icon, the name, a caption under it (`Caption`: where a view is shown, a
   display's resolution), what it holds at its end in Caption, open as shut ([S-20467]),
-  its icon buttons (`Tools`: a view's Duplicate and Delete, an account's Sign out; their keys work while the head
+  its icon buttons (`Tools`: a view's Duplicate and Delete, an account's Remove; their keys work while the head
   has the keyboard) and, where it is put in order (`Order`), Windows' gripper at its head's start (Karpo's §551
   handle, moving nothing, [S-20641]): the whole card dragged by it, or
   Ctrl+Up / Down on its head. Opened, its rows' names under its own ([S-20120]); a picker inside is folded ([S-2348]).
@@ -355,13 +355,13 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   `AppearanceBentoKindsTests.S2311_`.
 - **[S-2312]** **Accounts** (Karpo's Accounts page, `Karpo.Core/OptionAccountRows.cs` `Page`): under **Your accounts**
   every account a card (its provider's logo or glyph, [S-20650], or the warning while it needs signing in again; its name; its address
-  and provider under it, its provider alone where its name is its address; at its end what it holds
-  ("1,240 messages · 386 events") or Sign in again; **Sign out** its icon button, asked first in place in its card,
+  and provider under it, its provider alone where its name is its address; at its end Sign in again where it needs that, never what it holds
+  (owner, 2026-12-31: "the 12 events and 3 tasks should not be shown in the account overview"); **Remove** its icon button, the bin, asked first in place in its card,
   [S-2351]). Opened: what holds
-  against it and the way back in (the sign-in or the form, in the card), a reading per kind, the grant page, its
-  Nickname, how a sign-out went. "No account yet" where there is none. Under **Add an account** each way in a card
-  named for its provider or server, its kinds under its name ("Mail, Calendar, Contacts, Tasks"), opening on the browser's
-  sign-in or the form's fields ([S-20337]). Nothing is a page of its own.
+  against it and the way back in (the sign-in or the form, in the card), its Nickname (owner, 2026-12-31: "nickname should be shown at
+  the top in the expand panel"), a reading per kind, the grant page, how a sign-out went. "No account yet" where there is none. Under **Add an account** each way is
+  named for its provider or server, its kinds under its name ("Mail, Calendar, Contacts, Tasks"): a provider a row with Add at its end, a
+  server a card opening on its form's fields ([S-20337]). Nothing is a page of its own.
 - **[S-20650]** **An account shows its service's own logo** (owner, 2026-12-23, WR-167: "for the microsoft account or also other account
   types add the microsoft logo"; read as: every account type its provider's own logo wherever it shows an icon): on its card under
   Your accounts and on the card that adds one. A provider states its logo (`IProviderModule.Logo`, a `MenuPicture`): **Microsoft**'s
@@ -443,6 +443,12 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   ringed while it holds; the + and the rest of the row open the whole picker in the card ([S-2317]). Widgets that differ: none is
   ringed and the row says Mixed under its name. One component for the app's, a widget's and a view's colours (`DotsField`); no setting has another.
   Test `SettingsMenuTests.S24846_`.
+- **[S-24848]** **The dots are the colours in use** (owner, 2026-12-31: "the colors that are shown in the selectors should be the colors that other
+  widgets already have set for that are set for other properties (after the ones that are set for that specific property)"): of the six, first the
+  colours set for the same thing (`ColourUse`: an accent, a card, a border, items, their text, a view, an outline, a pen, a calendar), then those set
+  for anything else, in every view and in the app's own look, each once and the most used of its half first; the table's fill what is left
+  (`UsedColours.Of`, `ColorPresets.Dots`). What the selected widgets hold for it stands before them as [S-24846] says and is not counted, so a pick
+  moves no dot; the app's own colour for it is Default's. A config with colours of its own names them (`IColoured`). Tests `UsedColoursTests`.
 - **[S-24844]** **An icon is picked from its row as a colour is** (owner, 2026-12-31: "the icon picker should also have the same preview of a few
   icons as the color picker has with the colors"): at the row's end the default (a view's initials, else the picker's cross), the icon that holds
   where it is none of the others, the first six suggested ([S-1801], `FluentIcons.Quick`) and a **+**; the one that holds is ringed, so the folded row
@@ -489,8 +495,14 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   has one. Scale is a slider with its number ([S-20123]). Tests `SettingsMenuTests.S20354_`.
 - **[S-24836]** **A choice of two or three short words is buttons in its row, as Mode is** (owner, 2026-12-31: "style card or transparent should be
   a selector like the Mode selector under appearance"; "same goes for graph type"; "same goes for title bar"): a widget's **Background** (Card,
-  Transparent), a graph's **Graph type** and **Title bar** (Top, Bottom, Hidden) are `ChoiceLook.Buttons`. Where the selected widgets differ, no
+  Transparent), a graph's **Graph type** and **Title bar** (Top, Bottom, Hidden) are ([S-24881]). Where the selected widgets differ, no
   button is down and the row says Mixed under its name.
+- **[S-24881]** **Every choice of two or three fixed options is buttons in its row** (owner, 2026-12-31: "when a select box only has two or three
+  options (hardcoded ones) it should be an inline selector and not an expand section. fix this everywhere. properly add text or icons to the select
+  options where applicable"): `SettingsChoice.Look` decides it for every page and widget, no line says so itself. More options, and options that are
+  found (drives, adapters, accounts, devices, meetings, views: `Found`), open on their list. An option with a picture of its own has it before its
+  words. Where the options would cut the row's name they stand under it, and one over the other where they are wider than the card: never cut.
+  Test `SettingsMenuTests.S2302_`.
 - **[S-2320]** The **bar** (`EditBar`, laid out by `EditBarLayout.Lay`): one row 48 DIPs tall (8, a 32
   control, 8) centred on each display's work area, 8 under its top (it never moves, [S-2329]), Windows' ground with a rim
   in the accent ([S-24842]), radius 8 and a flyout's shadow. Left to right: the pages' entries 4 apart (each 12, its
@@ -628,9 +640,9 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   name saying so. A command as the view bar's chip; which view a display shows is the Display page's setting ([S-2314]).
   Test `ViewsMenuTests.S20334_`.
 - **[S-20335]** A view's **Icon** row has no icon in the icon column, which Name leaves empty (inside its card Colour too, [S-20503]): the chosen icon stands at its end.
-- **[S-20337]** **Every way to add an account is one kind of row**: a card named for its provider or server, what it brings under its
-  name, opening on its way in: the browser's sign-in a row with its command ("Sign in with the browser", "Sign in with a code"), a
-  form its fields; where a provider has a pasted token beside another way, **Paste a token** opens in the card on its form.
+- **[S-20337]** **A way to add an account opens only where something is typed** (owner, 2026-12-31: "adding microsoft account should also not be an
+  expand section but just the add button besides it"): each is named for its provider or server, what it brings under its name. A provider
+  signed in to in the browser is a row with **Add** at its end; a password server is a card that opens on its form's fields.
   Test `SettingsMenuTests.S3553_`.
 - **[S-20338]** What **Set the server myself** brings (Server, Port, User name and the words about them) stands a step in under it.
   **Port** is a number box from 1 to 65535 ([S-20123]) at 993 until another is given. Tests `SettingsMenuTests.S3554_`, `S20338_`.
@@ -1432,13 +1444,17 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   them; the well showing the wallpaper (with `--wallpaper`); no hole in any category's columns; the quick settings' toggles at
   their size and at their least; a search for "e" showing its first 8; an arrow moving the pick; the rest is [S-16729].
 - **[S-16721]** **A small title over every widget** (owner: *"in the widget gallery give the widgets a header above them that
-  is their title. it should be subtile and small"*): over each card of a column bento its name (the kind's label), Caption and
-  the secondary text colour, one line cut with an ellipsis, a step in from the card's corner and a step over its top. The title
+  is their title. it should be subtile and small"*): over each card of a column bento its name (the kind's label), Caption
+  ([S-24849]), one line cut with an ellipsis, a step in from the card's corner and a step over its top. The title
   is part of the bento: each tile is its title's rows (`ShellMetrics.WidgetGallery.Title`, 22 DIPs, in whole rows of the
   display's grid, `GallerySizes.TitleRows`) over its card (`GallerySheet.CardOf`), as wide as the card; the columns count it
   (`WidgetGallery.Lay`'s `title`: a piece's height its card's at that width and its title's), so no card stands over another's
   title and no column has a hole. A search's finds have their titles too. Quick settings has none ([S-16725]). Tests
   `WidgetGalleryTests.S16721_`.
+- **[S-24849]** **The gallery is in Themia's mode, whatever Windows' is** (owner, 2026-12-31: "the gallery is still in darkmode when light mode is
+  enabled"): its window is the edit bar's own solid ground (`ShellRole.CardBase`). It was an acrylic, which is drawn in Windows' mode, so with Windows
+  dark and Themia light it was dark under dark words; no shell role is an acrylic any more. The titles and headings in the well stand on the wallpaper,
+  so they are drawn as the desktop's icon names are (`WallpaperLabel`), as Add icon's headings. Tests `ShellTokensTests.S6746_`, `--check gallery`.
 - **[S-20281]** An experimental widget ([S-20280]) says so on its title's line: a small mark "Experimental" after the name (the
   gallery's pill: Caption, secondary, on the solid role, the family's radius), never cut; the name is, before it. Both themes by
   the roles. The words' finds and an uncurated tab have it too, as they have the titles.
@@ -1474,7 +1490,7 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   have no state. Tests `WidgetGalleryPlacementTests.S16724_`.
 - **[S-16725]** **Sections under headings, no titles** (owner: *"in the quick settings you dont have to add a header to every
   widget, actually i dont want that at all. you should just add headers to the columns or individual sections there"*): the
-  Quick settings tab is sections (`GalleryCategory.Sections`), each its heading (BodyStrong, primary, `ShellMetrics.WidgetGallery.Heading`
+  Quick settings tab is sections (`GalleryCategory.Sections`), each its heading (BodyStrong, [S-24849], `ShellMetrics.WidgetGallery.Heading`
   in whole rows) over its pieces in their order, left to right one cell apart and a new row where the width ends, each at the
   size it asks (`WidgetGallery.LaySections`); one cell between a section and the next heading; no title over a card. Tests
   `WidgetGalleryTests.S16725_`.
@@ -1955,24 +1971,32 @@ place), `Shell/DesktopWindow.SettingsMenu.cs` (`RequestAccounts`); an account's 
   it. Without an account service (a failed start) it says accounts are not available. The lines
   are Core's (`SettingsMenu.Accounts` over an `IAccountsMenuHost`), keyed by the accounts' ids
   (`accounts/account:<id>`), so a rename or a language switch keeps what is open open.
-- **[S-3551]** An account's card ([S-3821]'s group, moved; [S-2312]): its address and provider under its name; a
+- **[S-3551]** An account's card ([S-3821]'s group, moved; [S-2312]): its address and provider under its name; opened, its
+  **Nickname** first, then a
   **switch** per category its provider offers ([S-3563]), in the order mail, calendar, contacts, tasks
   (`SyncStats.Summarize`): its name and under it, while on, its count and how it synced ("1,240 messages · in 3 folders ·
   synced 5 min. ago · 2 changes waiting to sync", or "Nothing stored on this PC yet"); **Nickname**, its value the
   nickname, a line of text typed in its box in its row ([S-2302]) with the one there and the account's own
-  name as the hint, an empty field clearing it (`AccountService.RenameAsync`); and **Sign out**, its head's icon button,
-  asked first as a destructive question in place in its card ([S-2351]: "Sign out of Alex Wilber?", what
-  goes and that nothing changes at the provider, Sign out and Cancel). What a rename or a sign-out
+  name as the hint, an empty field clearing it (`AccountService.RenameAsync`); and **Remove**, its head's icon button with the bin
+  (owner, 2026-12-31: "sign out should be shown as 'Remove' with a delete icon"),
+  asked first as a destructive question in place in its card ([S-2351]: "Remove Alex Wilber?", what
+  goes and that nothing changes at the provider, Remove and Cancel). What a rename or a sign-out
   could not do stands under its line in the critical colour. An account has no colours.
+- **[S-24880]** **When an account synced** (owner, 2026-12-31: "there should be a last synced row in the expand panel and a sync now button. it should
+  also show how often it syncs the account"): opened, after its Nickname, the row **Last synced** says the latest sync of what is switched on and the
+  cadence of its fastest part ("5 min. ago · Every 5 minutes"; the widgets' Refresh line sets it, [S-3782]), **Sync now** at its end asks everything of
+  it a widget shows. While a run is out it says "Syncing…" and the button is greyed. Only what a widget shows is synced ([S-2608]): with none
+  the row says "Not synced: no widget shows it". What went wrong stands under it in the critical colour. Tests `SettingsMenuTests.S24880_`,
+  `SyncEngineTests.S24880_`.
 - **[S-3552]** An account that needs signing in again ([S-3822], moved) says why under its address
   (in the critical colour), then **Sign in again**: for a provider with a sign-in of its own the
   sign-in that added it (the browser), which replaces its sign-in in place, how it goes under
   the line; for a mail, calendar or contacts server **Sign in again ›**, that server's form ([S-3554]).
 - **[S-3553]** **Add an account** ([S-2312]): every offered provider ([S-3562]) with a sign-in of its own in its
-  place ([S-9910]), then the password servers' forms, each a
-  card ([S-20337]): **Microsoft**, **Mail server (IMAP)**, **Calendar server (CalDAV)**, **Contacts server (CardDAV)**. In a provider's
-  card stands its sign-in ([S-1783]'s card, moved): a click starts it, the line greyed while it waits; under it what it is
-  doing with a ring ("Opening the browser…", "Waiting for the browser. Finish signing in there.") and **Cancel**; once back,
+  place ([S-9910]), then the password servers' forms, each
+  a row or a card ([S-20337]): **Microsoft**, **Mail server (IMAP)**, **Calendar server (CalDAV)**, **Contacts server (CardDAV)**. A provider's
+  **Add** starts its sign-in ([S-1783]); while it waits **Cancel** stands in its place, and under the row what it is
+  doing with a ring ("Opening the browser…", "Waiting for the browser. Finish signing in there."); once back,
   who it signed in ("Signed in to Microsoft as …") or why it did not, in the critical colour. A
   provider this build cannot sign in to ([S-536]) is greyed and says why. The browser opens only from a click; nothing is signed in from a widget.
 - **[S-3562]** A provider may be **held back** (`IProviderModule.Offered` false; `ProviderCatalog.Offered`
@@ -1990,8 +2014,7 @@ place), `Shell/DesktopWindow.SettingsMenu.cs` (`RequestAccounts`); an account's 
   off the sync of individual categories like mail calendar contacts or tasks for example."): an account's card has a
   switch per category its provider offers (`AccountCategories.Of`: mail, calendar, contacts, tasks, those its provider
   feeds; a kit service's own feature is no category), every one on for a new account. Switched off, the switch says
-  "Not synced. What is stored stays on this PC" under it, and what the card holds at its head's end counts only what is
-  on. A flip is saved at once (`AccountService.SetCategoryAsync`); a save that fails says why under the switch in the
+  "Not synced. What is stored stays on this PC" under it. A flip is saved at once (`AccountService.SetCategoryAsync`); a save that fails says why under the switch in the
   critical colour. Signing in to the same account again keeps its switches.
 - **[S-3564]** The switches are stored on the account in `accounts.json` as `syncOff`, the categories switched off by
   their feature ids (`"syncOff": ["mail", "tasks"]`); absent when every one is on, which is also what an absent value
@@ -2080,7 +2103,7 @@ place), `Shell/DesktopWindow.SettingsMenu.cs` (`RequestAccounts`); an account's 
 Needs a live pass: a real Microsoft and Google sign-in from Add account (the browser, its return,
 the new account listed), Cancel while it waits; Test connection and Add against a real IMAP server
 (an app password) and a CalDAV / CardDAV server; Sign in again for an account whose sign-in
-expired; Sign out; a rename; Narrator on the password field ("password", nothing read out of it), the
+expired; Remove; a rename; Narrator on the password field ("password", nothing read out of it), the
 IME off in it, copy and cut doing nothing, the password wiped as the form's level is left; typing in
 every field without the keyboard leaving it; a
 widget's Manage accounts, "Open Accounts settings" and Set up opening ⚙ › Accounts on that display
@@ -2137,10 +2160,12 @@ under a line); App `Services/Licensing/LicenceMenu.cs`, `Services/SettingsBackup
   full is in the caution colour (`SettingsGauges`, `UsageGauges`). With Pro they are of no limit ([S-23621]). The third is **Icons**, of no limit in either ([S-24774]).
 - **[S-3572]** Where Pro is not had, **Upgrade** with the Store's price once it has said it
   ("Upgrade · CHF 19.00"; asked the first time ⚙ opens, again later while it has not answered), a button at the end of a
-  row that says "Themia Pro"; greyed, the row saying "not on sale yet", while the add-on's id is the placeholder
-  ([S-1067]). Then **Restore purchases**, the button of a row that says "Microsoft Store". Upgrade opens the Store's purchase
+  row that says "Themia Pro", **Restore purchases** beside it before it (owner, 2026-12-31: "on the free page the restore purchases button should be
+  merged with the upgrade section and shown besides the upgrade button"); greyed, the row saying "not on sale yet", while the add-on's id is the placeholder
+  ([S-1067]). With Pro the Store confirmed there is neither: nothing is to be restored (owner, 2026-12-31: "does the licence pro really need the restore
+  purchases button anymore?"); in the offline grace Restore purchases stands alone on a row that says "Microsoft Store", to ask again. Upgrade opens the Store's purchase
   dialog owned by the window of the display whose ⚙ it is (`IInitializeWithWindow` on that
-  surface's handle: the settings window that owned it is gone); while the Store is asked both lines
+  surface's handle: the settings window that owned it is gone); while the Store is asked both buttons
   are greyed and "Waiting for the Microsoft Store…" (or "Checking your licence…") stands under the
   line with a ring; then how it ended (`LicenseText.Purchase`, in the critical colour where it
   failed, with what helps under it, [S-24776]; Restore: [S-24777]). The menu stays open at that level throughout.
@@ -2148,16 +2173,17 @@ under a line); App `Services/Licensing/LicenceMenu.cs`, `Services/SettingsBackup
   edit mode, ⚙ open at Licence on the display the notice was clicked on, and on top, while the
   free limits apply, "Free limit reached" with the warning glyph and the refusal under it. It is
   said until the last settings menu closes, then never again.
-- **[S-3575]** The settings file, in the General tab's **Data** section ([S-24374]): **Export settings** ([S-494]) and **Import
-  settings** ([S-495]..[S-498]), each a card with its button (Export, Import) at its end, no line for the file itself
-  (owner, 2026-12-25: "open config file should be removed"); Export says what a file holds and what not ("Views, widgets and preferences, not accounts or
-  notes.", owner, 2026-12-25: "for exporting settings it should mention what gets exported"), then **Reset all settings…** ([S-892]). Each one's outcome stands under it.
+- **[S-3575]** The settings file, in the General tab's **Data** section ([S-24374]): one row, **Settings**, with three buttons at its end (owner, 2026-12-31: "the three settings
+  actions import export and reset should be combined into one row entry, no expand section"): **Import** ([S-495]..[S-498]), **Export** ([S-494]) and **Reset**
+  ([S-892]), each as wide as its word and saying in its tooltip what it does; no line for the file itself (owner, 2026-12-25: "open config file should be
+  removed"). Under its name what a file holds and what not ("Views, widgets and preferences, not accounts or notes.", owner, 2026-12-25: "for exporting
+  settings it should mention what gets exported"). How each one went stands under the row.
 - **[S-24269]** **Themia sends us nothing**: no request of its goes to a Lometics address (`NothingSentTests.S24269_` reads the source for
   one). The settings do not say it (owner, 2026-12-29: "dont show in the app settings"). The one page of ours it opens
   by itself is the goodbye survey, in the browser, after an uninstall ([S-1554]), so the Uninstall row says that under its words.
 - **[S-3576]** Export and Import open Windows' Save and Open dialogs (`Microsoft.Windows.Storage.Pickers`,
-  a window id) owned by the window of the display whose ⚙ it is. While one is up the file's lines
-  (Export, Import, Reset) are greyed. ⚙ stays open at the General tab, and how it went stands under
+  a window id) owned by the window of the display whose ⚙ it is. While one is up the three
+  buttons are greyed. ⚙ stays open at the General tab, and how it went stands under
   the line: "Saved as <file>", "Settings imported. The ones you had are kept as <backup>", what was
   refused (in the critical colour); a cancelled dialog says nothing. What stands under the lines of
   Licence and Data is one for the app (`SettingsOutcomes`, every display's ⚙ says the
@@ -2170,8 +2196,8 @@ under a line); App `Services/Licensing/LicenceMenu.cs`, `Services/SettingsBackup
   six lines with "and N more", and nothing after it (owner, 2026-12-25: "in settings import it should not show the good to know"; where the
   current settings are kept is said once it is done, [S-3576]) (`SettingsMenu.ImportQuestion` over `SettingsTransfer.Compare`, the one preview). Only Import takes it
   ([S-497]). The file's lines stay greyed while it is asked.
-- **[S-3578]** **Reset all settings…** is a row with one button, Reset,
-  that asks in Windows' own dialog over the page's window (owner, 2026-12-25: "reset all settings should be confirmed via system modal and not by
+- **[S-3578]** **Reset**, the last button of the settings' row,
+  asks in Windows' own dialog over the page's window (owner, 2026-12-25: "reset all settings should be confirmed via system modal and not by
   having its own section"; `TaskDialog`, `SettingsMenu.ResetQuestion`: "Reset all settings?", what goes and where it is kept, Reset, and Cancel, the
   default); only Reset resets ([S-892]).
 - **[S-3580]** The **About** tab of the General page ([S-20310]), as Karpo's About Karpo

@@ -261,7 +261,7 @@
   "shell.accounts.unavailable": "Οι λογαριασμοί δεν είναι διαθέσιμοι αυτή τη στιγμή. Δες το themia.log.",
   "shell.accounts.none": "Δεν υπάρχουν λογαριασμοί ακόμα. Πρόσθεσε έναν παρακάτω.",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "Αποσύνδεση από {name};",
+  "shell.accounts.removeConfirm": "Κατάργηση του {name};",
   "shell.accounts.signOutBody": "Το Themia ξεχνά αυτόν τον λογαριασμό και τη σύνδεσή του σε αυτόν τον υπολογιστή. Τα γραφικά στοιχεία που διαβάζουν από αυτόν αδειάζουν μέχρι να τον προσθέσεις ξανά. Τίποτα δεν αλλάζει στο {provider}.",
   "shell.accounts.menuImap": "Διακομιστής αλληλογραφίας (IMAP)",
   "shell.accounts.menuCalDav": "Διακομιστής ημερολογίου (CalDAV)",

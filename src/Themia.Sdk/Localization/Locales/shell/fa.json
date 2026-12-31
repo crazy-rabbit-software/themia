@@ -261,7 +261,7 @@
   "shell.accounts.unavailable": "حساب‌ها اکنون در دسترس نیستند. themia.log را ببینید.",
   "shell.accounts.none": "هنوز حسابی نیست. در پایین یکی اضافه کنید.",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "از {name} خارج می‌شوید؟",
+  "shell.accounts.removeConfirm": "{name} برداشته شود؟",
   "shell.accounts.signOutBody": "Themia این حساب و اطلاعات ورود آن را در این رایانه فراموش می‌کند. ویجت‌هایی که از آن می‌خوانند تا افزودن دوباره خالی می‌مانند. در {provider} چیزی تغییر نمی‌کند.",
   "shell.accounts.menuImap": "سرور ایمیل (IMAP)",
   "shell.accounts.menuCalDav": "سرور تقویم (CalDAV)",

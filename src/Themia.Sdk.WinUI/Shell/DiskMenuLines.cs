@@ -48,6 +48,6 @@ public static class DiskMenuLines
         }
 
         return WidgetMenuLines.Shared(SharedSettings.DiskScope, menu.Choice(Glyphs.Disk, Str.Details_Disk_Drive.Text(), options, options[held].Value,
-            value => (disk.Scope, disk.Drive) = value == All ? (DiskScope.AllDrives, string.Empty) : (DiskScope.OneDrive, value)));
+            value => (disk.Scope, disk.Drive) = value == All ? (DiskScope.AllDrives, string.Empty) : (DiskScope.OneDrive, value), found: true));
     }
 }

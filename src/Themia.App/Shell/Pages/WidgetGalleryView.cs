@@ -218,7 +218,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
 
         // [S-14911] The window: the edit bar's own ground with its rim, lifted off the desktop as a flyout is. A press
         // on it is the gallery's: it never reaches the desktop under it.
-        _windowGround.Fill = ShellBrush.Of(ShellRole.Acrylic);
+        _windowGround.Fill = ShellBrush.Of(ShellRole.CardBase);
         _windowRim.Stroke = Family.Brush(ColourRole.Accent);
         _windowRim.StrokeThickness = FamilyShape.Stroke;
         _window.Children.Add(_windowGround);
@@ -1028,7 +1028,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         // [S-16745] While the owner edits, a section's heading is its title box (the editor's), never a label.
         foreach (var heading in Editing ? [] : sheet.Headings)
         {
-            _labels.Add((Label(heading.Text.Text(), FamilyType.BodyStrong, "TextFillColorPrimaryBrush"), heading.Box));
+            _labels.Add((Label(heading.Text.Text(), FamilyType.BodyStrong), heading.Box));
         }
 
         _screen = view;
@@ -1135,12 +1135,12 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
 
         foreach (var tile in sheet.Tiles.Where(t => t.Group is null))
         {
-            titles.Add((Label(Title(tile.Piece), FamilyType.Caption, "TextFillColorSecondaryBrush", Experimental(tile.Piece)), tile.Box with { H = sheet.Title }));
+            titles.Add((Label(Title(tile.Piece), FamilyType.Caption, Experimental(tile.Piece)), tile.Box with { H = sheet.Title }));
         }
 
         foreach (var group in sheet.Groups)
         {
-            titles.Add((Label(Title(sheet.Tiles[group.Tiles[0]].Piece), FamilyType.Caption, "TextFillColorSecondaryBrush"), group.Title));
+            titles.Add((Label(Title(sheet.Tiles[group.Tiles[0]].Piece), FamilyType.Caption), group.Title));
         }
 
         return titles;
@@ -1157,19 +1157,23 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         => piece.Group is { } group ? group.Name.Text() : piece.Pick is { } pick ? pick.Name : string.Empty;
 
     /// <summary>
-    /// [S-16721] [S-16725] A title over a card (Caption, secondary: subtle and small, owner, 2026-11-23: "give the widgets a
+    /// [S-24849] Words of the well, drawn as the desktop's icon names are: they stand on the wallpaper, whatever Themia's mode.
+    /// [S-16721] [S-16725] A title over a card (Caption: subtle and small, owner, 2026-11-23: "give the widgets a
     /// header above them that is their title. it should be subtile and small") or a section's heading (BodyStrong): one line
     /// at the foot of its box, cut with an ellipsis, a step in from the card's corner. [S-20281] An experimental widget's says so
     /// in a small mark after its name, which is never cut.
     /// </summary>
-    internal static Border Label(string text, TypeStep type, string brush, bool experimental = false)
+    internal static Border Label(string text, TypeStep type, bool experimental = false)
     {
-        var words = Fluent.Text(type, brush);
-        words.Text = text;
-        words.TextWrapping = TextWrapping.NoWrap;
-        words.TextTrimming = TextTrimming.CharacterEllipsis;
-        words.VerticalAlignment = VerticalAlignment.Bottom;
-        words.Margin = new Thickness(Fluent.Space1, 0, Fluent.Space1, Fluent.Space1);
+        var words = new WallpaperLabel(type)
+        {
+            Text = text,
+            Wraps = false,
+            MaxLines = 1,
+            Alignment = TextAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Bottom,
+            Margin = new Thickness(Fluent.Space1, 0, Fluent.Space1, Fluent.Space1),
+        };
         FrameworkElement line = words;
         if (experimental)
         {

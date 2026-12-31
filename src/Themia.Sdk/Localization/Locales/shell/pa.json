@@ -261,7 +261,7 @@
   "shell.accounts.unavailable": "ਖਾਤੇ ਹੁਣੇ ਉਪਲਬਧ ਨਹੀਂ ਹਨ। themia.log ਦੇਖੋ।",
   "shell.accounts.none": "ਹਾਲੇ ਕੋਈ ਖਾਤਾ ਨਹੀਂ। ਹੇਠਾਂ ਇੱਕ ਜੋੜੋ।",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "{name} ਤੋਂ ਸਾਈਨ ਆਊਟ ਕਰਨਾ ਹੈ?",
+  "shell.accounts.removeConfirm": "{name} ਹਟਾਉਣਾ ਹੈ?",
   "shell.accounts.signOutBody": "Themia ਇਸ PC ਉੱਤੇ ਇਸ ਖਾਤੇ ਅਤੇ ਇਸਦੇ ਸਾਈਨ ਇਨ ਨੂੰ ਭੁਲਾ ਦਿੰਦਾ ਹੈ। ਇਸ ਤੋਂ ਪੜ੍ਹਨ ਵਾਲੇ ਵਿਜੇਟ ਦੁਬਾਰਾ ਜੋੜਨ ਤੱਕ ਖਾਲੀ ਰਹਿੰਦੇ ਹਨ। {provider} ਉੱਤੇ ਕੁਝ ਨਹੀਂ ਬਦਲਦਾ।",
   "shell.accounts.menuImap": "ਮੇਲ ਸਰਵਰ (IMAP)",
   "shell.accounts.menuCalDav": "ਕੈਲੰਡਰ ਸਰਵਰ (CalDAV)",

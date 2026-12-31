@@ -91,15 +91,20 @@ public static class ColorPresets
 
     /// <summary>
     /// [S-24351] [S-24846] The dots of a colour's row by the table its picker offers: an accent's, a surface's, or the first of a table
-    /// of its own; before them <paramref name="current"/> where it is none of them (empty: none holds).
+    /// of its own; [S-24848] in their places from the front the colours in use (<paramref name="used"/>, in its order); before them
+    /// <paramref name="current"/> where it is none of them (empty: none holds).
     /// </summary>
-    public static IReadOnlyList<ColorPreset> Dots(IReadOnlyList<ColorPreset> presets, string? current)
+    public static IReadOnlyList<ColorPreset> Dots(IReadOnlyList<ColorPreset> presets, string? current, IReadOnlyList<string> used)
     {
         ArgumentNullException.ThrowIfNull(presets);
-        var dots = ReferenceEquals(presets, Windows) ? AccentDots : ReferenceEquals(presets, Surfaces) ? CardDots : [.. presets.Take(DotCount)];
+        ArgumentNullException.ThrowIfNull(used);
+        var table = ReferenceEquals(presets, Windows) ? AccentDots : ReferenceEquals(presets, Surfaces) ? CardDots : [.. presets.Take(DotCount)];
+        ColorPreset[] own = [.. used.Take(DotCount).Select(Named)];
+        ColorPreset[] dots = [.. own, .. table.Where(preset => Find(own, preset.Hex) is null).Take(DotCount - own.Length)];
         var held = Widgets.HexColor.Normalise(current);
-        return held.Length == 0 || Find(dots, held) is not null ? dots
-            : [new(held, (Find(presets, held) ?? Find(Surfaces, held))?.Label ?? Str.Settings_Style_Preset_Custom.Local()), .. dots];
+        return held.Length == 0 || Find(dots, held) is not null ? dots : [Named(held), .. dots];
+
+        ColorPreset Named(string hex) => new(hex, (Find(presets, hex) ?? Find(Surfaces, hex))?.Label ?? Str.Settings_Style_Preset_Custom.Local());
     }
 
     private static ColorPreset[] Pick(IReadOnlyList<ColorPreset> table, params string[] hexes)

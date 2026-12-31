@@ -136,10 +136,10 @@ internal sealed record PageRow(string Key, SettingsRowKind Kind)
     public bool SetsUp { get; init; }
 
     /// <summary>
-    /// [S-2318] A button standing in the row's line at its end (Karpo's <c>OptionRow.Beside</c>, §638: Lometics' site
-    /// beside its name): its words, its glyph, what it does. Null for none.
+    /// [S-2318] The buttons standing in the row's line at its end (Karpo's <c>OptionRow.Beside</c>, §638: Lometics' site
+    /// beside its name): each one's words, its glyph, what it does.
     /// </summary>
-    public PageRow? Beside { get; init; }
+    public IReadOnlyList<PageRow> Beside { get; init; } = [];
 
     /// <summary>
     /// [S-2380] The Layout tab's pictures' row: each look's widget (its <see cref="Rows"/>' option of the same key says its

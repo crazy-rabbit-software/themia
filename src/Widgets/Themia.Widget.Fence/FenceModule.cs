@@ -122,7 +122,7 @@ public sealed class FenceModule : IWidgetModule
                 (FenceSource.Search, FenceStr.Fence_Source_Search.Text()),
             ],
             fence.Source,
-            source => fence.Source = source));
+            source => fence.Source = source, glyphs: source => source switch { FenceSource.Held => Glyphs.Apps, FenceSource.Desktop => Glyphs.Display, _ => Glyphs.Search }));
         if (fence.Source == FenceSource.Search)
         {
             menu.Lines.Add(FolderBrowse.Folder(menu, Glyphs.FolderOpen, FenceStr.Fence_Query_Folder.Text(), fence.Query.Folder, folder =>

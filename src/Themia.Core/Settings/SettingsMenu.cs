@@ -133,6 +133,7 @@ public static partial class SettingsMenu
         public const string ProUpgrade = "pro/upgrade";
         public const string ProRestore = "pro/restore";
         public const string Backup = "backup";
+        public const string BackupFile = "backup/file";
         public const string BackupExport = "backup/export";
         public const string BackupImport = "backup/import";
         public const string BackupReset = "backup/reset";

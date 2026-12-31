@@ -422,7 +422,7 @@ module author's guide is docs/WIDGET-KIT.md 16.
   Windows' settings page) and the pickers' cells. Tests `ShellTokensTests` pin them: the menu's
   rectangle and rows must not change.
 - **[S-6746]** **The shell's colours** are roles too (`ShellRole`, its one table `ShellRoles`; drawn
-  with `ShellBrush.Of`): a flyout's solid sheet and its stroke, the edit bar's acrylic, a
+  with `ShellBrush.Of`): a flyout's solid sheet and its stroke, a
   raised sheet (a notice), a window's layer, the card's own base, fill and stroke, accent words on the
   chrome, the accent pointed at, pressed and disabled, a control pointed at, a drawn switch's track and
   rim, a strong fill (the resize marks). None is a widget's colour role ([S-6705]).

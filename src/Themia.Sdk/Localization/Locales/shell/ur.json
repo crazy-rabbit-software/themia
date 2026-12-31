@@ -261,7 +261,7 @@
   "shell.accounts.unavailable": "اکاؤنٹس ابھی دستیاب نہیں۔ themia.log دیکھیں۔",
   "shell.accounts.none": "ابھی کوئی اکاؤنٹ نہیں۔ نیچے ایک شامل کریں۔",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "{name} سے سائن آؤٹ کریں؟",
+  "shell.accounts.removeConfirm": "{name} ہٹائیں؟",
   "shell.accounts.signOutBody": "Themia اس PC پر یہ اکاؤنٹ اور اس کا سائن ان بھلا دیتا ہے۔ اس سے پڑھنے والے ویجیٹس خالی ہو جاتے ہیں جب تک آپ اسے دوبارہ شامل نہ کریں۔ {provider} پر کچھ نہیں بدلتا۔",
   "shell.accounts.menuImap": "میل سرور (IMAP)",
   "shell.accounts.menuCalDav": "کیلنڈر سرور (CalDAV)",

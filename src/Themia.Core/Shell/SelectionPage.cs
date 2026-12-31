@@ -261,10 +261,7 @@ public static class SelectionPage
     {
         ArgumentNullException.ThrowIfNull(offer);
         return OneOf("ground", Str.Settings_Style_BgLabel, Glyphs.Surface, offer.Ground, pick,
-            (WidgetGround.Card, Str.Shell_Ground_Card, null), (WidgetGround.Transparent, Str.Shell_Fill_Transparent, null)) with
-        {
-            Look = ChoiceLook.Buttons,
-        };
+            (WidgetGround.Card, Str.Shell_Ground_Card, null), (WidgetGround.Transparent, Str.Shell_Fill_Transparent, null));
     }
 
     /// <summary>[S-6584] Alignment: where the widgets that can align draw their content, its icon the one that holds.</summary>

@@ -261,7 +261,7 @@
   "shell.accounts.unavailable": "கணக்குகள் இப்போது கிடைக்கவில்லை. themia.log ஐப் பார்க்கவும்.",
   "shell.accounts.none": "இன்னும் கணக்குகள் இல்லை. கீழே ஒன்றைச் சேர்க்கவும்.",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "{name} இலிருந்து வெளியேறவா?",
+  "shell.accounts.removeConfirm": "{name} ஐ அகற்றவா?",
   "shell.accounts.signOutBody": "இந்த PC இல் Themia இந்தக் கணக்கையும் அதன் உள்நுழைவையும் மறக்கும். அதிலிருந்து படிக்கும் விட்ஜெட்கள் நீங்கள் மீண்டும் சேர்க்கும் வரை காலியாக இருக்கும். {provider} இல் எதுவும் மாறாது.",
   "shell.accounts.menuImap": "அஞ்சல் சேவையகம் (IMAP)",
   "shell.accounts.menuCalDav": "நாள்காட்டிச் சேவையகம் (CalDAV)",

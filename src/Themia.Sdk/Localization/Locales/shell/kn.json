@@ -261,7 +261,7 @@
   "shell.accounts.unavailable": "ಖಾತೆಗಳು ಈಗ ಲಭ್ಯವಿಲ್ಲ. themia.log ನೋಡು.",
   "shell.accounts.none": "ಇನ್ನೂ ಯಾವುದೇ ಖಾತೆಗಳಿಲ್ಲ. ಕೆಳಗೆ ಒಂದನ್ನು ಸೇರಿಸು.",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "{name} ನಿಂದ ಸೈನ್ ಔಟ್ ಆಗಬೇಕೇ?",
+  "shell.accounts.removeConfirm": "{name} ತೆಗೆದುಹಾಕಬೇಕೇ?",
   "shell.accounts.signOutBody": "Themia ಈ PC ಯಲ್ಲಿ ಈ ಖಾತೆಯನ್ನು ಮತ್ತು ಅದರ ಸೈನ್ ಇನ್ ಅನ್ನು ಮರೆಯುತ್ತದೆ. ಇದರಿಂದ ಓದುವ ವಿಜೆಟ್‌ಗಳು ನೀನು ಅದನ್ನು ಮತ್ತೆ ಸೇರಿಸುವವರೆಗೆ ಖಾಲಿಯಾಗುತ್ತವೆ. {provider} ನಲ್ಲಿ ಏನೂ ಬದಲಾಗುವುದಿಲ್ಲ.",
   "shell.accounts.menuImap": "ಮೇಲ್ ಸರ್ವರ್ (IMAP)",
   "shell.accounts.menuCalDav": "ಕ್ಯಾಲೆಂಡರ್ ಸರ್ವರ್ (CalDAV)",

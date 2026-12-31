@@ -135,7 +135,10 @@ public static class DisplayMenu
                         GlyphColour = v.Color,
                     };
                 }),
-            ]);
+            ])
+            {
+                Found = true,
+            };
         }
 
         // [S-850] Its magnification of the widgets' content, 50–200 % in fives.
@@ -279,7 +282,7 @@ public static class DisplayMenu
             });
         }
 
-        return new SettingsChoice(Keys.NewDisplays, Str.Shell_Settings_General_NewDisplays.Text(), Glyphs.NewWindow, options);
+        return new SettingsChoice(Keys.NewDisplays, Str.Shell_Settings_General_NewDisplays.Text(), Glyphs.NewWindow, options) { Found = true };
     }
 
     private static SettingsChoice Choice<T>(string key, string text, string glyph, (T Value, string Text)[] options, T holds, Action<T> pick)

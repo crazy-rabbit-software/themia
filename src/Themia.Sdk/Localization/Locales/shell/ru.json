@@ -277,7 +277,7 @@
   "shell.accounts.unavailable": "Учетные записи сейчас недоступны. См. themia.log.",
   "shell.accounts.none": "Учетных записей пока нет. Добавьте ниже.",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "Выйти из {name}?",
+  "shell.accounts.removeConfirm": "Убрать {name}?",
   "shell.accounts.signOutBody": "Themia забудет эту учетную запись и данные входа на этом ПК. Виджеты, которые берут из нее данные, опустеют, пока вы не добавите ее снова. В {provider} ничего не изменится.",
   "shell.accounts.menuImap": "Почтовый сервер (IMAP)",
   "shell.accounts.menuCalDav": "Сервер календарей (CalDAV)",

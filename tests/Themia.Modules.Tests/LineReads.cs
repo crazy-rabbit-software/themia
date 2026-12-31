@@ -136,8 +136,8 @@ internal static class LineReads
         /// <summary>A colour's or a fill's picker as the page works it; null for any other line.</summary>
         public MenuColour? Colour => line switch
         {
-            SettingsColour l => MenuColour.Of(l.Current, l.Set, new ColorChoiceOptions { DefaultLabel = l.DefaultText, Presets = l.Presets }),
-            SettingsFill l => MenuColour.OfFill(l.Current, l.Set, new FillChoiceOptions { DefaultLabel = l.DefaultText, Dark = true }),
+            SettingsColour l => MenuColour.Of(l.Current, l.Set, new ColorChoiceOptions { Use = l.Use, DefaultLabel = l.DefaultText, Presets = l.Presets }),
+            SettingsFill l => MenuColour.OfFill(l.Current, l.Set, new FillChoiceOptions { Use = l.Use, DefaultLabel = l.DefaultText, Dark = true }),
             _ => null,
         };
 

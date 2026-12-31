@@ -269,7 +269,7 @@
   "shell.accounts.unavailable": "Účty teď nejsou k dispozici. Viz themia.log.",
   "shell.accounts.none": "Zatím žádné účty. Přidej nějaký níže.",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "Odhlásit se z {name}?",
+  "shell.accounts.removeConfirm": "Odebrat {name}?",
   "shell.accounts.signOutBody": "Themia na tomto PC zapomene tento účet i jeho přihlášení. Widgety, které z něj čtou, zůstanou prázdné, dokud ho znovu nepřidáš. U {provider} se nic nezmění.",
   "shell.accounts.menuImap": "Poštovní server (IMAP)",
   "shell.accounts.menuCalDav": "Server kalendáře (CalDAV)",

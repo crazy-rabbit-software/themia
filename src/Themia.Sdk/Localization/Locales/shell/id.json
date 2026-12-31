@@ -253,7 +253,7 @@
   "shell.accounts.unavailable": "Akun tidak tersedia saat ini. Lihat themia.log.",
   "shell.accounts.none": "Belum ada akun. Tambahkan di bawah.",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "Keluar dari {name}?",
+  "shell.accounts.removeConfirm": "Hapus {name}?",
   "shell.accounts.signOutBody": "Themia melupakan akun ini dan info masuknya di PC ini. Widget yang membaca darinya menjadi kosong sampai Anda menambahkannya lagi. Tidak ada yang berubah di {provider}.",
   "shell.accounts.menuImap": "Server email (IMAP)",
   "shell.accounts.menuCalDav": "Server kalender (CalDAV)",

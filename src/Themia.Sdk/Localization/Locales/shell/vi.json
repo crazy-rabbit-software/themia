@@ -253,7 +253,7 @@
   "shell.accounts.unavailable": "Tài khoản hiện không khả dụng. Xem themia.log.",
   "shell.accounts.none": "Chưa có tài khoản. Hãy thêm một tài khoản bên dưới.",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "Đăng xuất khỏi {name}?",
+  "shell.accounts.removeConfirm": "Gỡ bỏ {name}?",
   "shell.accounts.signOutBody": "Themia xóa tài khoản này và thông tin đăng nhập của nó trên PC này. Tiện ích đọc từ tài khoản sẽ trống cho đến khi bạn thêm lại. Không có gì thay đổi tại {provider}.",
   "shell.accounts.menuImap": "Máy chủ thư (IMAP)",
   "shell.accounts.menuCalDav": "Máy chủ lịch (CalDAV)",

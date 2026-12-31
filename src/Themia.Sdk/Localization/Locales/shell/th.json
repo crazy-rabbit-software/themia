@@ -253,7 +253,7 @@
   "shell.accounts.unavailable": "บัญชีไม่พร้อมใช้งานในขณะนี้ ดูที่ themia.log",
   "shell.accounts.none": "ยังไม่มีบัญชี เพิ่มบัญชีด้านล่าง",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "ลงชื่อออกจาก {name} หรือไม่",
+  "shell.accounts.removeConfirm": "เอา {name} ออกหรือไม่",
   "shell.accounts.signOutBody": "Themia จะลืมบัญชีนี้และข้อมูลการลงชื่อเข้าใช้บนพีซีเครื่องนี้ วิดเจ็ตที่อ่านข้อมูลจากบัญชีนี้จะว่างเปล่าจนกว่าคุณจะเพิ่มบัญชีอีกครั้ง ไม่มีการเปลี่ยนแปลงใดๆ ที่ {provider}",
   "shell.accounts.menuImap": "เซิร์ฟเวอร์อีเมล (IMAP)",
   "shell.accounts.menuCalDav": "เซิร์ฟเวอร์ปฏิทิน (CalDAV)",

@@ -37,7 +37,7 @@ internal static class FolderPropertiesMenu
         // "Open in File Explorer" is on the widget's own menu; this does not repeat it ([S-3795]).
         lines.Add(menu.Choice(Glyphs.Back, FolderStr.WidgetsB_Settings_Folder_OpenFolders_Label.Text(),
             [(FolderNavigation.Explorer, FolderStr.WidgetsB_Settings_Folder_InExplorer.Text()), (FolderNavigation.Navigate, FolderStr.WidgetsB_Settings_Folder_InsideWidget.Text())],
-            config.Navigation, value => config.Navigation = value));
+            config.Navigation, value => config.Navigation = value, glyphs: way => way == FolderNavigation.Explorer ? Glyphs.OpenExternal : Glyphs.FolderOpen));
     }
 
     /// <summary>

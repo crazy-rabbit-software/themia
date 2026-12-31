@@ -261,7 +261,7 @@
   "shell.accounts.unavailable": "Ba a iya samun asusu a yanzu ba. Duba themia.log.",
   "shell.accounts.none": "Babu asusu tukuna. Ƙara ɗaya a ƙasa.",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "Fita daga {name}?",
+  "shell.accounts.removeConfirm": "A cire {name}?",
   "shell.accounts.signOutBody": "Themia za ta manta wannan asusu da shigarsa a wannan kwamfuta. Widget da ke karantawa daga gare shi za su zama babu komai har sai ka sake ƙara shi. Babu abin da zai canza a {provider}.",
   "shell.accounts.menuImap": "Sabar imel (IMAP)",
   "shell.accounts.menuCalDav": "Sabar kalanda (CalDAV)",

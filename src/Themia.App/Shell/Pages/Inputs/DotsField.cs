@@ -53,7 +53,10 @@ internal static class DotsField
         foreach (var dot in colour.Dots)
         {
             var holds = !colour.Mixed && string.Equals(colour.Chosen, dot.Hex, StringComparison.OrdinalIgnoreCase);
-            line.Children.Add(One(row, dot.Hex, dot.Name, holds, () => colour.Choose(dot.Hex), fill => Paint(fill, null, dot.Hex)));
+
+            // Several colours of somebody's own are told apart by what they are.
+            var name = ColorPresets.Find(colour.Options.Presets, dot.Hex) is null && ColorPresets.Find(ColorPresets.Surfaces, dot.Hex) is null ? $"{dot.Name} {dot.Hex}" : dot.Name;
+            line.Children.Add(One(row, dot.Hex, name, holds, () => colour.Choose(dot.Hex), fill => Paint(fill, null, dot.Hex)));
         }
 
         line.Children.Add(Plus());

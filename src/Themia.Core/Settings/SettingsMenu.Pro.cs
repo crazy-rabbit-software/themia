@@ -38,7 +38,7 @@ internal sealed record ProState(string Key, string Title, LicenseStatus Status, 
 
 /// <summary>
 /// [S-3570]..[S-3574] Licence, a tab of the General page, after Karpo's settings › Karpo Pro (karpo-app,
-/// docs/widgets.md §339): what this copy is and why, what it holds as gauges ([S-23621] of no limit with Pro), Upgrade with the Store's price, and Restore purchases.
+/// docs/widgets.md §339): what this copy is and why, what it holds as gauges ([S-23621] of no limit with Pro), Upgrade with the Store's price beside Restore purchases.
 /// </summary>
 public static partial class SettingsMenu
 {
@@ -96,8 +96,12 @@ public static partial class SettingsMenu
 
         lines.Add(Usage(host, key, status));
 
-        lines.Add(new SettingsSeparator(key + "/-store"));
-        lines.AddRange(Store(host, state));
+        if (Store(host, state).ToList() is { Count: > 0 } store)
+        {
+            lines.Add(new SettingsSeparator(key + "/-store"));
+            lines.AddRange(store);
+        }
+
         return lines;
     }
 
@@ -126,9 +130,8 @@ public static partial class SettingsMenu
         => Str.Shell_View_Position.Format(("n", used), ("total", limit));
 
     /// <summary>
-    /// [S-3572] The Store's lines, each its button at the end of a row that says what it is about: Upgrade where Pro is not
-    /// had (its price once known; greyed with why while it is not on sale), then Restore purchases; each greyed while the
-    /// Store is being asked, how it ended under it. [S-20670] In a state that is not this copy's they look as the Store's build
+    /// [S-3572] The Store's row where Pro is not had: Restore purchases and Upgrade side by side at its end (Upgrade with its price once
+    /// known; greyed with why while it is not on sale), both greyed while the Store is being asked, how it ended under them. [S-20670] In a state that is not this copy's they look as the Store's build
     /// draws them and ask nothing: a press says so under its line.
     /// </summary>
     private static IEnumerable<SettingsLine> Store(ISettingsMenuHost host, ProState state)
@@ -145,30 +148,35 @@ public static partial class SettingsMenu
             var words = licence.Price is { Length: > 0 } price
                 ? Str.Shell_License_UpgradePrice.Format(("price", price))
                 : Str.Common_Upgrade.Text();
-            yield return new SettingsCommand(upgrade, words, Glyphs.Shop, Asks(upgrade, licence.Purchase))
+            yield return new SettingsReading(upgrade, ProName, Glyphs.Shop, null)
             {
-                Caption = ProName,
-                Disabled = !onSale || asking,
-                Why = onSale ? null : LicenseText.Purchase(PurchaseOutcome.NotConfigured),
+                Caption = onSale ? null : LicenseText.Purchase(PurchaseOutcome.NotConfigured),
+                Beside =
+                [
+                    Restore(),
+                    new SettingsCommand(upgrade + "/run", words, null, Asks(upgrade, licence.Purchase)) { Disabled = !onSale || asking },
+                ],
             };
+
             // [S-24778] Before the first try, not only after a failed one.
             yield return new SettingsNote(upgrade + "/account", Str.Shell_License_WhoCanBuy.Text());
 
-            foreach (var line in Outcome(host, upgrade))
+            foreach (var line in Outcome(host, upgrade).Concat(Outcome(host, restore)))
+            {
+                yield return line;
+            }
+        }
+        else if (state.Status.Basis != LicenseBasis.StorePro)
+        {
+            // Pro the Store cannot confirm now: it can be asked again. Pro it confirmed has nothing to restore.
+            yield return new SettingsReading(restore, StoreName, Glyphs.Refresh, null) { Beside = [Restore()] };
+            foreach (var line in Outcome(host, restore))
             {
                 yield return line;
             }
         }
 
-        yield return new SettingsCommand(restore, Str.Shell_License_Restore.Text(), Glyphs.Refresh, Asks(restore, licence.Restore))
-        {
-            Caption = StoreName,
-            Disabled = asking,
-        };
-        foreach (var line in Outcome(host, restore))
-        {
-            yield return line;
-        }
+        SettingsCommand Restore() => new(restore + "/run", Str.Shell_License_Restore.Text(), null, Asks(restore, licence.Restore)) { Disabled = asking };
     }
 
     /// <summary>[S-24776] How a line's asking ended, then what helps with it, a button each.</summary>

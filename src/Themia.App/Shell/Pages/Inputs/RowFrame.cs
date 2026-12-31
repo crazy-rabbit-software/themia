@@ -68,7 +68,9 @@ internal static class RowFrame
             grid.Children.Add(slot);
         }
 
-        var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, Fluent.Space3, 0) };
+        // A caption of several lines makes the row taller, never reaches its card's edge.
+        var edge = caption is { Length: > 0 } ? Fluent.Space2 : 0;
+        var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, edge, Fluent.Space3, edge) };
         var name = BodyText(text ?? row.Text, row.Danger);
         if (row.Disabled)
         {

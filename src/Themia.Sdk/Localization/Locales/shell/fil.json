@@ -261,7 +261,7 @@
   "shell.accounts.unavailable": "Hindi available ang mga account sa ngayon. Tingnan ang themia.log.",
   "shell.accounts.none": "Wala pang account. Magdagdag sa ibaba.",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "Mag-sign out sa {name}?",
+  "shell.accounts.removeConfirm": "Alisin ang {name}?",
   "shell.accounts.signOutBody": "Kakalimutan ng Themia ang account na ito at ang sign-in nito sa PC na ito. Mawawalan ng laman ang mga widget na nagbabasa mula rito hanggang idagdag mo ulit ito. Walang magbabago sa {provider}.",
   "shell.accounts.menuImap": "Server ng mail (IMAP)",
   "shell.accounts.menuCalDav": "Server ng kalendaryo (CalDAV)",

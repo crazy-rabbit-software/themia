@@ -253,7 +253,7 @@
   "shell.accounts.unavailable": "지금은 계정을 사용할 수 없습니다. themia.log를 참조하세요.",
   "shell.accounts.none": "아직 계정이 없습니다. 아래에서 추가하세요.",
   "shell.accounts.detail": "{address}  ·  {provider}",
-  "shell.accounts.signOutConfirm": "{name}에서 로그아웃할까요?",
+  "shell.accounts.removeConfirm": "{name}을(를) 제거할까요?",
   "shell.accounts.signOutBody": "Themia가 이 PC에서 이 계정과 로그인 정보를 삭제합니다. 이 계정에서 데이터를 읽는 위젯은 계정을 다시 추가할 때까지 비어 있습니다. {provider}에서는 아무것도 바뀌지 않습니다.",
   "shell.accounts.menuImap": "메일 서버(IMAP)",
   "shell.accounts.menuCalDav": "캘린더 서버(CalDAV)",

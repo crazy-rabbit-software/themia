@@ -682,9 +682,6 @@ public enum ShellRole
     /// <summary>A flyout's and a notice's stroke.</summary>
     FlyoutStroke,
 
-    /// <summary>The acrylic of the edit bar and the chrome that shares its frame.</summary>
-    Acrylic,
-
     /// <summary>An opaque sheet a step over the base: a notice, a colour swatch with no colour.</summary>
     Raised,
 
@@ -740,7 +737,6 @@ public static class ShellRoles
     {
         [ShellRole.Flyout] = "SolidBackgroundFillColorQuarternaryBrush",
         [ShellRole.FlyoutStroke] = "SurfaceStrokeColorFlyoutBrush",
-        [ShellRole.Acrylic] = "AcrylicBackgroundFillColorDefaultBrush",
         [ShellRole.Raised] = "SolidBackgroundFillColorTertiaryBrush",
         [ShellRole.Layer] = "LayerFillColorDefaultBrush",
         [ShellRole.CardBase] = ColourRoles.CardBase,
