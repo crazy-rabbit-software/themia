@@ -178,11 +178,9 @@ public static class ImapRules
     /// </summary>
     public const string FetchItems = "(UID FLAGS RFC822.HEADER BODY.PEEK[TEXT]<0.32768>)";
 
-    /// <summary>[S-24840] The capability of a server that speaks Gmail's IMAP extensions: Gmail, whatever domain the address is on.</summary>
-    public const string GmailCapability = "X-GM-EXT-1";
-
-    /// <summary>[S-24840] <see cref="FetchItems"/> on such a server: the thread's id with them, which its page on the web is named by.</summary>
-    public const string GmailFetchItems = "(X-GM-THRID UID FLAGS RFC822.HEADER BODY.PEEK[TEXT]<0.32768>)";
+    /// <summary>[S-24840] Whether an IMAP server is Gmail's, whatever domain the address is on: its messages have a page on the web.</summary>
+    public static bool IsGmail(string host)
+        => host is not null && (host.Trim().Equals("imap.gmail.com", StringComparison.OrdinalIgnoreCase) || host.Trim().Equals("imap.googlemail.com", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// What a refused LOGIN means. Only the user can mend wrong credentials; a server that says it is

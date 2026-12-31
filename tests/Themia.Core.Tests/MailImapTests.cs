@@ -150,7 +150,6 @@ public class MailImapTests
         Assert.StartsWith("(", ImapRules.FetchItems, StringComparison.Ordinal);
         Assert.EndsWith(")", ImapRules.FetchItems, StringComparison.Ordinal);
         Assert.Contains("BODY.PEEK[TEXT]", ImapRules.FetchItems, StringComparison.Ordinal);
-        Assert.Equal(ImapRules.GmailFetchItems, "(X-GM-THRID " + ImapRules.FetchItems[1..]);
     }
 
     [Theory]
@@ -244,7 +243,7 @@ public class MailImapTests
         var header = Encoding.Latin1.GetBytes("From: =?utf-8?q?Ren=C3=A9?= <rene@x.com>\r\nSubject: Café menu\r\nDate: Wed, 03 Jul 2024 08:09:10 +0200\r\nContent-Type: text/plain\r\n\r\n");
         var fetched = new ImapFetched(3, 77, [@"\Seen"], header, Encoding.ASCII.GetBytes("Lunch   is\r\nready."));
 
-        var message = MailWire.FromImap(fetched, "imap:rene@x.com", MailFolder.Inbox, 5, "rene@x.com");
+        var message = MailWire.FromImap(fetched, "imap:rene@x.com", MailFolder.Inbox, 5, gmailUser: null);
 
         Assert.NotNull(message);
         Assert.Equal("inbox|77|5", message.RawId);
@@ -256,21 +255,22 @@ public class MailImapTests
         Assert.Equal("Lunch is ready.", message.Preview);
         Assert.Equal(string.Empty, message.WebLink);
 
-        Assert.Null(MailWire.FromImap(fetched with { Uid = null }, "a", MailFolder.Inbox, 5, "rene@x.com"));
+        Assert.Null(MailWire.FromImap(fetched with { Uid = null }, "a", MailFolder.Inbox, 5, gmailUser: null));
     }
 
-    /// <summary>Gmail read over IMAP (an app password): its server says the thread, and the page of a thread is named by that number in hex.</summary>
+    /// <summary>Gmail read over IMAP (an app password): Gmail finds the message by its Message-ID, and a click or Open goes there.</summary>
     [Theory]
-    [InlineData("X-GM-THRID 1278455344230334865 UID 7 FLAGS ()", "https://mail.google.com/mail/?authuser=me%2Bx%40gmail.com#all/11bdfc5cae0c8191")]
-    [InlineData("UID 7 FLAGS () X-GM-THRID 18446744073709551615", "https://mail.google.com/mail/?authuser=me%2Bx%40gmail.com#all/ffffffffffffffff")]
-    [InlineData("X-GM-THRID NIL UID 7 FLAGS ()", null)]
-    [InlineData("X-GM-THRID evil/../x UID 7 FLAGS ()", null)]
-    [InlineData("UID 7 FLAGS ()", null)]
-    public void S24840_issue_219_a_gmail_message_read_over_imap_opens_its_page(string items, string? page)
+    [InlineData("imap.gmail.com", "Message-ID: <CAF+a=1/b@mail.gmail.com>", "https://mail.google.com/mail/?authuser=me%2Bx%40gmail.com#search/rfc822msgid%3ACAF%2Ba%3D1%2Fb%40mail.gmail.com")]
+    [InlineData("IMAP.GoogleMail.com", "message-id:\r\n <folded@x.com>", "https://mail.google.com/mail/?authuser=me%2Bx%40gmail.com#search/rfc822msgid%3Afolded%40x.com")]
+    [InlineData("imap.gmail.com", "Message-ID: <a b@x.com>", null)]
+    [InlineData("imap.gmail.com", "Message-ID: <>", null)]
+    [InlineData("imap.gmail.com", "X-Other: 1", null)]
+    [InlineData("imap.notgmail.com", "Message-ID: <a@x.com>", null)]
+    public void S24840_issue_219_a_gmail_message_read_over_imap_opens_in_gmail(string host, string header, string? page)
     {
-        var fetched = ImapData.Fetch(Parse($"* 3 FETCH ({items})\r\n"));
+        var fetched = new ImapFetched(3, 7, [], Encoding.ASCII.GetBytes($"Subject: Hi\r\n{header}\r\n\r\n"), null);
 
-        var message = MailWire.FromImap(fetched!, "imap:me@gmail.com", MailFolder.Inbox, 5, "me+x@gmail.com");
+        var message = MailWire.FromImap(fetched, "imap:me@gmail.com", MailFolder.Inbox, 5, ImapRules.IsGmail(host) ? "me+x@gmail.com" : null);
 
         Assert.Equal(page, MailLinks.Open(message!, outlookInstalled: true));
         Assert.True(page is null || MailLinks.IsLaunchable(page));

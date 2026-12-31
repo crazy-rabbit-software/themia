@@ -275,10 +275,10 @@ instead of a separate hub program; [S-90]/[S-91] no longer describe it. Ported f
   setting `\Seen`, and capped at 32 KB of text per message. Responses are framed by their literal
   lengths and parsed in Core. A refused LOGIN marks the account "sign in again" unless the server
   says `[UNAVAILABLE]` / `[INUSE]` / `[LIMIT]`.
-- **[S-24840]** **Gmail read over IMAP opens its messages** (issue 219): a server that names `X-GM-EXT-1` is Gmail, whatever the
-  address's domain, and its FETCH asks `X-GM-THRID` with the rest; that number in hex is the thread's id on the web
-  (Google's IMAP extensions), so the message carries the page [S-545] builds, for the name the account signs in with. Messages
-  stored without it are read once more in full. Tests `MailImapTests.S24840_`. **Needs a live check**: a Gmail account by app password.
+- **[S-24840]** **Gmail read over IMAP opens its messages** (issue 219): on Gmail's server (`ImapRules.IsGmail`), whatever the
+  address's domain, a message's page is Gmail's search for its `Message-ID` (`rfc822msgid:`), for the name the account signs in
+  with: Gmail shows that one message. The header is fetched with the rest, nothing more is asked. Messages stored without
+  a page are read once more in full. Tests `MailImapTests.S24840_`. **Needs a live check**: a Gmail account by app password.
 - **[S-554]** Folder resolution: INBOX; else the SPECIAL-USE mailbox (RFC 6154, not `\Noselect`);
   else the first candidate name present (Gmail's `[Gmail]/…`, Outlook's `Sent Items`, `INBOX.Sent`);
   else the first candidate.

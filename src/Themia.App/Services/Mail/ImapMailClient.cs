@@ -59,8 +59,7 @@ internal static class ImapMailClient
             var mark = ImapDelta.Mark(state);
 
             // [S-24840] Messages kept from before their page was known have none: the newest N once more, in full, brings it.
-            var gmail = await session.IsGmailAsync().ConfigureAwait(false);
-            var linked = !gmail || held.All(static m => m.WebLink.Length > 0);
+            var linked = !ImapRules.IsGmail(login.Host) || held.Any(static m => m.WebLink.Length > 0);
 
             var usable = linked && held.Count > 0 && cursor is not null && SyncCursors.Check(cursor, CursorKind.Imap, scope, now) == CursorCheck.Usable ? cursor : null;
             var plan = ImapDelta.Plan(usable?.Imap, state);
@@ -160,7 +159,7 @@ internal static class ImapMailClient
             // reached because the user typed its address, [S-3843]), a proxy is tunnelled through.
             await using var tls = await GuardedTcp.OpenTlsAsync(login.Host, login.Port, Themia.Core.Net.LocalGrants.ForTypedHost(login.Host), token).ConfigureAwait(false);
 
-            var session = new Session(tls, login.Host, login.Username, token);
+            var session = new Session(tls, login.Host, ImapRules.IsGmail(login.Host) ? login.Username : null, token);
             await session.GreetAndLoginAsync(login).ConfigureAwait(false);
 
             var result = await job(session).ConfigureAwait(false);
@@ -216,7 +215,7 @@ internal static class ImapMailClient
     private readonly record struct Opened(long Exists, uint? UidValidity, uint? UidNext, ulong? HighestModSeq);
 
     /// <summary>Tagged commands and buffered response reading over the TLS stream.</summary>
-    private sealed class Session(Stream stream, string host, string user, CancellationToken cancellation)
+    private sealed class Session(Stream stream, string host, string? gmailUser, CancellationToken cancellation)
     {
         /// <summary>A response bigger than this is not one this client asked for.</summary>
         private const int MaxResponse = 16 * 1024 * 1024;
@@ -335,11 +334,6 @@ internal static class ImapMailClient
             return _capabilities.Any(r => ImapDelta.HasCapability(r, capability));
         }
 
-        /// <summary>[S-24840] Whether this is Gmail's server, which names each message's thread.</summary>
-        public Task<bool> IsGmailAsync() => HasCapabilityAsync(ImapRules.GmailCapability);
-
-        private async Task<string> FetchItemsAsync() => await IsGmailAsync().ConfigureAwait(false) ? ImapRules.GmailFetchItems : ImapRules.FetchItems;
-
         /// <summary>The newest <paramref name="count"/> messages by sequence (arrival), newest first.</summary>
         public async Task<IReadOnlyList<MailMessage>> NewestAsync(string accountId, MailFolder folder, int count, Opened opened)
         {
@@ -348,7 +342,7 @@ internal static class ImapMailClient
                 return [];
             }
 
-            var (_, untagged) = await CommandAsync($"FETCH {range} {await FetchItemsAsync().ConfigureAwait(false)}", required: true).ConfigureAwait(false);
+            var (_, untagged) = await CommandAsync($"FETCH {range} {ImapRules.FetchItems}", required: true).ConfigureAwait(false);
             var messages = Messages(untagged, accountId, folder, opened.UidValidity);
 
             // Sequence order is arrival order; newest first is the reverse.
@@ -396,7 +390,7 @@ internal static class ImapMailClient
 
                 if (ImapDelta.UidSet(arrived) is { } fresh)
                 {
-                    var (_, untagged) = await CommandAsync($"UID FETCH {fresh} {await FetchItemsAsync().ConfigureAwait(false)}", required: true).ConfigureAwait(false);
+                    var (_, untagged) = await CommandAsync($"UID FETCH {fresh} {ImapRules.FetchItems}", required: true).ConfigureAwait(false);
                     changed.AddRange(Messages(untagged, accountId, folder, validity));
                 }
             }
@@ -409,7 +403,7 @@ internal static class ImapMailClient
             var messages = new List<MailMessage>();
             foreach (var response in untagged)
             {
-                if (ImapData.Fetch(response) is { } fetched && MailWire.FromImap(fetched, accountId, folder, validity, user) is { } message)
+                if (ImapData.Fetch(response) is { } fetched && MailWire.FromImap(fetched, accountId, folder, validity, gmailUser) is { } message)
                 {
                     messages.Add(message);
                 }
