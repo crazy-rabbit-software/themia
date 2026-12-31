@@ -160,6 +160,7 @@ internal sealed class DisplayChangesCheck
 
         await HeldAsync(viewB).ConfigureAwait(true);
         await DeadWindowAsync().ConfigureAwait(true);
+        await ScalesAsync(first).ConfigureAwait(true);
         Expect(Stored() == stored, "nothing of it stored anything");
         await StormAsync().ConfigureAwait(true);
         await ReportAsync("the first displays again", A(), B()).ConfigureAwait(true);
@@ -237,6 +238,50 @@ internal sealed class DisplayChangesCheck
         Expect(!dead.IsAlive, "the second display's window is gone under it");
         await ReportAsync("the next display message", A(), B()).ConfigureAwait(true);
         Expect(Surface(PathB) is { } again && !ReferenceEquals(again, dead), "it has a new one");
+    }
+
+    /// <summary>
+    /// [S-24845] The display's scale changed twice in quick succession (issue 220). The real scale is this PC's and stays: the check
+    /// says what Windows reports for the display and for the surface's window; a surface made anew has a real window, at the real scale.
+    /// </summary>
+    private async Task ScalesAsync(string first)
+    {
+        var real = Surface(PathA)!.Dpi;
+        var recommended = real + 24;
+        Monitors.StandIn = null;
+        var displays = Monitors.All();
+        Monitors.StandIn = () => [.. _reported];
+        Expect(displays.Count == 0 || displays.Exists(d => d.Dpi == real), $"a window here is at the scale of one of this PC's displays ({real} DPI; {string.Join(", ", displays.Select(d => d.Dpi))})");
+
+        var at = Surface(PathA)!;
+        at.DpiForCheck = recommended;
+        await ReportAsync("the first display at another scale, its window with it", A() with { Dpi = recommended }, B()).ConfigureAwait(true);
+        Expect(ReferenceEquals(Surface(PathA), at), "its surface is the one it was");
+
+        await ReportAsync("the scale changed again, which the window missed", A() with { Dpi = real }, B()).ConfigureAwait(true);
+        var anew = Surface(PathA);
+        Expect(anew is not null && !ReferenceEquals(anew, at) && anew.Dpi == real, "it has a new surface at the display's scale");
+        Expect(Drawn() == first, "it shows what it showed");
+        await ReportAsync("the next display message", A() with { Dpi = real }, B()).ConfigureAwait(true);
+        Expect(ReferenceEquals(Surface(PathA), anew), "the new surface stays");
+
+        // A window told only after the first pass: the pass itself, then the word, then the second look.
+        _reported = [A() with { Dpi = recommended }, B()];
+        Host.ReconcileDisplays();
+        anew!.DpiForCheck = recommended;
+        await RestAsync("a window told a moment later").ConfigureAwait(true);
+        Judge("a window told a moment later", quiet: false);
+        Expect(ReferenceEquals(Surface(PathA), anew), "its surface is the one it was");
+
+        // Windows that never follow: made anew once, then left.
+        anew.DpiForCheck = 0;
+        await ReportAsync("a scale no window takes", A() with { Dpi = recommended }, B()).ConfigureAwait(true);
+        var left = Surface(PathA);
+        Expect(left is not null && !ReferenceEquals(left, anew), "one new surface");
+        await ReportAsync("the next display message", A() with { Dpi = recommended }, B()).ConfigureAwait(true);
+        Expect(ReferenceEquals(Surface(PathA), left), "and no other");
+        await ReportAsync("the displays as they were", A(), B()).ConfigureAwait(true);
+        Expect(Drawn() == first, "both show what they showed");
     }
 
     /// <summary>Changes in any order, several before a pass has run as Windows sends them, from the seed.</summary>

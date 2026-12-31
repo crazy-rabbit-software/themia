@@ -19,6 +19,9 @@ internal sealed partial class AppHost
     /// <summary>Every connected display, enabled or not, as of the last display pass.</summary>
     private List<MonitorTarget> _displays = [];
 
+    /// <summary>[S-24845] Which surfaces stand at their display's scale.</summary>
+    private readonly SurfaceScales _scales = new();
+
     /// <summary>A display pass is already queued, so the next message need not queue another.</summary>
     private bool _displayPassQueued;
 
@@ -237,6 +240,7 @@ internal sealed partial class AppHost
         }
 
         var rekeyed = AdoptResolvedIds(monitors, byId);
+        RetireWrongScales(byId);
 
         var surfaces = new Dictionary<string, DisplayInfo>(StringComparer.Ordinal);
         foreach (var window in _windows)
@@ -355,6 +359,40 @@ internal sealed partial class AppHost
 
             // The settings tree lists the displays, and a display may now show another view.
             StateChanged?.Invoke(StateChange.All);
+        }
+    }
+
+    /// <summary>
+    /// [S-24845] A surface whose window kept the scale of before a change (issue 220) is closed, as one that lost its window is, and
+    /// this pass makes it anew. A window seen at a wrong scale for the first time has one more pass, queued behind
+    /// everything Windows sent it meanwhile.
+    /// </summary>
+    private void RetireWrongScales(Dictionary<string, MonitorTarget> byId)
+    {
+        foreach (var window in _windows.ToList())
+        {
+            if (!byId.TryGetValue(window.Monitor.Id, out var monitor))
+            {
+                continue;
+            }
+
+            var (display, stands) = (monitor.Dpi, window.Dpi);
+            switch (_scales.Judge(monitor.Id, display, stands))
+            {
+                case ScaleStep.LookAgain:
+                    Log.Info(Scope, $"{monitor.GdiName} is at {display} DPI, its surface at {stands}; looking again");
+                    RequestDisplayPass();
+                    break;
+
+                case ScaleStep.MakeAnew:
+                    Log.Warn(Scope, $"{monitor.GdiName} is at {display} DPI and its surface stayed at {stands}; making it anew");
+                    Retire(window);
+                    break;
+
+                case ScaleStep.GiveUp:
+                    Log.Warn(Scope, $"{monitor.GdiName} is at {display} DPI and its new surface at {stands} too; leaving it");
+                    break;
+            }
         }
     }
 

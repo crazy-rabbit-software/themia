@@ -1037,7 +1037,7 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
 - **[S-24760]** `--check display-changes <out.txt> [--seed n]` runs the real display pass over displays it says Windows reports (`Monitors.StandIn`):
   thirteen resolutions from 640 × 480 to 7680 × 4320, upright and very wide; a display unplugged and back, renumbered, the primary one, on another
   connector, without its path, of no size; none reported; a remote session's alone; a widget held, one selected, a placement, the gallery open; a window
-  lost; then forty changes in any order from the seed. After each: one surface over every display, every card on its cells and in sight, every surface
+  lost; the scale changed twice, the window missing one, late for one, never following ([S-24845]); then forty changes in any order from the seed. After each: one surface over every display, every card on its cells and in sight, every surface
   settled; after all of it what was shown at the start, and nothing stored. **Needs a live check**: a real cable, a real scale change, a sleep.
 - **[S-24761]** **A display of no size gets no surface** (`DisplayPlan.IsUsable`): a driver mid-change reports one for a moment; its surface would never
   settle and so hold up what waits for all of them ([S-854]). Only such ones reported is [S-846]: nothing closed, nothing built.
@@ -1053,6 +1053,12 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   ([S-843]), when Windows' devices change (`DBT_DEVNODES_CHANGED`): a panel awake at last is found by its path, not left under its ordinal.
 - **[S-24766]** **One surface's failure stays its own**: closing, changing and placing a surface are each guarded and logged in a pass; one that failed
   half-made or half-closed is dropped and its window closed, and the next pass builds it anew. A window that is gone is not closed again: one whose HWND was destroyed under XAML would end the app (an access violation; seen with a raw `DestroyWindow`, which the check does not repeat, as XAML cannot exit after it).
+- **[S-24845]** **A surface stands at its display's scale** (issue 220: a resolution set, its scale 250 % first and 225 % a moment later; the
+  surface's window stayed at 240 DPI on a display at 216, and the desktop under it was black until the app ended). Each pass compares the DPI Windows
+  reports for the display (`GetDpiForMonitor`) with the window's (`GetDpiForWindow`), `SurfaceScales.Judge`: another one the first time queues one
+  more pass, behind all Windows sent the window meanwhile; the same again there, and the surface is closed and made anew by that pass, as one that
+  lost its window is ([S-844]). Once for a scale: a new window that does not follow either is left, logged. Never a wait. Tests `SurfaceScalesTests`,
+  `--check display-changes`. **Needs a live check**: two scale changes in a row on a real display; why Windows leaves the window is not known.
 - **[S-24767]** **What the pointer holds is given up when its display's bounds or work area change** ([S-24581]): it goes back where it was, nothing stored.
 - **[S-19100]** **The layout begins at the corner of the display's visible desktop** (owner, 2026-12-12: "fix it so
   that the layout is only for the area that is actually visible on the display. without the sidebar included. right now

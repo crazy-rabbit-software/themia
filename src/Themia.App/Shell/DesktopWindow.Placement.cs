@@ -163,6 +163,26 @@ internal sealed partial class DesktopWindow
         Relayout();
     }
 
+    /// <summary>[S-24845] The DPI Windows says this surface's window is at: its display's, unless the window missed a change; 0 without a window.</summary>
+    internal uint Dpi
+    {
+        get
+        {
+#if DEBUG
+            if (DpiForCheck != 0)
+            {
+                return DpiForCheck;
+            }
+#endif
+            return Win32.GetDpiForWindow(_hwnd);
+        }
+    }
+
+#if DEBUG
+    /// <summary>[S-24760] Debug checks only: what Windows is taken to say of this window's DPI (0: what it says).</summary>
+    internal uint DpiForCheck { get; set; }
+#endif
+
     /// <summary>
     /// Strip the border and title bar.
     /// <para>

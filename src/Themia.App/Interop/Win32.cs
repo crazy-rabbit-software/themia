@@ -169,6 +169,9 @@ internal static partial class Win32
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static partial bool GetMonitorInfo(nint hMonitor, ref MonitorInfoEx lpmi);
 
+    /// <summary><c>MDT_EFFECTIVE_DPI</c>: the scale chosen for the display, which its windows are drawn at.</summary>
+    internal const int MdtEffectiveDpi = 0;
+
     [LibraryImport("shcore.dll")]
     internal static partial int GetDpiForMonitor(nint hMonitor, int dpiType, out uint dpiX, out uint dpiY);
 

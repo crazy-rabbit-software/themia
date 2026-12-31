@@ -68,7 +68,6 @@ internal static unsafe partial class ScreenColorPicker
     private const uint DtCentreSingleLine = 0x0001 | 0x0004 | 0x0020;
     private const int IdcCross = 32515;
     private const uint MonitorDefaultToNearest = 2;
-    private const int MdtEffectiveDpi = 0;
 
     /// <summary>The one pick in progress; a second request while it runs is refused.</summary>
     private static Session? _active;
@@ -287,7 +286,7 @@ internal static unsafe partial class ScreenColorPicker
             var centre = new Win32.Point { X = b.Left + (b.Width / 2), Y = b.Top + (b.Height / 2) };
             var handle = Win32.MonitorFromPoint(centre, MonitorDefaultToNearest);
             uint dpi = 0;
-            if (handle == 0 || Win32.GetDpiForMonitor(handle, MdtEffectiveDpi, out dpi, out _) != 0)
+            if (handle == 0 || Win32.GetDpiForMonitor(handle, Win32.MdtEffectiveDpi, out dpi, out _) != 0)
             {
                 // 0 reads as 100 %: the loupe is only smaller on that display, the pick is unaffected.
                 Log.Warn(Scope, $"no DPI for {target.GdiName}; drawing the loupe there at 100 %");

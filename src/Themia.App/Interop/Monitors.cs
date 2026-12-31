@@ -26,6 +26,9 @@ internal readonly record struct MonitorTarget(
     bool IsPrimary,
     string FriendlyName = "")
 {
+    /// <summary>[S-24845] The DPI Windows draws this display at (96 is 100 %), as of the pass that read it; 0 when it could not be read.</summary>
+    public uint Dpi { get; init; }
+
     /// <summary>The display as the pure display pass sees it.</summary>
     public DisplayInfo Info => new(Id, IdResolved, ToDevice(Bounds), ToDevice(WorkArea), IsPrimary);
 
@@ -182,7 +185,10 @@ internal static unsafe class Monitors
                 info.Monitor,
                 info.Work,
                 (info.Flags & MonitorPrimary) != 0,
-                described.FriendlyName ?? string.Empty));
+                described.FriendlyName ?? string.Empty)
+            {
+                Dpi = Win32.GetDpiForMonitor(monitor, Win32.MdtEffectiveDpi, out var dpi, out _) >= 0 ? dpi : 0,
+            });
         }
         catch (Exception ex)
         {
