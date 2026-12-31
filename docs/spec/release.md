@@ -18,6 +18,10 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
   compiled XAML, no managed Themia assembly and no signature. No certificate is made, imported or
   trusted by any script. Logos are drawn at every requested size from the Themia mark by
   `scripts/package-logos.py` into `Assets/Package/`.
+- **[S-24850]** **The upload carries the symbols of the native `Themia.exe`** (`Themia.pdb` in an `.appxsym` in the `.msixupload`), so Partner Center's
+  Health report can name a crash or a hang; until 2026-12-31 it had none and said "Uncategorized". `package.ps1` packs them itself: the MSIX
+  tooling takes the managed `Themia.pdb`, which names nothing in a native build. It checks that they are of the packed exe, and that the
+  package people get holds none.
 - **[S-1061]** Capabilities: `runFullTrust`, plus `radios` and `bluetooth` for the Bluetooth widget,
   and `location` for a place widget's Use my location ([S-2851]; the Wi-Fi name is still never read,
   [S-1762]). Not declared: `internetClient` (not enforced for full trust), and every broad capability.

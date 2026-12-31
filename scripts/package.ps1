@@ -95,6 +95,7 @@ if (Test-Path $ArtifactsPath) {
 
 # AppxPackageDir ends in a forward slash: a trailing backslash before the closing quote would escape
 # the quote. The MSIX tooling packs the Native AOT publish output (no managed Themia.dll ships).
+# The tooling's own symbol package is off: it takes the managed Themia.pdb, which names nothing in a native build ([S-24850], below).
 & dotnet publish $project `
     -c Release `
     --artifacts-path $ArtifactsPath `
@@ -128,6 +129,7 @@ foreach ($required in @('Themia.exe', 'AppxManifest.xml', 'resources.pri')) {
     if ($names -notcontains $required) { throw "The package has no $required." }
 }
 if (-not ($names | Where-Object { $_ -like '*.xbf' })) { throw 'The package has no compiled XAML (.xbf).' }
+if ($names | Where-Object { $_ -like '*.pdb' }) { throw 'The package holds symbols; they belong in the upload alone.' }
 if ($names -contains 'AppxSignature.p7x') { throw 'The package is signed; the Store upload must not be.' }
 if ($names | Where-Object { $_ -like 'Themia.dll' -or $_ -like 'Themia.Core.dll' }) {
     throw 'The package holds managed Themia assemblies: the Native AOT publish did not run.'
@@ -159,6 +161,29 @@ if ($uploadVersion -ne $version -or $msixVersion -ne $version) {
     throw "The manifest says $version, but the upload holds $uploadVersion and the .msix is $msixVersion. Build with an empty -ArtifactsPath."
 }
 
+# [S-24850] The symbols of this very Themia.exe go into the upload, for the Store alone: without them Partner Center names no crash
+# and no hang. An .appxsym is a zip of .pdb files.
+$native = Join-Path $ArtifactsPath 'bin\Themia.App\release_win-x64\native'
+$pdb = Join-Path $native 'Themia.pdb'
+if (-not (Test-Path $pdb)) { throw "The native build left no Themia.pdb under '$native'." }
+$zip = [System.IO.Compression.ZipFile]::OpenRead($msix[0].FullName)
+$sha = [System.Security.Cryptography.SHA256]::Create()
+try {
+    $packed = $zip.GetEntry('Themia.exe').Open()
+    try { $packedHash = [BitConverter]::ToString($sha.ComputeHash($packed)) -replace '-', '' } finally { $packed.Dispose() }
+} finally {
+    $sha.Dispose()
+    $zip.Dispose()
+}
+if ($packedHash -ne (Get-FileHash -LiteralPath (Join-Path $native 'Themia.exe') -Algorithm SHA256).Hash) {
+    throw "The packed Themia.exe is not the one '$native' has the symbols of. Build with an empty -ArtifactsPath."
+}
+$symbols = Join-Path $stage "Themia_${version}_x64.appxsym"
+$zip = [System.IO.Compression.ZipFile]::Open($symbols, 'Create')
+try { $null = [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $pdb, 'Themia.pdb') } finally { $zip.Dispose() }
+$zip = [System.IO.Compression.ZipFile]::Open($upload[0].FullName, 'Update')
+try { $null = [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $symbols, (Split-Path -Leaf $symbols), 'NoCompression') } finally { $zip.Dispose() }
+
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $uploadOut = Join-Path $OutDir "Themia_${version}_x64.msixupload"
 $msixOut = Join-Path $OutDir "Themia_${version}_x64.msix"
@@ -168,6 +193,7 @@ Copy-Item -LiteralPath $msix[0].FullName -Destination $msixOut -Force
 Write-Host ''
 Write-Host ('  {0,-14} {1:N1} MB  {2}' -f 'msixupload', ((Get-Item $uploadOut).Length / 1MB), $uploadOut) -ForegroundColor Green
 Write-Host ('  {0,-14} {1:N1} MB  {2}' -f 'msix', ((Get-Item $msixOut).Length / 1MB), $msixOut) -ForegroundColor Green
+Write-Host ('  {0,-14} {1:N1} MB  in the msixupload' -f 'symbols', ((Get-Item $symbols).Length / 1MB)) -ForegroundColor Green
 Write-Host ('  {0,-14} {1}' -f 'files', $names.Count) -ForegroundColor Green
 
 if ($placeholders.Count -gt 0) {
