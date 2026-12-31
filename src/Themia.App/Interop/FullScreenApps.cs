@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Themia.App.Services;
 using Themia.Core.Diagnostics;
 using Themia.Core.Geometry;
 using Themia.Core.Shell;
@@ -69,7 +70,7 @@ internal static unsafe class FullScreenApps
         _ = Win32.GetWindowThreadProcessId(hwnd, out var process);
         var style = (uint)Win32.GetWindowLongPtr(hwnd, Win32.GwlStyle);
         var ex = (uint)Win32.GetWindowLongPtr(hwnd, Win32.GwlExStyle);
-        return new ScreenWindow(DeviceRect.FromEdges(rect.Left, rect.Top, rect.Right, rect.Bottom))
+        var window = new ScreenWindow(DeviceRect.FromEdges(rect.Left, rect.Top, rect.Right, rect.Bottom))
         {
             Own = process == (uint)Environment.ProcessId,
             DesktopLayer = ShellSignals.IsDesktopLayerWindow(hwnd),
@@ -77,6 +78,9 @@ internal static unsafe class FullScreenApps
             Overlay = (ex & (Win32.WsExTransparent | Win32.WsExToolWindow | Win32.WsExNoActivate)) != 0,
             MaximizedWithCaption = Win32.IsZoomed(hwnd) && (style & Win32.WsCaption) == Win32.WsCaption,
         };
+
+        // Its program is asked for last, and only of a window that could count.
+        return window.IsApp && !window.MaximizedWithCaption ? window with { Capture = GameMode.IsCaptureProgram(ProcessNames.ExePath(process)) } : window;
     }
 
     [UnmanagedCallersOnly]

@@ -38,6 +38,20 @@ public sealed class DesktopIntegrationTests
     }
 
     [Fact]
+    public void S24871_issue_120_a_screenshot_tools_picker_over_the_display_pauses_nothing()
+    {
+        Assert.False(Covered(Left, Full(Left) with { Capture = true }, Desktop));
+
+        // A game under it goes on covering the display.
+        Assert.True(Covered(Left, Full(Left) with { Capture = true }, Full(Left), Desktop));
+
+        Assert.True(GameMode.IsCaptureProgram(@"C:\Program Files\WindowsApps\Microsoft.ScreenSketch_11\SnippingTool\snippingtool.exe"));
+        Assert.True(GameMode.IsCaptureProgram("ShareX.exe"));
+        Assert.False(GameMode.IsCaptureProgram(@"C:\ShareX.exe\game.exe"));
+        Assert.False(GameMode.IsCaptureProgram(null));
+    }
+
+    [Fact]
     public void S23640_a_video_on_one_display_leaves_the_widgets_on_the_other_running()
     {
         // It was one answer for every display: a film on the right one took the widgets off the left one.

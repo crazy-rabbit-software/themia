@@ -11,6 +11,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Fixed
 
+- Taking a screenshot no longer hides the widgets when Themia pauses during full-screen apps.
 - An update or removal that comes while Themia is just starting no longer waits half a minute for it to close.
 - Removing the Notifications widget could close Themia.
 - Gmail read through a mail server (IMAP): Open, and a click on a message, shows it in Gmail in your browser.

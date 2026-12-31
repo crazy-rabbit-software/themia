@@ -56,8 +56,11 @@ public readonly record struct ScreenWindow(DeviceRect Rect)
     /// <summary>Maximised with a title bar: it covers a display only where no taskbar holds a strip there, and is no full-screen app.</summary>
     public bool MaximizedWithCaption { get; init; }
 
+    /// <summary>[S-24871] A screenshot tool's: it lies over the display to have a part of it picked.</summary>
+    public bool Capture { get; init; }
+
     /// <summary>Whether it is an app's window the user sees.</summary>
-    public bool IsApp => !Hidden && !Own && !Shell && !DesktopLayer && !Overlay;
+    public bool IsApp => !Hidden && !Own && !Shell && !DesktopLayer && !Overlay && !Capture;
 }
 
 /// <summary>[S-24261] What a paused display says of itself, where the user can see it.</summary>
@@ -142,6 +145,17 @@ public static class GameMode
 
         return -1;
     }
+
+    /// <summary>[S-24871] The programs that take screenshots: Windows' own (the second is Windows 10's) and the common ones.</summary>
+    private static readonly string[] CapturePrograms =
+        ["SnippingTool.exe", "ScreenClippingHost.exe", "ScreenSketch.exe", "ShareX.exe", "Greenshot.exe", "Lightshot.exe", "flameshot.exe", "picpick.exe", "Snagit32.exe", "SnagitCapture.exe"];
+
+    /// <summary>
+    /// [S-24871] Whether a program takes screenshots, by its file's name. Its picker covers the display for a moment as a game
+    /// does, and the widgets went off the very desktop being photographed (issue 120).
+    /// </summary>
+    public static bool IsCaptureProgram(string? path)
+        => path is not null && CapturePrograms.Contains(path[(path.LastIndexOf('\\') + 1)..], StringComparer.OrdinalIgnoreCase);
 
     private static bool IsDesktopOver(ScreenWindow window, DeviceRect display)
         => window.DesktopLayer && !window.Hidden && ZOrderPolicy.Covers(window.Rect, display);
