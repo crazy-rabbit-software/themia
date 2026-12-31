@@ -301,7 +301,7 @@ FullscreenWatch,DesktopIcons,DesktopFolderView,ShellClicks}.cs`; host in `Servic
   covers the whole display (no taskbar there, or one that hides itself). Tests `DesktopIntegrationTests.S23640_`, `S920_`.
 - **[S-24871]** **A screenshot is no full-screen app** (issue 120: "taking a screenshot triggers the fullscreen game mode and hides the UI"): the picker of a
   screenshot tool lies over the whole display, so its windows never count, told by their program (`GameMode.IsCaptureProgram`: Windows' Snipping Tool,
-  ShareX, Greenshot, Lightshot, Flameshot, PicPick, Snagit). Tests `DesktopIntegrationTests.S24871_`. By hand: Win+Shift+S with the switch on.
+  ShareX, Greenshot, Lightshot, Flameshot, PicPick, PixPin, Snagit). Tests `DesktopIntegrationTests.S24871_`. By hand: Win+Shift+S with the switch on.
 - **[S-921]** Switching it off resumes at once; off, no hook, window or check exists at all.
 - **[S-24773]** The switch changes the state as every line of the page does, so the page shows it at once (owner, 2026-12-29: "it hangs and the toggle button does not get pressed": a way of
   its own changed the setting and drew nothing). Test `SettingsMenuTests.S24773_`.

@@ -148,7 +148,7 @@ public static class GameMode
 
     /// <summary>[S-24871] The programs that take screenshots: Windows' own (the second is Windows 10's) and the common ones.</summary>
     private static readonly string[] CapturePrograms =
-        ["SnippingTool.exe", "ScreenClippingHost.exe", "ScreenSketch.exe", "ShareX.exe", "Greenshot.exe", "Lightshot.exe", "flameshot.exe", "picpick.exe", "Snagit32.exe", "SnagitCapture.exe"];
+        ["SnippingTool.exe", "ScreenClippingHost.exe", "ScreenSketch.exe", "ShareX.exe", "Greenshot.exe", "Lightshot.exe", "flameshot.exe", "picpick.exe", "PixPin.exe", "Snagit32.exe", "SnagitCapture.exe"];
 
     /// <summary>
     /// [S-24871] Whether a program takes screenshots, by its file's name. Its picker covers the display for a moment as a game
