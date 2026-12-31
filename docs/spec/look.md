@@ -677,6 +677,12 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
   Mono, Consolas), or any installed family name; a value that is not a plausible family name is the
   system font. Applied to the card content through a presenter, so text inherits it; icon glyphs
   name their own font and are untouched. Text boxes keep the control font.
+- **[S-24821]** **A font of the user's own cuts no text** (public issue 221: Inter, figures and names cut on metrics, lists, RSS and Bluetooth).
+  A text measured where it inherits no font (a ruler, a probe, a chart's label placed by its width) carries the design's itself
+  (`Family.Faced`); it was measured in the system's font and drawn in the user's. The font is part of the type (`TypeLook.Font`), so every
+  width kept by the type is measured again with it. A change on standing cards (font, weight, tracking) measures all of them again and tells
+  each view its box again (`WidgetCard.ApplyType`); a view that keeps widths of its own keeps the type they were measured in beside them.
+  Tests `LookTokensTests.S24821_`, `--check type-tokens` (every kind in a wide and a narrow font).
 - **[S-827]** The font picker lists every installed family (GDI `EnumFontFamiliesExW`, off the UI
   thread, cached until the installed fonts change, [S-6443]): vertical `@` faces dropped, duplicates
   folded, sorted. Each entry is drawn in its own font ([S-1723]).

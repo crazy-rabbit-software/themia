@@ -35,6 +35,7 @@ internal sealed partial class WeatherForecastView : AnswerView, IWidgetKeys, IWi
     private ForecastWeek? _week;
     private ForecastPlan? _plan;
     private AnswerBox _box;
+    private TypeLook? _type;
     private string? _old;
 
     /// <inheritdoc />
@@ -135,12 +136,13 @@ internal sealed partial class WeatherForecastView : AnswerView, IWidgetKeys, IWi
 
     protected override void Sized(AnswerBox box)
     {
-        if (box == _box)
+        // [S-24821] In another font the same box holds other widths.
+        if (box == _box && ReferenceEquals(_type, FamilyLook.Type))
         {
             return;
         }
 
-        _box = box;
+        (_box, _type) = (box, FamilyLook.Type);
         if (_week is not null)
         {
             Place();

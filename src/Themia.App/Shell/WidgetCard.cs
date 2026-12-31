@@ -296,6 +296,9 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     /// <summary>[S-821] The text size the text already on this card was laid out at.</summary>
     private double _textScale = FamilyType.TextScale;
 
+    /// <summary>[S-24821] The type its content was laid out in.</summary>
+    private TypeLook _type = FamilyLook.Type;
+
     /// <summary>[S-873] The view asked to paint nothing (outside edit mode).</summary>
     private bool _hidden;
 
@@ -546,6 +549,18 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     {
         var design = _host.Design;
 
+        // [S-826] The design's font for everything in the card that does not pick its own; icons
+        // name Segoe Fluent Icons themselves, so their glyphs are untouched.
+        // [S-24821] Before anything below has the view measure a text, whose width is kept by the type.
+        if (DesignApplier.ContentFont is { } font)
+        {
+            _fontScope.FontFamily = font;
+        }
+        else
+        {
+            _fontScope.ClearValue(ContentPresenter.FontFamilyProperty);
+        }
+
         // The ground, or whether the items stand apart on it, is another than the edges were laid for.
         if (_bare == DrawsSurface || _apart != ItemsApart)
         {
@@ -624,17 +639,6 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
 
         // [S-16640] A view drawn as several cards: its grounds in place of the card's own.
         ApplyGrounds(radiusPx);
-
-        // [S-826] The design's font for everything in the card that does not pick its own; icons
-        // name Segoe Fluent Icons themselves, so their glyphs are untouched.
-        if (DesignApplier.ContentFont is { } font)
-        {
-            _fontScope.FontFamily = font;
-        }
-        else
-        {
-            _fontScope.ClearValue(ContentPresenter.FontFamilyProperty);
-        }
 
         // [S-23545] What a view draws with values, not with the design's brushes.
         (_view as IWidgetLookAware)?.ApplyLook(DesignApplier.ContentFont);
@@ -828,6 +832,36 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     {
         ApplyTextScale();
         ApplyDesign();
+        ApplyType();
+    }
+
+    /// <summary>
+    /// [S-24821] Another font, weight or tracking: every part of the content measures again, and the view is told its box again, for what it
+    /// laid out by the old widths. A part whose own size did not move would keep them, and cut its text.
+    /// </summary>
+    private void ApplyType()
+    {
+        if (ReferenceEquals(_type, FamilyLook.Type))
+        {
+            return;
+        }
+
+        _type = FamilyLook.Type;
+        Remeasure(_content);
+        if (_running && _view is IWidgetSizeAware sizeAware and FrameworkElement { ActualWidth: > 0, ActualHeight: > 0 } view)
+        {
+            sizeAware.ApplySize(AreaOf(view.ActualWidth, view.ActualHeight));
+        }
+    }
+
+    private static void Remeasure(DependencyObject node)
+    {
+        (node as UIElement)?.InvalidateMeasure();
+        var count = VisualTreeHelper.GetChildrenCount(node);
+        for (var i = 0; i < count; i++)
+        {
+            Remeasure(VisualTreeHelper.GetChild(node, i));
+        }
     }
 
     public void Detach()

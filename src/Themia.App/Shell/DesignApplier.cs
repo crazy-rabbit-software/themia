@@ -71,7 +71,6 @@ internal static class DesignApplier
     private static bool _applied;
     private static bool _dark = true;
     private static string _accentKey = string.Empty;
-    private static string? _fontName;
 
     /// <summary>Themia's effective theme: the user's choice, or Windows' when they chose System.</summary>
     public static ElementTheme Theme => _dark ? ElementTheme.Dark : ElementTheme.Light;
@@ -153,15 +152,22 @@ internal static class DesignApplier
                 Family.Retone(mode == RenderingMode.FullColour ? null : c => LookRules.Tone(c, mode, accent));
             }
 
+            var fontName = DesignLook.FontFamilyName(design.FontFamily);
+            if (!string.Equals(fontName, ContentFont?.Source, StringComparison.Ordinal))
+            {
+                ContentFont = fontName is null ? null : new FontFamily(fontName);
+                Family.DesignFont = ContentFont;
+            }
+
+            // [S-2135]..[S-2139] The type with its font ([S-24821]) and the rows' dividers, restyled where they stand.
+            if (FamilyLook.Set(_tokens.Type() with { Font = fontName }, _tokens.RowDividers))
+            {
+                Family.Restyle();
+                Themia.Sdk.WinUI.Kit.RowRule.Restyle();
+            }
+
             if (tokensChanged)
             {
-                // [S-2135]..[S-2139] The type and the rows' dividers, restyled where they stand.
-                if (FamilyLook.Set(_tokens.Type(), _tokens.RowDividers))
-                {
-                    Family.Restyle();
-                    Themia.Sdk.WinUI.Kit.RowRule.Restyle();
-                }
-
                 // [S-2131] The frost: the backdrops are made again only when it changed.
                 var frost = LookRules.Frost(_tokens);
                 if (frost != Frost)
@@ -179,13 +185,6 @@ internal static class DesignApplier
 
             // [S-6510] The app-wide item layer, for an item painted before it stands in a card.
             Widgets.ItemPalette.App.Apply(design.ItemBackground ?? new FillChoice(), ItemLook.TextColour(design, null, dark), dark, _tokens);
-
-            var fontName = DesignLook.FontFamilyName(design.FontFamily);
-            if (!string.Equals(fontName, _fontName, StringComparison.Ordinal) || (fontName is not null && ContentFont is null))
-            {
-                _fontName = fontName;
-                ContentFont = fontName is null ? null : new FontFamily(fontName);
-            }
 
             FamilyType.SetTextScale(design.FontScale);
         }

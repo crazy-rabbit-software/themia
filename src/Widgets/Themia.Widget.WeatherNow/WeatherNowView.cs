@@ -21,7 +21,7 @@ namespace Themia.App.Widgets;
 /// [S-21190] What it is like out, and the coming hours, on the system widgets' card (<see cref="MeterFrameView"/>): the reading from one answer, the
 /// hours from the weather graphs' (<see cref="WeatherNowFacts"/>). A card whose hours are not held keeps their place.
 /// </summary>
-internal sealed partial class WeatherNowView : MeterFrameView
+internal sealed partial class WeatherNowView : MeterFrameView, IWidgetLookAware
 {
     /// <summary>How often it reads the clock again: a wet hour begins, "now" moves on.</summary>
     private static readonly TimeSpan Often = TimeSpan.FromMinutes(5);
@@ -31,6 +31,9 @@ internal sealed partial class WeatherNowView : MeterFrameView
     private readonly TextRuler _ruler = new();
     private readonly IWidgetHost _host;
     private WeatherNowConfig _config = new();
+
+    /// <summary>[S-24821] The type its facts were measured in; null before there were any.</summary>
+    private TypeLook? _type;
 
     /// <summary>[S-11850] A sample's fixed moment; null on the desktop.</summary>
     private DateTimeOffset? _pinned;
@@ -89,6 +92,15 @@ internal sealed partial class WeatherNowView : MeterFrameView
     /// <summary>[S-11101] The sky in words; without a reading the subject.</summary>
     protected override IReadOnlyList<string> Titles => _feed?.Held?.Value is { } reading ? WeatherNowFacts.Titles(Strings.Current, reading.Code) : [WeatherNowStr.WeatherNow_Title.Text()];
 
+    /// <inheritdoc />
+    public void ApplyLook(Microsoft.UI.Xaml.Media.FontFamily? font)
+    {
+        if (_type is { } measured && !ReferenceEquals(measured, FamilyLook.Type))
+        {
+            Render();
+        }
+    }
+
     private void Render()
     {
         if (_feed.Held is not { Value: { } reading } held)
@@ -100,6 +112,7 @@ internal sealed partial class WeatherNowView : MeterFrameView
 
         var sky = new NowSky(reading, _hours.Held?.Value, _feed.Want?.Unit ?? RegionFormat.Current.Temperature, _pinned ?? DateTimeOffset.Now, TimeZoneInfo.Local, Strings.Current);
         Lead = Family.Glyph(WeatherNowRound.Sky(sky, reading.Code, sky.Now), FamilyShape.Icon, ColourRole.TextPrimary);
+        _type = FamilyLook.Type;
         Show(WeatherNowFacts.Of(sky, (text, step) => _ruler.Wide(text, MeterSteps.Of(step)), OnlineParts.Since(held)), OnlineParts.Problems(held));
     }
 }

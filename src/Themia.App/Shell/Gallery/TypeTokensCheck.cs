@@ -1,7 +1,9 @@
 #if DEBUG
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Documents;
+using Microsoft.UI.Xaml.Media;
 using Themia.App.Widgets;
 using Themia.Core.Diagnostics;
 using Themia.Core.Geometry;
@@ -17,7 +19,8 @@ namespace Themia.App.Shell.Gallery;
 /// <summary>
 /// [S-24180] Debug only: <c>Themia.exe --check type-tokens &lt;out.txt&gt; [--kinds a,b]</c> changes the design's type tokens under live cards,
 /// one of every kind at its natural size on its sample, as the Appearance page does: figures of one width on, off, on and off again, each
-/// change applied and laid out with nothing thrown, every text's figures as the design has them; then the number weight at its ends ([S-24184]). Turned off, it ended Themia until 2026-12-26.
+/// change applied and laid out with nothing thrown, every text's figures as the design has them; then the number weight at its ends ([S-24184]);
+/// then a wide font and a narrow one, every line on a step wide enough for its words ([S-24821]). Turned off, it ended Themia until 2026-12-26.
 /// PASS or FAIL.
 /// </summary>
 internal static class TypeTokensCheck
@@ -34,7 +37,7 @@ internal static class TypeTokensCheck
         RenderVerb.Check,
         "type-tokens",
         "<out.txt> [--kinds a,b]",
-        "a live card of every kind while the type settings change: figures of one width on and off twice, nothing thrown, every text as the design has it, PASS or FAIL [S-24180]",
+        "a live card of every kind while the type settings change: figures of one width on and off twice, nothing thrown, every text as the design has it, none cut in another font, PASS or FAIL [S-24180] [S-24821]",
         run => RunAsync(run, run.PathArg(0)));
 
     private static async Task<int> RunAsync(RenderRun run, string outPath)
@@ -85,6 +88,7 @@ internal static class TypeTokensCheck
                 page.UpdateLayout();
                 Figures(report, harness.Design, page, some, cards);
                 Numbers(report, harness.Design, page, some, cards);
+                await FontsAsync(report, harness, page, some, cards).ConfigureAwait(true);
                 foreach (var card in cards)
                 {
                     card.Detach();
@@ -160,6 +164,93 @@ internal static class TypeTokensCheck
                 report.Expect(wrong.Count == 0 && lost.Count == 0, $"{kinds[i]}: numbers {number}: {runs} in it, {wrong.Count} texts in another weight, {lost.Count} cut{string.Concat(wrong.Concat(lost).Take(3).Select(t => $" (\"{t.Text}\")"))}");
             }
         }
+    }
+
+    /// <summary>
+    /// [S-24821] Another font under the standing cards, a wider one and a narrower one Windows has, then the design's own again: no line loses its
+    /// end where the design's own font did not lose it. Told by its words' width against its place's.
+    /// </summary>
+    private static async Task FontsAsync(CheckReport report, RenderHarness harness, Canvas page, IReadOnlyList<WidgetId> kinds, List<WidgetCard> cards)
+    {
+        var design = harness.Design;
+        void Put(string font)
+        {
+            var next = design.Clone();
+            next.FontFamily = font;
+            DesignApplier.Apply(next);
+            foreach (var card in cards)
+            {
+                card.ApplyDesignChange();
+            }
+
+            page.UpdateLayout();
+        }
+
+        List<TextBlock> Cut(WidgetCard card)
+            => [.. ListDrawCheck.All<TextBlock>(card).Where(static t => Family.OnStep(t) && t.Text.Length > 0 && t is { TextWrapping: TextWrapping.NoWrap, ActualWidth: > 0 } && Drawn(t) && WholeWidth(t) > Room(t) + 1)];
+
+        Put(design.FontFamily);
+        var before = cards.SelectMany(Cut).ToHashSet();
+        foreach (var font in new[] { "Verdana", "Arial Narrow", design.FontFamily })
+        {
+            Put(font);
+            for (var i = 0; i < cards.Count; i++)
+            {
+                var cut = Cut(cards[i]).Where(t => !before.Contains(t)).ToList();
+                if (cut.Count > 0 && Shortened.Contains(kinds[i].Value))
+                {
+                    // What shortens in this font on a card made in it may on the one that stood.
+                    var fresh = await SampleAsync(page, harness, kinds[i]).ConfigureAwait(true);
+                    await RenderHarness.SettleAsync(page, kinds[i].Value, looks: false).ConfigureAwait(true);
+                    var said = Cut(fresh).Select(t => t.Text).ToHashSet(StringComparer.Ordinal);
+                    fresh.Detach();
+                    page.Children.Remove(fresh);
+                    cut.RemoveAll(t => said.Contains(t.Text));
+                }
+
+                report.Expect(cut.Count == 0, $"{kinds[i]}: in {(font.Length > 0 ? font : "the system's font")}: {cut.Count} lines cut by their place{string.Concat(cut.Take(4).Select(t => $" (\"{t.Text}\", {Room(t):F0} of {WholeWidth(t):F0})"))}");
+            }
+        }
+    }
+
+    /// <summary>
+    /// The kinds that show texts of any length (a mail's, a file's, a person's own) or a name that gives way to its reading, which shorten: they are held
+    /// to a card made in the same font.
+    /// </summary>
+    private static readonly HashSet<string> Shortened = ["calendarWeek", "clipboard", "contacts", "disk", "network", "folder", "notifications", "rss", "tasks", "text"];
+
+    /// <summary>The width a line has: its own, or its place's where that is narrower.</summary>
+    private static double Room(TextBlock line) => Math.Min(line.ActualWidth, LayoutInformation.GetLayoutSlot(line) is { Width: > 0 } slot ? slot.Width : line.ActualWidth);
+
+    /// <summary>Whether <paramref name="part"/> and all it stands in are shown: a put away part keeps the width it had.</summary>
+    private static bool Drawn(DependencyObject part)
+    {
+        for (DependencyObject? at = part; at is not null; at = VisualTreeHelper.GetParent(at))
+        {
+            if (at is UIElement { Visibility: Visibility.Collapsed })
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>How wide <paramref name="shown"/>'s line is whole: a copy of it, its runs and its face, that stands in no box.</summary>
+    private static double WholeWidth(TextBlock shown)
+    {
+        var copy = new TextBlock { FontFamily = shown.FontFamily, FontSize = shown.FontSize, FontWeight = shown.FontWeight, CharacterSpacing = shown.CharacterSpacing, TextWrapping = TextWrapping.NoWrap };
+        Typography.SetNumeralAlignment(copy, Typography.GetNumeralAlignment(shown));
+        foreach (var inline in shown.Inlines)
+        {
+            if (inline is Run run)
+            {
+                copy.Inlines.Add(new Run { Text = run.Text, FontFamily = run.FontFamily, FontSize = run.FontSize, FontWeight = run.FontWeight, CharacterSpacing = run.CharacterSpacing });
+            }
+        }
+
+        copy.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+        return copy.DesiredSize.Width;
     }
 
     private static void Figures(CheckReport report, DesignState design, Canvas page, IReadOnlyList<WidgetId> kinds, List<WidgetCard> cards)

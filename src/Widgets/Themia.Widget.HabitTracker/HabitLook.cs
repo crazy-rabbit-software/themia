@@ -113,7 +113,7 @@ internal sealed class HabitLook : IKitLook
     /// <summary>[S-22681] "7 days".</summary>
     private static TextBlock Run(HabitRows rows, int run, Locale locale, out double width)
     {
-        var text = Family.Text(FamilyType.Caption, ColourRole.TextSecondary, HabitPeriods.Units(locale, rows.Cadence.Period, run));
+        var text = Family.Faced(Family.Text(FamilyType.Caption, ColourRole.TextSecondary, HabitPeriods.Units(locale, rows.Cadence.Period, run)));
         Family.Figures(text);
         text.VerticalAlignment = VerticalAlignment.Center;
         text.TextAlignment = TextAlignment.Right;

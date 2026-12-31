@@ -18,7 +18,7 @@ namespace Themia.Widget.DesktopItem;
 internal sealed partial class DesktopItemView
 {
     /// <summary>What the words are measured with.</summary>
-    private readonly TextBlock _probe = new();
+    private readonly TextBlock _probe = Family.Faced(new TextBlock());
 
     /// <summary>[S-21771] The name is drawn in a shorter wording: the tip says it in full.</summary>
     private bool _nameShort;
