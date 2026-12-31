@@ -18,6 +18,9 @@ internal sealed partial class ThisPc
         private PdhQuery? _query;
         private PdhCounter? _counter;
 
+        /// <summary>[S-24895] The processors seen, whose graphs keep their places.</summary>
+        private readonly SortedSet<(int Group, int Number)> _known = [];
+
         public override void Open()
         {
             _query = PdhQuery.Open(CoresScope);
@@ -45,7 +48,7 @@ internal sealed partial class ThisPc
             }
 
             query.Collect();
-            return CpuCoreRules.Loads(query.Doubles(counter));
+            return CpuCoreRules.Loads(query.Loads(counter), _known);
         }
 
         public override void Close()

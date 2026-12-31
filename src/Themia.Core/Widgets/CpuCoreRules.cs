@@ -13,26 +13,23 @@ public static class CpuCoreRules
     /// The loads in processor order (group, then number), 0..1. Instances read <c>"0,7"</c>; the
     /// totals (<c>"_Total"</c>, <c>"0,_Total"</c>) and any name that is not a processor are left out,
     /// and a reading that is not a number stays none (that core is drawn unknown, never as 0 %).
+    /// [S-24895] Every processor keeps the place it had: <paramref name="known"/> is those seen so far, one
+    /// that comes is added to it, and one that is not in this read, or all of them where the read failed, has no number. So the graphs never change places or size.
     /// </summary>
-    public static IReadOnlyList<double> Loads(IEnumerable<(string Instance, double Percent)> readings)
+    public static IReadOnlyList<double> Loads(IEnumerable<(string Instance, double Percent)> readings, SortedSet<(int Group, int Number)> known)
     {
         ArgumentNullException.ThrowIfNull(readings);
-
-        var cores = new List<(int Group, int Number, double Load)>();
-        var seen = new HashSet<(int, int)>();
-
+        ArgumentNullException.ThrowIfNull(known);
+        var read = new Dictionary<(int, int), double>();
         foreach (var (instance, percent) in readings)
         {
-            if (Parse(instance) is not { } id || !seen.Add(id))
+            if (Parse(instance) is { } id && read.TryAdd(id, percent))
             {
-                continue;
+                known.Add(id);
             }
-
-            cores.Add((id.Group, id.Number, double.IsFinite(percent) ? Math.Clamp(percent / 100, 0, 1) : double.NaN));
         }
 
-        cores.Sort((a, b) => a.Group != b.Group ? a.Group.CompareTo(b.Group) : a.Number.CompareTo(b.Number));
-        return [.. cores.Select(c => c.Load)];
+        return [.. known.Select(id => read.GetValueOrDefault(id, double.NaN) is var percent && double.IsFinite(percent) ? Math.Clamp(percent / 100, 0, 1) : double.NaN)];
     }
 
     /// <summary>A processor instance's group and number: <c>"1,3"</c> is (1, 3); a total or anything else is null.</summary>

@@ -41,6 +41,9 @@ internal sealed partial class PdhQuery : IDisposable
     /// <summary>PDH_CSTATUS_VALID_DATA and PDH_CSTATUS_NEW_DATA; anything above is a bad reading.</summary>
     private const uint LastGoodStatus = 1;
 
+    /// <summary><c>PDH_CSTATUS_INVALID_DATA</c>: read, but it makes no value.</summary>
+    private const uint InvalidData = 0xC0000BBA;
+
     private readonly QueryHandle _handle;
     private readonly string _scope;
     private bool _collected;
@@ -147,6 +150,17 @@ internal sealed partial class PdhQuery : IDisposable
         return result;
     }
 
+    /// <summary>
+    /// [S-24895] Every instance of a wildcard counter of a time not idle, none left out: one Windows gives no number for because it was idle for longer than the time
+    /// between the reads (<see cref="InvalidData"/>: its load comes out under nothing) is 0, one it could not read for another reason is no number.
+    /// </summary>
+    public List<(string Instance, double Value)> Loads(PdhCounter counter)
+    {
+        var result = new List<(string, double)>(counter.Names.Count);
+        ReadArray(counter, FormatDouble, (name, value) => result.Add((name, value.Double)), (name, status) => result.Add((name, status == InvalidData ? 0 : double.NaN)));
+        return result;
+    }
+
     /// <summary>Every instance of a wildcard counter, as 64-bit integers. Bad readings are left out.</summary>
     public List<(string Instance, long Value)> Larges(PdhCounter counter)
     {
@@ -155,7 +169,7 @@ internal sealed partial class PdhQuery : IDisposable
         return result;
     }
 
-    private unsafe void ReadArray(PdhCounter counter, uint format, Action<string, Value> each)
+    private unsafe void ReadArray(PdhCounter counter, uint format, Action<string, Value> each, Action<string, uint>? bad = null)
     {
         if (_handle.IsClosed)
         {
@@ -171,7 +185,7 @@ internal sealed partial class PdhQuery : IDisposable
                 var read = PdhGetFormattedCounterArray(counter.Handle, format, ref size, out var count, (nint)room);
                 if (read == 0 && room is not null)
                 {
-                    Hand(counter, (Item*)room, (int)count, each);
+                    Hand(counter, (Item*)room, (int)count, each, bad);
                     return;
                 }
 
@@ -192,7 +206,7 @@ internal sealed partial class PdhQuery : IDisposable
         }
     }
 
-    private unsafe void Hand(PdhCounter counter, Item* items, int count, Action<string, Value> each)
+    private unsafe void Hand(PdhCounter counter, Item* items, int count, Action<string, Value> each, Action<string, uint>? bad)
     {
         if (_names.Count > Math.Max(256, count * 4))
         {
@@ -214,7 +228,8 @@ internal sealed partial class PdhQuery : IDisposable
                 last.Add(null);
             }
 
-            if (items[i].Status > LastGoodStatus || items[i].Name is null)
+            var good = items[i].Status <= LastGoodStatus;
+            if ((!good && bad is null) || items[i].Name is null)
             {
                 continue;
             }
@@ -231,7 +246,14 @@ internal sealed partial class PdhQuery : IDisposable
                 last[i] = kept;
             }
 
-            each(kept, items[i].Value);
+            if (good)
+            {
+                each(kept, items[i].Value);
+            }
+            else
+            {
+                bad?.Invoke(kept, items[i].Status);
+            }
         }
     }
 
