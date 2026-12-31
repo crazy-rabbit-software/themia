@@ -136,6 +136,9 @@ this PC, dragging a row, the keys, and the showcase views on the live desktop.
   the title in Compact, there in Caption on the title's baseline, root [S-20530]; under it in Regular, [S-602]). A name that rows of two or more accounts carry (in any case: two
   lists called "Tasks") says the row's account's name instead, so the rows still tell their source; a list that is not
   known or has a blank name says nothing. Tests `TaskMergeTests.S18856_`, `TaskSpecTests.S18856_`.
+- **[S-24822]** Where one list is all that is read (one account with its default list, what a new widget shows with one account), no row
+  says its name: the same word on each told nothing and took the title's room (public issue 221). Two lists read say theirs, also while one
+  is empty; a rename is the title bar's ([S-20043]). Test `TaskMergeTests.S24822_`.
 - **[S-18857]** **Add to**: over every account a typed task goes to the account the widget's page names
   (`TasksConfig.AddToAccountId`), into its default list (from Today: its default list, due today, [S-596]); while none
   is named, or the named one is gone, read-only ([S-621]) or must be signed in again, the first account that takes tasks

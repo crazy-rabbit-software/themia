@@ -87,6 +87,18 @@ public sealed class TaskMergeTests
         Assert.Equal(["Tasks", null], TaskMerge.Merge([Feed("work", "Work", [Task("w1", "wl"), Task("w9", "gone")], WorkTasks)], Utc).Select(m => m.ListName));
     }
 
+    /// <summary>Every account by default, and one account with one list: "Tasks" behind each task said nothing and took the title's room.</summary>
+    [Fact]
+    public void S24822_issue_221_the_name_of_the_only_list_read_is_not_said()
+    {
+        TaskItem[] tasks = [Task("w1", "wl"), Task("w2", "wl")];
+
+        Assert.Equal([null, null], TaskMerge.Merge([Feed("work", "Work", tasks, WorkTasks)], Utc).Select(m => m.ListName));
+
+        // A second list read tells them apart, also while it holds no task.
+        Assert.Equal(["Tasks", "Tasks"], TaskMerge.Merge([Feed("work", "Work", tasks, WorkTasks), Feed("home", "Home", [], new TaskListInfo("hl", "Chores", true))], Utc).Select(m => m.ListName));
+    }
+
     private static readonly TaskAccount Work = new("work", HostProviders.Microsoft, "Work", null);
     private static readonly TaskAccount Cloud = new("cloud", HostProviders.CalDav, "Nextcloud", null, ReadOnly: true);
     private static readonly TaskAccount Expired = new("old", HostProviders.Google, "Old", "sign in again");

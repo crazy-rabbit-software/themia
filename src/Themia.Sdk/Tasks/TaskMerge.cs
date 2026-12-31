@@ -12,7 +12,7 @@ public sealed record TaskFeedRows(string AccountId, string AccountLabel, IReadOn
 /// <summary>[S-18855] A row of the merged list: the task as its account holds it, which account that is, and what its row says it is from.</summary>
 /// <param name="Key">Unique across every account and stable while the task is (<see cref="TaskMerge.Key"/>).</param>
 /// <param name="Task">The task as its account holds it: every write goes to that account with this task.</param>
-/// <param name="ListName">The row's small words: its list's name, the account's name where that name repeats ([S-18856]), or null.</param>
+/// <param name="ListName">The row's small words: its list's name, the account's name where that name repeats ([S-18856]), or null (one list is all that is read, [S-24822]).</param>
 public sealed record MergedTask(string Key, string AccountId, TaskItem Task, string? ListName)
 {
     /// <summary>The task as the widget's rows carry it: its id is <see cref="Key"/>, so rows of two accounts never meet.</summary>
@@ -42,7 +42,7 @@ public static class TaskMerge
     /// after every dated one), ties in the order the accounts were given (the order they were added) and, inside an
     /// account, the provider's order. A task an account holds twice is one row. Each row carries its list's name, or
     /// the account's name in place of a list name more than one account's rows carry (two lists called "Tasks" would
-    /// not tell the rows apart).
+    /// not tell the rows apart). [S-24822] Where one list is all that is read, no row says its name: it would say the same on each.
     /// </summary>
     public static IReadOnlyList<MergedTask> Merge(IReadOnlyList<TaskFeedRows> feeds, TimeZoneInfo viewer)
     {
@@ -83,6 +83,13 @@ public static class TaskMerge
             }
         }
 
+        var one = feeds.Count == 1 && rows.Select(r => r.Task.ListId).Distinct(StringComparer.Ordinal).Count() < 2;
+
+        string? Said((TaskFeedRows Feed, TaskItem Task, string? Name) row)
+            => one ? null
+                : row.Name is { } name && owners[name].Count > 1 && !string.IsNullOrWhiteSpace(row.Feed.AccountLabel) ? row.Feed.AccountLabel
+                : row.Name;
+
         return rows
             .Select(row => (Row: row, Due: TaskDue.Day(row.Task.DueRaw, viewer)))
             .OrderBy(r => r.Due is null ? 1 : 0) // OrderBy is stable: ties keep the accounts' and the provider's order
@@ -91,7 +98,7 @@ public static class TaskMerge
                 Key(r.Row.Feed.AccountId, r.Row.Task.Id),
                 r.Row.Feed.AccountId,
                 r.Row.Task,
-                r.Row.Name is { } name && owners[name].Count > 1 && !string.IsNullOrWhiteSpace(r.Row.Feed.AccountLabel) ? r.Row.Feed.AccountLabel : r.Row.Name))
+                Said(r.Row)))
             .ToList();
     }
 
