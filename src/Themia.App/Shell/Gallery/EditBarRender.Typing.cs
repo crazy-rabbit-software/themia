@@ -55,6 +55,7 @@ internal static partial class EditBarRender
             await InHandTypingAsync(report, root).ConfigureAwait(true);
             await BoxTypingAsync(report, root).ConfigureAwait(true);
             await PickerTypingAsync(report, root).ConfigureAwait(true);
+            await PickerStandsAsync(report, root).ConfigureAwait(true);
             await RefusedTypingAsync(report, root).ConfigureAwait(true);
             await FormTypingAsync(report, root).ConfigureAwait(true);
             await InlineTypingAsync(report, root, harness).ConfigureAwait(true);
@@ -393,6 +394,39 @@ internal static partial class EditBarRender
 
             view.Close();
         }
+    }
+
+    /// <summary>[S-24847] A pick in the open icon picker leaves it standing: the same grid where it was scrolled to, the pick marked, and a second pick taken.</summary>
+    private static async Task PickerStandsAsync(CheckReport report, Grid root)
+    {
+        string? held = null;
+        var menu = new WidgetMenuLines(() => { });
+        IReadOnlyList<SettingsLine> Lines() => [menu.Icon("Icon", held, "None", glyph => held = glyph)];
+        var row = PageRows.Of(Lines(), "w")[0];
+        var view = TypingPage(root, Lines);
+        _ = view.DebugClick(row.Key);
+        await Task.Delay(300).ConfigureAwait(true);
+        root.UpdateLayout();
+
+        IconPicker Picker() => ListDrawCheck.All<IconPicker>(root).Single();
+        ScrollViewer Scroller() => ListDrawCheck.All<ScrollViewer>(ListDrawCheck.All<GridView>(Picker()).Single()).First();
+        var picker = Picker();
+        Scroller().ChangeView(null, 600, null, disableAnimation: true);
+        await Task.Delay(200).ConfigureAwait(true);
+        var at = Scroller().VerticalOffset;
+        foreach (var glyph in new[] { "\uE790", "\uE713", null })
+        {
+            picker.Choose(glyph);
+            view.Show();
+            await Task.Delay(200).ConfigureAwait(true);
+            root.UpdateLayout();
+            var chosen = ListDrawCheck.All<GridView>(Picker()).Single().SelectedItem;
+            report.Expect(held == glyph, $"the open icon picker: a pick is taken ('{held}' for '{glyph}')");
+            report.Expect(ReferenceEquals(picker, Picker()) && at > 0 && Math.Abs(Scroller().VerticalOffset - at) < 1, $"the open icon picker: a pick leaves its list where it was ({Scroller().VerticalOffset:0} of {at:0})");
+            report.Expect(glyph is null ? chosen is not null and not string : chosen as string == glyph, "the open icon picker: what was picked is marked");
+        }
+
+        view.Close();
     }
 
     /// <summary>A text that cannot be kept stays in its box, with why under it.</summary>

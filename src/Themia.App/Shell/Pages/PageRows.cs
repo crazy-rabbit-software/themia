@@ -109,7 +109,6 @@ internal static class PageRows
             ShowsKey = line switch
             {
                 _ when row.Shows is null => null,
-                SettingsIcon shown => string.Join('|', shown.Head.Glyph, line.GlyphColour),
                 SettingsSubmenu named => string.Join('|', named.Services),
                 SettingsItem held => held.PictureFile,
                 _ => null,
@@ -236,6 +235,9 @@ internal static class PageRows
                 Icon = choice.Options.Any(o => o.Corner is not null) ? () => ButtonsField.Corner(DesignState.DefaultCornerRadiusPx, line.Disabled) : Icon(choice.Glyph),
                 Rows = Under(choice.Options, key),
                 Filter = choice.Filter,
+
+                // [S-24836] Buttons show what holds; several widgets that differ hold none, and the row says so under its name.
+                Caption = choice.Caption ?? (choice.Look == ChoiceLook.Buttons && !choice.Options.Any(o => o.Holds) ? choice.Value : null),
             },
             SettingsSlider slider => row with
             {
@@ -279,7 +281,6 @@ internal static class PageRows
             {
                 Text = colour.Text,
                 Icon = Icon(colour.Glyph),
-                Dots = colour.Dots,
                 Colour = MenuColour.Of(colour.Current, colour.Set, new ColorChoiceOptions
                 {
                     DefaultLabel = colour.DefaultText,
@@ -293,9 +294,10 @@ internal static class PageRows
                 Text = font.Text,
                 Value = font.Value,
                 Icon = Icon(font.Glyph),
-                Picker = () => FontPickerFor(font.Current, family =>
+                Picker = () => FontPickerFor(font.Current),
+                Pick = new PagePick(font.Current, family =>
                 {
-                    if (!string.Equals(family, font.Current, StringComparison.Ordinal))
+                    if (family is not null && !string.Equals(family, font.Current, StringComparison.Ordinal))
                     {
                         font.Set(family);
                     }
@@ -315,17 +317,14 @@ internal static class PageRows
             {
                 Text = icon.Text,
                 Icon = Icon(icon.Glyph, icon.GlyphColour),
-
-                // [S-14322] Folded, its head shows what it holds: the chosen icon, or the default's words.
-                Shows = IconOf(icon.Head.Glyph, icon.GlyphColour),
-                Value = icon.Head.Words,
-                Picker = () => new IconPicker(icon.Current, icon.DefaultName, icon.DefaultText, glyph =>
+                Picker = () => new IconPicker(icon.Current, icon.DefaultName, icon.DefaultText),
+                Pick = new PagePick(string.IsNullOrEmpty(icon.Current) ? null : icon.Current, glyph =>
                 {
                     if (!string.Equals(glyph, icon.Current, StringComparison.Ordinal))
                     {
                         icon.Set(glyph);
                     }
-                }),
+                }, icon.DefaultName, icon.DefaultText),
             },
             SettingsSubmenu submenu => row with
             {
@@ -457,13 +456,13 @@ internal static class PageRows
     /// been read (off the UI thread, once) it lists the presets and the current family; it follows the
     /// list as it comes, and again while it is up whenever Windows says the installed fonts changed.
     /// </summary>
-    private static FontPicker FontPickerFor(string current, Action<string> choose)
+    private static FontPicker FontPickerFor(string current)
     {
         var presets = SettingsMenu.FontPresets();
         var installed = InstalledFonts.None;
         IReadOnlyList<FontOption> Options() => FontSearch.Options(presets, installed, current);
 
-        var picker = new FontPicker(Options(), FontSearch.Chosen(Options(), current), choose);
+        var picker = new FontPicker(Options(), FontSearch.Chosen(Options(), current));
         var queue = DispatcherQueue.GetForCurrentThread();
 
         void Apply(InstalledFonts families)

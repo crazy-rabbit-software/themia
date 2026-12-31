@@ -216,11 +216,11 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _samples = new SampleWorld(_ticker, dispatcher);
         _host = new Host(_ticker, this) { Design = design, Samples = _samples, Selected = _selected };
 
-        // [S-14911] The window: the edit bar's own ground with a flyout's rim, lifted off the desktop as a flyout is. A press
+        // [S-14911] The window: the edit bar's own ground with its rim, lifted off the desktop as a flyout is. A press
         // on it is the gallery's: it never reaches the desktop under it.
         _windowGround.Fill = ShellBrush.Of(ShellRole.Acrylic);
-        _windowRim.Stroke = ShellBrush.Of(ShellRole.FlyoutStroke);
-        _windowRim.StrokeThickness = FamilyShape.Hairline;
+        _windowRim.Stroke = Family.Brush(ColourRole.Accent);
+        _windowRim.StrokeThickness = FamilyShape.Stroke;
         _window.Children.Add(_windowGround);
         _window.Children.Add(_windowRim);
         _window.Shadow = new ThemeShadow();

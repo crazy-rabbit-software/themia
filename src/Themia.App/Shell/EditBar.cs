@@ -105,14 +105,14 @@ internal sealed partial class EditBar : Grid
         _frame.KeyDown += OnKey;
     }
 
-    /// <summary>[S-2325] The look the bar and the pages' flyouts share: Windows' ground, the flyout's rim, radius 8, a flyout's shadow.</summary>
+    /// <summary>[S-2325] The look the bar and the pages' flyouts share: Windows' ground, [S-24842] a rim in the accent, radius 8, a flyout's shadow.</summary>
     internal static void Frame(Border border)
     {
         ArgumentNullException.ThrowIfNull(border);
         border.CornerRadius = new CornerRadius(ShellMetrics.OverlayRadius);
         border.Background = ShellBrush.Of(ShellRole.CardBase);
-        border.BorderBrush = ShellBrush.Of(ShellRole.FlyoutStroke);
-        border.BorderThickness = new Thickness(FamilyShape.Hairline);
+        border.BorderBrush = Family.Brush(ColourRole.Accent);
+        border.BorderThickness = new Thickness(FamilyShape.Stroke);
         border.Shadow = new ThemeShadow();
         border.Translation = new Vector3(0, 0, ShellMetrics.Shadow.Elevation);
     }

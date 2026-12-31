@@ -38,6 +38,9 @@ public enum AppearanceLine
     /// <summary>[S-6593] Background image.</summary>
     Image,
 
+    /// <summary>[S-24839] How much of the background image shows.</summary>
+    ImageOpacity,
+
     /// <summary>[S-6531] Scale.</summary>
     Scale,
 }
@@ -252,13 +255,16 @@ public static class SelectionPage
 
     /// <summary>
     /// [S-20051] Background (owner, 2026-12-22, WR-126): the widget on its Card, or Transparent; Mixed while the selected
-    /// widgets differ. The one place a widget's card is taken away or given back: Appearance dresses the card it has ([S-20053]).
+    /// widgets differ. [S-24836] Both in its row. The one place a widget's card is taken away or given back: Appearance dresses the card it has ([S-20053]).
     /// </summary>
     public static SettingsChoice Ground(QuickSetOffer offer, Action<WidgetGround> pick)
     {
         ArgumentNullException.ThrowIfNull(offer);
         return OneOf("ground", Str.Settings_Style_BgLabel, Glyphs.Surface, offer.Ground, pick,
-            (WidgetGround.Card, Str.Shell_Ground_Card, null), (WidgetGround.Transparent, Str.Shell_Fill_Transparent, null));
+            (WidgetGround.Card, Str.Shell_Ground_Card, null), (WidgetGround.Transparent, Str.Shell_Fill_Transparent, null)) with
+        {
+            Look = ChoiceLook.Buttons,
+        };
     }
 
     /// <summary>[S-6584] Alignment: where the widgets that can align draw their content, its icon the one that holds.</summary>
@@ -277,20 +283,13 @@ public static class SelectionPage
             (ContentAlign.Right, Str.Widget_Align_Right, Glyphs.AlignRight));
     }
 
-    /// <summary>[S-6593] The background image: its file's name, Choose, and [S-20354] Remove while any selected widget has one.</summary>
-    public static SettingsSubmenu Image(QuickSetOffer offer, Action choose, Action remove)
+    /// <summary>[S-6593] [S-24838] The background image: chosen, replaced and removed from its row; Remove is there while any selected widget has one ([S-20354]).</summary>
+    /// <param name="unusable">Whether the picture cannot be shown now, which the row says.</param>
+    public static SettingsItem Image(QuickSetOffer offer, Action choose, Action remove, bool unusable = false)
     {
         ArgumentNullException.ThrowIfNull(offer);
-        List<SettingsLine> lines = [new SettingsCommand("image/choose", Str.Shell_Fill_ImageChoose.Text(), null, choose)];
-        if (offer.BackgroundImage is not "")
-        {
-            lines.Add(new SettingsCommand("image/remove", Str.Shell_Fill_ImageRemove.Text(), null, remove));
-        }
-
-        return new SettingsSubmenu("image", Str.Shell_Fill_Image.Text(), Glyphs.Photo, lines)
-        {
-            Value = offer.BackgroundImage is { } image ? BackgroundImage.Name(image) : Str.Groups_Page_Mixed.Text(),
-        };
+        var row = BackgroundImageRow.Of("image", offer.BackgroundImage, unusable, choose, remove);
+        return offer.BackgroundImage is null ? row with { Value = Str.Groups_Page_Mixed.Text() } : row;
     }
 
     /// <summary>A choice of one the selected widgets share, or differ in (<paramref name="held"/> null: none holds, Mixed); the one that holds picks nothing.</summary>
@@ -359,6 +358,12 @@ public static class SelectionPage
         }
 
         lines.Add((AppearanceLine.Image, offer.HasCard));
+
+        // [S-24839] Not there while no picture is drawn.
+        if (offer.HasCard && offer.BackgroundImage is not "")
+        {
+            lines.Add((AppearanceLine.ImageOpacity, true));
+        }
 
         // [S-6532] None for desktop icons alone, drawn at 1.
         if (offer.CanScale)

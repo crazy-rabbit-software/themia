@@ -92,6 +92,13 @@ public sealed class ContactsConfig : ContactsBaseConfig, IItemListLayout, IHeade
     /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
     public HeadConfig Head { get; set; } = new();
 
+    /// <summary>[S-24837] Its title is kept as <see cref="Title"/>.</summary>
+    string IHeaded.OwnTitle
+    {
+        get => Title;
+        set => Title = value;
+    }
+
     /// <summary>
     /// [S-19910] The kind of list (owner, 2026-12-22, WR-117: "first you should select what kind of list: e.g. List, Grid,
     /// Table"): all four, List first. How compact a List is is <see cref="Density"/>, never a style of its own.

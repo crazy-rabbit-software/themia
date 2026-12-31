@@ -2468,8 +2468,14 @@ calendar's six kinds and the scratchpad (`IHeaded` on the config; the other list
   (`FenceCells.Painted`). Before, the desktop fitted the box to the head's height first and drew such a card at the top of its box, while
   clicks and drops found it at the foot. Tests `RollUpsTests.S20510_`; `--check desk-select`.
 - **[S-20293]** **Its settings**, last of the kind's own on the Layout tab, once for the page of several (`ListLayoutLines.Head`, added by
-  the host to every `IHeaded` kind; `SharedSettings.HeadPlacement`, `HeadRollUp`): **Title bar** (Top, Bottom, Hidden; never "Header",
+  the host to every `IHeaded` kind; `SharedSettings.HeadPlacement`, `HeadRollUp`): **Title bar** (Top, Bottom, Hidden, buttons in its row [S-24836]; never "Header",
   a widget's name), **Title bar icon** ([S-23800]; not for several) and **Roll up on click** (both greyed while hidden: "The title bar is hidden."). Tests `HeadedConfigTests.S20293_`, `RollUpsTests.S20293_`, `SharedSettingsTests.S11752_`, `S11753_`.
+- **[S-24837]** **The title bar's words are the user's, set under Content** (owner, 2026-12-31: "you should be able to set the header text for the
+  widgets under content"): **Title bar text**, the first line of every headed kind's Content tab, added by the host (`ListLayoutLines.HeadTitle`,
+  `IHeaded.OwnTitle`). What is typed stands in the bar in place of whatever the kind says there (a month, a list's name, a computed word) until it is
+  emptied, which brings the kind's own back; the box says "Automatic" then. It is the same title a rename in the bar gives ([S-20300]). Greyed while
+  the bar is hidden; each widget's own, so the page of several does not offer it. A kind whose module has a line for its name (a fence, an alarm, a
+  countdown, a text: `IHeaded.HasTitleLine`) has that one alone. Test `HeadedConfigTests.S24837_` (every kind).
 - **[S-23800]** **An icon in the title bar** (owner, 2026-12-25: "for a fence or also the widgets you should be able to set an icon as well, (it should
   be shown in the header on the left side then)"): every kind with a title bar, a fence included, takes an icon the person picks (`HeadConfig.Icon`,
   drawn by `HeadView.Icon`; no kind does anything for it). None on a new widget, and nothing changes until one is picked. It stands before the title, as

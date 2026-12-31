@@ -201,12 +201,12 @@ public static class DesignLook
     public static ColourPair NeutralCards { get; } = new(HexColor.From(LightCard.R, LightCard.G, LightCard.B), HexColor.From(DarkCard.R, DarkCard.G, DarkCard.B));
 
     /// <summary>
-    /// [S-2100] [S-2111] The default card's opacity: translucent over the blurred wallpaper (dark 72 %,
-    /// light 78 %), and higher where no blurred picture lies under it (dark 88 %, light 90 %), so its
-    /// text stays readable over a wallpaper it cannot soften.
+    /// [S-2100] [S-2111] [S-24843] The default card's opacity: in dark translucent over the blurred wallpaper (72 %), and higher where no
+    /// blurred picture lies under it (88 %), so its text stays readable over a wallpaper it cannot soften; in light solid, as light
+    /// as the edit bar and its pages: a wallpaper showing through only ever made it darker.
     /// </summary>
     public static double DefaultCardOpacity(bool dark, bool frosted)
-        => frosted ? (dark ? 0.72 : 0.78) : (dark ? 0.88 : 0.90);
+        => !dark ? 1 : frosted ? 0.72 : 0.88;
 
     /// <summary>
     /// [S-823] [S-6563] [S-2100] What a card's fill is for its effective background choice
@@ -239,10 +239,14 @@ public static class DesignLook
     /// <summary>
     /// [S-2110] Whether a card draws the blurred wallpaper under its fill: the setting is on, the
     /// display has a picture, the fill it paints is translucent (an opaque fill hides it, a bare one
-    /// has nothing to frost) and it has no picture of its own ([S-6590] covers the card).
+    /// has nothing to frost) and it has no picture of its own ([S-6590] covers the card). [S-24843] Liquid glass in place of the default
+    /// card is always seen through, however solid that card is.
     /// </summary>
-    public static bool Frosts(CardFill painted, bool blurOn, bool picture, bool ownImage)
-        => blurOn && picture && !ownImage && painted.Painted && painted.Opacity < 1;
+    public static bool Frosts(CardFill painted, bool blurOn, bool picture, bool ownImage, bool glass = false)
+        => blurOn && picture && !ownImage && SeenThrough(painted, glass);
+
+    /// <summary>[S-2110] [S-24843] Whether what lies under a card shows through what it paints.</summary>
+    public static bool SeenThrough(CardFill painted, bool glass) => painted.Painted && (painted.Opacity < 1 || (glass && painted.Kind == FillKind.Default));
 
     /// <summary>
     /// [S-824] The border for a design. None, a zero width or a transparent widget draws nothing (a

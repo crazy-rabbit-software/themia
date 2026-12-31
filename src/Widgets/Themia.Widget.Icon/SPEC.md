@@ -17,7 +17,7 @@ Tests: `Tests/IconTests.cs` (run by `tests/Themia.Modules.Tests`).
   character of a private use area (a hand-edited file) is cleared to the default, loudly (`Glyphs.IsIcon`, the one rule of a stored icon). A copy
   keeps the pick.
 - **[S-15012]** **Its lines** are **Icon** and **Name** ([S-15013]). Icon is the one icon picker inline in its card ([S-1803], [S-9602]), searched, its
-  first cell Default (the star); folded, its head shows the icon chosen ([S-14322]). A pick sets and saves at once. Its
+  first cell Default (the star); folded, its row shows the icon chosen among a few ([S-24844]). A pick sets and saves at once. Its
   other options are the Appearance page's ([S-3723]).
 - **[S-15013]** **Its name** is one line of at most 80 characters, none on a new one; typed on its page, empty clears it, kept by a copy; a
   stored one of several lines is made one, loudly (`IconChoice.Named`).

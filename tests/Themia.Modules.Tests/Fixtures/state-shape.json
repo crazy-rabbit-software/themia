@@ -18,6 +18,7 @@
             "opacity": 0.5
           },
           "backgroundImage": "C:\\walls\\lake.png",
+          "backgroundImageOpacity": 0.4,
           "itemBackground": {
             "kind": "Colour",
             "colours": {
@@ -51,6 +52,7 @@
             },
             "opacity": 1
           },
+          "backgroundImageOpacity": 1,
           "itemBackground": {
             "kind": "Default",
             "colours": {

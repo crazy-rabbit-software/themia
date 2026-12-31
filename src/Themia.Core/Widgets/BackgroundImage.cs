@@ -12,6 +12,10 @@ public static class BackgroundImage
     /// <summary>[S-6591] The longest path kept; a longer one is no file Windows opens.</summary>
     public const int MaxPathLength = 1024;
 
+    /// <summary>[S-24839] The least of a picture that shows (none at all is Remove), and the steps between it and the whole.</summary>
+    public const double OpacityMin = 0.1;
+    public const double OpacityStep = 0.05;
+
     /// <summary>[S-6591] The picture types the card can draw (Windows' own decoders), lower case.</summary>
     public static IReadOnlyList<string> Extensions { get; } = [".png", ".jpg", ".jpeg", ".jfif", ".bmp", ".gif", ".tif", ".tiff", ".webp"];
 
@@ -55,6 +59,17 @@ public static class BackgroundImage
     /// </summary>
     public static CardFill Over(CardFill fill, bool hasImage)
         => hasImage && fill.Kind != FillKind.Colour ? new CardFill(FillKind.Transparent, null, 0) : fill;
+
+    /// <summary>
+    /// [S-24839] What lies under a picture that shows only in part: the card as it is without one, so the picture fades into the card and
+    /// not into the desktop. Nothing under a whole one.
+    /// </summary>
+    public static CardFill Under(CardFill fill, bool hasImage, double opacity)
+        => hasImage && opacity < 1 ? fill : new CardFill(FillKind.Transparent, null, 0);
+
+    /// <summary>[S-24839] An opacity inside its range and on its steps; one that is no number is the whole picture.</summary>
+    public static double Opacity(double value)
+        => double.IsFinite(value) ? Math.Clamp(Math.Round(Math.Round(value / OpacityStep) * OpacityStep, 2), OpacityMin, 1) : 1;
 
     /// <summary>The file's name, for the menu line that shows the image ([S-6593]); empty for none.</summary>
     public static string Name(string? path)

@@ -127,7 +127,7 @@ public sealed class RowDividersTests
             view.AddRange(widgets);
             var state = new AppState { Views = [view] };
             state.Design.Background = appWide;
-            return new AppearanceReach(state).Rows;
+            return new AppearanceReach(state, dark: true).Rows;
         }
 
         static WidgetInstance One(string kind, ItemStyle? style = null, FillChoice? own = null)

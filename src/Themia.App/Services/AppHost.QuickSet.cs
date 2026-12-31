@@ -25,6 +25,9 @@ internal sealed partial class AppHost
     /// <summary>[S-6593] The widgets' background image (a picture file's full path, or empty for none), in one step.</summary>
     public void SetBackgroundImage(IReadOnlyList<string> ids, string path) => Change(ids, (view, of) => QuickSet.SetBackgroundImage(view, of, State.Design.Background, path));
 
+    /// <summary>[S-24839] How much of their background image shows, in one step.</summary>
+    public void SetBackgroundImageOpacity(IReadOnlyList<string> ids, double opacity) => Change(ids, (view, of) => QuickSet.SetBackgroundImageOpacity(view, of, State.Design.Background, opacity));
+
     /// <summary>[S-6521] The widgets' own item background (the ones that have items, [S-6571]), in one step.</summary>
     public void SetItemBackground(IReadOnlyList<string> ids, FillChoice fill) => Change(ids, (view, of) => QuickSet.SetItemBackground(view, of, fill));
 

@@ -37,6 +37,9 @@ public sealed class TextElementConfig : WidgetConfig, IContentAligned, IHeaded, 
     /// <summary>[S-20160] What its title bar remembers: hidden, all of the words stand alike.</summary>
     public HeadConfig Head { get; set; } = new();
 
+    /// <summary>[S-24837] Its title is its own setting's.</summary>
+    bool IHeaded.HasTitleLine => true;
+
     /// <summary>[S-21282] The words as typed, trimmed, their breaks line feeds.</summary>
     internal static string Clean(string? typed) => (typed ?? string.Empty).ReplaceLineEndings("\n").Trim();
 

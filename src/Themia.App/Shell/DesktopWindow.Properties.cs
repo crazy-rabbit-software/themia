@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using Themia.App.Services;
 using Themia.App.Widgets;
 using Themia.Core.Diagnostics;
 using Themia.Core.Model;
@@ -44,6 +45,8 @@ internal sealed partial class DesktopWindow
         SetGround: ground => _host.SetGround(ids, ground))
     {
         SharedLines = SharedLinesOf,
+        SetBackgroundImageOpacity = opacity => _host.SetBackgroundImageOpacity(ids, opacity),
+        ImageUnusable = AppServices.PictureFiles.Unusable,
 
         // [S-2380] The Layout tab pictures the first selected widget as it is now, on this display's grid, in the design as it stands.
         Subject = () => Layout.Widgets.FirstOrDefault(w => ids.Contains(w.Id, StringComparer.Ordinal)),

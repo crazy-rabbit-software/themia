@@ -199,13 +199,37 @@ public sealed partial class HeadView : Grid, IStatusRoom
         get => _name;
         set
         {
-            _name = value ?? string.Empty;
-            _shortened = null;
-            Write();
+            _said = value ?? string.Empty;
+            Call(_given.Length > 0 ? _given : _said);
         }
     }
 
+    /// <summary>[S-24837] The words the person gave this widget's bar: they stand over whatever the kind says there, until they are empty.</summary>
+    public string Own
+    {
+        set
+        {
+            if (_given != (value ?? string.Empty))
+            {
+                _given = value ?? string.Empty;
+                Call(_given.Length > 0 ? _given : _said);
+                InvalidateMeasure();
+            }
+        }
+    }
+
+    private void Call(string name)
+    {
+        _name = name;
+        _shortened = null;
+        Write();
+    }
+
     private string _name = string.Empty;
+
+    /// <summary>What the kind says, and what the person gave in its place.</summary>
+    private string _said = string.Empty;
+    private string _given = string.Empty;
 
     /// <summary>
     /// [S-22484] The kind's shorter word for a title ("Air" for "Air quality"), asked with the title that stands: null for one it has none for, a name
@@ -1223,7 +1247,16 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// [S-18802] What a double-click on the title does where the kind lets it be renamed (its own <see cref="Rename"/>, the
     /// card menu's Rename the same); null: the title is not renamed here (a folder's name is the file system's).
     /// </summary>
-    public Action? Renames { get; set; }
+    public Action? Renames
+    {
+        get => _given.Length > 0 && OwnRenames is { } own ? own : _renames;
+        set => _renames = value;
+    }
+
+    private Action? _renames;
+
+    /// <summary>[S-24837] Renames the words the person gave, while they stand: a double-click on them is never a rename of the list or the note under them.</summary>
+    internal Action? OwnRenames { get; set; }
 
     /// <summary>Whether the title's rename box stands open.</summary>
     public bool Renaming => _renamed is not null;
@@ -1609,7 +1642,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
             trail = part.DesiredSize.Width + _trail.Margin.Left;
         }
 
-        var word = _shorter?.Invoke(_name) is { Length: > 0 } given ? given : null;
+        var word = _given.Length > 0 ? null : _shorter?.Invoke(_name) is { Length: > 0 } given ? given : null;
         var little = word is null ? 0 : Natural(word);
         var marked = _lead.Child is not null && _icon is null;
         HeadLine line;

@@ -15,6 +15,7 @@
             },
             "opacity": 1
           },
+          "backgroundImageOpacity": 1,
           "itemBackground": {
             "kind": "Default",
             "colours": {
@@ -54,6 +55,7 @@
             },
             "opacity": 1
           },
+          "backgroundImageOpacity": 1,
           "itemBackground": {
             "kind": "Default",
             "colours": {
@@ -93,6 +95,7 @@
             },
             "opacity": 1
           },
+          "backgroundImageOpacity": 1,
           "itemBackground": {
             "kind": "Default",
             "colours": {
@@ -133,6 +136,7 @@
             },
             "opacity": 1
           },
+          "backgroundImageOpacity": 1,
           "itemBackground": {
             "kind": "Default",
             "colours": {
@@ -172,6 +176,7 @@
             },
             "opacity": 1
           },
+          "backgroundImageOpacity": 1,
           "itemBackground": {
             "kind": "Default",
             "colours": {
@@ -216,6 +221,7 @@
             },
             "opacity": 1
           },
+          "backgroundImageOpacity": 1,
           "itemBackground": {
             "kind": "Default",
             "colours": {

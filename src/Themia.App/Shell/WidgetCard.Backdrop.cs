@@ -80,7 +80,7 @@ internal sealed partial class WidgetCard
     private void ApplyFrost(CardFill fill)
     {
         var picture = _backdrop?.Picture;
-        var frosts = DesignLook.Frosts(fill, _host.Design.BlurBehind, picture is not null, HasImage);
+        var frosts = DesignLook.Frosts(fill, _host.Design.BlurBehind, picture is not null, HasImage && ImageShows >= 1, Glass);
 
         _frostPicture.Source = frosts ? picture : null;
         _frost.Visibility = frosts ? Visibility.Visible : Visibility.Collapsed;

@@ -147,6 +147,29 @@ public sealed class QuickSetTests
     }
 
     [Fact]
+    public void S24839_the_opacity_is_set_where_there_is_a_picture_and_the_next_picture_starts_whole()
+    {
+        var (a, b) = (Widget(new WidgetId("cpu"), "a"), Widget(new WidgetId("clock"), "b"));
+        var (state, view, _) = State(a, b);
+        const string lake = @"C:\Users\me\Pictures\lake.jpg";
+        _ = QuickSet.SetBackgroundImage(view, ["a"], FillChoice.Default(), lake);
+
+        Assert.Equal(1, QuickSet.SetBackgroundImageOpacity(view, ["a", "b"], FillChoice.Default(), 0.4));
+        Assert.Equal((0.4, 1.0), (a.BackgroundImageOpacity, b.BackgroundImageOpacity));
+
+        // A widget without a picture has no say in what the row shows.
+        Assert.Equal(0.4, QuickSet.For(state, Selecting(view, "a", "b"), view.Id).ImageOpacity);
+        _ = QuickSet.SetBackgroundImage(view, ["b"], FillChoice.Default(), lake);
+        Assert.Null(QuickSet.For(state, Selecting(view, "a", "b"), view.Id).ImageOpacity);
+
+        // Another picture keeps it, none ends it.
+        _ = QuickSet.SetBackgroundImage(view, ["a"], FillChoice.Default(), @"C:\Users\me\Pictures\sea.jpg");
+        Assert.Equal(0.4, a.BackgroundImageOpacity);
+        _ = QuickSet.SetBackgroundImage(view, ["a"], FillChoice.Default(), "");
+        Assert.Equal(1.0, a.BackgroundImageOpacity);
+    }
+
+    [Fact]
     public void S6590_a_copy_and_an_undo_keep_the_background_image()
     {
         var a = Widget(new WidgetId("cpu"), "a");

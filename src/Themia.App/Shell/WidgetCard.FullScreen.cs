@@ -85,7 +85,7 @@ internal sealed partial class WidgetCard
             var picture = _card._image.Background;
             var painted = BackgroundImage.Over(fill, picture is not null);
             var blurred = _card._backdrop?.Picture;
-            var shows = picture is null && painted.Opacity < 1 && blurred is not null;
+            var shows = picture is null && DesignLook.SeenThrough(painted, _card.Glass) && blurred is not null;
 
             // Glass is as clear as on the card, less clear only where the rest of the display behind the text is harder to read on.
             var (brush, opacity) = _card.FillInk(painted, _card.Frosted ? _card.LightBehind() : null);
@@ -98,6 +98,7 @@ internal sealed partial class WidgetCard
             _wallpaper.Source = shows ? blurred : null;
             (_wallpaper.Width, _wallpaper.Height) = (host.Metrics.Display.Width, host.Metrics.Display.Height);
             _picture.Background = picture;
+            _picture.Opacity = _card.ImageShows;
             (_fill.Background, _fill.Opacity) = (brush, opacity);
 
             // A popup is outside the tree that carries the theme, the language's flow and the design's font.

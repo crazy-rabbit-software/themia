@@ -22,9 +22,14 @@ internal static class CardSplice
             return false;
         }
 
-        var row = tag[..^"#box".Length] + "#row";
+        return Round(card, fresh, box, tag[..^"#box".Length] + "#row");
+    }
+
+    /// <summary>[S-24847] The same round the part tagged <paramref name="tag"/>, which holds (or is) <paramref name="stays"/>.</summary>
+    public static bool Round(FrameworkElement card, FrameworkElement fresh, FrameworkElement stays, string tag)
+    {
         var steps = new List<(StackPanel Old, int At, StackPanel New, int To)>();
-        if (!Follow(card, fresh, box, row, steps))
+        if (!Follow(card, fresh, stays, tag, steps))
         {
             return false;
         }

@@ -206,6 +206,9 @@ internal static partial class SettingsTries
                 case AppearanceLine.Image:
                     yield return new("Background image", "a picture", m => m.BackgroundImage = picture);
                     break;
+                case AppearanceLine.ImageOpacity:
+                    yield return new("Image opacity", "30%", m => m.BackgroundImageOpacity = 0.3);
+                    break;
                 case AppearanceLine.Scale:
                     yield return new("Scale", "150%", m => m.Scale = 1.5);
                     yield return new("Scale", "75%", m => m.Scale = 0.75);

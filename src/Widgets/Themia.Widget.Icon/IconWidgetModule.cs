@@ -29,7 +29,7 @@ public sealed class IconWidgetModule() : IconModule(IconKindOf, IconJsonContext.
 
     /// <summary>
     /// [S-15012] [S-15013] Its lines: which icon, the one icon picker inline in its card ([S-1803], [S-9602]), its folded head
-    /// showing the icon chosen ([S-14322]); the picker's first cell is Default (the star); then its name, empty for none.
+    /// showing the icon chosen ([S-24844]); the picker's first cell is Default (the star); then its name, empty for none.
     /// </summary>
     protected override void SourceLines(WidgetMenuLines menu, WidgetConfig config)
     {

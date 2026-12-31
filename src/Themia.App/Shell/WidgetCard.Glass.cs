@@ -196,7 +196,18 @@ internal sealed partial class WidgetCard
     /// </summary>
     private void TintGlass(CardFill fill)
     {
-        if (!Glass || fill.Kind != FillKind.Default)
+        if (!Glass)
+        {
+            return;
+        }
+
+        // [S-24839] The glass under a picture that shows in part.
+        if (UnderFill(CardFillNow()) is { Kind: FillKind.Default } under)
+        {
+            (_under.Background, _under.Opacity) = FillInk(under, Frosted ? LightBehind() : null);
+        }
+
+        if (fill.Kind != FillKind.Default)
         {
             return;
         }

@@ -38,7 +38,7 @@ public sealed partial class SettingsMenuTests
             var card = DesignLook.Card(design.Background, dark, design.BlurBehind);
             var accent = DesignLook.Accent(design, dark) ?? new RgbColor(0, 0x78, 0xD4);
             said.Add(card);
-            if (DesignLook.Frosts(card, design.BlurBehind, picture: true, ownImage: false))
+            if (DesignLook.Frosts(card, design.BlurBehind, picture: true, ownImage: false, design.Material == CardMaterial.LiquidGlass))
             {
                 said.Add(LookRules.Frost(tokens));
             }
@@ -248,7 +248,7 @@ public sealed partial class SettingsMenuTests
     [Fact]
     public void S20354_remove_image_is_there_only_while_a_selected_widget_has_one()
     {
-        static string[] Lines(string? image) => [.. SelectionPage.Image(QuickSetOffer.None with { BackgroundImage = image }, () => { }, () => { }).Lines.Select(l => l.Key)];
+        static string[] Lines(string? image) => [.. SelectionPage.Image(QuickSetOffer.None with { BackgroundImage = image }, () => { }, () => { }).Tools.Select(t => t.Key)];
         Assert.Equal(["image/choose"], Lines(string.Empty));
         Assert.Equal(["image/choose", "image/remove"], Lines(@"C:\pictures\a.png"));
 

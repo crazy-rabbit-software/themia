@@ -45,8 +45,7 @@ internal sealed partial class IconPicker : Grid, ISearchPicker
     /// <summary>The search for the language it was built in; rebuilt when the language changes.</summary>
     private static (Locale Locale, IconSearch Search)? _search;
 
-    private readonly string? _value;
-    private readonly Action<string?> _choose;
+    private string? _value;
     private readonly DefaultCell _default;
     private readonly SearchBox _box;
     private readonly GridView _grid;
@@ -56,12 +55,9 @@ internal sealed partial class IconPicker : Grid, ISearchPicker
     /// <param name="value">The glyph chosen, or null for the default.</param>
     /// <param name="defaultName">What the default is called ("Initials"; a widget's "Its own icon").</param>
     /// <param name="defaultText">What the default draws where it is words (a view's initials), said after its name; null for none.</param>
-    public IconPicker(string? value, string? defaultName, string? defaultText, Action<string?> choose)
+    public IconPicker(string? value, string? defaultName, string? defaultText)
     {
-        ArgumentNullException.ThrowIfNull(choose);
-
         _value = value;
-        _choose = choose;
         defaultName ??= Str.Common_Default.Text();
         _default = new DefaultCell(string.IsNullOrEmpty(defaultText) ? defaultName : $"{defaultName} ({defaultText})");
 
@@ -73,7 +69,7 @@ internal sealed partial class IconPicker : Grid, ISearchPicker
         _box = new SearchBox(Str.Shell_Icon_Search.Text())
         {
             Count = () => _shown.Count,
-            PickBest = () => _choose(_shown[0] as string),
+            PickBest = () => Choose(_shown[0] as string),
         };
         _box.Changed += _ => Refresh();
         Children.Add(_box);
@@ -93,10 +89,10 @@ internal sealed partial class IconPicker : Grid, ISearchPicker
             switch (e.ClickedItem)
             {
                 case DefaultCell:
-                    _choose(null);
+                    Choose(null);
                     break;
                 case string glyph:
-                    _choose(glyph);
+                    Choose(glyph);
                     break;
             }
         };
@@ -152,6 +148,16 @@ internal sealed partial class IconPicker : Grid, ISearchPicker
         Refresh();
     }
 
+    /// <inheritdoc/>
+    public Action<string?> Choose { get; set; } = _ => { };
+
+    /// <inheritdoc/>
+    public void Hold(string? value)
+    {
+        _value = value;
+        Mark();
+    }
+
     private static IconSearch Search()
     {
         var locale = Strings.Current;
@@ -173,19 +179,19 @@ internal sealed partial class IconPicker : Grid, ISearchPicker
         _shown = shown;
         _grid.ItemsSource = _shown;
 
-        if (_value is null && !searching)
-        {
-            _grid.SelectedItem = _default;
-        }
-        else if (_value is not null && _shown.Contains(_value))
-        {
-            _grid.SelectedItem = _value;
-        }
+        Mark();
 
         var none = _shown.Count == 0;
         _empty.Text = none ? Str.Shell_Icon_NoMatch.Format(("query", query.Trim())) : string.Empty;
         _empty.Visibility = none ? Visibility.Visible : Visibility.Collapsed;
         _grid.Visibility = none ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    /// <summary>The square of what holds, ringed; none where a search left it out.</summary>
+    private void Mark()
+    {
+        object holds = _value is null ? _default : _value;
+        _grid.SelectedItem = _shown.Contains(holds) ? holds : null;
     }
 
     /// <summary>How many squares stand across the grid now (at least one).</summary>

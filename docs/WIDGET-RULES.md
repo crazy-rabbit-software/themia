@@ -991,6 +991,17 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   system widgets", "add graph span selector back as well", "add a metric picker which adds the metrics to the widget again", "read openhardwaremonitor
   again", "add amber battery step", "bring back the IOPS, the per core history as well". Built: [S-24830]..[S-24835].
   This changes WR-180, WR-181 and WR-187 for the metrics the user adds to a card, and for those alone.
+- **WR-237 The settings rows pick directly; the bar stands out; light cards are bright.** 2026-12-31: "you should be able to set the header text for
+  the widgets under content", "style card or transparent should be a selector like the Mode selector under appearance", "same goes for graph
+  type", "same goes for title bar", "the card color selector should be the same component as the accent color selector under appearance",
+  "background image should be selectable directly without having the expand panel", "removing and replacing the image should also not be in the
+  expand panel but directly in the row", "you should be able to make the background image of a widget less visible, e.g. more transparent or
+  opaque", "the top edit bar and the menus that also expand from it should get an outline in the primary color so that they are more
+  distinguishable when shown"; then "font should be a setting in the appearance page, not in the more page only.", "in themia default light mode
+  the fences and widgets are not that bright, it seems like they are partially transparent. they definitely dont have the same lightness as the
+  topbar and menus. fix that", "generally all the color pickers should be made like the accent color picker", "the icon picker should also have
+  the same preview of a few icons as the color picker has with the colors" and "when i select an icon in the icon picker the whole list
+  refreshes. fix that". Built: [S-24836]..[S-24839], [S-24841]..[S-24844], [S-24846], [S-24847].
 
 ## Content
 

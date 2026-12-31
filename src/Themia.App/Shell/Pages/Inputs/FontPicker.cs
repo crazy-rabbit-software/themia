@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Themia.App.Widgets;
@@ -38,8 +39,7 @@ internal sealed partial class FontPicker : Grid, ISearchPicker
     private static readonly Lazy<DataTemplate> EmptyRow = new(() => (DataTemplate)Microsoft.UI.Xaml.Markup.XamlReader.Load(
         "<DataTemplate xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"><Grid/></DataTemplate>"));
 
-    private readonly Action<string> _choose;
-    private readonly string _chosen;
+    private string _chosen;
     private readonly SearchBox _box;
     private readonly ListView _list;
     private readonly TextBlock _empty;
@@ -47,14 +47,12 @@ internal sealed partial class FontPicker : Grid, ISearchPicker
     private IReadOnlyList<FontOption> _options;
     private List<FontItem> _shown = [];
 
-    public FontPicker(IReadOnlyList<FontOption> options, string chosen, Action<string> choose)
+    public FontPicker(IReadOnlyList<FontOption> options, string chosen)
     {
         ArgumentNullException.ThrowIfNull(options);
-        ArgumentNullException.ThrowIfNull(choose);
 
         _options = options;
         _chosen = chosen;
-        _choose = choose;
 
         RowSpacing = Fluent.Space2;
         RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -86,7 +84,7 @@ internal sealed partial class FontPicker : Grid, ISearchPicker
         {
             if (e.ClickedItem is FontItem item)
             {
-                _choose(item.Option.Value);
+                Choose(item.Option.Value);
             }
         };
         _list.ContainerContentChanging += OnContainerContentChanging;
@@ -126,6 +124,22 @@ internal sealed partial class FontPicker : Grid, ISearchPicker
     {
         _box.Text = text;
         Refresh();
+    }
+
+    /// <inheritdoc/>
+    public Action<string?> Choose { get; set; } = _ => { };
+
+    /// <inheritdoc/>
+    public void Hold(string? value)
+    {
+        _chosen = FontSearch.Chosen(_options, value);
+        foreach (var item in _shown)
+        {
+            if (_list.ContainerFromItem(item) is ListViewItem { ContentTemplateRoot: Grid { Tag: Row row } } container)
+            {
+                Tick(container, row, item.Option);
+            }
+        }
     }
 
     /// <summary>[S-6443] The installed fonts changed while the picker is open: list the new set, keep the query.</summary>
@@ -168,7 +182,7 @@ internal sealed partial class FontPicker : Grid, ISearchPicker
     {
         if (FontSearch.Best(_options, _box.Text) is { } best)
         {
-            _choose(best.Value);
+            Choose(best.Value);
         }
     }
 
@@ -220,15 +234,20 @@ internal sealed partial class FontPicker : Grid, ISearchPicker
             row.Label.ClearValue(TextBlock.FontFamilyProperty);
         }
 
-        var ticked = option.Value == _chosen;
-        row.Tick.Visibility = ticked ? Visibility.Visible : Visibility.Collapsed;
         container.HorizontalContentAlignment = HorizontalAlignment.Stretch;
         container.Padding = new Thickness(ShellMetrics.Page.Label, 0, ShellMetrics.Page.Label, 0);
 
         // The row's text is in the font it shows, which a screen reader cannot read: name it plainly.
         AutomationProperties.SetName(container, option.Label);
-        AutomationProperties.SetItemStatus(container, ticked ? Str.Shell_Font_Current.Text() : string.Empty);
         ToolTipService.SetToolTip(container, option.Label);
+        Tick(container, row, option);
+    }
+
+    private void Tick(SelectorItem container, Row row, FontOption option)
+    {
+        var ticked = option.Value == _chosen;
+        row.Tick.Visibility = ticked ? Visibility.Visible : Visibility.Collapsed;
+        AutomationProperties.SetItemStatus(container, ticked ? Str.Shell_Font_Current.Text() : string.Empty);
     }
 
     private FontFamily? Family(string value)

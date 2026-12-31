@@ -305,12 +305,12 @@ public sealed class WidgetGroundTests
     {
         // The app-wide card is the user's opaque colour; one widget's own can be seen through.
         var (state, view, _) = Page(FillChoice.Of("#204060", 1), Widget("a"), Widget("b"));
-        Assert.True(new AppearanceReach(state) is { Frosts: false, ThemeCard: false });
+        Assert.True(new AppearanceReach(state, dark: true) is { Frosts: false, ThemeCard: false });
         view.Find("a")!.Background = FillChoice.Of("#101010", 0.5);
-        Assert.True(new AppearanceReach(state) is { Frosts: true, ThemeCard: false });
+        Assert.True(new AppearanceReach(state, dark: true) is { Frosts: true, ThemeCard: false });
 
         // Its picture covers the wallpaper: nothing is blurred under it.
         view.Find("a")!.BackgroundImage = @"C:\pictures\a.png";
-        Assert.False(new AppearanceReach(state).Frosts);
+        Assert.False(new AppearanceReach(state, dark: true).Frosts);
     }
 }

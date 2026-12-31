@@ -45,7 +45,7 @@ internal static class IconPickerRender
         {
             using var harness = RenderHarness.Open(run);
             harness.PutAppThemeInForce();
-            var picker = new IconPicker(null, null, null, _ => { });
+            var picker = new IconPicker(null, null, null);
             var root = new Grid { Children = { picker } };
             var window = RenderRaster.MakeWindow(harness, "Themia icon picker check", root);
             UiLanguage.Apply(root);
@@ -90,8 +90,8 @@ internal static class IconPickerRender
 
         // The default chosen: its cross ringed.
         var picker = initials
-            ? new IconPicker(null, Str.Shell_View_Initials.Text(), "WK", _ => { })
-            : new IconPicker(null, null, null, _ => { });
+            ? new IconPicker(null, Str.Shell_View_Initials.Text(), "WK")
+            : new IconPicker(null, null, null);
 
         // A stand-in for the card's opened body on a page: its fill and rim, the picker from the name column to the end.
         var presenter = new Border

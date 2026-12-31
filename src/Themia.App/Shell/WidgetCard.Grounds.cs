@@ -103,7 +103,7 @@ internal sealed partial class WidgetCard : IGroundCorners
         var strokeWidth = _stroke.StrokeThickness / s;
 
         // The card's own ground steps back: what it paints is the grounds' now.
-        foreach (var layer in new FrameworkElement[] { _image, _glass, _lens, _grain })
+        foreach (var layer in new FrameworkElement[] { _under, _image, _glass, _lens, _grain })
         {
             layer.Visibility = Visibility.Collapsed;
         }

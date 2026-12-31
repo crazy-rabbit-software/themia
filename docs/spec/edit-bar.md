@@ -427,13 +427,29 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   is an ask, its card opening in place on its question ([S-2351]).
 - **[S-2316]** **Appearance**: the preview ([S-2311]), then the **Style** ([S-24352]), **Make it yours** ([S-24351]) and **More**
   ([S-24355]). No tabs.
-- **[S-24351]** **Make it yours: five settings, in plain words** (owner, 2026-12-26: "the appearance settings are a little hard to work
+- **[S-24351]** **Make it yours: six settings, in plain words** (owner, 2026-12-26: "the appearance settings are a little hard to work
   with, there are many settings and it is not immediately clear for what each setting is", and the first of three proposals chosen):
-  **Mode** (Follow Windows, Light, Dark: three buttons in the row, `ChoiceLook.Buttons`), **Accent colour** (dots in the row:
-  Windows' own, six more, and the one that holds where it is none of them; a + opens the picker, `SettingsColour.Dots`), **Cards**
+  **Mode** (Follow Windows, Light, Dark: three buttons in the row, `ChoiceLook.Buttons`), **Accent colour** (dots in the row,
+  [S-24846]), **Cards**
   (a slider whose ends say Clear and Solid, `CardSolidity`: at 0 there is no card, at 1 nothing is seen through it, the colour stays
   either way, [S-24350]), **Corners** (Square, Rounded, Round, each its picture: 0, 8 and glass's radius; a radius between them holds at
-  the nearest) and **Text size** (50 to 200 %). Tests `SettingsMenuTests.S24351_`, `AppearanceStyleTests.S24350_`.
+  the nearest), **Font** ([S-24841]) and **Text size** (50 to 200 %). Tests `SettingsMenuTests.S24351_`, `AppearanceStyleTests.S24350_`.
+- **[S-24841]** **Font stands on the Appearance page itself** (owner, 2026-12-31: "font should be a setting in the appearance page, not in the more
+  page only"), before Text size; More has it no longer: one setting, one place. Test `SettingsMenuTests.S24351_the_page_is_`.
+- **[S-24846]** **Every colour is picked from dots in its row** (owner, 2026-12-31: "the card color selector should be the same component as the
+  accent color selector under appearance"; "generally all the color pickers should be made like the accent color picker"): at the row's end its
+  default (where it has one), Transparent (a fill's, slashed), the colour that holds where it is none of the dots, six of the table its picker
+  offers (`ColorPresets.Dots`: an accent's, a surface's, or the first of a table of the setting's own) and a **+**. A dot sets its colour at once and is
+  ringed while it holds; the + and the rest of the row open the whole picker in the card ([S-2317]). Widgets that differ: none is
+  ringed and the row says Mixed under its name. One component for the app's, a widget's and a view's colours (`DotsField`); no setting has another.
+  Test `SettingsMenuTests.S24846_`.
+- **[S-24844]** **An icon is picked from its row as a colour is** (owner, 2026-12-31: "the icon picker should also have the same preview of a few
+  icons as the color picker has with the colors"): at the row's end the default (a view's initials, else the picker's cross), the icon that holds
+  where it is none of the others, the first six suggested ([S-1801], `FluentIcons.Quick`) and a **+**; the one that holds is ringed, so the folded row
+  always shows it. The + and the rest of the row open the whole picker ([S-1803]). Test `SettingsMenuTests.S24844_`.
+- **[S-24847]** **A pick leaves the open picker as it is** (owner, 2026-12-31: "when i select an icon in the icon picker the whole list refreshes. fix
+  that"): the page is drawn again round an icon's or a font's open picker (`PageView.RoundPicker`, `CardSplice`), which stays the same list, scrolled
+  where it was, and only marks what holds now (`ISearchPicker.Hold`). Before, each pick built the picker anew and scrolled it. `--check typing`.
 - **[S-24352]** **A style is a tile that shows both its sides**: a small card with a title, a figure and a graph over the display's
   wallpaper, light before a leaning line and dark after it, drawn from the style's own values (`StylePicture`), its name under it, the
   one that holds rimmed and checked. Eight stand there, those that differ most first (`StyleTiles.Order`); **All 15** at the head's end
@@ -446,7 +462,7 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
 - **[S-24354]** **Glass from Clear to Clouded**: under Liquid glass the Cards slider is how clouded the glass is, one number moving its
   tint's four values together, the glass's own in the middle. At its clearest it keeps half the tint it takes over a busy picture. Test
   `AppearanceStyleTests.S24354_`.
-- **[S-24355]** **More, a page of its own** (the row after Make it yours): **Text** (Font, Title weight, Number weight, Text weight,
+- **[S-24355]** **More, a page of its own** (the row after Make it yours): **Text** (Title weight, Number weight, Text weight,
   Digits of one width), **Cards** (Card colour, Made of: Plain or Liquid glass, Blur behind widgets, Accent in the cards, Colours in the
   widgets, Border with its width, colour and strength), **Lists** (Item background, Item text colour, Lines between rows, Look of rows and
   tiles, Empty part of bars) and **Motion** ([S-3529]). **What else a style sets is the style's and no setting**: the frost's blur,
@@ -468,12 +484,16 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
 - **[S-20353]** **Motion's lines that do something**: a moment whose style is None has no Length and no Play it now; while
   Windows' animation effects are off every line of Motion, Smooth graphs too, is greyed and says that is why ([S-1010],
   [S-2375]). Tests `SettingsMenuTests.S20353_`, `S3529_`.
-- **[S-20354]** **The selection's own look rows are setting lines** (`SelectionPage.Ground`, `Align`, `Image`): what holds, or Mixed
+- **[S-20354]** **The selection's own look rows are setting lines** (`SelectionPage.Ground`, `Align`, `Image` [S-24838]): what holds, or Mixed
   while the selected widgets differ, and the choice that holds picks nothing; Remove image is there only while a selected widget
   has one. Scale is a slider with its number ([S-20123]). Tests `SettingsMenuTests.S20354_`.
+- **[S-24836]** **A choice of two or three short words is buttons in its row, as Mode is** (owner, 2026-12-31: "style card or transparent should be
+  a selector like the Mode selector under appearance"; "same goes for graph type"; "same goes for title bar"): a widget's **Background** (Card,
+  Transparent), a graph's **Graph type** and **Title bar** (Top, Bottom, Hidden) are `ChoiceLook.Buttons`. Where the selected widgets differ, no
+  button is down and the row says Mixed under its name.
 - **[S-2320]** The **bar** (`EditBar`, laid out by `EditBarLayout.Lay`): one row 48 DIPs tall (8, a 32
-  control, 8) centred on each display's work area, 8 under its top (it never moves, [S-2329]), Windows' ground with the
-  flyout's rim, radius 8 and a flyout's shadow. Left to right: the pages' entries 4 apart (each 12, its
+  control, 8) centred on each display's work area, 8 under its top (it never moves, [S-2329]), Windows' ground with a rim
+  in the accent ([S-24842]), radius 8 and a flyout's shadow. Left to right: the pages' entries 4 apart (each 12, its
   16 icon, 8, its words in Body, 12; no fill or rim until pointed at); 8, a 1-DIP hairline 20 tall, 8
   (drawn only while something is selected, its room always kept); the **selection's room**, 256 DIPs
   always kept ([S-2324]); a 16 gutter; the **problems' room** (a 40 icon button while there are
@@ -517,6 +537,10 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   from the work area's sides and its foot; radius 8, Windows' own colours always (the ground
   `SolidBackgroundFillColorBase`, the cards `CardBackgroundFillColorDefault` with `CardStrokeColorDefault`),
   never the widgets' look. No title: the entry names the page. The two galleries are windows of their own size ([S-14911]).
+- **[S-24842]** **The bar and all that opens from it have an outline in the accent** (owner, 2026-12-31: "the top edit bar and the menus that also
+  expand from it should get an outline in the primary color so that they are more distinguishable when shown"): the bar, every page's flyout with
+  its beak and the two galleries' windows, 2 thick (`FamilyShape.Stroke`), in the user's accent as it stands in the mode. It is drawn over the page, so
+  a card scrolled half out of sight never covers it.
 - **[S-2326]** Its **beak**: 8 tall and 16 across at its top, its tip over the entry's middle, held to the
   top's straight (the corner's radius and half the beak in from either end), so a flyout pushed in at a
   screen edge still points at its entry; the beak and the panel one outline with one rim and one shadow.
@@ -1227,7 +1251,7 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
 - **[S-14911]** **A window, its cards on the display's grid.** The gallery is a window under the bar on the display it was
   opened on (`WidgetGallery.Frame`; where: [S-16400]): four fifths of the work area each way, never under 1200 by 640 where
   the work area holds that, 24 from the work area's sides and foot at the least; the desktop shows round it and takes its own
-  presses there. Its ground is the edit bar's, its rim and lift a flyout's, and it hangs from its button by a flyout's beak
+  presses there. Its ground is the edit bar's, its rim ([S-24842]) and lift a flyout's, and it hangs from its button by a flyout's beak
   ([S-16558]). 16 in from its sides (8 under its top, [S-16559]) stand the **head** (the tabs, the hint and the search box,
   [S-16401], [S-16560], [S-16557]) over the **well**: a ground of its own with a rim (the desktop's own wallpaper,
   [S-16563]; Windows' sheet where there is no picture) and the display's own grid drawn on it as edit mode draws it ([S-06c]). Every card stands in the well on that grid: its cells are the display's cells
@@ -3028,7 +3052,7 @@ that puts every widget on the real desktop at its min, natural and max. Owning f
   (400, Karpo's `PickerHeightDip`) so the card and the page under it never move while typing, and the **cross first**:
   the default (a view's initials, a widget's own glyph), "Initials (WK)" or the default's name in its tooltip, ringed
   while no icon is chosen, so an icon is cleared one way everywhere; a search leaves only the glyphs that match, without
-  it. The row's head still shows what is drawn (the icon chosen, else the default), never the cross.
+  it. The row's head rings what holds ([S-24844]).
 - **[S-1810]** Showcase views: one view per widget kind in the registry's order (by id, [S-6902]), named after the widget
   and with its glyph as the view icon, holding three default instances of it, at its min, natural and
   max ([S-2448], each with the config that size means, [S-11601]). Each cell is the size times the

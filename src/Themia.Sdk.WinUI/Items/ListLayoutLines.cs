@@ -1,5 +1,6 @@
 using Themia.App.Shell;
 using Themia.Core.Localization;
+using Themia.Core.Settings;
 using Themia.Core.Model;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
@@ -64,6 +65,23 @@ public static class ListLayoutLines
     }
 
     /// <summary>
+    /// [S-24837] The words of the title bar, the first line of the Content tab: typed, they stand in place of what the kind says there; empty, the
+    /// kind's own again. A kind whose module has a line for its name ("Name", "Title") has that one alone. Each widget's own, never several's.
+    /// </summary>
+    public static void HeadTitle(WidgetMenuLines menu, IHeaded config)
+    {
+        ArgumentNullException.ThrowIfNull(menu);
+        ArgumentNullException.ThrowIfNull(config);
+        if (config.HasTitleLine)
+        {
+            return;
+        }
+
+        var line = menu.Text(Glyphs.Rename, Str.Kit_HeadTitle.Text(), config.OwnTitle, typed => config.OwnTitle = HeadLayout.CleanTitle(typed, string.Empty), Str.Kit_HeadTitleOwn.Text());
+        menu.Lines.Insert(0, config.Head.Place == HeadPlace.Hidden ? line with { Disabled = true, Why = Str.Kit_HeadHiddenWhy.Text() } : line);
+    }
+
+    /// <summary>
     /// [S-20293] [S-20161] [S-10914] The head's lines, on the Layout tab after the kind's own (the host adds them, no kind does): where it stands (Top, Bottom, Hidden; "Title bar",
     /// never "Header", which is a widget of its own), the icon before its title, whether a click on it rolls the widget up (greyed with why while it is
     /// hidden). Each but the icon is a shared setting (the page of several).
@@ -79,9 +97,9 @@ public static class ListLayoutLines
             Str.Kit_HeadPlace.Text(),
             [(HeadPlace.Top, Str.Kit_HeadPlaceTop.Text()), (HeadPlace.Bottom, Str.Kit_HeadPlaceBottom.Text()), (HeadPlace.Hidden, Str.Kit_HeadPlaceHidden.Text())],
             head.Place,
-            place => RollUps.Stand(head, place))));
+            place => RollUps.Stand(head, place)) with { Look = ChoiceLook.Buttons }));
 
-        // [S-23800] By where the title stands: a title of its own is renamed in the bar itself, so no line holds one. Like the title it is each widget's, never several's.
+        // [S-23800] By where the title stands. Like the title ([S-24837]) it is each widget's, never several's.
         var icon = menu.Icon(Str.Kit_HeadIcon.Text(), head.Icon, Str.Common_None.Text(), glyph => head.Icon = glyph ?? string.Empty);
         menu.StyleLines.Add(hidden ? icon with { Disabled = true, Why = Str.Kit_HeadHiddenWhy.Text() } : icon);
         var roll = menu.Toggle(Glyphs.ChevronUp, Str.Kit_HeadRollUpOnClick.Text(), head.RollUp && !hidden, on => RollUps.Allow(head, on));

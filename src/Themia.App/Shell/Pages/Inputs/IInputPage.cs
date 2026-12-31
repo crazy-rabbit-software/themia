@@ -20,6 +20,12 @@ internal interface IInputPage
     /// <summary>[S-23820] What is searched for in a picker standing open, by its row's key: a picker drawn anew goes on with it.</summary>
     Dictionary<string, string> Searched { get; }
 
+    /// <summary>[S-24847] The pickers with a search standing open, by their rows' keys.</summary>
+    Dictionary<string, FrameworkElement> Pickers { get; }
+
+    /// <summary>[S-24847] The key of the row whose picker stands while its card is drawn round it; null for none.</summary>
+    string? Standing { get; }
+
     /// <summary>[S-23820] The page drawn again once nothing is pressed on it: asked as the keyboard leaves a box, which a press elsewhere does.</summary>
     void Owe();
 

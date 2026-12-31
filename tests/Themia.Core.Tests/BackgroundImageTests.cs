@@ -8,6 +8,25 @@ namespace Themia.Core.Tests;
 public class BackgroundImageTests
 {
     [Theory]
+    [InlineData(0.5, 0.5)]
+    [InlineData(0.52, 0.5)]
+    [InlineData(0, 0.1)]
+    [InlineData(-3, 0.1)]
+    [InlineData(7, 1)]
+    [InlineData(double.NaN, 1)]
+    public void S24839_an_opacity_is_on_its_steps_and_never_none(double given, double held)
+        => Assert.Equal(held, BackgroundImage.Opacity(given));
+
+    [Fact]
+    public void S24839_a_picture_that_shows_in_part_lies_on_the_cards_own_fill()
+    {
+        var fill = new CardFill(FillKind.Default, new RgbColor(28, 28, 28), 0.72);
+        Assert.Equal(fill, BackgroundImage.Under(fill, hasImage: true, 0.5));
+        Assert.False(BackgroundImage.Under(fill, hasImage: true, 1).Painted);
+        Assert.False(BackgroundImage.Under(fill, hasImage: false, 0.5).Painted);
+    }
+
+    [Theory]
     [InlineData(@"C:\Users\me\Pictures\lake.jpg")]
     [InlineData(@"D:\photo.PNG")]
     [InlineData(@"\\nas\share\walls\forest.webp")]

@@ -20,6 +20,7 @@ public static class HostLines
         // [S-20293] The head base's lines, on every kind that has a head.
         if (config is IHeaded headed)
         {
+            ListLayoutLines.HeadTitle(menu, headed);
             ListLayoutLines.Head(menu, headed);
         }
 

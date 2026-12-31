@@ -43,7 +43,7 @@ internal static partial class EditBarRender
             ("appearance-more", SettingsMenu.Keys.MoreLook),
             ("appearance-more-end", SettingsMenu.Keys.MoreLook),
             ("appearance-more-colour", SettingsMenu.Keys.MoreLook + "/colour"),
-            ("appearance-more-font", SettingsMenu.Keys.MoreLook + "/font"),
+            ("appearance-font", "appearance/font"),
             ("appearance-more-items", SettingsMenu.Keys.MoreLook + "/items"),
             ("appearance-motion", SettingsMenu.Keys.Motion + "/startup/style"),
             ("general-language", SettingsMenu.Keys.Language + "/display"),

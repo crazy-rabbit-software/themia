@@ -62,6 +62,10 @@ internal sealed partial class PageView : ContentControl, IInputPage
     /// <summary>[S-23820] What is searched for in a font's or an icon's picker standing open, by its row's key.</summary>
     private readonly Dictionary<string, string> _searched = new(StringComparer.Ordinal);
 
+    /// <summary>[S-24847] The pickers with a search standing open, by their rows' keys, and the one whose card is drawn round it now.</summary>
+    private readonly Dictionary<string, FrameworkElement> _pickers = new(StringComparer.Ordinal);
+    private string? _standing;
+
     /// <summary>[S-2302] A text that could not be kept, by its box's row's key; [S-2351] what is typed in an open section's field, by its key and "#ask".</summary>
     private readonly Dictionary<string, string> _typed = new(StringComparer.Ordinal);
 
@@ -153,6 +157,12 @@ internal sealed partial class PageView : ContentControl, IInputPage
 
     /// <inheritdoc/>
     Dictionary<string, string> IInputPage.Searched => _searched;
+
+    /// <inheritdoc/>
+    Dictionary<string, FrameworkElement> IInputPage.Pickers => _pickers;
+
+    /// <inheritdoc/>
+    string? IInputPage.Standing => _standing;
 
     /// <inheritdoc/>
     void IInputPage.Owe() => Owe();
@@ -456,6 +466,7 @@ internal sealed partial class PageView : ContentControl, IInputPage
 
         _kept.Clear();
         _searched.Clear();
+        _pickers.Clear();
         _closed = true;
         _afterRedraw.Clear();
         _lookups.Close();
@@ -642,7 +653,11 @@ internal sealed partial class PageView : ContentControl, IInputPage
     {
         if (!_kept.TryGetValue(key, out var kept) || !kept.Marks.Equals(marks) || kept.Signature != signature || _used.Contains(kept.Card))
         {
-            if (kept.Card is { } card && !_used.Contains(card) && _typedIn is { } box && Under(box, card) && kept.Marks.StandsAs(marks))
+            if (kept.Card is { } open && !_used.Contains(open) && kept.Marks.StandsAs(marks) && RoundPicker(open, draw))
+            {
+                kept = (marks, signature, open);
+            }
+            else if (kept.Card is { } card && !_used.Contains(card) && _typedIn is { } box && Under(box, card) && kept.Marks.StandsAs(marks))
             {
                 if (IsLive(box))
                 {
@@ -667,6 +682,39 @@ internal sealed partial class PageView : ContentControl, IInputPage
         _drawnKeys.Add(key);
         _used.Add(kept.Card);
         return kept.Card;
+    }
+
+    /// <summary>
+    /// [S-24847] <paramref name="card"/> drawn again round the picker standing open in it, which marks what holds now and is left as it is otherwise: a
+    /// new one would make its list again and lose where it was scrolled to. False (nothing changed) where none stands in it.
+    /// </summary>
+    private bool RoundPicker(FrameworkElement card, Func<FrameworkElement> draw)
+    {
+        foreach (var (key, picker) in _pickers)
+        {
+            if (picker is not ISearchPicker searched || !Under(picker, card) || _model is not { } model || Find(model, key) is not { Disabled: false, Pick: { } pick })
+            {
+                continue;
+            }
+
+            _standing = key;
+            try
+            {
+                if (!CardSplice.Round(card, draw(), picker, PickerField.TagOf(key)))
+                {
+                    return false;
+                }
+            }
+            finally
+            {
+                _standing = null;
+            }
+
+            searched.Hold(pick.Held);
+            return true;
+        }
+
+        return false;
     }
 
     /// <summary>[S-23820] The box the user is typing in as this drawing is made; null for none.</summary>

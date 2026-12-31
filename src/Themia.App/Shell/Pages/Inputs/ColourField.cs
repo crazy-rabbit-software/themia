@@ -383,21 +383,4 @@ internal static class ColourField
         paint.BorderThickness = new Thickness(FamilyShape.Hairline);
         return paint;
     }
-
-    /// <summary>A small swatch for a picker's head.</summary>
-    public static Border Swatch(MenuColour colour, string? hex, bool held, FillChoice? fill)
-    {
-        var swatch = new Border { Width = Fluent.IconSize + Fluent.Space1, Height = Fluent.IconSize + Fluent.Space1, VerticalAlignment = VerticalAlignment.Center };
-        if (colour.IsFill && fill is not null)
-        {
-            ColorChoice.PaintFill(swatch, fill, colour.Dark, colour.Options);
-        }
-        else if (hex is not null)
-        {
-            ColorChoice.PaintSwatch(swatch, hex, colour.Options);
-        }
-
-        _ = held;
-        return Framed(swatch);
-    }
 }

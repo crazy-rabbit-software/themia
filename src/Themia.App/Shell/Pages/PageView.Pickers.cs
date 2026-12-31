@@ -54,6 +54,7 @@ internal sealed partial class PageView
             _ = _nav.ToggleCard(row.Key, inside);
             MomentField.Forget(this, row);
             _searched.Remove(row.Key);
+            _pickers.Remove(row.Key);
             // [S-2347] The card with what it opened, scrolled only as far as it takes to stand whole in sight.
             Redraw(() =>
             {
@@ -99,27 +100,26 @@ internal sealed partial class PageView
         var expander = row.Kind == SettingsRowKind.Expander;
         var tools = row.Tools ?? [];
         TextBlock? said = null;
-        if (row is { Dots: { } dots, Colour: { } among })
+        if (row.Colour is { } colour)
         {
-            // [S-24351] The colours picked from the row itself; the head, a plus at its end, opens the rest.
-            end.Children.Add(DotsField.Of(row, dots, among));
+            // [S-24351] [S-24846] The colours picked from the row itself; the head, a plus at its end, opens the rest.
+            end.Children.Add(DotsField.Of(row, colour));
             return end;
         }
 
-        if (row.Colour is { } colour)
+        if (row.Pick is { DefaultName: not null } icons)
         {
-            var swatch = ColourField.Swatch(colour, colour.Mixed ? null : colour.Chosen, held: false, fill: colour.Fill);
-            swatch.Margin = new Thickness(0, 0, Fluent.Space2, 0);
-            swatch.Opacity = row.Disabled ? P.GreyedOpacity : 1;
-            end.Children.Add(swatch);
-            said = Said(colour.Mixed ? Str.Groups_Page_Mixed.Text() : colour.IsFill ? ColorChoice.DescribeFill(colour.Fill!, colour.Dark, colour.Options) : ColorChoice.Describe(colour.Chosen, colour.Options), FamilyType.Body, row.Disabled);
+            // [S-24844] An icon's row as a colour's.
+            end.Children.Add(DotsField.Of(row, icons));
+            return end;
         }
-        else if (row.Value is { Length: > 0 } value)
+
+        if (row.Value is { Length: > 0 } value)
         {
             said = Said(value, expander ? FamilyType.Caption : FamilyType.Body, row.Disabled);
         }
 
-        // [S-14322] What the picker holds pictured (an icon picker's chosen icon), as a choice's head says its choice.
+        // What it holds pictured, as a choice's head says its choice.
         if (row.Shows?.Invoke() is FrameworkElement shows)
         {
             shows.VerticalAlignment = VerticalAlignment.Center;

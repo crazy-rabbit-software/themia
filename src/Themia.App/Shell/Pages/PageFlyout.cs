@@ -34,8 +34,8 @@ internal sealed partial class PageFlyout : Grid
     /// <summary>The one rim round the panel and its beak.</summary>
     private readonly Microsoft.UI.Xaml.Shapes.Path _rim = new()
     {
-        Stroke = ShellBrush.Of(ShellRole.FlyoutStroke),
-        StrokeThickness = FamilyShape.Hairline,
+        Stroke = Family.Brush(ColourRole.Accent),
+        StrokeThickness = FamilyShape.Stroke,
         IsHitTestVisible = false,
     };
 
@@ -104,9 +104,11 @@ internal sealed partial class PageFlyout : Grid
         _scroll.Margin = new Thickness(0, F.BeakHeight, 0, 0);
         _scroll.CornerRadius = new CornerRadius(ShellMetrics.OverlayRadius);
         Children.Add(_ground);
-        Children.Add(_rim);
         Children.Add(_scroll);
         Children.Add(_pin);
+
+        // [S-24842] Over what scrolls: a card half out of sight never covers it.
+        Children.Add(_rim);
         _pin.SizeChanged += (_, e) => UnderPin(_pin.Child is null ? 0 : e.NewSize.Height + F.Gutter);
         page.PinTo = Pin;
         Shadow = new ThemeShadow();
@@ -405,7 +407,7 @@ internal sealed partial class PageFlyout : Grid
     /// </summary>
     internal static PathGeometry Outline(double width, double height, double tip)
     {
-        var h = FamilyShape.Hairline / 2;
+        var h = FamilyShape.Stroke / 2;
         var r = ShellMetrics.OverlayRadius;
         var top = F.BeakHeight + h;
         var bottom = F.BeakHeight + height - h;

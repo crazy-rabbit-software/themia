@@ -46,6 +46,9 @@ public sealed class CountdownConfig : WidgetConfig, IHeaded, ISetupRule, IShowsF
     /// <summary>[S-21530] What its title bar remembers (WR-172). Its title is the countdown's own name.</summary>
     public HeadConfig Head { get; set; } = new();
 
+    /// <summary>[S-24837] Its title is its own setting's.</summary>
+    bool IHeaded.HasTitleLine => true;
+
     /// <summary>Its name ("Holiday"); empty reads "Untitled".</summary>
     public string Label { get; set; } = string.Empty;
 

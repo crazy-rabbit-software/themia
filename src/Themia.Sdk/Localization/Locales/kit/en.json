@@ -1,4 +1,5 @@
 {
+  "$englishOnly": ["kit.headTitle", "kit.headTitleOwn"],
   "$comment": "[S-7040] [S-7042] The widget kit's own sentences: a source's problem, the Refresh line's age, the account screens.",
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Refresh · updated {age}",
@@ -49,6 +50,8 @@
   "kit.headPlaceTop": "Top",
   "kit.headPlaceBottom": "Bottom",
   "kit.headPlaceHidden": "Hidden",
+  "kit.headTitle": "Title bar text",
+  "kit.headTitleOwn": "Automatic",
   "kit.headIcon": "Title bar icon",
   "kit.headRollUpOnClick": "Roll up on click",
   "kit.headHiddenWhy": "The title bar is hidden.",

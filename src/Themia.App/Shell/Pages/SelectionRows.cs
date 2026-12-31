@@ -47,6 +47,12 @@ internal sealed record SelectionCommands(
     /// <summary>[S-11751] A shared setting's lines, wired to every widget that holds it (<see cref="SharedRowLines"/>); null: none.</summary>
     public Func<SharedRow, IReadOnlyList<SettingsLine>>? SharedLines { get; init; }
 
+    /// <summary>[S-24839] How much of the widgets' background image shows.</summary>
+    public Action<double>? SetBackgroundImageOpacity { get; init; }
+
+    /// <summary>[S-24434] Whether a picture that is chosen cannot be shown now; null: not asked.</summary>
+    public Func<string, bool>? ImageUnusable { get; init; }
+
     /// <summary>[S-2380] The widget the Layout tab pictures (the first selected, as it is now); null: the looks are named alone.</summary>
     public Func<WidgetInstance?>? Subject { get; init; }
 
@@ -54,8 +60,8 @@ internal sealed record SelectionCommands(
     public StyleGround? Looks { get; init; }
 }
 
-/// <summary>[S-3731] What the selected cards show while a fill or [S-24824] their scale is tried, not yet kept.</summary>
-internal sealed record CardPreview(FillChoice? Background = null, FillChoice? Items = null, double? Scale = null);
+/// <summary>[S-3731] What the selected cards show while a fill, [S-24824] their scale or [S-24839] their picture's opacity is tried, not yet kept.</summary>
+internal sealed record CardPreview(FillChoice? Background = null, FillChoice? Items = null, double? Scale = null, double? ImageOpacity = null);
 
 /// <summary>
 /// [S-2340]..[S-2343] [S-11754] [S-11755] The selection's page as rows, after Karpo's widget page
@@ -262,6 +268,7 @@ internal static class SelectionRows
                 AppearanceLine.Items => ItemsRow(offer, commands),
                 AppearanceLine.ItemText => ItemTextRow(offer, commands),
                 AppearanceLine.Image => ImageRow(offer, commands),
+                AppearanceLine.ImageOpacity => ImageOpacityRow(offer, commands),
                 AppearanceLine.Scale => ScaleRow(offer, commands),
                 _ => throw new ArgumentOutOfRangeException(nameof(offer), l.Line, "not a line of the Appearance tab"),
             };
@@ -269,12 +276,13 @@ internal static class SelectionRows
         }),
     ];
 
-    /// <summary>[S-20053] [S-24356] The card's colour, under the name it has on the Appearance page: no Transparent here, that is Background's on the Layout tab.</summary>
+    /// <summary>[S-20053] [S-24356] [S-24846] The card's colour, picked from dots in the row as the accent is, under the name it has on the Appearance page: no Transparent here, that is Background's on the Layout tab.</summary>
     private static PageRow BackgroundRow(QuickSetOffer offer, SelectionCommands commands) => new("background", SettingsRowKind.Colour)
     {
         Text = Str.SettingsPages_Appearance_CardColour.Text(),
         Icon = PageRows.IconOf(Glyphs.Eyedropper, null),
         IconKey = Glyphs.Eyedropper,
+        Caption = offer.Background is null ? Mixed : null,
         Colour = MenuColour.OfFill(offer.Background, commands.SetBackground,
             new FillChoiceOptions { DefaultLabel = Str.Common_Default.Text(), DefaultColor = AppBackgroundColour, AllowTransparent = false, Dark = DesignApplier.IsDark },
             fill => commands.Preview?.Invoke(fill is null ? null : new CardPreview(Background: fill))),
@@ -285,6 +293,7 @@ internal static class SelectionRows
         Text = Str.Shell_Items_Background.Text(),
         Icon = PageRows.IconOf(Glyphs.Eyedropper, null),
         IconKey = Glyphs.Eyedropper,
+        Caption = offer.Items is null ? Mixed : null,
         Colour = MenuColour.OfFill(offer.Items, commands.SetItemBackground,
             new FillChoiceOptions { DefaultLabel = Str.Common_Default.Text(), DefaultColor = AppItemColour, Dark = DesignApplier.IsDark },
             fill => commands.Preview?.Invoke(fill is null ? null : new CardPreview(Items: fill))),
@@ -295,6 +304,7 @@ internal static class SelectionRows
         Text = Str.Shell_Items_Text.Text(),
         Icon = PageRows.IconOf(Glyphs.Eyedropper, null),
         IconKey = Glyphs.Eyedropper,
+        Caption = offer.ItemText is null ? Mixed : null,
         Colour = MenuColour.OfPair(offer.ItemText, DesignApplier.IsDark, commands.SetItemText,
             new ColorChoiceOptions { DefaultLabel = Str.Common_Default.Text(), Presets = ColorPresets.Surfaces, DefaultColor = AppItemTextColour }),
     };
@@ -303,7 +313,19 @@ internal static class SelectionRows
     private static PageRow ImageRow(QuickSetOffer offer, SelectionCommands commands) => PageRows.Of(SelectionPage.Image(
         offer,
         () => _ = FolderBrowse.PickFileAsync(BackgroundImage.Extensions, path => commands.SetBackgroundImage?.Invoke(path)),
-        () => commands.SetBackgroundImage?.Invoke(string.Empty)));
+        () => commands.SetBackgroundImage?.Invoke(string.Empty),
+        offer.BackgroundImage is { Length: > 0 } path && commands.ImageUnusable?.Invoke(path) == true));
+
+    /// <summary>[S-24839] How much of the picture shows, seen on the widgets as it is dragged.</summary>
+    private static PageRow ImageOpacityRow(QuickSetOffer offer, SelectionCommands commands) => new("imageOpacity", SettingsRowKind.Range)
+    {
+        Text = Str.Shell_Fill_ImageOpacity.Text(),
+        Value = offer.ImageOpacity is { } opacity ? ScaleText(opacity) : Mixed,
+        Icon = PageRows.IconOf(Glyphs.Opacity, null),
+        IconKey = Glyphs.Opacity,
+        Number = new MenuSlider(offer.ImageOpacity, BackgroundImage.OpacityMin, 1, BackgroundImage.OpacityStep, ScaleText, opacity => commands.SetBackgroundImageOpacity?.Invoke(opacity),
+            opacity => commands.Preview?.Invoke(opacity is null ? null : new CardPreview(ImageOpacity: opacity))),
+    };
 
     /// <summary>[S-6531] The widgets' own content scale, a slider on the stored grain ([S-20123]) that shows on them as it is dragged ([S-24824]).</summary>
     private static PageRow ScaleRow(QuickSetOffer offer, SelectionCommands commands) => new("scale", SettingsRowKind.Range)

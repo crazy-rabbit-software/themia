@@ -122,9 +122,9 @@ public sealed class DesignEngineTests
 
     [Theory]
     [InlineData(true, true, 0x1C, 0.72)]
-    [InlineData(false, true, 0xF9, 0.78)]
+    [InlineData(false, true, 0xF9, 1)]
     [InlineData(true, false, 0x1C, 0.88)]
-    [InlineData(false, false, 0xF9, 0.90)]
+    [InlineData(false, false, 0xF9, 1)]
     public void S2100_S2111_the_default_card_per_theme_and_ground(bool dark, bool frosted, byte grey, double opacity)
     {
         var fill = DesignLook.Card(new FillChoice(), dark, frosted);
@@ -141,6 +141,18 @@ public sealed class DesignEngineTests
     {
         Assert.Equal(DesignLook.Card(FillChoice.Of("#1B2030", 0.5), dark, !frosted), DesignLook.Card(FillChoice.Of("#1B2030", 0.5), dark, frosted));
         Assert.Equal(Card(FillChoice.Transparent()), DesignLook.Card(FillChoice.Transparent(), dark, frosted));
+    }
+
+    [Fact]
+    public void S24843_liquid_glass_is_seen_through_in_light_where_the_default_card_is_solid()
+    {
+        var light = DesignLook.Card(new FillChoice(), dark: false, frosted: true);
+        Assert.False(DesignLook.Frosts(light, blurOn: true, picture: true, ownImage: false));
+        Assert.True(DesignLook.Frosts(light, blurOn: true, picture: true, ownImage: false, glass: true));
+
+        // A colour of the user's own is no glass, nor is a card that is not there.
+        Assert.False(DesignLook.SeenThrough(Card(FillChoice.Of("#123456", 1)), glass: true));
+        Assert.False(DesignLook.SeenThrough(Card(FillChoice.Transparent()), glass: true));
     }
 
     // ---- [S-2110] what a card frosts ---------------------------------------------------------------
@@ -459,7 +471,9 @@ public sealed class DesignEngineTests
         var values = DesignPresets.Get(id).Values;
 
         Assert.Equal(blur, values.BlurBehind);
-        Assert.All([true, false], dark => Assert.Equal(blur, DesignLook.Card(values.Background, dark, frosted: blur).Opacity < 1));
+
+        // [S-24843] Themia's own card is solid in light: its blur is dark's.
+        Assert.All([true, false], dark => Assert.Equal(blur && (dark || id != DesignPresetId.Default), DesignLook.SeenThrough(DesignLook.Card(values.Background, dark, frosted: blur), values.Material == CardMaterial.LiquidGlass)));
     }
 
     [Fact]

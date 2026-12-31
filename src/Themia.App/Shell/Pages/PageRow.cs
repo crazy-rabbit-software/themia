@@ -28,7 +28,7 @@ internal sealed record PageRow(string Key, SettingsRowKind Kind)
     /// <summary>[S-2361] What <see cref="Icon"/> draws, as a key: equal keys draw the same icon; null, never the same.</summary>
     public string? IconKey { get; init; }
 
-    /// <summary>[S-14322] What its picker holds pictured at its head's end, before what it says (an icon picker's chosen icon).</summary>
+    /// <summary>What its picker holds pictured at its head's end, before what it says (an icon picker's chosen icon).</summary>
     public Func<UIElement?>? Shows { get; init; }
 
     /// <summary>[S-2361] What <see cref="Shows"/> draws, as a key.</summary>
@@ -102,6 +102,9 @@ internal sealed record PageRow(string Key, SettingsRowKind Kind)
     /// <summary>A font's or an icon's picker, built as it opens.</summary>
     public Func<FrameworkElement>? Picker { get; init; }
 
+    /// <summary>[S-24847] What a font's or an icon's <see cref="Picker"/> holds and what a pick in it does.</summary>
+    public PagePick? Pick { get; init; }
+
     /// <summary>[S-2361] What <see cref="Picker"/> builds, as a key (a font picker over the font it holds).</summary>
     public string? PickerKey { get; init; }
 
@@ -155,9 +158,6 @@ internal sealed record PageRow(string Key, SettingsRowKind Kind)
 
     /// <summary>[S-24351] Its slider's value is only said, never typed.</summary>
     public bool OnlySaid { get; init; }
-
-    /// <summary>[S-24351] The colours picked from its row itself (empty: its default).</summary>
-    public IReadOnlyList<ColorPreset>? Dots { get; init; }
 }
 
 /// <summary>
@@ -243,3 +243,9 @@ internal sealed record PageModel(string Key, IReadOnlyList<PageSection> Sections
     /// <summary>[S-2345] Its tabs, two or more; empty: every section shows.</summary>
     public IReadOnlyList<PageTab> Tabs { get; init; } = [];
 }
+
+/// <summary>
+/// [S-24847] A font's or an icon's value: the one that holds and what picking another does. <paramref name="DefaultName"/> and
+/// <paramref name="DefaultText"/>: an icon's default, which [S-24844] stands in its row with the icons most people want; null for a font.
+/// </summary>
+internal sealed record PagePick(string? Held, Action<string?> Choose, string? DefaultName = null, string? DefaultText = null);

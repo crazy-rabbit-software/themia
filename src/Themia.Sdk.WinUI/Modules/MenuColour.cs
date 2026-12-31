@@ -1,5 +1,6 @@
 using Themia.App.Shell;
 using Themia.Core.Model;
+using Themia.Core.Settings;
 using Themia.Core.Widgets;
 
 namespace Themia.Sdk.WinUI;
@@ -113,6 +114,9 @@ public sealed class MenuColour
     public string Chosen => IsFill
         ? (Fill is { Kind: FillKind.Colour } colour ? HexColor.Normalise(colour.Colours.In(Dark)) : string.Empty)
         : Hex ?? string.Empty;
+
+    /// <summary>[S-24846] The colours picked from its row itself, the one that holds among them.</summary>
+    public IReadOnlyList<ColorPreset> Dots => ColorPresets.Dots(Options.Presets, Chosen);
 
     /// <summary>Default holds (the app-wide fill, or the colour that follows the theme).</summary>
     public bool DefaultHolds => IsFill ? Fill is { Kind: FillKind.Default or FillKind.Card } : Hex is { Length: 0 };

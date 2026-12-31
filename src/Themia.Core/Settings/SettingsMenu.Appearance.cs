@@ -21,7 +21,7 @@ public static partial class SettingsMenu
         ArgumentNullException.ThrowIfNull(host);
 
         const string at = Keys.Appearance;
-        var reach = new AppearanceReach(host.State);
+        var reach = new AppearanceReach(host.State, InDark(host));
         return new SettingsSubmenu(at, Str.Settings_Section_Appearance.Text(), Glyphs.Palette,
         [
             Style(host, at + "/style"),
@@ -30,6 +30,9 @@ public static partial class SettingsMenu
             Accent(host, at + "/accent"),
             CardStrength(host, reach, at + "/cards"),
             Corners(host, at + "/corners"),
+            // [S-24841] The font, on the page itself (owner, 2026-12-31).
+            new SettingsFont(at + "/font", Str.Settings_Font_FamilyLabel.Text(), Glyphs.Font, host.State.Design.FontFamily,
+                v => host.Mutate(s => s.Design.FontFamily = v)) { Value = FontName(host.State.Design.FontFamily) },
             new SettingsSlider(at + "/textSize", Str.Shell_Appearance_TextSize.Text(), Glyphs.TextSize, host.State.Design.FontScale, DesignNumbers.FontScale.Min, DesignNumbers.FontScale.Max, DesignNumbers.FontScale.Step, Percent,
                 v => host.Mutate(s => s.Design.FontScale = v)) { Said = true },
             More(host, reach, Keys.MoreLook),
@@ -152,17 +155,10 @@ public static partial class SettingsMenu
     private static SettingsColour Accent(ISettingsMenuHost host, string key)
     {
         var current = host.State.Design.AccentColours.Shared(InDark(host));
-        List<ColorPreset> dots = [new(string.Empty, Str.Common_Windows.Local()), .. ColorPresets.AccentDots];
-        if (current.Length > 0 && ColorPresets.Find(ColorPresets.AccentDots, current) is null)
-        {
-            dots.Insert(1, new(current, ColorPresets.Find(ColorPresets.Windows, current)?.Label ?? Str.Shell_Appearance_Accent.Local()));
-        }
-
         return new SettingsColour(key, Str.SettingsPages_Appearance_Accent.Text(), current,
             v => host.Mutate(s => s.Design.AccentColours = Picked(host, s.Design.AccentColours, v, p => p.Accent)), Str.Common_Windows.Text(), ColorPresets.Windows)
         {
             DefaultIsWindowsAccent = true,
-            Dots = dots,
         };
     }
 
@@ -231,14 +227,12 @@ public static partial class SettingsMenu
         };
     }
 
-    /// <summary>[S-3528] [S-2135] [S-2136] The font, the weight of titles, numbers and the rest, figures of one width.</summary>
+    /// <summary>[S-2135] [S-2136] The weight of titles, numbers and the rest, figures of one width.</summary>
     private static IEnumerable<SettingsLine> TextLines(ISettingsMenuHost host, string key)
     {
         var design = host.State.Design;
         return
         [
-            new SettingsFont(key + "/font", Str.Settings_Font_FamilyLabel.Text(), Glyphs.Font, design.FontFamily,
-                v => host.Mutate(s => s.Design.FontFamily = v)) { Value = FontName(design.FontFamily) },
             TokenChoice(host, key + "/headerWeight", Str.SettingsPages_Look_HeaderWeight, Glyphs.Bold, Weights, t => t.HeaderWeight, (t, v) => t.HeaderWeight = v),
             TokenChoice(host, key + "/readoutWeight", Str.SettingsPages_Look_ReadoutWeight, Glyphs.Bold, Weights, t => t.ReadoutWeight, (t, v) => t.ReadoutWeight = v),
             TokenChoice(host, key + "/bodyWeight", Str.SettingsPages_Look_BodyWeight, Glyphs.Bold, Weights, t => t.BodyWeight, (t, v) => t.BodyWeight = v),

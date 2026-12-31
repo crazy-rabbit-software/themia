@@ -17,10 +17,22 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - CPU: Show each processor draws a history for each one, not only its load now.
 - Time span of system graphs: 30 seconds, 2, 3, 10 and 20 minutes too.
 - The processor's temperature is also read from OpenHardwareMonitor, while its remote web server runs.
+- Title bar text: set the words in any widget's title bar, first under Content.
+- Image opacity: make a widget's background image as faint as you like.
 
 ### Changed
 
 - A battery's graph is amber from 50 % down and red from 20 % down.
+- Every colour is picked from a few dots in its row, with a plus for all the others, like the accent colour. Icons too.
+- Background, Graph type and Title bar are buttons in their row, like Mode.
+- A widget's background image is chosen, replaced and removed right in its row.
+- Font is on the Appearance page itself.
+- The edit bar and everything that opens from it have an outline in your accent colour.
+
+### Fixed
+
+- In light mode, widgets and fences in Themia's own style are as bright as the edit bar and its menus.
+- Picking an icon or a font no longer rebuilds the whole list and scrolls it away.
 
 ## [2.4.1] - 2026-12-31
 

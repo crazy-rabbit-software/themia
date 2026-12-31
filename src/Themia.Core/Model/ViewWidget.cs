@@ -22,6 +22,9 @@ public sealed class ViewWidget
     /// <summary>[S-6590] The widget's own background image, or null; see <see cref="WidgetInstance.BackgroundImage"/>.</summary>
     public string? BackgroundImage { get; set; }
 
+    /// <summary>[S-24839] How much of <see cref="BackgroundImage"/> shows; see <see cref="WidgetInstance.BackgroundImageOpacity"/>.</summary>
+    public double BackgroundImageOpacity { get; set; } = 1.0;
+
     /// <summary>[S-6512] The widget's own item background; see <see cref="WidgetInstance.ItemBackground"/>.</summary>
     public FillChoice ItemBackground { get; set; } = new();
 
@@ -47,6 +50,7 @@ public sealed class ViewWidget
 
         Background = source.Background.Clone();
         BackgroundImage = source.BackgroundImage;
+        BackgroundImageOpacity = source.BackgroundImageOpacity;
         ItemBackground = source.ItemBackground.Clone();
         ItemTextColours = source.ItemTextColours;
         Scale = source.Scale;
@@ -60,6 +64,7 @@ public sealed class ViewWidget
 
         return Background.SameAs(other.Background)
             && string.Equals(BackgroundImage, other.BackgroundImage, StringComparison.Ordinal)
+            && BackgroundImageOpacity.Equals(other.BackgroundImageOpacity)
             && ItemBackground.SameAs(other.ItemBackground)
             && ItemTextColours.SameAs(other.ItemTextColours)
             && Scale.Equals(other.Scale)

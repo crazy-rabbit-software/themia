@@ -154,12 +154,9 @@ public static class ViewsMenu
             ]),
 
             // [S-24433] The picture it stands on: chosen and taken away by its two buttons, so the card still opens in place.
-            new SettingsItem(Keys.Image(id), Str.Shell_Fill_Image.Text(), Glyphs.Photo, ImageTools(host, view))
-            {
-                Value = view.BackgroundImage is { } image ? BackgroundImage.Name(image) : null,
-                PictureFile = gone ? null : view.BackgroundImage,
-                Caption = gone ? Str.Shell_Fill_ImageUnusable.Text() : null,
-            },
+            BackgroundImageRow.Of(Keys.Image(id), view.BackgroundImage ?? string.Empty, gone,
+                () => host.PickImage(path => host.Mutate(s => ViewOps.SetBackgroundImage(s, id, path))),
+                () => host.Mutate(s => ViewOps.SetBackgroundImage(s, id, null))),
         ];
 
         return new SettingsSubmenu(key, view.Name, Mark(view), lines)
@@ -195,28 +192,6 @@ public static class ViewsMenu
                 },
             ],
         };
-    }
-
-    /// <summary>[S-24433] What the row of a view's picture does: another picked, by Windows' picker, and the one there is taken away.</summary>
-    private static List<SettingsTool> ImageTools(IViewsMenuHost host, ViewState view)
-    {
-        var id = view.Id;
-        List<SettingsTool> tools =
-        [
-            new SettingsTool(Keys.Image(id) + "/choose", Glyphs.FolderOpen, Str.Shell_Fill_ImageChoose.Text(), SettingsToolKey.None)
-            {
-                Run = () => host.PickImage(path => host.Mutate(s => ViewOps.SetBackgroundImage(s, id, path))),
-            },
-        ];
-        if (view.BackgroundImage is not null)
-        {
-            tools.Add(new SettingsTool(Keys.Image(id) + "/remove", Glyphs.Delete, Str.Shell_Fill_ImageRemove.Text(), SettingsToolKey.Delete)
-            {
-                Run = () => host.Mutate(s => ViewOps.SetBackgroundImage(s, id, null)),
-            });
-        }
-
-        return tools;
     }
 
     /// <summary>

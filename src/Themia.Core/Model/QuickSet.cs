@@ -50,6 +50,9 @@ public sealed record QuickSetOffer(
     /// </summary>
     public bool IsList { get; init; }
 
+    /// <summary>[S-24839] How much of their pictures shows, of the widgets that have one; null when they differ.</summary>
+    public double? ImageOpacity { get; init; } = 1.0;
+
     public static readonly QuickSetOffer None = new(0, null, null, null);
 
     /// <summary>[S-20051] What every selected widget stands on, or null when they differ.</summary>
@@ -117,6 +120,10 @@ public static class QuickSet
             ? onCard[0].BackgroundImage ?? string.Empty
             : null;
 
+        // [S-24839] Of those with a picture: the others have none to fade.
+        var pictured = onCard.Where(w => !string.IsNullOrEmpty(w.BackgroundImage)).ToList();
+        var imageOpacity = pictured.Count == 0 ? 1.0 : Common(pictured.Select(w => w.BackgroundImageOpacity));
+
         // [S-6007] A style choice only where it means one thing: every widget the same kind, and
         // that kind with two styles or more; [S-6075] and the look able to change one of them now.
         var kind = widgets[0].Kind;
@@ -150,10 +157,10 @@ public static class QuickSet
         if (widgets.Count == 1)
         {
             var only = widgets[0];
-            return new QuickSetOffer(1, background, only.Id, only.Kind, styleKind, style, items, hasItems, scale, itemText, canAlign, align, image, kind, canScale) { Ground = ground, PaintsCard = painting.Count > 0, CommonPick = pick, IsList = isList };
+            return new QuickSetOffer(1, background, only.Id, only.Kind, styleKind, style, items, hasItems, scale, itemText, canAlign, align, image, kind, canScale) { Ground = ground, PaintsCard = painting.Count > 0, ImageOpacity = imageOpacity, CommonPick = pick, IsList = isList };
         }
 
-        return new QuickSetOffer(widgets.Count, background, null, null, styleKind, style, items, hasItems, scale, itemText, canAlign, align, image, samePick is not null ? kind : null, canScale) { Ground = ground, PaintsCard = painting.Count > 0, CommonPick = samePick, IsList = isList };
+        return new QuickSetOffer(widgets.Count, background, null, null, styleKind, style, items, hasItems, scale, itemText, canAlign, align, image, samePick is not null ? kind : null, canScale) { Ground = ground, PaintsCard = painting.Count > 0, ImageOpacity = imageOpacity, CommonPick = samePick, IsList = isList };
     }
 
     /// <summary>
@@ -264,11 +271,25 @@ public static class QuickSet
             && Set(() =>
             {
                 w.BackgroundImage = image;
+                if (image is null)
+                {
+                    // [S-24839] The next picture starts whole.
+                    w.BackgroundImageOpacity = 1;
+                }
+
                 if (WidgetGrounds.Of(appWide, w) != WidgetGround.Card)
                 {
                     w.Background = WidgetGrounds.CardFill(appWide, w.Background);
                 }
             }));
+    }
+
+    /// <summary>[S-24839] Set how much of the background image shows on every selected widget of <paramref name="view"/> that has one on a card. Returns how many changed.</summary>
+    public static int SetBackgroundImageOpacity(ViewState view, IEnumerable<string> ids, FillChoice appWide, double opacity)
+    {
+        var shows = Widgets.BackgroundImage.Opacity(opacity);
+        return Apply(view, ids, w => WidgetGrounds.Of(appWide, w) == WidgetGround.Card && !string.IsNullOrEmpty(w.BackgroundImage) && !w.BackgroundImageOpacity.Equals(shows)
+            && Set(() => w.BackgroundImageOpacity = shows));
     }
 
     /// <summary>

@@ -82,6 +82,26 @@ public static class ColorPresets
     public static IReadOnlyList<ColorPreset> AccentDots { get; } = Pick(Windows,
         "#8764B8", "#C239B3", "#E3008C", "#DA3B01", "#FFB900", "#10893E");
 
+    /// <summary>[S-24846] The card's colours picked from its row itself, after the default: a dark and a light one, and four of Windows' colours.</summary>
+    public static IReadOnlyList<ColorPreset> CardDots { get; } = Pick(Surfaces,
+        "#202020", "#F3F3F3", "#0078D4", "#744DA9", "#107C10", "#F7630C");
+
+    /// <summary>[S-24846] How many colours stand as dots in a colour's row, the one that holds not counted where it is none of them.</summary>
+    private const int DotCount = 6;
+
+    /// <summary>
+    /// [S-24351] [S-24846] The dots of a colour's row by the table its picker offers: an accent's, a surface's, or the first of a table
+    /// of its own; before them <paramref name="current"/> where it is none of them (empty: none holds).
+    /// </summary>
+    public static IReadOnlyList<ColorPreset> Dots(IReadOnlyList<ColorPreset> presets, string? current)
+    {
+        ArgumentNullException.ThrowIfNull(presets);
+        var dots = ReferenceEquals(presets, Windows) ? AccentDots : ReferenceEquals(presets, Surfaces) ? CardDots : [.. presets.Take(DotCount)];
+        var held = Widgets.HexColor.Normalise(current);
+        return held.Length == 0 || Find(dots, held) is not null ? dots
+            : [new(held, (Find(presets, held) ?? Find(Surfaces, held))?.Label ?? Str.Settings_Style_Preset_Custom.Local()), .. dots];
+    }
+
     private static ColorPreset[] Pick(IReadOnlyList<ColorPreset> table, params string[] hexes)
         => [.. hexes.Select(hex => table.First(preset => string.Equals(preset.Hex, hex, StringComparison.Ordinal)))];
 

@@ -60,6 +60,9 @@ public sealed partial class WidgetInstance
     /// </summary>
     public string? BackgroundImage { get => Widget.BackgroundImage; set => Widget.BackgroundImage = value; }
 
+    /// <summary>[S-24839] How much of the background image shows, 0.1 to 1 (the default: all of it); the card shows through the rest. Set on the selection's page.</summary>
+    public double BackgroundImageOpacity { get => Widget.BackgroundImageOpacity; set => Widget.BackgroundImageOpacity = value; }
+
     /// <summary>
     /// [S-6512] This widget's own item background ([S-6560]): Default (the default) follows the
     /// app-wide one (<see cref="DesignState.ItemBackground"/>). Set on the selection's page ([S-6520]).

@@ -33,6 +33,13 @@ public sealed class EmailConfig : WidgetConfig, IItemListLayout, IHeaded, IKitCo
     /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
     public HeadConfig Head { get; set; } = new();
 
+    /// <summary>[S-24837] Its title is kept as <see cref="Title"/>.</summary>
+    string IHeaded.OwnTitle
+    {
+        get => Title;
+        set => Title = value;
+    }
+
     /// <summary>[S-16952] A table's column titles over its rows: the user's choice, never the height's.</summary>
     public bool ColumnTitles { get; set; } = true;
 

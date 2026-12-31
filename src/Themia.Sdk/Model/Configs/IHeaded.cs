@@ -10,6 +10,16 @@ namespace Themia.Core.Model;
 public interface IHeaded
 {
     HeadConfig Head { get; set; }
+
+    /// <summary>[S-24837] The title the person gave it, empty for none: the head's, but for a kind that keeps it elsewhere.</summary>
+    string OwnTitle
+    {
+        get => Head.Title;
+        set => Head.Title = value;
+    }
+
+    /// <summary>[S-24837] The module has a line of its own for the title, a name or a text the widget keeps: the host adds none.</summary>
+    bool HasTitleLine => false;
 }
 
 /// <summary>
@@ -44,7 +54,7 @@ public sealed class HeadConfig
     /// <summary>[S-13012] It is rolled up: its head alone shows, on every layout of its view.</summary>
     public bool RolledUp { get; set; }
 
-    /// <summary>[S-20300] The title as the user renamed it, of a kind with no name of its own; empty: the kind's own word ([S-18802]).</summary>
+    /// <summary>[S-20300] [S-24837] The title as the user named it; empty: what the kind says there ([S-18802]).</summary>
     public string Title { get; set; } = string.Empty;
 
     /// <summary>[S-23800] The icon the user put before the title, one glyph of the icon picker; empty: none, or the mark the kind itself leads its title with.</summary>

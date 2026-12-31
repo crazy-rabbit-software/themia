@@ -255,7 +255,7 @@ public sealed partial class SettingsMenuTests
         var appearance = At<SettingsSubmenu>(new FakeHost(), "appearance");
 
         Assert.Equal(
-            ["appearance/style", "appearance/yours", "appearance/mode", "appearance/accent", "appearance/cards", "appearance/corners", "appearance/textSize", "appearance/more"],
+            ["appearance/style", "appearance/yours", "appearance/mode", "appearance/accent", "appearance/cards", "appearance/corners", "appearance/font", "appearance/textSize", "appearance/more"],
             appearance.Lines.Select(l => l.Key));
         Assert.Equal("Make it yours", Assert.IsType<SettingsHeading>(appearance.Lines[1]).Text);
     }
@@ -367,20 +367,29 @@ public sealed partial class SettingsMenuTests
     }
 
     [Fact]
-    public void S24351_the_accents_dots_are_windows_and_six_and_the_one_that_holds()
+    public void S24846_a_colours_dots_are_six_of_its_table_and_the_one_that_holds_before_them()
     {
-        var host = new FakeHost();
-        var dots = Look<SettingsColour>(host, "accent").Dots!;
-        Assert.Equal(["", .. ColorPresets.AccentDots.Select(p => p.Hex)], dots.Select(d => d.Hex));
+        Assert.Equal(ColorPresets.AccentDots, ColorPresets.Dots(ColorPresets.Windows, string.Empty));
+        Assert.Equal(ColorPresets.CardDots, ColorPresets.Dots(ColorPresets.Surfaces, null));
+        Assert.Equal(["#123456", .. ColorPresets.AccentDots.Select(p => p.Hex)], ColorPresets.Dots(ColorPresets.Windows, "#123456").Select(d => d.Hex));
 
-        Look<SettingsColour>(host, "accent").Set("#123456");
-        var held = Look<SettingsColour>(host, "accent");
-        Assert.Equal(["", held.Current], held.Dots!.Take(2).Select(d => d.Hex));
-        Assert.Equal(dots.Count + 1, held.Dots!.Count);
+        // One of the six is no seventh, however it is written.
+        Assert.Equal(6, ColorPresets.Dots(ColorPresets.Windows, ColorPresets.AccentDots[2].Hex.ToLowerInvariant()).Count);
 
-        // One of the six is no eighth.
-        held.Set(ColorPresets.AccentDots[2].Hex);
-        Assert.Equal(dots.Count, Look<SettingsColour>(host, "accent").Dots!.Count);
+        // A table of a kind's own gives its first.
+        ColorPreset[] own = [.. ColorPresets.Windows.Skip(8).Take(9)];
+        Assert.Equal(own.Take(6), ColorPresets.Dots(own, string.Empty));
+        Assert.Equal(own[7].Hex, ColorPresets.Dots(own, own[7].Hex)[0].Hex);
+    }
+
+    [Fact]
+    public void S24844_an_icons_quick_picks_are_the_first_suggested_and_the_one_that_holds_before_them()
+    {
+        var quick = Icons.FluentIcons.Quick(null);
+        Assert.Equal(6, quick.Count);
+        Assert.All(quick, glyph => Assert.NotNull(Icons.FluentIcons.ByGlyph(glyph)));
+        Assert.Equal(quick, Icons.FluentIcons.Quick(quick[3]));
+        Assert.Equal(["\uE790", .. quick], Icons.FluentIcons.Quick("\uE790"));
     }
 
     [Fact]

@@ -2,13 +2,14 @@ using Themia.App.Shell;
 using Themia.App.Widgets;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Settings;
 using Themia.Sdk.Kit;
 
 namespace Themia.Sdk.WinUI;
 
 /// <summary>
 /// [S-6752] The line every graph widget's page has under its Style picker, the same on every graph kind: Chart type (the
-/// types the kind offers, where it offers a choice), a shared setting ([S-11750]): several graphs selected set it once.
+/// types the kind offers side by side in its row, [S-24836], where it offers a choice), a shared setting ([S-11750]): several graphs selected set it once.
 /// </summary>
 public static class ChartMenuLines
 {
@@ -22,7 +23,7 @@ public static class ChartMenuLines
             menu.StyleLines.Add(WidgetMenuLines.Shared(SharedSettings.ChartType, menu.Choice(Glyphs.ChartType, Str.Chart_Type.Text(),
                 [.. looks.ChartTypes.Select(type => (type, Label(type)))],
                 ChartLooks.Effective(looks),
-                type => looks.Chart = type)));
+                type => looks.Chart = type) with { Look = ChoiceLook.Buttons }));
         }
     }
 

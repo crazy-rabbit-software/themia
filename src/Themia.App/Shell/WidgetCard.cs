@@ -370,11 +370,11 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         var content = new Grid();
 
         // [S-2103] The widget's fill is one surface across the whole card.
-        // [S-6590] The background image under everything, across the whole card.
+        // [S-6590] The background image under everything, across the whole card; [S-24839] the card under it while it shows in part.
         // [S-2140] The grain over the material, under the content.
         // [S-16640] A view's own grounds in place of the card's, under the content.
         // [S-11963] The card lit as one item (view links), over the material and under the view.
-        foreach (var layer in new FrameworkElement[] { _image, _fill, _glass, _lens, _grain, _grounds, _linkFill })
+        foreach (var layer in new FrameworkElement[] { _under, _image, _fill, _glass, _lens, _grain, _grounds, _linkFill })
         {
             content.Children.Add(layer);
         }
@@ -595,10 +595,13 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         BindBackdrop();
         var cardFill = CardFillNow();
         var fill = PaintedFillNow();
-        ApplyFrost(fill);
+        var under = UnderFill(cardFill);
+        ApplyFrost(under.Painted ? under : fill);
 
         _fill.CornerRadius = inside;
         (_fill.Background, _fill.Opacity) = FillInk(fill, Glass && Frosted ? LightBehind() : null);
+        _under.CornerRadius = inside;
+        (_under.Background, _under.Opacity) = FillInk(under, Glass && Frosted ? LightBehind() : null);
 
         // [S-824] The border: style, width, colour and opacity, over the content.
         var border = DesignLook.Border(cardFill, design.BorderStyle, design.BorderWidthPx, design.BorderOpacity);
@@ -683,6 +686,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         var editing = _host.EditMode;
         var visibility = !_hidden || editing || _editLook ? Visibility.Visible : Visibility.Collapsed;
 
+        _under.Visibility = visibility;
         _image.Visibility = visibility;
         _fill.Visibility = visibility;
         _surface.Visibility = visibility;

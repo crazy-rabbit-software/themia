@@ -21,6 +21,15 @@ internal sealed partial class WidgetCard
     /// <summary>The picture, as the bottom layer of the card's content.</summary>
     private readonly Border _image = new() { IsHitTestVisible = false };
 
+    /// <summary>[S-24839] The card itself under a picture that shows in part.</summary>
+    private readonly Border _under = new() { IsHitTestVisible = false, BackgroundSizing = BackgroundSizing.OuterBorderEdge };
+
+    /// <summary>[S-24839] How much of the picture shows: the widget's own, or the one its slider tries.</summary>
+    private double ImageShows => BackgroundImage.Opacity(_preview?.ImageOpacity ?? Model.BackgroundImageOpacity);
+
+    /// <summary>[S-24839] What lies under the picture: <paramref name="card"/>, the card as it is without one, while the picture shows in part.</summary>
+    private CardFill UnderFill(CardFill card) => BackgroundImage.Under(card, HasImage, ImageShows);
+
     /// <summary>The path the layer was last asked to show, so a design pass that did not change it loads nothing.</summary>
     private string? _imagePath;
 
@@ -41,6 +50,7 @@ internal sealed partial class WidgetCard
     {
         // [S-2250] Round all round or square: the surface's clip rounds it where the card is round.
         _image.CornerRadius = corners;
+        _image.Opacity = ImageShows;
 
         // [S-20050] A transparent widget keeps its picture and does not draw it: its card finds it again.
         var path = DrawsSurface ? Model.BackgroundImage : null;

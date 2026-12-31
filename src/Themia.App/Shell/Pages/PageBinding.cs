@@ -86,6 +86,7 @@ internal sealed class PageBinding(Func<PageModel> build)
             Number = row.Number?.Rebound(() => Live(key)?.Number),
             Steps = row.Steps is { } steps ? steps with { Pick = at => Live(key)?.Steps?.Pick(at) } : null,
             Moment = row.Moment is { } moment ? moment with { Set = (day, time) => Live(key)?.Moment?.Set(day, time) } : null,
+            Pick = row.Pick is { } pick ? pick with { Choose = value => Live(key)?.Pick?.Choose(value) } : null,
             Colour = row.Colour?.Rebound(() => Live(key)?.Colour),
             Edit = row.Edit is { } edit ? edit with
             {
@@ -171,7 +172,6 @@ internal sealed class PageBinding(Func<PageModel> build)
         Field(row.Corner);
         Field(row.Ends);
         Field(row.OnlySaid);
-        Field(row.Dots is { } dots ? string.Join('|', dots.Select(d => d.Hex)) : null);
         if (row.Number is { } number)
         {
             Field($"n{number.Value}|{number.Min}|{number.Max}|{number.Step}|{(number.Value is { } held ? number.Format(held) : null)}");

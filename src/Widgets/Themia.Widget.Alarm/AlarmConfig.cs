@@ -19,6 +19,9 @@ public sealed class AlarmConfig : WidgetConfig, IShownSettings<SoundSetting>, IA
     /// <summary>[S-21520] What its title bar remembers (WR-172). Its title is the alarm's own name.</summary>
     public HeadConfig Head { get; set; } = new();
 
+    /// <summary>[S-24837] Its title is its own setting's.</summary>
+    bool IHeaded.HasTitleLine => true;
+
     /// <summary>The most a name says, in characters.</summary>
     public const int MostName = 40;
 

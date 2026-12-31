@@ -57,6 +57,14 @@ public sealed partial class WidgetInstance
             repairs.Add($"widget '{Id}': {imageRepair}");
         }
 
+        // [S-24839] How much of it shows: inside its range, on its steps.
+        var shows = Themia.Core.Widgets.BackgroundImage.Opacity(BackgroundImageOpacity);
+        if (!shows.Equals(BackgroundImageOpacity))
+        {
+            repairs.Add($"widget '{Id}': background image opacity {BackgroundImageOpacity} is outside its range; it is {shows}");
+            BackgroundImageOpacity = shows;
+        }
+
         // [S-6543] A widget's own item text colours: a colour a side, or none to follow the app-wide one.
         var (ownText, ownTextRepair) = ColourPair.Repaired(ItemTextColours, "item text colour");
         ItemTextColours = ownText;

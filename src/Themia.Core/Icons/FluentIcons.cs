@@ -53,6 +53,16 @@ public static partial class FluentIcons
         new(0xE77B, Str.Shell_Icon_Me), new(0xE945, Str.Shell_Icon_Lightning),
     ];
 
+    /// <summary>[S-24844] How many icons stand in an icon's row, the one that holds not counted where it is none of them.</summary>
+    private const int QuickCount = 6;
+
+    /// <summary>[S-24844] The icons picked from an icon's row itself: the first of <see cref="Suggested"/>, before them <paramref name="current"/> where it is none of them.</summary>
+    public static IReadOnlyList<string> Quick(string? current)
+    {
+        string[] quick = [.. Suggested.Take(QuickCount).Select(s => char.ConvertFromUtf32(s.Code))];
+        return string.IsNullOrEmpty(current) || quick.Contains(current) ? quick : [current, .. quick];
+    }
+
     /// <summary>
     /// [S-1802] The search over the whole set for <paramref name="locale"/>: the suggested icons
     /// lead and also match their name in that language and in English. [S-24781] Without what <paramref name="drawn"/> says this PC's

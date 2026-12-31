@@ -15,7 +15,7 @@ internal sealed class AppearanceReach
 {
     private readonly DesignState _design;
 
-    public AppearanceReach(AppState state)
+    public AppearanceReach(AppState state, bool dark)
     {
         ArgumentNullException.ThrowIfNull(state);
         _design = state.Design;
@@ -25,11 +25,11 @@ internal sealed class AppearanceReach
         Cards = WidgetGrounds.PaintsCards(state);
         Glass = _design.Material == CardMaterial.LiquidGlass;
 
-        // The same for either theme: neither a default card's opacity nor its kind hangs on it past "painted, translucent".
+        // [S-24843] In the mode in sight: the default card is solid in light and translucent in dark.
         var painted = new List<(CardFill Fill, bool Image)>();
         if (appWide.Kind != FillKind.Transparent)
         {
-            painted.Add((DesignLook.Card(appWide, dark: true, frosted: true), false));
+            painted.Add((DesignLook.Card(appWide, dark, frosted: true), false));
         }
 
         foreach (var widget in widgets.Where(w => WidgetGrounds.PaintsCard(appWide, w)))
@@ -37,11 +37,11 @@ internal sealed class AppearanceReach
             var own = WidgetGrounds.Of(appWide, widget) == WidgetGround.Card;
             var image = own && !string.IsNullOrEmpty(widget.BackgroundImage);
             var fill = own ? WidgetGrounds.CardFill(appWide, widget.Background) : WidgetGrounds.On(WidgetGround.Card, appWide, widget.Background);
-            painted.Add((BackgroundImage.Over(DesignLook.Card(FillChoice.Effective(appWide, fill), dark: true, frosted: true), image), image));
+            painted.Add((BackgroundImage.Over(DesignLook.Card(FillChoice.Effective(appWide, fill), dark, frosted: true), image), image));
         }
 
         ThemeCard = painted.Exists(p => p.Fill is { Kind: FillKind.Default, Painted: true });
-        Frosts = painted.Exists(p => DesignLook.Frosts(p.Fill, blurOn: true, picture: true, p.Image));
+        Frosts = painted.Exists(p => DesignLook.Frosts(p.Fill, blurOn: true, picture: true, p.Image, Glass));
 
         Rows = appWide.Kind != FillKind.Transparent || widgets.Exists(w => RowDividers.Lists(w.Config, WidgetGrounds.ItemsApart(appWide, w)));
     }

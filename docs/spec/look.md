@@ -638,13 +638,19 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
   opacity replaces them.)*
 - **[S-2100]** **Themia's own look** (owner's decision 2026-11-12: the widgets come together on the
   desktop instead of reading as a wall of opaque slabs). The default card is one neutral colour per
-  theme at one opacity (`DesignLook.Card`): dark `#1C1C1C` at 72 %, light `#F9F9F9` at 78 % over the
-  blurred wallpaper ([S-2110]), and 88 % / 90 % where none lies under it ([S-2111]). Neutral on
-  purpose: the card takes its colour from what is behind it, so the look fits any wallpaper. It
+  theme at one opacity (`DesignLook.Card`): dark `#1C1C1C` at 72 % over the
+  blurred wallpaper ([S-2110]) and 88 % where none lies under it ([S-2111]), light `#F9F9F9`, solid ([S-24843]). Neutral on
+  purpose: in dark the card takes its colour from what is behind it, so the look fits any wallpaper. It
   follows the effective theme, live when the theme is System ([S-822]). The card paints that one fill
   across the whole card, header included; there is no Fluent base-and-tint pair any more. The item
   layer's default (the Fluent subtle and control fills) and the theme's text roles read on it in both
   themes. Corner radius 8 ([S-6482]), a hairline ([S-2102]), no header band ([S-2103]), no gap ([S-2247]).
+- **[S-24843]** **In light the default card is as bright as the edit bar and its pages** (owner, 2026-12-31: "in themia default light mode the
+  fences and widgets are not that bright, it seems like they are partially transparent. they definitely dont have the same lightness as the
+  topbar and menus. fix that"): solid (`DesignLook.DefaultCardOpacity` 1). A wallpaper showing through a near-white card only ever makes it
+  darker. The Cards slider makes it see-through again; Blur is greyed meanwhile in light, as under every solid card ([S-20350], read in the mode in
+  sight). Liquid glass is seen through as before (`DesignLook.SeenThrough`: its tint stands in the default card's place), and so are the styles
+  whose cards say their own opacity. Tests `DesignEngineTests.S24843_`, `S2100_`.
 - **[S-2102]** The theme's hairline is Themia's own pair, not Fluent's `CardStrokeColorDefault`
   (black at 10 % / 6 %, darker than a dark card and so no edge on one): white at 10 % in dark, black
   at 8 % in light, a 1px solid line (`DesignLook.DarkHairline`, `LightHairline`), drawn over the card
@@ -989,18 +995,28 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
   a colour of its own lies over the picture at its opacity (the way to keep text readable on a busy
   picture); Default paints nothing, so the picture is the card. A Transparent widget draws no picture ([S-20050]). The header strip
   follows the same rule. The border is the card's as it would be without the image.
-- **[S-6593]** The properties menu's Appearance submenu has a **Background image** line after the
-  colours, its value the file's name (a dash for a mixed selection), with **Choose an image…**
-  (Windows' file picker, starting in Pictures, picture types only; `FolderBrowse.PickFileAsync`) and
-  **Remove image** (there only while a selected widget has one, [S-20354]). Both apply to every selected widget in one undo step
-  (`QuickSet.SetBackgroundImage`; a path that breaks [S-6591] changes nothing). The three labels are
-  English only so far.
+- **[S-24839]** **A background image shows as much as the user says** (owner, 2026-12-31: "you should be able to make the background image of
+  a widget less visible, e.g. more transparent or opaque"): **Image opacity**, a slider from 10 to 100 % on the widget's Appearance tab, there
+  only while a selected widget has a picture on a card (`WidgetInstance.BackgroundImageOpacity`, 1 on every picture; `BackgroundImage.Opacity`
+  keeps it on its steps). Less than whole, the card as it is without a picture is drawn under it (`BackgroundImage.Under`: its fill, and its
+  frost or glass), so the picture fades into the card and never into the desktop; the text stands as it did. Set for every selected
+  widget that has a picture, one undo step a drag; another picture keeps it, removing the picture ends it. Copied and exported with the widget.
+  Tests `BackgroundImageTests.S24839_`, `QuickSetTests.S24839_`.
+- **[S-6593]** **Background image** on the widget's Appearance tab, after the colours: its row says the file's name (Mixed for widgets that
+  differ) and sets it by its two buttons ([S-24838]). Both apply to every selected widget in one undo step (`QuickSet.SetBackgroundImage`; a
+  path that breaks [S-6591] changes nothing).
+- **[S-24838]** **A background image is chosen, replaced and removed in its row** (owner, 2026-12-31: "background image should be selectable
+  directly without having the expand panel"; "removing and replacing the image should also not be in the expand panel but directly in the
+  row"): one row for a widget's and a view's (`BackgroundImageRow`): the picture small, its file's name, **Choose an image…** (Windows' file
+  picker, starting in Pictures, picture types only; `FolderBrowse.PickFileAsync`) and **Remove image**, there only while there is one
+  ([S-20354]). Nothing opens. A widget's picture that cannot be shown says so as a view's does ([S-24434]). Tests
+  `SettingsMenuTests.S20354_`, `ViewsMenuTests.S24433_`.
 - **[S-24433]** **A view's own background image** (owner, 2026-12-26: "for every view you should be able to optionally set a background
   image"): `ViewState.BackgroundImage`, a picture file's full path, none by default. While a display shows the view, the surface draws the
   picture over the whole display, cropped to fill it and centred (Windows' Fill), under everything else: the cards, the icons, the edit
   grid. Windows' own wallpaper is never changed. The path keeps the widgets' rule ([S-6591], `ViewOps.SetBackgroundImage`, repaired
   loudly on load) and is copied with the view, exported, and one undo step. Set in the view's card ([S-2313]): the row **Background
-  image** shows the picture small and its file's name, **Choose an image…** (the widgets' picker, [S-6593]) and **Remove image** as its
+  image** shows the picture small and its file's name, **Choose an image…** (the widgets' row, [S-24838]) and **Remove image** as its
   two buttons. A new view has none. The picture is content of the transparent surface (`DesktopWindow.Background.cs`), never its
   backdrop, which would turn the desktop black ([S-27]); nothing is drawn until it is read. The surface is cut to the work area
   ([S-851]), so a see-through taskbar goes on showing Windows' wallpaper, and so does a display whose widgets are paused ([S-24261]).
@@ -1122,7 +1138,7 @@ blurred, under its tint. Windows' Mica, done by hand.
   draw no blur. Settings import names the change.
 - **[S-2111]** **Fallback, loudly correct.** Where no picture lies under the cards (the switch is off,
   Windows shows no picture Themia can read, the file cannot be read or decoded: logged) the default
-  card draws without blur at a firmer opacity, dark 88 % and light 90 %, so text stays readable over
+  card draws without blur at a firmer opacity, 88 % in dark (in light it is solid either way, [S-24843]), so text stays readable over
   a wallpaper it cannot soften (`DesignLook.DefaultCardOpacity`). A solid colour desktop is a picture
   of that colour, so the cards frost over it (the same colour blended under the tint). **Detected:**
   the wallpaper file, its fit and the background colour per display, as `IDesktopWallpaper` reports
@@ -1578,11 +1594,6 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   and under its template) and the gap check reads its top and foot by it where it stands further out than the drawn ink
   (`held`), as it reads its sides by its box. A hold whose ink down is not measured is read by the drawn ink. Self-test
   cases in `scripts/gap-check.py --self-test`.
-- **[S-14322]** **A folded icon picker shows what it holds** (owner, 2026-11-21: "the icon in the icon selector
-  configuration section does not show when it is not extended"). An icon line's head (a view's Icon, a widget's or an own
-  desktop icon's Icon) shows its chosen icon at the value's place, as a choice's head says its choice, and for the default
-  its words as its cell in the picker says them ("Initials (WK)", "Its own icon"; `IconHead.Of`, `PageRow.Shows`). Was:
-  nothing at all while it was folded. Tests `IconHeadTests.S14322_`.
 - **[S-12832]** *(What a cell holds and how its numbers grow is the month's own since 2026-12-26, [S-24640]..[S-24648]; that it tiles the card stands.)* **The month tiles the card** (owner, 2026-11-19: "the calendar does not follow this design philosophy
   for example. fix that"; "Bigger numbers too"; "the calendar does not match the fucking design rules i told you"; "and
   the items dont reach from edge to edge. how did you miss that? you might have missed this for others too."). Its day

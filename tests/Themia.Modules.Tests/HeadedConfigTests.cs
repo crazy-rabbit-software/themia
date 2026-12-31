@@ -36,6 +36,36 @@ public sealed class HeadedConfigTests
         return config;
     }
 
+    /// <summary>The first line of every headed kind's Content tab is its title's, whoever adds it, and what is typed there is the title it keeps.</summary>
+    [Theory]
+    [MemberData(nameof(Kinds))]
+    public void S24837_the_title_is_typed_on_the_content_tab(string kind)
+    {
+        var config = Make(kind, _ => { });
+        var headed = (IHeaded)config;
+        var menu = new WidgetMenuLines(() => { });
+        ListLayoutLines.HeadTitle(menu, headed);
+        if (headed.HasTitleLine)
+        {
+            Assert.Empty(menu.Lines);
+            return;
+        }
+
+        var line = Assert.IsType<SettingsAsk>(Assert.Single(menu.Lines));
+        line.Done("  My own words ");
+        Assert.Equal("My own words", headed.OwnTitle);
+        Assert.Equal("My own words", Assert.IsAssignableFrom<IHeaded>(config.Clone()).OwnTitle);
+        menu.Lines.Clear();
+        ListLayoutLines.HeadTitle(menu, headed);
+        Assert.IsType<SettingsAsk>(menu.Lines[0]).Done(string.Empty);
+        Assert.Equal(string.Empty, headed.OwnTitle);
+
+        headed.Head.Place = HeadPlace.Hidden;
+        menu.Lines.Clear();
+        ListLayoutLines.HeadTitle(menu, headed);
+        Assert.True(menu.Lines[0].Disabled);
+    }
+
     [Theory]
     [MemberData(nameof(Kinds))]
     public void S20160_the_head_is_copied_stored_and_repaired(string kind)

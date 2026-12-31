@@ -1,4 +1,5 @@
 {
+  "$englishOnly": ["shell.fill.imageOpacity"],
   "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "Item background",
   "shell.items.text": "Item text colour",
@@ -8,6 +9,7 @@
   "shell.fill.image": "Background image",
   "shell.fill.imageChoose": "Choose an image…",
   "shell.fill.imageRemove": "Remove image",
+  "shell.fill.imageOpacity": "Image opacity",
   "shell.fill.imageUnusable": "This image can’t be opened. The Windows desktop background shows instead.",
   "shell.ground.card": "Card",
   "shell.ground.needsCard": "Needs Background set to Card, on the Layout tab",

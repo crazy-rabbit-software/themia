@@ -55,6 +55,7 @@ public sealed partial class HeadFrame : Grid, IHoldsMessage
         RowDefinitions.Add(_second);
         Children.Add(Body);
         Children.Add(Head);
+        Head.OwnRenames = () => (_byDefault is not null && _title is null ? (Action)Rename : RenameOwn)();
         _roll = new HeadRoll(this);
         _roll.BodyChanged += Stand;
         Head.Keys = on => _surface?.RequestTextInput(on);
@@ -212,11 +213,28 @@ public sealed partial class HeadFrame : Grid, IHoldsMessage
         }, takeKeys: live);
     }
 
+    /// <summary>[S-24837] Rename the words the person gave the bar of a kind that names itself, or keeps its name elsewhere; emptied, the kind says its own again.</summary>
+    private void RenameOwn()
+    {
+        var live = _surface is { IsPreview: false };
+        Head.Rename(_config.Title, kept =>
+        {
+            if (kept is not null && live)
+            {
+                _config.Title = HeadLayout.CleanTitle(kept, string.Empty);
+                _surface?.RequestSave();
+            }
+
+            Retitle();
+        }, takeKeys: live);
+    }
+
     private string OwnTitle => _title is { } own ? own() : _config.Title;
 
     /// <summary>The title again: the config was given, the words changed, or what the kind calls itself did (a feed's own name).</summary>
     public void Retitle()
     {
+        Head.Own = _config.Title;
         if (_byDefault is { } byDefault)
         {
             Head.Title = HeadLayout.Title(OwnTitle, byDefault());

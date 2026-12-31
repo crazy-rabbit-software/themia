@@ -36,6 +36,9 @@ public sealed class FenceConfig : WidgetConfig, IHoldsDesktopItems, IStyled, ILi
     /// </summary>
     public HeadConfig Head { get; set; } = new();
 
+    /// <summary>[S-24837] Its title is its own setting's.</summary>
+    bool IHeaded.HasTitleLine => true;
+
     /// <inheritdoc />
     public int Scroll { get; set; }
 
