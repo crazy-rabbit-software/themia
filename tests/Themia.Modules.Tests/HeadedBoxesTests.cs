@@ -20,7 +20,9 @@ public sealed class HeadedBoxesTests
     /// <summary>Headed kinds whose body fills any height (a page, a month, a grid of icons, a chart, a price, a level, a player, a drive, bars that share its height: its links are its items, its card a meter; the next event, one entry with its notes): they have no row to cut.</summary>
     private static readonly string[] Fluid = ["calendarWeek", "calendar", "calendarYear", "calendarStrip", "calendarDay", "meeting", "scratchpad", "notes", "fence", "screenTime", "screenTimeApps", "drive/drive", "drive/usbStick", "drive/networkDrive", "stock/stock", "stock/exchangeRate", "text", "quote", "recycleBin", "volume", "brightness", "music",
         // [S-22700] Columns and cells of drives and batteries: as high as the card, or a line of three.
-        "bluetooth", "bluetoothDevice", "deviceBatteries", "drives/drives", "drives/usbSticks", "drives/networkDrives"];
+        "bluetooth", "bluetoothDevice", "deviceBatteries", "drives/drives", "drives/usbSticks", "drives/networkDrives",
+        // [S-24891] A grid first: its cells, no rows.
+        "apps"];
 
     /// <summary>Kinds with an add row under their rows, a row tall.</summary>
     private static readonly string[] WithAddRow = ["tasks", "habitTracker"];

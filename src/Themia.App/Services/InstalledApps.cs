@@ -4,21 +4,15 @@ using Themia.Core.Widgets;
 namespace Themia.App.Services;
 
 /// <summary>
-/// The applications this PC has, read off the Start menu.
+/// [S-24893] The applications this PC has, as Start lists them: the shortcuts of the user's and the machine's Start menu, in their folders,
+/// and the apps from the Store, which have no shortcut, out of Windows' folder of apps (<c>shell:AppsFolder</c>). A desktop program is taken
+/// from its shortcut alone: the folder of apps holds it too, but under an id nothing may be started by (<see cref="LaunchTargets.IsPackagedAppId"/>).
 /// <para>
-/// The Start menu rather than the registry's uninstall list or the AppsFolder shell namespace, for
-/// two reasons. It is what the user already thinks of as "my apps" — the same names, in the same
-/// folders, that the Start menu shows — and it is plain filesystem enumeration, so it needs no COM
-/// apartment, no reflection and nothing that Native AOT has an opinion about. The cost is that
-/// Store apps without a Start-menu shortcut do not appear; that is a real limitation, and it is a
-/// better one than a list of "Microsoft Visual C++ 2015 Redistributable" entries nobody can launch.
-/// </para>
-/// <para>
-/// Every method here is <b>background work</b>: two directory trees, sometimes on a slow profile
-/// disk or a roaming share. Called on the UI thread it is the whole desktop frozen while it walks.
+/// <see cref="Read"/> is <b>background work</b>: two directory trees, sometimes on a slow profile disk or a roaming share. One list for every
+/// widget that shows them (<see cref="Subscribe"/>), read again as a shortcut or a package comes or goes, while any listens. UI thread.
 /// </para>
 /// </summary>
-internal static class InstalledApps
+internal static partial class InstalledApps
 {
     private const string Scope = "apps";
 
@@ -35,7 +29,7 @@ internal static class InstalledApps
     private const int MaxScanned = 5000;
 
     /// <summary>
-    /// Walk the user's and the machine's Start menus. Never throws: a tree that cannot be read
+    /// The two Start menus and the apps from the Store. Never throws but where it is cancelled: a tree that cannot be read
     /// contributes nothing and says so in the log.
     /// </summary>
     /// <param name="maxCount">How many entries to keep, after de-duplication and sorting.</param>
@@ -49,6 +43,16 @@ internal static class InstalledApps
         foreach (var root in Roots())
         {
             Scan(root, string.Empty, 0, scanned, token);
+        }
+
+        // Last: an app with a shortcut of its own is in the folder the shortcut is in.
+        token.ThrowIfCancellationRequested();
+        foreach (var (name, id) in AppsFolderItems.List())
+        {
+            if (InstalledAppRules.IsLauncherShortcut(name) && LaunchTargets.AppsFolderTarget(id) is { } target)
+            {
+                scanned.Add(new InstalledApp(name, string.Empty, target));
+            }
         }
 
         return InstalledAppRules.Arrange(scanned, maxCount);

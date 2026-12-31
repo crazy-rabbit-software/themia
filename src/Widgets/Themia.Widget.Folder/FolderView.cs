@@ -119,7 +119,7 @@ internal partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWidgetSurf
     /// <inheritdoc />
     public void Bind(IWidgetSurface surface)
     {
-        _surface = surface;
+        _surface = _source.Surface = surface;
         PublishTitle();
     }
 

@@ -13,7 +13,7 @@ public sealed class KindIdsTests
     private static readonly string[] Ids =
     [
         "airAlder", "airBirch", "airGrass", "airIndex", "airMugwort", "airOlive", "airOzone", "airPm10", "airPm25",
-        "airPollen", "airQuality", "airRagweed", "airUv", "alarm", "audioVisualizer", "battery",
+        "airPollen", "airQuality", "airRagweed", "airUv", "alarm", "apps", "audioVisualizer", "battery",
         "batteryChemistry", "batteryCycles", "batteryDesignCapacity", "batteryFullCapacity",
         "batteryHealth", "batteryManufacturer", "batteryRate", "batteryStatus", "batteryTemperature", "batteryTime",
         "batteryVoltage", "bluetooth", "brightness", "calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "clipboard",

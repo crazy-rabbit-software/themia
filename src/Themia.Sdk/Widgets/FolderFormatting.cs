@@ -155,6 +155,12 @@ public static class FolderFormatting
             return (entry.Attributes & (readOnly | system)) != 0 ? entry.FullPath : "<folder>";
         }
 
+        // [S-24891] An app is named without what it is on the disk, a shortcut or no file at all: its icon is its own.
+        if (PackagedApps.InAppsFolder(entry.FullPath) || OwnIcon.Contains(System.IO.Path.GetExtension(entry.FullPath)))
+        {
+            return entry.FullPath;
+        }
+
         var dot = entry.Name.LastIndexOf('.');
         var extension = dot > 0 ? entry.Name[dot..] : string.Empty;
 

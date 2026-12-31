@@ -1,7 +1,7 @@
-# Folder, Recent files, File query
+# Folder, Recent files, File query, Apps
 
 A family ([S-6901]): the kinds that list files, one view over a source each ([S-20250]): `folder`,
-`recentFiles` and `fileQuery` (a section each at the end).
+`recentFiles`, `fileQuery` and `apps` (a section each at the end).
 
 The kind `folder` ([S-6911]): a folder on this PC as a small Windows 11 file browser, in three kinds of list,
 with Explorer's selection, keys, menus, file operations, clipboard and drag and drop. Original:
@@ -20,7 +20,7 @@ JSON context), `FileListConfig.cs` (every file list's settings: styles, sizes, s
 its files) and `FolderConfig.cs` (the folder's own), `FileListSource.cs` (where the files come from) with `FolderSource.cs`
 (the listing, the watch and git through `IWidgetHost.Folders`, navigation) and `RecentSource.cs` (Recent Items through
 `IWidgetHost.RecentFiles`), `RecentFilesModule.cs` and `RecentFilesConfig.cs`, `FileQuerySource.cs`, `FileQueryModule.cs` and
-`FileQueryConfig.cs`, `FolderView.cs` (the one view) with
+`FileQueryConfig.cs`, `AppsSource.cs`, `AppsModule.cs` and `AppsConfig.cs`, `FolderView.cs` (the one view) with
 `.Render.cs` (the ladder, rows,
 tiles, icons through `IWidgetHost.FileIcons`), `.Input.cs` (pointer, keys, selection, drag
 out through `IWidgetHost.FileOps`), `.Drop.cs` (drops into a folder) and `.Commands.cs` (Explorer's menus through
@@ -377,3 +377,16 @@ how the host searches (FILE-QUERY, [S-20260]..[S-20264]). Tests `Tests/FileQuery
 
 Needs a live pass: a large tree (a whole drive: the time, the limit said), a network folder and one that goes away and returns,
 OneDrive folders with online-only files (none is downloaded), files arriving while it is on screen.
+
+## Apps
+
+The kind `apps` (`Themia.Core.Model.AppsConfig`), Themia 1's Apps. The host reads the apps (`IWidgetHost`'s `IInstalledApps`, root [S-24893]). Tests `Tests/AppsTests.cs`.
+
+- **[S-24891]** Every app of this PC, the Start menu's and the Store's (owner, 2026-12-31: "implement and add the apps widget again where you can see all
+  the windows apps."): the file list ([S-20250]) over them, by name, each with its own icon, as a Grid in a new one, else a List or Details. One click starts an app (Open items with is the user's, as in every
+  file list). It is a list of shortcuts, not a folder: no cut, copy, rename, delete, drop or paste, so nothing done here removes an app. A Store app is started by its id and has no file: none of Explorer's menu, not dragged out.
+- **[S-24892]** **Hide from list** in an app's menu takes it out of this widget; **Hidden apps** on the Content tab names them, each brought back by its row. The config holds what was hidden by its target and name
+  (`HiddenApp`), so one that is uninstalled still has its name there. The app itself is never touched.
+- `--state sample` is a set of apps every PC has; `empty`, `loading`. Its page: `--render editbar <dir> --only select --case apps`.
+
+Needs a live pass: starting apps of both sorts, an app installed and removed while the widget is on screen, Hide from list and back.

@@ -741,8 +741,9 @@ internal partial class FolderView
     }
 
     /// <summary>An item's tooltip: its path, and its cloud state where it has one ([S-1324]).</summary>
-    private static string Tip(FolderEntry entry)
-        => CloudBadges.State(entry.Attributes) is var cloud && cloud != CloudState.None
+    private string Tip(FolderEntry entry)
+        => _config.Launches ? _source.FolderOf(entry) is { Length: > 0 } folder ? $"{entry.Name}{Environment.NewLine}{folder}" : entry.Name
+            : CloudBadges.State(entry.Attributes) is var cloud && cloud != CloudState.None
             ? $"{entry.FullPath}{Environment.NewLine}{CloudBadges.Describe(cloud)}"
             : entry.FullPath;
 
@@ -783,7 +784,7 @@ internal partial class FolderView
     private bool IsStrong(int index) => index == 0 && _config is { DatesOpening: true, Sort: FolderSort.Modified, Descending: true };
 
     /// <summary>A file's size, or how many items a folder has; null while that is not counted yet.</summary>
-    private string? SizeOf(FolderEntry entry) => entry.IsDirectory
+    private string? SizeOf(FolderEntry entry) => _config.Launches ? string.Empty : entry.IsDirectory
         ? CountOf(entry) is var (known, count) && known ? FileItems.Items(count, _widgetHost.FileIcons.CountCap) ?? string.Empty : null
         : FolderFormatting.Size(entry);
 
@@ -1048,7 +1049,7 @@ internal partial class FolderView
         ItemMark.Mark(visual.Root);
         ItemFill.Paint(visual.Root, ItemRole.Row); // [S-6513] the item layer at rest; the selection is laid over it
         Prime(visual);
-        ToolTipService.SetToolTip(visual.Root, grid.Named ? Tip(entry) : $"{entry.Name}\n{Tip(entry)}");
+        ToolTipService.SetToolTip(visual.Root, grid.Named || _config.Launches ? Tip(entry) : $"{entry.Name}\n{Tip(entry)}");
         return visual;
     }
 

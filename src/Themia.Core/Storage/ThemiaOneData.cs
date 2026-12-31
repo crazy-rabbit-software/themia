@@ -62,7 +62,6 @@ public enum ThemiaOneMissing
     GitHub,
     ClaudeUsage,
     WebElement,
-    Apps,
     Calculator,
     ColorSwatch,
     MoodTracker,

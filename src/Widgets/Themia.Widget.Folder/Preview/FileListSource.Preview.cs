@@ -47,6 +47,24 @@ internal sealed partial class RecentSource
     }
 }
 
+/// <summary><c>sample</c> is the apps' sample; <c>empty</c> none; <c>loading</c>.</summary>
+internal sealed partial class AppsSource
+{
+    public override IReadOnlyList<string> PreviewStates { get; } = ["sample", "empty", "loading"];
+
+    public override void ShowPreviewState(string state)
+    {
+        if (state == "sample")
+        {
+            ShowSample();
+            return;
+        }
+
+        _snapshot = FolderSnapshot.Of(PreviewStatus(state) ?? FolderListingStatus.Empty);
+        RaiseChanged();
+    }
+}
+
 /// <summary><c>sample</c> is the query's sample; <c>empty</c> no match; <c>capped</c> a search that ended at its bound; <c>missing</c> one whose folder is not there, <c>some</c> one of whose folders is not; <c>searching</c> one that found nothing yet, <c>found</c> one that found some and goes on; <c>loading</c>, <c>failed</c>.</summary>
 internal sealed partial class FileQuerySource
 {

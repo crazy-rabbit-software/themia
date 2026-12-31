@@ -14,6 +14,7 @@ using Themia.Widget.Folder;
 [assembly: ThemiaWidgetFamily]
 [assembly: ThemiaWidget("folder", typeof(FolderModule))]
 [assembly: ThemiaWidget("recentFiles", typeof(RecentFilesModule))]
+[assembly: ThemiaWidget("apps", typeof(AppsModule))]
 [assembly: ThemiaWidget("fileQuery", typeof(FileQueryModule))]
 
 namespace Themia.Widget.Folder;
@@ -61,5 +62,6 @@ public sealed class FolderModule : IWidgetModule
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(FolderConfig))]
 [JsonSerializable(typeof(RecentFilesConfig))]
+[JsonSerializable(typeof(AppsConfig))]
 [JsonSerializable(typeof(FileQueryConfig))]
 internal sealed partial class FolderJsonContext : JsonSerializerContext;

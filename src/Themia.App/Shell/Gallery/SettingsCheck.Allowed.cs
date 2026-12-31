@@ -29,7 +29,7 @@ internal static partial class SettingsCheck
         new(["alarm"], "Snooze for", "when it rings again (AlarmTests.S4625)"),
         new(["focusSession"], "Turn on do not disturb", "Windows' own switch (WindowsPanelsTests, FocusQuietHold)"),
         new(["clipboard"], "Entries", "how many are kept, more than the sample copies (ClipboardHistoryTests)"),
-        new(["desktopItem", "folder", "fileQuery", "recentFiles"], "Open items with", "which click opens (DesktopCommandsTests.S21763, FolderPressTests.S4121)"),
+        new(["desktopItem", "folder", "fileQuery", "recentFiles", "apps"], "Open items with", "which click opens (DesktopCommandsTests.S21763, FolderPressTests.S4121, AppsTests.S24891)"),
         new(["fileQuery"], "Include subfolders", "what is searched; the sample searches nothing (FileQueryServiceTests.S20263)"),
         new(["fileQuery"], "Show hidden items", "what is searched; the sample searches nothing (FileQueryServiceTests.S20263)"),
         new(["folder"], "Show hidden items", "which of the folder's files are listed; the sample hides none (FolderRulesTests)"),

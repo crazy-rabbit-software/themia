@@ -165,13 +165,13 @@ public sealed class ThemiaOneImportTests : IDisposable
         var read = Imported();
         var all = View(read, "v-all").Design.Widgets;
         var types = JsonNode.Parse(File.ReadAllText(Fixture()))!["layouts"]!["widget-layout-v-all"]!["widgets"]!.AsArray().Select(w => (string)w!["type"]!).ToList();
-        string[] gone = ["github", "githubNotifications", "githubReviewRequested", "githubAssignedIssues", "webElement", "claudeUsage", "apps", "calculator", "help", "themia", "colorSwatch", "webSearch", "moodTracker", "stack", "tabs", "group"];
+        string[] gone = ["github", "githubNotifications", "githubReviewRequested", "githubAssignedIssues", "webElement", "claudeUsage", "calculator", "help", "themia", "colorSwatch", "webSearch", "moodTracker", "stack", "tabs", "group"];
 
         Assert.Equal(52, types.Count);
         Assert.All(types.Except(gone), t => Assert.Contains(all, w => w.Id == $"all-{t}"));
         Assert.All(gone, t => Assert.DoesNotContain(all, w => w.Id == $"all-{t}"));
         Assert.Equal(
-            [ThemiaOneMissing.GitHub, ThemiaOneMissing.ClaudeUsage, ThemiaOneMissing.WebElement, ThemiaOneMissing.Apps, ThemiaOneMissing.Calculator, ThemiaOneMissing.ColorSwatch, ThemiaOneMissing.MoodTracker, ThemiaOneMissing.WebSearch],
+            [ThemiaOneMissing.GitHub, ThemiaOneMissing.ClaudeUsage, ThemiaOneMissing.WebElement, ThemiaOneMissing.Calculator, ThemiaOneMissing.ColorSwatch, ThemiaOneMissing.MoodTracker, ThemiaOneMissing.WebSearch],
             read.FromThemiaOne!.Missing);
     }
 
@@ -204,6 +204,17 @@ public sealed class ThemiaOneImportTests : IDisposable
         {
             Assert.Equal(value!.ToJsonString().ToLowerInvariant(), config[key]?.ToJsonString().ToLowerInvariant());
         }
+    }
+
+    /// <summary>[S-24894] The apps of Themia 1 are the apps of this one, in its style and without those that were hidden.</summary>
+    [Fact]
+    public void S24894_the_apps_widget_keeps_its_style_and_its_hidden_apps()
+    {
+        var read = Import(File1("""{"id":"a","type":"apps","x":0,"y":0,"w":0.2,"h":0.3,"config":{"viewMode":"compact","hiddenCategories":["Games"],"hiddenApps":["C:\\Start\\Paint.NET.lnk"]}}"""));
+        var config = Assert.Single(Configs(read, "default", "apps"));
+        Assert.Equal("list", (string)config["style"]!);
+        Assert.Equal((@"C:\Start\Paint.NET.lnk", "Paint.NET"), ((string)config["hidden"]![0]!["target"]!, (string)config["hidden"]![0]!["name"]!));
+        Assert.Empty(read.FromThemiaOne!.Missing);
     }
 
     [Fact]

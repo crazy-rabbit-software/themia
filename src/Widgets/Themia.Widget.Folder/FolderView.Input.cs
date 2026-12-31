@@ -532,6 +532,8 @@ internal partial class FolderView
     /// </summary>
     private void StartDragOut(IReadOnlyList<string> paths, int generation, UIElement from, Microsoft.UI.Input.PointerPoint point)
     {
+        // [S-24891] An app from the Store is no file to hand out.
+        paths = [.. paths.Where(static p => !PackagedApps.InAppsFolder(p))];
         if (paths.Count == 0 || _detached || generation != _gesture.Generation)
         {
             return;

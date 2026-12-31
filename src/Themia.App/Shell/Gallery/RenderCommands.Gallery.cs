@@ -85,6 +85,7 @@ internal static partial class RenderCommands
         MenuGroundCheck.Command,
         StillPartsCheck.Command,
         KeptTypesCheck.Command,
+        InstalledAppsCheck.Command,
         ClockStyleRender.Command,
         SmoothGraphRender.Command,
         GraphMovesCheck.Command,

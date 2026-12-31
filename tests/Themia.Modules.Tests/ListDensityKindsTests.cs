@@ -48,6 +48,12 @@ public sealed class ListDensityKindsTests
             list.Style = ItemStyle.List;
         }
 
+        if (config is FileListConfig listed)
+        {
+            // [S-24891] The apps start as a grid.
+            listed.Style = FolderStyle.List;
+        }
+
         Assert.True(((IListDensity)config).OffersDensity, $"{kind.Id} in {density} offers no density");
         if (config is FileListConfig files)
         {
@@ -71,7 +77,7 @@ public sealed class ListDensityKindsTests
     {
         var kinds = Kinds();
         Assert.Equal(
-            ["bluetooth", "clipboard", "contacts", "deviceBatteries", "drives", "email", "fence", "fileQuery", "folder", "networkAdapters", "notifications", "recentFiles", "rss", "tasks", "topProcesses"],
+            ["apps", "bluetooth", "clipboard", "contacts", "deviceBatteries", "drives", "email", "fence", "fileQuery", "folder", "networkAdapters", "notifications", "recentFiles", "rss", "tasks", "topProcesses"],
             kinds.Select(k => k.Id.Value));
 
         foreach (var density in Enum.GetValues<ItemDensity>())

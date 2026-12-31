@@ -31,13 +31,16 @@ public static class FolderMenu
         var lines = FileMenu.Item(
             [.. selected.Select(e => new FileMenuItem(e.Name, e.IsDirectory, CloudBadges.State(e.Attributes) != CloudState.None))],
             new FileMenuFacts(FileMenuPlace.Folder, navigates, clipboardHasFiles))
-            .Where(line => Offers(line.Command, use) || Stays(line.Command))
+            .Where(line => Offers(line.Command, use) || (Stays(line.Command) && !use.HasFlag(FileListUse.Launch)))
+            .Where(line => !selected.Any(e => PackagedApps.InAppsFolder(e.FullPath)) || line.Command is not (FileCommand.OpenFileLocation or FileCommand.Properties))
             .Select(line => Offers(line.Command, use) ? line : line with { Enabled = false })
             .ToList();
 
         if (use.HasFlag(FileListUse.Remove) && lines.Count > 0)
         {
-            lines.Insert(lines.FindIndex(l => l.Command == FileCommand.OpenFileLocation) + 1, new(FileCommand.RemoveFromList));
+            // An app from the Store has no file to show: after Open, then.
+            var after = lines.FindIndex(l => l.Command == FileCommand.OpenFileLocation);
+            lines.Insert((after < 0 ? lines.FindIndex(l => l.Command == FileCommand.Open) : after) + 1, new(FileCommand.RemoveFromList));
         }
 
         return lines;
@@ -49,6 +52,8 @@ public static class FolderMenu
     /// <summary>[S-20250] Whether a list of <paramref name="use"/> offers <paramref name="command"/> on its files.</summary>
     public static bool Offers(FileCommand command, FileListUse use) => command switch
     {
+        // [S-24891] An app is opened, found, pinned and hidden; what is done to a file would be done to its shortcut.
+        _ when use.HasFlag(FileListUse.Launch) => command is FileCommand.Open or FileCommand.OpenFileLocation or FileCommand.PinToStart or FileCommand.Properties or FileCommand.ShowMoreOptions or FileCommand.RemoveFromList or FileCommand.Separator,
         FileCommand.Cut or FileCommand.Rename or FileCommand.Delete => use.HasFlag(FileListUse.Edit),
         FileCommand.Paste or FileCommand.CompressToZip => use.HasFlag(FileListUse.Place),
         FileCommand.RemoveFromList => use.HasFlag(FileListUse.Remove),

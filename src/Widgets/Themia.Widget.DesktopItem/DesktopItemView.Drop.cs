@@ -182,7 +182,7 @@ internal sealed partial class DesktopItemView
             var apps = await Task.Run(() => _host.InstalledApps.Read(2000, CancellationToken.None)).ConfigureAwait(true);
 
             string? ShortcutOf(string name)
-                => apps.FirstOrDefault(app => string.Equals(app.Name, name, StringComparison.OrdinalIgnoreCase)).Target;
+                => apps.FirstOrDefault(app => !PackagedApps.InAppsFolder(app.Target) && string.Equals(app.Name, name, StringComparison.OrdinalIgnoreCase)).Target;
 
             Take(OwnIconDrop.FromStartMenu(dropped, ShortcutOf, ResolveLink, ReadUrlFile));
         }

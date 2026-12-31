@@ -63,6 +63,9 @@ public enum FileListUse
 
     /// <summary>[S-20253] Its files may be taken off the list; the files themselves stay.</summary>
     Remove = 4,
+
+    /// <summary>[S-24891] Its items are apps to open: a name and an icon, no size, date or extension, and none of a file's commands.</summary>
+    Launch = 8,
 }
 
 /// <summary>
@@ -113,7 +116,7 @@ public abstract class FileListConfig : WidgetConfig, IStyled, IShownSettings<Fol
     /// <summary>[S-4123] The layout; what were four widget kinds.</summary>
     public FolderStyle Style { get; set; } = FolderStyle.List;
 
-    private static readonly StyleOption[] FolderStyles =
+    protected static IReadOnlyList<StyleOption> FolderStyles { get; } =
     [
         // [S-19961] In every list's words and glyphs.
         ItemStyles.Option(ItemStyle.List) with { Value = (int)FolderStyle.List, Name = "list" },
@@ -121,7 +124,11 @@ public abstract class FileListConfig : WidgetConfig, IStyled, IShownSettings<Fol
         ItemStyles.Option(ItemStyle.Grid) with { Value = (int)FolderStyle.Grid, Name = "grid" },
     ];
 
-    IReadOnlyList<StyleOption> IStyled.Styles => FolderStyles;
+    IReadOnlyList<StyleOption> IStyled.Styles => Styles;
+
+    /// <summary>The styles as the kind offers them, a new one's first ([S-6001]).</summary>
+    [JsonIgnore]
+    protected virtual IReadOnlyList<StyleOption> Styles => FolderStyles;
 
     int IStyled.StyleValue
     {
@@ -185,6 +192,9 @@ public abstract class FileListConfig : WidgetConfig, IStyled, IShownSettings<Fol
     [JsonIgnore]
     public IReadOnlyList<FolderSetting> ShownSettings => Style switch
     {
+        // [S-24891] An app is listed by its name, which has no extension.
+        FolderStyle.Details when Launches => [FolderSetting.Columns],
+        _ when Launches => [],
         FolderStyle.Details => [FolderSetting.Columns, FolderSetting.Extensions],
         FolderStyle.Grid when IconsAlone => [FolderSetting.Sort],
         _ => [FolderSetting.Extensions, FolderSetting.Sort],
@@ -192,7 +202,11 @@ public abstract class FileListConfig : WidgetConfig, IStyled, IShownSettings<Fol
 
     /// <summary>[S-1321] Whether names keep their extension; icons alone draw no names.</summary>
     [JsonIgnore]
-    public bool Extensions => !IconsAlone && ShowExtensions;
+    public bool Extensions => Launches || (!IconsAlone && ShowExtensions);
+
+    /// <summary>[S-24891] Whether what it lists are apps.</summary>
+    [JsonIgnore]
+    public bool Launches => Use.HasFlag(FileListUse.Launch);
 
     /// <summary>The details columns after Name; only the details table has any.</summary>
     [JsonIgnore]
@@ -213,7 +227,7 @@ public abstract class FileListConfig : WidgetConfig, IStyled, IShownSettings<Fol
     bool IHasParts<FolderPart>.Offers(FolderPart part) => part switch
     {
         FolderPart.Path => Use.HasFlag(FileListUse.Place),
-        FolderPart.Date => Style == FolderStyle.List && !DatesOpening,
+        FolderPart.Date => Style == FolderStyle.List && !DatesOpening && !Launches,
         FolderPart.Opened => Style == FolderStyle.List && DatesOpening,
         _ => false,
     };

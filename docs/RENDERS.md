@@ -107,6 +107,7 @@ Themia.exe --check menu-ground <outDir> [--theme light|dark]   # every way a men
 Themia.exe --check text-selection <outDir> [--on-display]   # text selected in notes on a real surface, every style and theme: seen, also under its bar and its menu; both
            # clear of it and on the display, in the middle and each corner, at the PC's scale and at 100 %; PASS or FAIL [S-24590]..[S-24593]
 Themia.exe --check still-parts <out.txt>   # Windows' own controls with the animations off, made before and after: nothing in them moves; PASS or FAIL [S-24265]
+Themia.exe --check installed-apps <out.txt>   # this PC's apps are read as the apps widget reads them, the Store's too, and each may be started; counts alone [S-24893]
 Themia.exe --check kept-types <out.txt>   # on a published build: WinUI's types Themia asks for and never makes come as what they are; PASS or FAIL [S-24690]
 Themia.exe --check icon-picker <out.txt>   # the open icon picker makes the squares near those seen, not hundreds more; PASS or FAIL [S-24823]
 Themia.exe --check type-tokens <out.txt> [--kinds a,b]   # a live card of every kind while the type settings change: nothing thrown, every text as the design has it, none cut in another font [S-24821], PASS or FAIL [S-24180]

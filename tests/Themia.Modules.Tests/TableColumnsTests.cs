@@ -41,7 +41,7 @@ public sealed class TableColumnsTests
     };
 
     /// <summary>These tables have columns of their own: the files' (<see cref="FolderColumns"/>) and the forecast's days (its <c>ForecastWidths</c>), each with its own test.</summary>
-    private static readonly string[] Own = ["fileQuery", "folder", "recentFiles", "weatherForecast"];
+    private static readonly string[] Own = ["apps", "fileQuery", "folder", "recentFiles", "weatherForecast"];
 
     [Fact]
     public void S24470_every_kind_with_a_table_is_listed_here()

@@ -20,6 +20,9 @@ internal abstract partial class FileListSource(IWidgetHost host)
 {
     protected IWidgetHost Host { get; } = host;
 
+    /// <summary>[S-24892] The widget's card, for a source that keeps something in the widget's own config.</summary>
+    public IWidgetSurface? Surface { get; set; }
+
     /// <summary>The files or the state they are in changed: the list is drawn again.</summary>
     public event Action? Changed;
 

@@ -40,7 +40,7 @@ internal sealed class HostVideoStreams : IVideoStreams
     }
 }
 
-/// <summary><see cref="IWidgetHost.InstalledApps"/>: the Start menu's apps.</summary>
+/// <summary><see cref="IWidgetHost.InstalledApps"/>: the PC's apps.</summary>
 internal sealed class HostInstalledApps : IInstalledApps
 {
     public static HostInstalledApps Instance { get; } = new();
@@ -50,6 +50,12 @@ internal sealed class HostInstalledApps : IInstalledApps
     }
 
     public IReadOnlyList<InstalledApp> Read(int maxCount, CancellationToken token) => InstalledApps.Read(maxCount, token);
+
+    public IReadOnlyList<InstalledApp>? Current => InstalledApps.Current;
+
+    public IDisposable Subscribe(Action changed) => InstalledApps.Subscribe(changed);
+
+    public void Refresh() => InstalledApps.Refresh();
 }
 
 /// <summary>[S-1304] <see cref="IWidgetHost.Favicons"/>: the host's one site-icon cache.</summary>

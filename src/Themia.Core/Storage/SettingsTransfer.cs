@@ -389,9 +389,10 @@ public static class SettingsTransfer
             }
         }
 
-        string Colour(ColourPair pair) => !pair.IsSet ? Strings.Get(locale, Str.Shell_Transfer_ThemeColour)
+        string Colour(ColourPair pair) => Said(pair, ground: false);
+        string Said(ColourPair pair, bool ground) => !pair.IsSet ? Strings.Get(locale, Str.Shell_Transfer_ThemeColour)
             : string.Equals(pair.Shared(dark: false), pair.Shared(dark: true), StringComparison.OrdinalIgnoreCase) ? pair.Shared(dark: true)
-            : Strings.Format(locale, Str.Shell_Transfer_LightDark, ("light", pair.In(dark: false)), ("dark", pair.In(dark: true)));
+            : Strings.Format(locale, Str.Shell_Transfer_LightDark, ("light", ground ? pair.Ground(dark: false) : pair.In(dark: false)), ("dark", ground ? pair.Ground(dark: true) : pair.In(dark: true)));
         string Px(double value) => Strings.Format(locale, Str.Shell_Transfer_Px, ("value", LocaleFormat.Number(locale, value, value % 1 == 0 ? 0 : 1)));
         string Percent(double value) => LocaleFormat.Percent(locale, Math.Round(value * 100));
         string Ms(double ms) => Strings.Format(locale, Str.Shell_Transfer_Ms, ("value", LocaleFormat.Integer(locale, (long)Math.Round(ms))));
@@ -402,7 +403,7 @@ public static class SettingsTransfer
         string Fill(FillChoice fill) => fill.Kind switch
         {
             FillKind.Transparent => Strings.Get(locale, Str.Shell_Fill_Transparent),
-            FillKind.Colour => Strings.Format(locale, Str.Shell_Fill_WithOpacity, ("colour", Colour(fill.Colours)), ("percent", Percent(fill.Opacity))),
+            FillKind.Colour => Strings.Format(locale, Str.Shell_Fill_WithOpacity, ("colour", Said(fill.Colours, ground: true)), ("percent", Percent(fill.Opacity))),
             _ => Strings.Get(locale, Str.Shell_Transfer_ThemeColour),
         };
         string Theme(AppTheme theme) => Strings.Get(locale, theme switch

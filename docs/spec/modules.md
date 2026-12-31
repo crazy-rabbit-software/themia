@@ -144,7 +144,7 @@ Module sections live in `src/Widgets/*/SPEC.md` and `src/Providers/*/SPEC.md` ([
   always recycling, and a drag out (`IShellFileOps`, [S-1330]), File Explorer's own menus and Open with
   (`IExplorerMenus`, [S-6416]), Recent Items (`IRecentItems`, [S-4841]), the app-layout editor and
   launch (`IAppLayouts`, [S-1411]; the editor finds an item through `IHoldsAppLayouts` on a config),
-  camera connections (`IVideoStreams`, [S-471]), the Start menu's apps (`IInstalledApps`) and a site's
+  camera connections (`IVideoStreams`, [S-471]), the installed apps (`IInstalledApps`, [S-24893]) and a site's
   icon (`IFavicons`, [S-1304]); a drag's shell items are `IWidgetDrag.ReadShellItems`. A module's
   menu lines have no card: their host lists are seams installed at start (`DriveList`, `AudioDevices`,
   `GpuAdapters`), and `SettingsHost` holds the stores a menu edits (the notes, the habit lists, the
@@ -163,6 +163,9 @@ one widget and not be multiple ones. in the gallery and everywhere else they sho
 widgets though. but in the backend it is the same one."* One mechanism, for any kind: `WidgetPreset` and `WidgetPick`
 (`Themia.Sdk/Modules/WidgetPreset.cs`). Tests `WidgetPresetTests` (made-up kinds), the quick setting's own (a real one).
 
+- **[S-24893]** **The installed apps** (`IInstalledApps`, `InstalledApps`): what the Start menu holds, the shortcuts of this user and of all users with one name once, and the Store's apps from Windows' Apps folder, which have no
+  file (`shell:AppsFolder\…`, `PackagedApps.InAppsFolder`). Read once off the UI thread and shared; read again when a Start menu folder or a package changes, and never on a timer. An
+  item that starts nothing (a web link, a help file, an uninstaller) is none. A Store app has no file to drag, copy or point a shortcut at. `--check installed-apps <out.txt>` reads this PC's and checks them.
 - **[S-16680]** **A kind may be offered as presets.** A descriptor's `Presets` (empty: the kind is offered as itself) are
   entries that each stand as a widget of its own: a key (the same in every language), a name, a caption, a glyph, search
   words, a place on the add page (`AddPlacement`, as a kind's), what it sets on a new config (`Apply`) and which configs it

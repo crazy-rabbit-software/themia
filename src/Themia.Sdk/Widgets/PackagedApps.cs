@@ -25,6 +25,9 @@ public static class PackagedApps
     /// <summary>The prefix of a shell parsing name for an app in the Apps folder.</summary>
     public const string AppsFolderPrefix = @"shell:AppsFolder\";
 
+    /// <summary>[S-24891] Whether <paramref name="path"/> is an app in the Apps folder rather than a file.</summary>
+    public static bool InAppsFolder(string? path) => path?.StartsWith(AppsFolderPrefix, StringComparison.OrdinalIgnoreCase) == true;
+
     /// <summary>A manifest is a few kilobytes; one this large is not one, and is not parsed.</summary>
     public const int MaxManifestCharacters = 1 << 20;
 

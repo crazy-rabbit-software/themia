@@ -131,6 +131,7 @@ internal sealed class ThemiaOneWidgets(ThemiaOnePlaces? places, IReadOnlyList<Ke
         switch (type)
         {
             case "folder": return Folder(from);
+            case "apps": return Apps(from);
             case "onedrive" when places?.OneDrive is { Length: > 0 } drive: return With(Of("folder"), "path", drive);
             case "email": return Email(from);
             case "contacts": return Items(Of("contacts"), from);
@@ -165,6 +166,18 @@ internal sealed class ThemiaOneWidgets(ThemiaOnePlaces? places, IReadOnlyList<Ke
                 return Flag(from, "iconOnly") == true ? With(switcher, "labels", "IconOnly") : switcher;
             default: return null;
         }
+    }
+
+    /// <summary>[S-24894] Its style and the apps that were hidden, each named by its shortcut as the list names it. A hidden category has no counterpart.</summary>
+    private JsonObject Apps(JsonObject from)
+    {
+        var apps = With(Of("apps"), "style", Text(from, "viewMode") is "list" or "compact" ? "list" : "grid");
+        if (from["hiddenApps"] is JsonArray hidden)
+        {
+            apps["hidden"] = new JsonArray([.. Names(hidden).Select(static path => (JsonNode)new JsonObject { ["target"] = path, ["name"] = System.IO.Path.GetFileNameWithoutExtension(path) })]);
+        }
+
+        return apps;
     }
 
     private JsonObject Folder(JsonObject from)
@@ -671,7 +684,6 @@ internal sealed class ThemiaOneWidgets(ThemiaOnePlaces? places, IReadOnlyList<Ke
             "github" or "githubNotifications" or "githubReviewRequested" or "githubAssignedIssues" => ThemiaOneMissing.GitHub,
             "claudeUsage" => ThemiaOneMissing.ClaudeUsage,
             "webElement" => ThemiaOneMissing.WebElement,
-            "apps" => ThemiaOneMissing.Apps,
             "calculator" => ThemiaOneMissing.Calculator,
             "colorSwatch" => ThemiaOneMissing.ColorSwatch,
             "moodTracker" => ThemiaOneMissing.MoodTracker,

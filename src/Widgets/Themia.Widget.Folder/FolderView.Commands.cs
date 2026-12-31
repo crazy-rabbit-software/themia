@@ -115,7 +115,8 @@ internal partial class FolderView
     /// <summary>[S-1329] Ctrl+C / Ctrl+X: the selection onto the Windows clipboard, as Explorer puts it there.</summary>
     private void CopySelection(bool cut)
     {
-        var paths = _selection.Selected;
+        // [S-24891] An app from the Store is no file to hand out.
+        List<string> paths = [.. _selection.Selected.Where(static p => !PackagedApps.InAppsFolder(p))];
 
         if (paths.Count > 0 && !_widgetHost.FileClipboard.SetFiles(paths, cut))
         {
@@ -504,7 +505,7 @@ internal partial class FolderView
             OpensFolder: single is { IsDirectory: true });
 
         return [.. FileMenu.Follow(FolderMenu.Item(selected, Navigates, _widgetHost.FileClipboard.HasFiles, _config.Use), ItemMenu.Explorer()).Select(line => line.Command == FileCommand.RemoveFromList
-            ? new ItemMenuEntry(Glyphs.Clear, FolderStr.RecentFiles_Remove.Text(), () => _source.Remove(paths), Shortcut: FileMenu.Accelerator(FileCommand.Delete))
+            ? new ItemMenuEntry(_config.Launches ? Glyphs.Hide : Glyphs.Clear, (_config.Launches ? FolderStr.Apps_Hide : FolderStr.RecentFiles_Remove).Text(), () => _source.Remove(paths), Shortcut: FileMenu.Accelerator(FileCommand.Delete))
             : FileMenuEntries.Entry(line, target))];
     }
 

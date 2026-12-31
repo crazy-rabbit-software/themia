@@ -128,7 +128,6 @@ public static partial class SettingsMenu
             ThemiaOneMissing.GitHub => Str.SettingsMenu_Themia1GitHub,
             ThemiaOneMissing.ClaudeUsage => Str.SettingsMenu_Themia1ClaudeUsage,
             ThemiaOneMissing.WebElement => Str.SettingsMenu_Themia1WebElement,
-            ThemiaOneMissing.Apps => Str.SettingsMenu_Themia1Apps,
             ThemiaOneMissing.Calculator => Str.SettingsMenu_Themia1Calculator,
             ThemiaOneMissing.ColorSwatch => Str.SettingsMenu_Themia1ColorSwatch,
             ThemiaOneMissing.MoodTracker => Str.SettingsMenu_Themia1MoodTracker,
