@@ -1,5 +1,6 @@
 using Microsoft.UI.Dispatching;
 using Themia.Core.Diagnostics;
+using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk.WinUI;
 using Windows.Foundation;
@@ -38,7 +39,7 @@ internal static class NotificationFeed
     private static NotificationSnapshot _fromWindows = NotificationSnapshot.Pending;
     private static NotificationSnapshot _shown = NotificationSnapshot.Pending;
     private static UserNotificationListener? _listener;
-    private static TypedEventHandler<UserNotificationListener, UserNotificationChangedEventArgs>? _handler;
+    private static PoolEvent? _hearing;
     private static FileSystemWatcher? _watcher;
     private static bool _reading;
     private static bool _again;
@@ -384,7 +385,7 @@ internal static class NotificationFeed
     {
         lock (Gate)
         {
-            if (generation != _generation || _handler is not null || _watcher is not null)
+            if (generation != _generation || _hearing is not null || _watcher is not null)
             {
                 return;
             }
@@ -393,17 +394,21 @@ internal static class NotificationFeed
         TypedEventHandler<UserNotificationListener, UserNotificationChangedEventArgs> handler = (_, _) => Heard(generation);
         try
         {
-            listener.NotificationChanged += handler;
+            // [S-24820] The listener belongs to the pool's apartment: a handler taken off it on the UI thread ends the process.
+            var hearing = PoolEvent.Hear(
+                () => listener.NotificationChanged += handler,
+                () => listener.NotificationChanged -= handler,
+                static ex => Log.Warn(Scope, "could not stop following the notification list", ex));
             lock (Gate)
             {
                 if (generation == _generation)
                 {
-                    _handler = handler;
+                    _hearing = hearing;
                     return;
                 }
             }
 
-            listener.NotificationChanged -= handler;
+            hearing.Dispose();
             return;
         }
         catch (Exception ex)
@@ -499,16 +504,14 @@ internal static class NotificationFeed
 
     private static void Stop()
     {
-        UserNotificationListener? listener;
-        TypedEventHandler<UserNotificationListener, UserNotificationChangedEventArgs>? handler;
+        PoolEvent? hearing;
         FileSystemWatcher? watcher;
         lock (Gate)
         {
-            listener = _listener;
-            handler = _handler;
+            hearing = _hearing;
             watcher = _watcher;
             _listener = null;
-            _handler = null;
+            _hearing = null;
             _watcher = null;
             _fromWindows = NotificationSnapshot.Pending;
             _shown = NotificationSnapshot.Pending;
@@ -516,17 +519,7 @@ internal static class NotificationFeed
         }
 
         watcher?.Dispose();
-        if (listener is not null && handler is not null)
-        {
-            try
-            {
-                listener.NotificationChanged -= handler;
-            }
-            catch (Exception ex)
-            {
-                Log.Warn(Scope, "could not stop following the notification list", ex);
-            }
-        }
+        hearing?.Dispose();
     }
 
     private static NotificationAccess Map(UserNotificationListenerAccessStatus status) => status switch

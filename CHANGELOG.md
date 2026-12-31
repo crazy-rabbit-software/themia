@@ -9,6 +9,10 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ## [Unreleased]
 
+### Fixed
+
+- Removing the Notifications widget could close Themia.
+
 ## [2.4.0] - 2026-12-30
 
 An easier start: a short introduction, your icons in a fence, and the weather where you are.

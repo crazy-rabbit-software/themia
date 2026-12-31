@@ -1464,6 +1464,11 @@ strings in `Locales/panels/`; tests `WindowsPanelsTests`, the module host's `Win
   change notification of the folder Windows keeps the list in (`…\Microsoft\Windows\Notifications`), a
   signal only, never opened. Reads are single-flight (a change during a read asks for one more). The
   relative times ("4m") are kept true by a one-minute tick.
+- **[S-24820]** The listener belongs to the thread pool's apartment and is not agile: taking a handler off it on the UI thread ends
+  the process with an access violation no `catch` sees (public issue 221: the last notifications widget removed, its view left or
+  its display gone). Its event is heard through a `PoolEvent`, which subscribes and lets go on the pool. The other Windows
+  objects whose events a widget hears (media, radios, spatial sound, device watchers, the locator, controllers, the network)
+  are agile, measured 2026-12-31.
 
 ### Focus session
 
