@@ -82,6 +82,15 @@ public class FolderRulesTests
     }
 
     [Fact]
+    public void S24870_issue_211_created_sorts_by_when_a_file_was_made_not_when_it_was_changed()
+    {
+        var entries = new[] { File("b", day: 1) with { Created = At(5) }, File("a", day: 2) with { Created = At(9) }, File("c", day: 3) with { Created = At(1) } };
+
+        Assert.Equal(["c", "b", "a"], Names(Arrange(entries, FolderSort.Created)));
+        Assert.Equal(["a", "b", "c"], Names(Arrange(entries, FolderSort.Created, descending: true)));
+    }
+
+    [Fact]
     public void Size_sorts_smallest_first_and_largest_first_when_reversed()
     {
         var entries = new[] { File("b", size: 500), File("a", size: 9_000), File("c", size: 10) };
@@ -95,6 +104,7 @@ public class FolderRulesTests
     [Theory]
     [InlineData(FolderSort.Name)]
     [InlineData(FolderSort.Modified)]
+    [InlineData(FolderSort.Created)]
     [InlineData(FolderSort.Size)]
     public void Folders_stay_on_top_whichever_way_the_column_runs(FolderSort sort)
     {

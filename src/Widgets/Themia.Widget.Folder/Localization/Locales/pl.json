@@ -36,6 +36,7 @@
   "widgetsB.folder.up": "W górę",
   "widgetsB.folder.upTip": "Do folderu nadrzędnego",
   "widgetsB.settings.folder.columns.label": "Kolumny szczegółów",
+  "widgetsB.settings.folder.dateCreated": "Data utworzenia",
   "widgetsB.settings.folder.dateModified": "Data modyfikacji",
   "widgetsB.settings.folder.inExplorer": "W Eksploratorze",
   "widgetsB.settings.folder.insideWidget": "W widżecie",

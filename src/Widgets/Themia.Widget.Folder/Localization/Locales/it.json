@@ -32,6 +32,7 @@
   "widgetsB.folder.up": "Su",
   "widgetsB.folder.upTip": "Vai alla cartella superiore",
   "widgetsB.settings.folder.columns.label": "Colonne dei dettagli",
+  "widgetsB.settings.folder.dateCreated": "Data creazione",
   "widgetsB.settings.folder.dateModified": "Ultima modifica",
   "widgetsB.settings.folder.inExplorer": "In Esplora file",
   "widgetsB.settings.folder.insideWidget": "Nel widget",

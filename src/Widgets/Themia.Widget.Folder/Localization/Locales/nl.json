@@ -32,6 +32,7 @@
   "widgetsB.folder.up": "Omhoog",
   "widgetsB.folder.upTip": "Omhoog naar de bovenliggende map",
   "widgetsB.settings.folder.columns.label": "Detailkolommen",
+  "widgetsB.settings.folder.dateCreated": "Gemaakt op",
   "widgetsB.settings.folder.dateModified": "Gewijzigd op",
   "widgetsB.settings.folder.inExplorer": "In Verkenner",
   "widgetsB.settings.folder.insideWidget": "In de widget",

@@ -30,6 +30,7 @@
   "widgetsB.folder.up": "Lên",
   "widgetsB.folder.upTip": "Lên thư mục cha",
   "widgetsB.settings.folder.columns.label": "Cột chi tiết",
+  "widgetsB.settings.folder.dateCreated": "Ngày tạo",
   "widgetsB.settings.folder.dateModified": "Ngày sửa",
   "widgetsB.settings.folder.inExplorer": "Trong Explorer",
   "widgetsB.settings.folder.insideWidget": "Trong tiện ích",

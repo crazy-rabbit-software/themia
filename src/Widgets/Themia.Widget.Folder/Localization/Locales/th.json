@@ -30,6 +30,7 @@
   "widgetsB.folder.up": "ขึ้น",
   "widgetsB.folder.upTip": "ขึ้นไปยังโฟลเดอร์หลัก",
   "widgetsB.settings.folder.columns.label": "คอลัมน์รายละเอียด",
+  "widgetsB.settings.folder.dateCreated": "วันที่สร้าง",
   "widgetsB.settings.folder.dateModified": "วันที่ปรับเปลี่ยน",
   "widgetsB.settings.folder.inExplorer": "ใน Explorer",
   "widgetsB.settings.folder.insideWidget": "ภายในวิดเจ็ต",

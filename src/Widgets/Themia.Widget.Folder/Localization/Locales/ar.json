@@ -40,6 +40,7 @@
   "widgetsB.folder.up": "لأعلى",
   "widgetsB.folder.upTip": "لأعلى إلى المجلد الأصل",
   "widgetsB.settings.folder.columns.label": "أعمدة التفاصيل",
+  "widgetsB.settings.folder.dateCreated": "تاريخ الإنشاء",
   "widgetsB.settings.folder.dateModified": "تاريخ التعديل",
   "widgetsB.settings.folder.inExplorer": "في المستكشف",
   "widgetsB.settings.folder.insideWidget": "داخل الأداة",

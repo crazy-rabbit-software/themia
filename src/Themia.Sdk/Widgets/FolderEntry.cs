@@ -21,6 +21,7 @@ namespace Themia.Core.Widgets;
 /// The raw Win32 attribute bits from the same find data, kept for the cloud badge ([S-1324]): the
 /// placeholder and pin flags a sync engine sets cost nothing to read here and a disk round trip later.
 /// </param>
+/// <param name="Created">[S-24870] When the file was made here, in <paramref name="Modified"/>'s frame; default where nobody asked.</param>
 public readonly record struct FolderEntry(
     string Name,
     string FullPath,
@@ -28,7 +29,8 @@ public readonly record struct FolderEntry(
     long Size,
     DateTimeOffset Modified,
     bool Hidden,
-    int Attributes = 0);
+    int Attributes = 0,
+    DateTimeOffset Created = default);
 
 /// <summary>
 /// What came back from trying to list a folder.

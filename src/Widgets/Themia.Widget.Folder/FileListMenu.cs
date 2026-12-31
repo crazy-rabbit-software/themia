@@ -48,7 +48,14 @@ internal static class FileListMenu
         :
         [
             menu.Choice(Glyphs.Sort, FolderStr.WidgetsB_Settings_Folder_SortBy_Label.Text(),
-                [(FolderSort.Name, Str.Folder_ColName.Text()), (FolderSort.Modified, (config.DatesOpening ? FolderStr.FileList_DateOpened : FolderStr.WidgetsB_Settings_Folder_DateModified).Text()), (FolderSort.Size, FolderStr.Folder_ColSize.Text())],
+                [
+                    (FolderSort.Name, Str.Folder_ColName.Text()),
+                    (FolderSort.Modified, (config.DatesOpening ? FolderStr.FileList_DateOpened : FolderStr.WidgetsB_Settings_Folder_DateModified).Text()),
+
+                    // [S-24870] Not where the dates are the openings': Windows' list of them knows no other.
+                    .. config.DatesOpening ? Array.Empty<(FolderSort, string)>() : [(FolderSort.Created, FolderStr.WidgetsB_Settings_Folder_DateCreated.Text())],
+                    (FolderSort.Size, FolderStr.Folder_ColSize.Text()),
+                ],
                 config.Sort, value => config.Sort = value),
             menu.Toggle(Glyphs.MoveDown, FolderStr.WidgetsB_Settings_Folder_Reverse_Label.Text(), config.Descending, on => config.Descending = on),
         ];

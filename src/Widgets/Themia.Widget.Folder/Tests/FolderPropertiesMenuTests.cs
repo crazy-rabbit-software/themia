@@ -87,6 +87,14 @@ public sealed class FolderPropertiesMenuTests
         Assert.DoesNotContain(Build(new FolderConfig { Style = FolderStyle.Details }).Lines, l => l.Text == FolderStr.WidgetsB_Settings_Folder_SortBy_Label.Text());
     }
 
+    [Fact]
+    public void S24870_date_created_is_a_sort_of_a_folder_and_not_of_the_recent_files()
+    {
+        static bool Offers(FileListConfig config) => FileListMenu.Sort(new WidgetMenuLines(() => { }), config).OfType<SettingsChoice>().Single().Options.Any(o => o.Text == FolderStr.WidgetsB_Settings_Folder_DateCreated.Text());
+        Assert.True(Offers(new FolderConfig()));
+        Assert.False(Offers(new RecentFilesConfig()));
+    }
+
     private static SettingsLine FolderOf(WidgetMenuLines lines) => lines.Lines.First(l => !l.IsSeparator);
 
     [Fact]

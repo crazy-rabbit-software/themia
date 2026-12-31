@@ -143,6 +143,7 @@ public static class FolderRules
             var primary = sort switch
             {
                 FolderSort.Modified => x.Modified.CompareTo(y.Modified),
+                FolderSort.Created => x.Created.CompareTo(y.Created),
                 FolderSort.Size => x.Size.CompareTo(y.Size),
                 _ => CompareNames(x.Name, y.Name),
             };

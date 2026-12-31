@@ -32,6 +32,7 @@
   "widgetsB.folder.up": "بالا",
   "widgetsB.folder.upTip": "رفتن به پوشه والد",
   "widgetsB.settings.folder.columns.label": "ستون‌های جزئیات",
+  "widgetsB.settings.folder.dateCreated": "تاریخ ایجاد",
   "widgetsB.settings.folder.dateModified": "تاریخ تغییر",
   "widgetsB.settings.folder.inExplorer": "در کاوشگر فایل",
   "widgetsB.settings.folder.insideWidget": "درون ویجت",

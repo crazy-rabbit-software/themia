@@ -32,6 +32,7 @@
   "widgetsB.folder.up": "Subir",
   "widgetsB.folder.upTip": "Subir a la carpeta principal",
   "widgetsB.settings.folder.columns.label": "Columnas de detalles",
+  "widgetsB.settings.folder.dateCreated": "Fecha de creación",
   "widgetsB.settings.folder.dateModified": "Fecha de modificación",
   "widgetsB.settings.folder.inExplorer": "En el Explorador",
   "widgetsB.settings.folder.insideWidget": "Dentro del widget",

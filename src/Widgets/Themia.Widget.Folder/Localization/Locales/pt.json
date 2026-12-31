@@ -32,6 +32,7 @@
   "widgetsB.folder.up": "Acima",
   "widgetsB.folder.upTip": "Ir para a pasta pai",
   "widgetsB.settings.folder.columns.label": "Colunas de detalhes",
+  "widgetsB.settings.folder.dateCreated": "Data de criação",
   "widgetsB.settings.folder.dateModified": "Data de modificação",
   "widgetsB.settings.folder.inExplorer": "No Explorador",
   "widgetsB.settings.folder.insideWidget": "Dentro do widget",

@@ -160,7 +160,8 @@ internal static class FolderListing
                 info is FileInfo file ? file.Length : 0,
                 new DateTimeOffset(info.LastWriteTime),
                 (attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0,
-                (int)attributes);
+                (int)attributes,
+                new DateTimeOffset(info.CreationTime));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

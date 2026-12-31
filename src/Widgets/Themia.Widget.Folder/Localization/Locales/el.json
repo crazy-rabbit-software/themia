@@ -32,6 +32,7 @@
   "widgetsB.folder.up": "Επάνω",
   "widgetsB.folder.upTip": "Επάνω στον γονικό φάκελο",
   "widgetsB.settings.folder.columns.label": "Στήλες λεπτομερειών",
+  "widgetsB.settings.folder.dateCreated": "Ημερομηνία δημιουργίας",
   "widgetsB.settings.folder.dateModified": "Ημερομηνία τροποποίησης",
   "widgetsB.settings.folder.inExplorer": "Στην Εξερεύνηση αρχείων",
   "widgetsB.settings.folder.insideWidget": "Μέσα στο γραφικό στοιχείο",

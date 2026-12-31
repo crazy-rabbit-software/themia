@@ -32,6 +32,7 @@
   "widgetsB.folder.up": "Yukarı",
   "widgetsB.folder.upTip": "Üst klasöre çık",
   "widgetsB.settings.folder.columns.label": "Ayrıntı sütunları",
+  "widgetsB.settings.folder.dateCreated": "Oluşturulma tarihi",
   "widgetsB.settings.folder.dateModified": "Değiştirilme tarihi",
   "widgetsB.settings.folder.inExplorer": "Dosya Gezgini'nde",
   "widgetsB.settings.folder.insideWidget": "Pencere öğesinin içinde",

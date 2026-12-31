@@ -32,6 +32,7 @@
   "widgetsB.folder.up": "Nach oben",
   "widgetsB.folder.upTip": "Zum übergeordneten Ordner",
   "widgetsB.settings.folder.columns.label": "Detailspalten",
+  "widgetsB.settings.folder.dateCreated": "Erstelldatum",
   "widgetsB.settings.folder.dateModified": "Änderungsdatum",
   "widgetsB.settings.folder.inExplorer": "Im Explorer",
   "widgetsB.settings.folder.insideWidget": "Im Widget",

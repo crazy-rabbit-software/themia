@@ -751,10 +751,12 @@ internal partial class FolderView
     /// <summary>[S-22200] What a list's item says of a file.</summary>
     private FileFacts FactsOf(FolderEntry entry, DateTimeOffset now)
     {
-        var modified = _plan?.Modified == true ? FolderFormatting.Modified(entry.Modified, now) : string.Empty;
+        // [S-24870] The date the list is sorted by is the one it says.
+        var date = _config.Sort == FolderSort.Created ? entry.Created : entry.Modified;
+        var modified = _plan?.Modified == true ? FolderFormatting.Modified(date, now) : string.Empty;
         var scattered = _place is null;
         return new FileFacts(
-            scattered && modified.Length > 0 ? FileTimes.Brief(entry.Modified, now) : modified,
+            scattered && modified.Length > 0 ? FileTimes.Brief(date, now) : modified,
             SizeOf(entry),
             scattered ? _source.FolderOf(entry) : string.Empty,
             scattered ? _source.PathOf(entry) : string.Empty,

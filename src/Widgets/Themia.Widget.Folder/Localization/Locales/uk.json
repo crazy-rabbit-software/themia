@@ -36,6 +36,7 @@
   "widgetsB.folder.up": "Вгору",
   "widgetsB.folder.upTip": "Вгору до батьківської папки",
   "widgetsB.settings.folder.columns.label": "Стовпці подробиць",
+  "widgetsB.settings.folder.dateCreated": "Дата створення",
   "widgetsB.settings.folder.dateModified": "Дата змінення",
   "widgetsB.settings.folder.inExplorer": "У Провіднику",
   "widgetsB.settings.folder.insideWidget": "Усередині віджета",

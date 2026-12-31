@@ -36,6 +36,7 @@
   "widgetsB.folder.up": "Вверх",
   "widgetsB.folder.upTip": "Вверх, в родительскую папку",
   "widgetsB.settings.folder.columns.label": "Столбцы таблицы",
+  "widgetsB.settings.folder.dateCreated": "Дата создания",
   "widgetsB.settings.folder.dateModified": "Дата изменения",
   "widgetsB.settings.folder.inExplorer": "В проводнике",
   "widgetsB.settings.folder.insideWidget": "В виджете",

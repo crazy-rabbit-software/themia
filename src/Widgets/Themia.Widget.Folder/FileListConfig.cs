@@ -16,6 +16,9 @@ public enum FolderSort
     Name = 0,
     Modified = 1,
     Size = 2,
+
+    /// <summary>[S-24870] Issue 211: when the file was made here, Explorer's Date created.</summary>
+    Created = 3,
 }
 
 /// <summary>

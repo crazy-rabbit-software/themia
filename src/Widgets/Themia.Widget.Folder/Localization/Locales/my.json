@@ -30,6 +30,7 @@
   "widgetsB.folder.up": "အပေါ်သို့",
   "widgetsB.folder.upTip": "အပေါ်အဆင့် ဖိုဒါသို့",
   "widgetsB.settings.folder.columns.label": "အသေးစိတ် ကော်လံများ",
+  "widgetsB.settings.folder.dateCreated": "ဖန်တီးသည့် ရက်စွဲ",
   "widgetsB.settings.folder.dateModified": "ပြင်ဆင်သည့် ရက်စွဲ",
   "widgetsB.settings.folder.inExplorer": "Explorer တွင်",
   "widgetsB.settings.folder.insideWidget": "ဝစ်ဂျက်အတွင်း",

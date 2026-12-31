@@ -181,6 +181,9 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   compares by its value, so "Week 2" comes before "Week 10", and the rest ignores case; names that still tie
   ("7" and "007", "README" and "readme") get one fixed ordinal order. Folders stay first, and the name is the
   tie-break of the date and size sorts too.
+- **[S-24870]** **Sort by has Date created** (issue 211): Name, Date modified, Date created, Size, for a Folder and a file search, folders
+  first and the name breaking ties as ever; a List sorted by it says that date in place of the date modified. Recent files has none: Windows'
+  list knows only when a file was opened. Tests `FolderRulesTests.S24870_`, `FolderPropertiesMenuTests.S24870_`.
 - **[S-4121]** Each style shows only what it draws (user decision 2026-10-12;
   `FolderConfig.ShownSettings`, [S-6070]), and the config holds the union, a style ignoring the rest (`Extensions`,
   `DetailColumns` read a neutral value where the style draws none). Every
@@ -198,7 +201,7 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   has no settings page. Under Style what the style draws ([S-4121]): Details columns (a submenu of switches), Show
   file extensions. On Content **Folder** (one row, root [S-20374]:
   checked by `FolderPath` as it is typed and refused with the reason, never repaired; empty means the user folder) and **Show hidden items**, then **Sort by** (Name / Date
-  modified / Size) and **Reverse order** ([S-20377]); behind a divider **Open items with** (Double / Single click) and **Open folders** (In Explorer / Inside the widget).
+  modified / Date created / Size) and **Reverse order** ([S-20377]); behind a divider **Open items with** (Double / Single click) and **Open folders** (In Explorer / Inside the widget).
   (Tests `FolderPropertiesMenuTests`.)
 - **[S-4122]** Debug renders: `--render widget Folder <out> --style list|details|grid --state sample|pictures`
   lists the sample day's folders (`sample`, `pictures`, …; root [S-2056]), written under the temp folder; its menu's

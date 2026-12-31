@@ -358,7 +358,8 @@ public static class FileQueryWalk
                     directory ? 0 : file.Length,
                     new DateTimeOffset(file.LastWriteTimeUtc).ToLocalTime(),
                     (attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0,
-                    (int)attributes),
+                    (int)attributes,
+                    new DateTimeOffset(file.CreationTimeUtc).ToLocalTime()),
                 directory && attributes.HasFlag(FileAttributes.ReparsePoint) && Leads(path));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
@@ -380,7 +381,8 @@ public static class FileQueryWalk
                 entry.IsDirectory ? 0 : entry.Length,
                 entry.LastWriteTimeUtc.ToLocalTime(),
                 (attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0,
-                (int)attributes),
+                (int)attributes,
+                entry.CreationTimeUtc.ToLocalTime()),
 
             // A cloud folder (OneDrive's) is a reparse point that leads nowhere else: it has no target, and is gone into.
             entry.IsDirectory && (attributes & FileAttributes.ReparsePoint) != 0 && Leads(path));

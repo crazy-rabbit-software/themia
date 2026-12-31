@@ -32,6 +32,7 @@
   "widgetsB.folder.up": "উপরে",
   "widgetsB.folder.upTip": "উপরের ফোল্ডারে যান",
   "widgetsB.settings.folder.columns.label": "বিস্তারিত কলাম",
+  "widgetsB.settings.folder.dateCreated": "তৈরির তারিখ",
   "widgetsB.settings.folder.dateModified": "পরিবর্তনের তারিখ",
   "widgetsB.settings.folder.inExplorer": "এক্সপ্লোরারে",
   "widgetsB.settings.folder.insideWidget": "উইজেটের ভিতরে",

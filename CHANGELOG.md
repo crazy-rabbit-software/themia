@@ -9,6 +9,10 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ## [Unreleased]
 
+### Added
+
+- Folder and File search can sort by date created.
+
 ### Fixed
 
 - With Thunderbird installed, opening a message from a mail server (IMAP) account shows it there.

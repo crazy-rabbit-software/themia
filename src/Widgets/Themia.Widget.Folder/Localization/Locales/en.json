@@ -32,6 +32,7 @@
   "widgetsB.folder.up": "Up",
   "widgetsB.folder.upTip": "Up to the parent folder",
   "widgetsB.settings.folder.columns.label": "Details columns",
+  "widgetsB.settings.folder.dateCreated": "Date created",
   "widgetsB.settings.folder.dateModified": "Date modified",
   "widgetsB.settings.folder.inExplorer": "In Explorer",
   "widgetsB.settings.folder.insideWidget": "Inside the widget",

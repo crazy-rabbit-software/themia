@@ -35,6 +35,7 @@
   "widgetsB.folder.up": "Nahoru",
   "widgetsB.folder.upTip": "Nahoru do nadřazené složky",
   "widgetsB.settings.folder.columns.label": "Sloupce podrobností",
+  "widgetsB.settings.folder.dateCreated": "Datum vytvoření",
   "widgetsB.settings.folder.dateModified": "Datum změny",
   "widgetsB.settings.folder.inExplorer": "V Průzkumníkovi",
   "widgetsB.settings.folder.insideWidget": "Uvnitř widgetu",
