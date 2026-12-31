@@ -11,6 +11,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Fixed
 
+- An update or removal that comes while Themia is just starting no longer waits half a minute for it to close.
 - Removing the Notifications widget could close Themia.
 - Gmail read through a mail server (IMAP): Open, and a click on a message, shows it in Gmail in your browser.
 - After quick changes of resolution and scaling, widgets left at the wrong scale are drawn anew by themselves, without a restart of Themia.

@@ -17,6 +17,9 @@ public partial class App : Application
 
     public App()
     {
+        // [S-24851] First of all: Windows may ask a Themia that only just starts to go, and it asks once.
+        ClosingWatch.Start();
+
         // [S-6902] The widget registry, before anything reads a widget.
         Services.ModuleHost.Install();
 

@@ -96,6 +96,11 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
   silent, and only where the user lets the Store update apps. Windows then closes Themia, which saves everything as on a quit (`WM_ENDSESSION` with
   `ENDSESSION_CLOSEAPP`), and starts the new version (`RegisterApplicationRestart`, `--updated`), as quietly as at sign-in. An update started in the
   Store app closes and starts it the same way. Tests `StoreUpdateRulesTests`.
+- **[S-24851]** **Windows' word to go is heard from the first moment of a start** (`ClosingWatch`, `ClosingAsked`). To update or remove Themia, Windows
+  asks the top-level windows it finds, once (`WM_ENDSESSION`, `ENDSESSION_CLOSEAPP`). Themia had none for the first second or two of a start: Windows
+  asked nobody, waited 30 to 50 s, reported a hang (`MoAppHang`) and ended it (measured 2026-12-31 with a test package). A window of its own now stands before all
+  else of the start; a question that comes before the host can answer is answered as soon as it can. Before 2.0.2 Themia never answered at all.
+  Tests `ClosingAskedTests`.
 - **[S-1067]** Add-on ownership: an active licence whose SKU id is `<productId>/<sku>`. A product id
   that is not 12 upper-case letters/digits (the placeholder) is never owned and is not offered.
 - **[S-24703]** **Two of the Store's lists say whether Pro is owned** (owner, 2026-12-29: "i bought themia pro and it said themia pro is on in

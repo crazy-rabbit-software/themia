@@ -36,8 +36,6 @@ internal sealed unsafe class CommandWindow : IDisposable
     private const nint SpiSetDeskWallpaper = 0x0014;
     private const uint WmSysColorChange = 0x0015;
 
-    private const uint WmEndSession = 0x0016;
-    private const nint EndSessionCloseApp = 0x1;
     private const uint WmTimeChange = 0x001E;
     private const uint WmFontChange = 0x001D;
     private const uint WmPowerBroadcast = 0x0218;
@@ -146,9 +144,6 @@ internal sealed unsafe class CommandWindow : IDisposable
 
     /// <summary>[S-1011] The session was unlocked (only that change: not lock, logon or a remote connect). On the UI thread.</summary>
     public event Action? SessionUnlocked;
-
-    /// <summary>[S-24710] Windows closes this app to replace its files (<c>WM_ENDSESSION</c> with <c>ENDSESSION_CLOSEAPP</c>). UI thread.</summary>
-    public event Action? ClosingForUpdate;
 
     /// <summary>[S-23908] The session was locked (true), or is in use again. On the UI thread, before <see cref="SessionUnlocked"/>.</summary>
     public event Action<bool>? LockChanged;
@@ -350,12 +345,6 @@ internal sealed unsafe class CommandWindow : IDisposable
                             break;
                     }
 
-                    return 0;
-                }
-
-                if (msg == WmEndSession && wParam != 0 && (lParam & EndSessionCloseApp) != 0)
-                {
-                    self.ClosingForUpdate?.Invoke();
                     return 0;
                 }
 

@@ -8,11 +8,10 @@ namespace Themia.App.Services;
 internal sealed partial class AppHost
 {
     private StoreUpdates? _updates;
-    private bool _leavingForUpdate;
 
     private void StartUpdates()
     {
-        _command.ClosingForUpdate += OnClosingForUpdate;
+        ClosingWatch.Question.AnswerWith(LeaveForWindows);
         if (PackageIdentity.IsPackaged)
         {
             _updates = new StoreUpdates(_dispatcher, () => StoreUpdateRules.MayInstall(Moment()));
@@ -22,7 +21,6 @@ internal sealed partial class AppHost
 
     private void StopUpdates()
     {
-        _command.ClosingForUpdate -= OnClosingForUpdate;
         _updates?.Dispose();
         _updates = null;
     }
@@ -34,16 +32,13 @@ internal sealed partial class AppHost
         _away,
         TimeSpan.FromSeconds(ScreenTimeService.IdleSeconds()));
 
-    /// <summary>Windows closes Themia to replace it: everything typed is saved as on a quit, and the process ends by itself, before Windows ends it.</summary>
-    private void OnClosingForUpdate()
+    /// <summary>
+    /// Windows closes Themia to replace or remove it: everything typed is saved as on a quit, and the process ends by itself, before Windows
+    /// ends it. Also when it asked while this copy still started ([S-24851]).
+    /// </summary>
+    private void LeaveForWindows()
     {
-        if (_leavingForUpdate)
-        {
-            return;
-        }
-
-        _leavingForUpdate = true;
-        Log.Info(Scope, "Windows closes Themia for an update; it saves and goes");
+        Log.Info(Scope, "Windows closes Themia for an update or its removal; it saves and goes");
         RequestExit();
     }
 }
