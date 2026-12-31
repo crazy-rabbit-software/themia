@@ -119,7 +119,7 @@ public sealed class MenuSlider
 
     /// <summary>
     /// [S-2361] This box as drawn, its store and its preview bound late: they are those of <paramref name="live"/>'s box (the
-    /// newest model's row of the same key), nothing where there is none.
+    /// newest model's row of the same key), nothing where there is none; a preview still ends there ([S-24824]).
     /// </summary>
     internal MenuSlider Rebound(Func<MenuSlider?> live)
     {
@@ -132,7 +132,7 @@ public sealed class MenuSlider
             }
             else
             {
-                live()?.Cancel();
+                (live() ?? this).Cancel();
             }
         }, Grain);
     }
