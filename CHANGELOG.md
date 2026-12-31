@@ -9,6 +9,10 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ## [Unreleased]
 
+## [2.4.1] - 2026-12-31
+
+Mostly fixes for what you reported.
+
 ### Added
 
 - Folder and File search can sort by date created.
