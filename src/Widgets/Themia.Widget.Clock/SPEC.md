@@ -152,6 +152,8 @@ holds of each face) and `Faces/DialPlan.cs`. Tests: `Tests/`, and `ClockPlanTest
   it stacks by itself in a tall card and names its city in a low one.
 - **[S-21478]** **The dial** (`DialPlan`, pure; `DialView`): the quarters from a side of 28, the hours from 60, the minutes from 120 and the numerals from 170, its
   hands thicker in steps, the minute hand short of the numerals, the second hand in the accent; at most 300. A dial alone stands in the card's middle.
+- **[S-24903]** The clock's sample is the sample day's time on this PC: a clock of another city shows the time it is there at that
+  moment, so several cities side by side differ as they do on the desktop.
 
 Needs a manual pass: every style at every tier on the live desktop (showcase views, [S-1810]); a
 flip turning over on the minute; the zone picker with a live search.

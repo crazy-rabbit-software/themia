@@ -72,7 +72,7 @@ themia.app shows the same captures (its `scripts/store-shots.mjs` reads `out/sho
 beside them; the monitors, the landscape and the callouts there are the site's own, in this folder's
 palette and geometry). Scenes no page of the Store shows are drawn for the site alone: `files`,
 `habits`, `markets`, `clocks`, `reel-focus`, `reel-evening` (desktops) and `more-d` (a sheet of
-widgets). They keep the pictures' rules, and `./store/capture.ps1` draws them with the rest.
+widgets), and `blog-*`, a desktop for each topic its blog writes about. They keep the pictures' rules, and `./store/capture.ps1` draws them with the rest.
 
 ## Changing something
 

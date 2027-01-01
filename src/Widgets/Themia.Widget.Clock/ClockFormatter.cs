@@ -162,4 +162,7 @@ public static class ClockFormatter
             City(utcNow, config, locale),
             words) { Between = between };
     }
+
+    /// <summary>[S-24903] The sample's instant: the sample day's time on this PC, whatever zone the clock shows, so another city's clock says the time it is there then.</summary>
+    internal static DateTimeOffset SampleTime => Themia.Sdk.Samples.SampleDay.At(Themia.Sdk.Samples.SampleDay.Today, Themia.Sdk.Samples.SampleDay.Time.Add(TimeSpan.FromSeconds(18)), TimeZoneInfo.Local);
 }

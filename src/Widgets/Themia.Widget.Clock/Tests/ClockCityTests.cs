@@ -73,4 +73,19 @@ public sealed class ClockCityTests
         Assert.Empty(missing.Relations);
         Assert.Equal(["Zone not found", "No zone"], missing.Shorter);
     }
+
+    [Fact]
+    public void S24903_the_sample_shows_another_citys_own_time()
+    {
+        var at = ClockFormatter.SampleTime;
+        Assert.Equal(new TimeOnly(10, 42), TimeOnly.FromDateTime(at.LocalDateTime).Add(-TimeSpan.FromSeconds(at.Second)));
+        string Said(string? zone)
+        {
+            var says = ClockFormatter.Says(at, new ClockConfig { TimeZoneId = zone }, Locale.En, use24Hour: true);
+            return says.Hour + says.Between + says.Minute;
+        }
+
+        // New York and Tokyo are never at the same hour, whatever zone this PC is in.
+        Assert.NotEqual(Said("America/New_York"), Said("Asia/Tokyo"));
+    }
 }

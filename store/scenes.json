@@ -1514,6 +1514,836 @@
           ]
         }
       ]
+    },
+    {
+      "name": "blog-fences",
+      "wallpaper": "wallpapers/pale-dunes.png",
+      "taskbar": true,
+      "widgets": [
+        {
+          "id": "fence",
+          "kind": "fence",
+          "at": [
+            20,
+            20,
+            300,
+            230
+          ]
+        },
+        {
+          "id": "recentFiles",
+          "kind": "recentFiles",
+          "at": [
+            20,
+            270,
+            300,
+            270
+          ]
+        },
+        {
+          "id": "apps",
+          "kind": "apps",
+          "at": [
+            1210,
+            20,
+            300,
+            330
+          ]
+        },
+        {
+          "id": "folder",
+          "kind": "folder",
+          "at": [
+            1210,
+            370,
+            300,
+            300
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blog-zones",
+      "wallpaper": "wallpapers/tropical-bay.png",
+      "taskbar": true,
+      "widgets": [
+        {
+          "id": "clock",
+          "kind": "clock",
+          "at": [
+            20,
+            20,
+            380,
+            190
+          ]
+        },
+        {
+          "id": "clock-newyork",
+          "kind": "clock",
+          "at": [
+            1210,
+            20,
+            300,
+            150
+          ],
+          "style": "digital",
+          "config": {
+            "timeZoneId": "America/New_York",
+            "offsetMode": "local"
+          }
+        },
+        {
+          "id": "clock-london",
+          "kind": "clock",
+          "at": [
+            1210,
+            190,
+            300,
+            150
+          ],
+          "style": "digital",
+          "config": {
+            "timeZoneId": "Europe/London",
+            "offsetMode": "local"
+          }
+        },
+        {
+          "id": "clock-tokyo",
+          "kind": "clock",
+          "at": [
+            1210,
+            360,
+            300,
+            150
+          ],
+          "style": "digital",
+          "config": {
+            "timeZoneId": "Asia/Tokyo",
+            "offsetMode": "local"
+          }
+        },
+        {
+          "id": "clock-sydney",
+          "kind": "clock",
+          "at": [
+            1210,
+            530,
+            300,
+            150
+          ],
+          "style": "digital",
+          "config": {
+            "timeZoneId": "Australia/Sydney",
+            "offsetMode": "local"
+          }
+        }
+      ]
+    },
+    {
+      "name": "blog-battery",
+      "wallpaper": "wallpapers/night-trees.png",
+      "taskbar": true,
+      "widgets": [
+        {
+          "id": "battery",
+          "kind": "battery",
+          "at": [
+            20,
+            20,
+            320,
+            140
+          ]
+        },
+        {
+          "id": "batteryStatus",
+          "kind": "batteryStatus",
+          "at": [
+            20,
+            160,
+            320,
+            40
+          ]
+        },
+        {
+          "id": "batteryTime",
+          "kind": "batteryTime",
+          "at": [
+            20,
+            200,
+            320,
+            40
+          ]
+        },
+        {
+          "id": "batteryHealth",
+          "kind": "batteryHealth",
+          "at": [
+            20,
+            260,
+            320,
+            60
+          ]
+        },
+        {
+          "id": "batteryFullCapacity",
+          "kind": "batteryFullCapacity",
+          "at": [
+            20,
+            320,
+            320,
+            40
+          ]
+        },
+        {
+          "id": "batteryCycles",
+          "kind": "batteryCycles",
+          "at": [
+            20,
+            360,
+            320,
+            40
+          ]
+        },
+        {
+          "id": "batteryRate",
+          "kind": "batteryRate",
+          "at": [
+            20,
+            400,
+            320,
+            40
+          ]
+        },
+        {
+          "id": "bluetooth",
+          "kind": "bluetooth",
+          "at": [
+            1190,
+            20,
+            320,
+            230
+          ]
+        },
+        {
+          "id": "deviceBatteries",
+          "kind": "deviceBatteries",
+          "at": [
+            1190,
+            270,
+            320,
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blog-network",
+      "wallpaper": "wallpapers/desert-arch.png",
+      "taskbar": true,
+      "widgets": [
+        {
+          "id": "network",
+          "kind": "network",
+          "at": [
+            1160,
+            20,
+            350,
+            130
+          ]
+        },
+        {
+          "id": "networkDownload",
+          "kind": "networkDownload",
+          "at": [
+            1160,
+            150,
+            350,
+            120
+          ]
+        },
+        {
+          "id": "networkUpload",
+          "kind": "networkUpload",
+          "at": [
+            1160,
+            270,
+            350,
+            120
+          ]
+        },
+        {
+          "id": "networkLocalAddress",
+          "kind": "networkLocalAddress",
+          "at": [
+            1160,
+            390,
+            350,
+            40
+          ]
+        },
+        {
+          "id": "networkLinkSpeed",
+          "kind": "networkLinkSpeed",
+          "at": [
+            1160,
+            430,
+            350,
+            40
+          ]
+        },
+        {
+          "id": "ping",
+          "kind": "ping",
+          "at": [
+            1160,
+            490,
+            350,
+            120
+          ]
+        },
+        {
+          "id": "networkAdapters",
+          "kind": "networkAdapters",
+          "at": [
+            20,
+            20,
+            340,
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blog-disk",
+      "wallpaper": "wallpapers/warm-mountains.png",
+      "taskbar": true,
+      "widgets": [
+        {
+          "readyMade": "drive",
+          "id": "drive",
+          "at": [
+            1230,
+            20
+          ]
+        },
+        {
+          "id": "disk",
+          "kind": "disk",
+          "at": [
+            1230,
+            220,
+            280,
+            140
+          ]
+        },
+        {
+          "id": "diskRead",
+          "kind": "diskRead",
+          "at": [
+            1230,
+            360,
+            280,
+            110
+          ]
+        },
+        {
+          "id": "diskWrite",
+          "kind": "diskWrite",
+          "at": [
+            1230,
+            470,
+            280,
+            110
+          ]
+        },
+        {
+          "id": "recycleBin",
+          "kind": "recycleBin",
+          "at": [
+            1230,
+            600,
+            280,
+            60
+          ]
+        },
+        {
+          "id": "folder",
+          "kind": "folder",
+          "at": [
+            20,
+            20,
+            320,
+            300
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blog-email",
+      "wallpaper": "wallpapers/desert-cave.png",
+      "taskbar": true,
+      "widgets": [
+        {
+          "id": "email",
+          "kind": "email",
+          "at": [
+            20,
+            20,
+            380,
+            480
+          ]
+        },
+        {
+          "id": "notifications",
+          "kind": "notifications",
+          "at": [
+            1190,
+            20,
+            320,
+            260
+          ]
+        },
+        {
+          "id": "calendarAgenda",
+          "kind": "calendarAgenda",
+          "at": [
+            1190,
+            300,
+            320,
+            300
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blog-contacts",
+      "wallpaper": "wallpapers/beach-sunset.png",
+      "taskbar": true,
+      "widgets": [
+        {
+          "id": "contacts",
+          "kind": "contacts",
+          "at": [
+            20,
+            20,
+            320,
+            420
+          ]
+        },
+        {
+          "id": "meeting",
+          "kind": "meeting",
+          "at": [
+            1190,
+            20,
+            320,
+            170
+          ]
+        },
+        {
+          "id": "email",
+          "kind": "email",
+          "at": [
+            1190,
+            210,
+            320,
+            300
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blog-notes",
+      "wallpaper": "wallpapers/golden-dunes.png",
+      "taskbar": true,
+      "widgets": [
+        {
+          "id": "notes",
+          "kind": "notes",
+          "at": [
+            20,
+            20,
+            320,
+            260
+          ]
+        },
+        {
+          "id": "clipboard",
+          "kind": "clipboard",
+          "at": [
+            20,
+            300,
+            320,
+            240
+          ]
+        },
+        {
+          "id": "tasks",
+          "kind": "tasks",
+          "at": [
+            1190,
+            20,
+            320,
+            330
+          ]
+        },
+        {
+          "id": "quote",
+          "kind": "quote",
+          "at": [
+            1190,
+            370,
+            320,
+            140
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blog-tasks",
+      "wallpaper": "wallpapers/red-canyon.png",
+      "taskbar": true,
+      "widgets": [
+        {
+          "id": "tasks",
+          "kind": "tasks",
+          "at": [
+            1170,
+            20,
+            340,
+            420
+          ]
+        },
+        {
+          "id": "calendarDay",
+          "kind": "calendarDay",
+          "at": [
+            810,
+            20,
+            340,
+            420
+          ]
+        },
+        {
+          "id": "habitTracker",
+          "kind": "habitTracker",
+          "at": [
+            1170,
+            460,
+            340,
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blog-calendar",
+      "wallpaper": "wallpapers/tropical-bay.png",
+      "taskbar": true,
+      "widgets": [
+        {
+          "id": "calendar",
+          "kind": "calendar",
+          "at": [
+            20,
+            20,
+            420,
+            380
+          ]
+        },
+        {
+          "id": "calendarAgenda",
+          "kind": "calendarAgenda",
+          "at": [
+            20,
+            420,
+            420,
+            340
+          ]
+        },
+        {
+          "id": "calendarWeek",
+          "kind": "calendarWeek",
+          "at": [
+            860,
+            20,
+            650,
+            330
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blog-rss",
+      "wallpaper": "wallpapers/warm-mountains.png",
+      "taskbar": true,
+      "widgets": [
+        {
+          "id": "rss",
+          "kind": "rss",
+          "at": [
+            20,
+            20,
+            380,
+            460
+          ]
+        },
+        {
+          "id": "weatherForecast",
+          "kind": "weatherForecast",
+          "at": [
+            1190,
+            20,
+            320,
+            280
+          ]
+        },
+        {
+          "id": "stock",
+          "kind": "stock",
+          "at": [
+            1190,
+            320,
+            320,
+            160
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blog-gaming",
+      "wallpaper": "wallpapers/night-trees.png",
+      "taskbar": true,
+      "design": "preset=Midnight",
+      "widgets": [
+        {
+          "id": "gpu",
+          "kind": "gpu",
+          "at": [
+            1190,
+            20,
+            320,
+            150
+          ]
+        },
+        {
+          "id": "gpuTemperature",
+          "kind": "gpuTemperature",
+          "at": [
+            1190,
+            170,
+            320,
+            40
+          ]
+        },
+        {
+          "id": "gpuDedicatedMemory",
+          "kind": "gpuDedicatedMemory",
+          "at": [
+            1190,
+            210,
+            320,
+            40
+          ]
+        },
+        {
+          "id": "cpu",
+          "kind": "cpu",
+          "at": [
+            1190,
+            270,
+            320,
+            150
+          ]
+        },
+        {
+          "id": "cpuTemperature",
+          "kind": "cpuTemperature",
+          "at": [
+            1190,
+            420,
+            320,
+            40
+          ]
+        },
+        {
+          "id": "memory",
+          "kind": "memory",
+          "at": [
+            1190,
+            480,
+            320,
+            120
+          ]
+        },
+        {
+          "id": "ping",
+          "kind": "ping",
+          "at": [
+            1190,
+            620,
+            320,
+            110
+          ]
+        },
+        {
+          "id": "music",
+          "kind": "music",
+          "at": [
+            20,
+            20,
+            340,
+            110
+          ]
+        },
+        {
+          "id": "audioVisualizer",
+          "kind": "audioVisualizer",
+          "at": [
+            20,
+            150,
+            340,
+            120
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blog-music",
+      "wallpaper": "wallpapers/red-desert-dusk.png",
+      "taskbar": true,
+      "widgets": [
+        {
+          "id": "music",
+          "kind": "music",
+          "at": [
+            20,
+            20,
+            320,
+            400
+          ],
+          "config": {
+            "style": "cover"
+          }
+        },
+        {
+          "id": "audioVisualizer",
+          "kind": "audioVisualizer",
+          "at": [
+            20,
+            440,
+            320,
+            140
+          ]
+        },
+        {
+          "id": "volume",
+          "kind": "volume",
+          "at": [
+            1190,
+            20,
+            320,
+            80
+          ]
+        },
+        {
+          "id": "mixer",
+          "kind": "mixer",
+          "at": [
+            1190,
+            120,
+            320,
+            230
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blog-minimal",
+      "wallpaper": "wallpapers/pale-dunes.png",
+      "taskbar": true,
+      "theme": "light",
+      "widgets": [
+        {
+          "id": "clock",
+          "kind": "clock",
+          "at": [
+            558,
+            60,
+            420,
+            170
+          ],
+          "bare": true
+        },
+        {
+          "id": "date",
+          "kind": "date",
+          "at": [
+            638,
+            230,
+            260,
+            50
+          ],
+          "bare": true
+        }
+      ]
+    },
+    {
+      "name": "blog-timers",
+      "wallpaper": "wallpapers/desert-arch.png",
+      "taskbar": true,
+      "widgets": [
+        {
+          "id": "pomodoro",
+          "kind": "pomodoro",
+          "at": [
+            1270,
+            20,
+            240,
+            240
+          ]
+        },
+        {
+          "id": "focusSession",
+          "kind": "focusSession",
+          "at": [
+            1270,
+            280,
+            240,
+            240
+          ]
+        },
+        {
+          "id": "countdown",
+          "kind": "countdown",
+          "at": [
+            1190,
+            540,
+            320,
+            100
+          ]
+        },
+        {
+          "id": "tasks",
+          "kind": "tasks",
+          "at": [
+            20,
+            20,
+            320,
+            340
+          ]
+        },
+        {
+          "id": "stopwatch",
+          "kind": "stopwatch",
+          "at": [
+            20,
+            380,
+            320,
+            190
+          ]
+        }
+      ]
     }
   ]
 }
