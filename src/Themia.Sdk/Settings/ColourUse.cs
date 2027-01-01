@@ -17,6 +17,9 @@ public enum ColourUse
 
     /// <summary>A pen's ink.</summary>
     Pen,
+
+    /// <summary>[S-24915] A part a widget draws (a graph, a level), changed for that widget alone.</summary>
+    Part,
     Calendar,
 }
 

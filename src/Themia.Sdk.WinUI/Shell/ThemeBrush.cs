@@ -32,7 +32,8 @@ public static class ThemeBrush
 
     /// <summary>
     /// [S-24885] <see cref="Of"/> for a part that copies its colour instead of drawing with the brush: as it is on the card <paramref name="element"/> stands on,
-    /// whose own colour may ask for the other mode's. Ask again when its <c>ActualTheme</c> changes. What draws with the brush needs none of this.
+    /// whose own colour may ask for the other mode's, or [S-24917] whose widget was given a colour of its own. Ask again when its <c>ActualTheme</c> changes and
+    /// when told (<see cref="ICopiesInk"/>). What draws with the brush needs none of this.
     /// </summary>
     public static Brush On(FrameworkElement element, string key, Color fallback)
     {
@@ -53,4 +54,11 @@ public static class ThemeBrush
             throw new InvalidOperationException("the theme brushes are installed once per process");
         }
     }
+}
+
+/// <summary>[S-24917] An element that copies a theme colour (<see cref="ThemeBrush.On"/>) instead of drawing with its brush: told when its card's colours changed.</summary>
+public interface ICopiesInk
+{
+    /// <summary>Ask for the colour again.</summary>
+    void CopyInk();
 }

@@ -14,7 +14,7 @@ namespace Themia.Sdk.WinUI.Cards;
 /// thumb and never raises <see cref="Moved"/>. Its colour can change while it is held (a muted level set free by the hand), so its value and thumb
 /// have a brush of their own that follows the role's.
 /// </summary>
-public sealed partial class LevelSlider : Grid
+public sealed partial class LevelSlider : Grid, ICopiesInk
 {
     /// <summary>Its height: the thumb's with its ring.</summary>
     public const double Band = ControlsRules.SliderThumb;
@@ -151,6 +151,8 @@ public sealed partial class LevelSlider : Grid
             _followed = null;
         }
     }
+
+    void ICopiesInk.CopyInk() => Copy();
 
     private void Copy()
     {

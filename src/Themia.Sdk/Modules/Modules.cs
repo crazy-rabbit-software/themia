@@ -205,6 +205,13 @@ public sealed record WidgetDescriptor
     public Func<WidgetConfig, IReadOnlyList<DataSource>> Sources { get; init; } = static _ => [];
 
     /// <summary>
+    /// [S-24915] The colours of the widget the user can change for it alone, as it is set up now (a style without a graph has no graph's
+    /// colour), in the order its settings show them. Each is drawn by its view (<c>--check colours</c>). None, the rule, for a widget
+    /// of text and icons; a colour that is the user's own data or a service's (a calendar's, an app's) is never one.
+    /// </summary>
+    public Func<WidgetConfig, IReadOnlyList<Themia.Sdk.Kit.ColourSlot>> Colours { get; init; } = static _ => [];
+
+    /// <summary>
     /// [S-11905] What the kind takes part in on its view's links: the topics it publishes and those it
     /// follows. Its code names exactly these (the conformance test); SPEC's topic table is made from them.
     /// </summary>

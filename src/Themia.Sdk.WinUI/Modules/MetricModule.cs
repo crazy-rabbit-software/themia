@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Themia.Core.Links;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Kit;
 
 namespace Themia.Sdk.WinUI;
 
@@ -38,6 +39,7 @@ public abstract class MetricModule : IWidgetModule
             Traits = lights ? WidgetTraits.HasItems : WidgetTraits.None,
             Links = links ?? LinkUse.None,
             Sources = _ => kind.Sources,
+            Colours = Colours,
             Add = new(folder, 0, rank),
             // [S-14713] [S-16638] A removed graph kind it stands in for is its card, in the box the graph had.
             Merges = kind.Merges,
@@ -63,6 +65,9 @@ public abstract class MetricModule : IWidgetModule
     protected virtual void SourceLines(WidgetMenuLines menu, WidgetConfig config)
     {
     }
+
+    /// <summary>[S-24915] The metric's own colours (<see cref="WidgetDescriptor.Colours"/>); none by default: a value in the text's colour.</summary>
+    protected virtual IReadOnlyList<ColourSlot> Colours(WidgetConfig config) => [];
 
     public abstract FrameworkElement CreateView(IWidgetHost host);
 }

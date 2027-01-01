@@ -120,6 +120,7 @@ public sealed record WidgetDescriptor(
     IReadOnlyList<LocalText> Keywords,         // search ([S-943])
     IReadOnlyList<ProviderId> Providers,       // search by service name, the provider-gone screen
     WidgetTraits Traits,                       // HasItems, OneReadout, StartsTransparent, NeverJoins, Experimental (flags)
+    Func<WidgetConfig, IReadOnlyList<ColourSlot>> Colours, // the colours the user can change for this widget alone ([S-24915])
     StringTable Strings);                      // its own table: completeness tests, settings search
 
 public interface IProviderModule
