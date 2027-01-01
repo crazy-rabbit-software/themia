@@ -106,6 +106,21 @@ public sealed class StockMenuTests
         Assert.Single((await named.Lines[1].Search!.Find("eurchf", CancellationToken.None)).Lines);
     }
 
+    [Theory]
+    [InlineData("XAU/USD")]
+    [InlineData("xauusd")]
+    public async Task S1307_issue_116_gold_typed_by_its_code_is_known_without_a_service(string typed)
+    {
+        var config = new StockConfig();
+        var lines = new WidgetMenuLines(() => _saves++);
+        StockMenu.Lines(lines, config, (_, _) => throw new SymbolSearchFailedException(FetchStatus.TimedOut));
+
+        // The one answer: the symbol as typed is none the service has a price for.
+        var answer = await lines.Lines[1].Search!.Find(typed, CancellationToken.None);
+        Assert.Single(answer.Lines).Action!();
+        Assert.Equal(("GC=F", QuoteMarket.Listed), (config.Symbol, config.Market));
+    }
+
     [Fact]
     public async Task S1307_issue_187_a_search_no_service_answered_says_why_and_still_offers_the_typed_symbol()
     {

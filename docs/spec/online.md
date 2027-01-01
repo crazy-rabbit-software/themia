@@ -1413,6 +1413,8 @@ Exchange rates (`ExchangeRates`, 130):
 - **[S-24513]** **A whole pair may be typed** where a pair is asked for: "eur/chf", "eurchf", "eur chf", "EURCHF=X", "euro franken". It is offered, then the same the other
   way round; with the second half still to come ("eur/", "eur/c") what may follow. In a stock's symbol search a pair said by its codes or signs stands first, with no
   service asked for it. (Tests `CurrenciesTests.S24513_`.)
+- **[S-24897]** **A metal is found by its code** (`Metals`, issue 116): XAU, XAG, XPT or XPD, alone or against a currency ("XAU/USD", "xauusd"), offers the metal's future first,
+  named with its currency ("Gold (USD)"). Yahoo has no price under the code itself, so the text as typed is not offered. (Tests `MetalsTests`, `StockMenuTests.S1307_issue_116_`.)
 - **[S-24514]** **Picking one side's currency on the other side turns the pair round** (`ExchangePairs.SetBase`, `SetQuote`): of CHF to USD the base picked as USD is USD to
   CHF. An unset price stays the default for its base ([S-5143]). (Test `CurrenciesTests.S24514_`.)
 - **[S-24521]** **The quick picks of currencies** ([S-24520]): the most used ones for one currency, the region's own first; for a rate's base twelve common pairs

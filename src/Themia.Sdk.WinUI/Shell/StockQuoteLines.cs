@@ -129,14 +129,17 @@ public static class StockQuoteLines
             }
 
             // [S-24513] A pair typed by its codes is known without a service, as the services write it, and stands first.
-            if (Currencies.Exact(query) is var (basis, quote))
+            // [S-24897] So is a metal by its code, which no service has a price under.
+            var known = Currencies.Exact(query) is var (basis, quote)
+                ? new SymbolHit($"{basis}{quote}=X", $"{basis}/{quote}", QuoteMarket.Listed, AssetClass.Currency, string.Empty)
+                : Metals.Find(query);
+            if (known is not null)
             {
-                var pair = new SymbolHit($"{basis}{quote}=X", $"{basis}/{quote}", QuoteMarket.Listed, AssetClass.Currency, string.Empty);
-                hits = [pair, .. hits.Where(hit => !string.Equals(hit.Symbol, pair.Symbol, StringComparison.OrdinalIgnoreCase))];
+                hits = [known, .. hits.Where(hit => !string.Equals(hit.Symbol, known.Symbol, StringComparison.OrdinalIgnoreCase))];
             }
 
             var lines = new List<SettingsLine>();
-            if (Currencies.Exact(query) is null && WebInput.IsPlausibleSymbol(query))
+            if (known is null && WebInput.IsPlausibleSymbol(query))
             {
                 // One row dotted: the typed symbol only where no hit is the instrument in force.
                 var holds = string.Equals(query, config.Symbol, StringComparison.Ordinal) && !hits.Any(hit => Holds(config, hit));

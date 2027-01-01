@@ -164,7 +164,7 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   Symbol line's search ([S-3722]) asks Yahoo `v1/finance/search` and CoinGecko `search` together after a 300 ms
   typing pause (the previous search abandoned), keeps only chartable kinds (EQUITY, ETF, MUTUALFUND,
   INDEX, CURRENCY, FUTURE), at most 8 per service, alternating, 12 in all; each line says name,
-  symbol, exchange and class. Nothing typed shows the well-known ones as tiles and asks no service (root [S-24522]). A currency pair typed by its codes ("eur/chf") stands first without a service (root [S-24513]). A pick sets symbol, market and name; typed text that is a plausible symbol
+  symbol, exchange and class. Nothing typed shows the well-known ones as tiles and asks no service (root [S-24522]). A currency pair typed by its codes ("eur/chf") stands first without a service (root [S-24513]), and so does a metal by its code ("XAU/USD": root [S-24897], issue 116). A pick sets symbol, market and name; typed text that is a plausible symbol
   is offered first as "Use “…”", a listed symbol ([S-3790]); text no symbol has is said to be one in
   place of the answers, never stripped. The chosen symbol is at the line's end. A failing service
   contributes nothing (logged); when neither answers (blocked where the user is, offline: issue 187)
