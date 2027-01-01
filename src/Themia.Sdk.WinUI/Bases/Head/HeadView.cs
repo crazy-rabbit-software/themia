@@ -397,7 +397,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
     public int Buttons => (Trail is LineParts parts ? parts.Buttons : 0) + (_searchable ? 1 : 0) + (_rolled is null ? 0 : 1);
 
     /// <summary>
-    /// [S-22608] A reading's answer in the phrase's place, in words of their own steps ("31%", "↓ 3.4 MB/s   ↑ 0.2 MB/s"): <paramref name="words"/> its
+    /// [S-22608] A reading's answer in the phrase's place, in words of their own steps ("31%", "↓ 3.4 MB/s, ↑ 0.2 MB/s"): <paramref name="words"/> its
     /// wordings, fullest first, chosen by <paramref name="held"/>, the same at the widest they can become, so the one that stands never follows
     /// the value. None: no answer. [S-23960] A run that is <see cref="MeterRun.AfterName"/> stands right after the title.
     /// </summary>
@@ -418,7 +418,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// <summary>The width each wording takes at its widest, in the type in force.</summary>
     private static double[] AnswerRooms(IReadOnlyList<IReadOnlyList<MeterRun>> words, IReadOnlyList<IReadOnlyList<MeterRun>> held)
     {
-        static double Wide(IReadOnlyList<MeterRun> runs) => runs.Sum(r => ItemRuler.Measure.Wide(r.Text, MeterSteps.Of(r.Step)));
+        static double Wide(IReadOnlyList<MeterRun> runs) => MeterLayout.Wide(runs, HeadValues.Ruler);
         return [.. words.Zip(held, (now, most) => Math.Max(Wide(now), Wide(most)))];
     }
 
@@ -453,83 +453,28 @@ public sealed partial class HeadView : Grid, IStatusRoom
     private TypeLook? _answerType;
     private IReadOnlyList<MeterRun>? _answered;
 
-    /// <summary>[S-22613] Every figure and unit in the room of its widest: a value that changes moves nothing beside it.</summary>
-    private void DrawAnswer(IReadOnlyList<MeterRun> words, IReadOnlyList<MeterRun> held, double room)
+    /// <summary>[S-24904] The answer's values where the phrase would stand, each as wide as it is.</summary>
+    private void DrawAnswer(IReadOnlyList<MeterRun> words)
     {
-        if (ReferenceEquals(_answered, words))
+        if (!ReferenceEquals(_answered, words))
         {
-            return;
-        }
+            (_answered, _phraseDrawn) = (words, null);
 
-        (_answered, _phraseDrawn) = (words, null);
-
-        // [S-23960] What stands after the title takes its room there, not here.
-        var (atEnd, heldEnd) = (MeterLayout.Placed(words).AtEnd, MeterLayout.Placed(held).AtEnd);
-        room -= held.Take(held.Count - heldEnd.Count).Sum(static r => ItemRuler.Measure.Wide(r.Text, MeterSteps.Of(r.Step)));
-        (words, held) = (atEnd, heldEnd);
-        if (_phrase.MinWidth != room)
-        {
-            _phrase.MinWidth = room;
-        }
-
-        var slack = MeterLayout.Slack(words, held, static (text, step) => ItemRuler.Measure.Wide(text, MeterSteps.Of(step)));
-        List<(MeterRun Run, double Room)> pieces = [];
-        for (var i = 0; i < words.Count; i++)
-        {
-            Free(slack[i].Before);
-            pieces.Add((words[i], 0));
-            Free(slack[i].After);
-        }
-
-        // [S-22623] The runs standing are written again while they are the same kind of runs: a reading a second makes none.
-        var same = ReferenceEquals(_runsType, FamilyLook.Type) && _runs.Count == pieces.Count
-            && _runs.Zip(pieces, static (stands, piece) => (stands.Said.Step, stands.Said.Role, stands.Room > 0) == (piece.Run.Step, piece.Run.Role, piece.Room > 0)).All(static s => s);
-        if (!same)
-        {
-            _phrase.Inlines.Clear();
-            _runs.Clear();
-            _runsType = FamilyLook.Type;
-        }
-
-        for (var i = 0; i < pieces.Count; i++)
-        {
-            var (said, free) = pieces[i];
-            var run = same ? _runs[i].Run : Family.Run(MeterSteps.Of(said.Step), said.Role, said.Text);
-            if (!same)
-            {
-                _phrase.Inlines.Add(run);
-            }
-            else if (_runs[i].Said.Text != said.Text)
-            {
-                Family.Say(run, said.Text);
-            }
-
-            if (free > 0 && (!same || _runs[i].Room != free))
-            {
-                run.CharacterSpacing = (int)Math.Round((free - ItemRuler.Measure.Wide(Space, FamilyType.Caption)) * 1000 / run.FontSize);
-            }
-
-            if (same)
-            {
-                _runs[i] = (run, said, free);
-            }
-            else
-            {
-                _runs.Add((run, said, free));
-            }
-        }
-
-        // Room in a line of text: a space spread to its width.
-        void Free(double width)
-        {
-            if (width > 0)
-            {
-                pieces.Add((new MeterRun(Space, MeterStep.Caption, ColourRole.TextSecondary), width));
-            }
+            // [S-23960] What stands after the title takes its room there, not here.
+            _values.Show(MeterLayout.Placed(words).AtEnd);
+            Hold(_values);
         }
     }
 
-    private const string Space = "\u00a0";
+    private readonly HeadValues _values = new();
+
+    private void Hold(FrameworkElement said)
+    {
+        if (!ReferenceEquals(_phrased.Child, said))
+        {
+            _phrased.Child = said;
+        }
+    }
 
     /// <summary>[S-23960] What stands after the title now, its gap the one of a mark; a wording with one stands only beside a title that is whole.</summary>
     private void DrawAfter(MeterRun? said)
@@ -557,10 +502,6 @@ public sealed partial class HeadView : Grid, IStatusRoom
 
     private object? _afterType;
 
-    /// <summary>The answer's runs as they stand, with what each says and the room a space is spread to; none while a phrase stands in their place.</summary>
-    private readonly List<(Microsoft.UI.Xaml.Documents.Run Run, MeterRun Said, double Room)> _runs = [];
-    private object? _runsType;
-
     /// <summary>The phrase's wordings, fullest first, whether the last is a figure, and which stands now (-1: none).</summary>
     private IReadOnlyList<ItemFact> _wording = [];
     private bool _figured;
@@ -581,9 +522,8 @@ public sealed partial class HeadView : Grid, IStatusRoom
         }
 
         (_phraseDrawn, _answered) = (words, null);
-        _phrase.MinWidth = 0;
+        Hold(_phrase);
         _phrase.Inlines.Clear();
-        _runs.Clear();
         foreach (var run in words.Runs)
         {
             _phrase.Inlines.Add(Family.Run(FamilyType.Caption with { SemiBold = run.Strong }, run.Role, run.Text));
@@ -843,7 +783,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
     }
 
     /// <summary>
-    /// [S-20960] The overview in words of their own steps and colours ("Down 3.4 MB/s"), no glyph: the title before it names it.
+    /// [S-20960] The overview in words of their own steps and colours ("↓ 3.4 MB/s"), no glyph: the title before it names it.
     /// <paramref name="words"/>: its wordings, longest first; the first that is whole beside the title stands. The last
     /// <paramref name="brief"/> of them are cut short: they never stand where the chevron leaving makes room for a whole one.
     /// </summary>
@@ -855,30 +795,38 @@ public sealed partial class HeadView : Grid, IStatusRoom
         (_iconOf, _marked) = (null, string.Empty);
         _draw = () =>
         {
-            if (Fresh("words\n" + string.Join('\n', words.Select(w => string.Join('|', w))), icons: false))
+            // The texts standing say the new values: a tooltip open over one stays.
+            var fresh = Fresh("words " + words.Count, icons: false);
+            if (!fresh && ReferenceEquals(_overviewType, FamilyLook.Type) && _overviewSaid.Count == words.Count && _overviewSaid.Zip(words, static (a, b) => a.SequenceEqual(b)).All(static s => s))
             {
-                foreach (var wording in words)
-                {
-                    var text = Family.Text(FamilyType.Caption);
-                    Family.Figures(text);
-                    text.VerticalAlignment = VerticalAlignment.Center;
-                    var (after, atEnd) = MeterLayout.Placed(wording);
-                    foreach (var word in atEnd)
-                    {
-                        text.Inlines.Add(Family.Run(MeterSteps.Of(word.Step), word.Role, word.Text));
-                    }
+                return;
+            }
 
-                    _overview.Children.Add(text);
-                    _overviewRoles.Add([.. atEnd.Select(r => r.Role)]);
-                    _overviewAfter.Add(after);
+            (_overviewSaid, _overviewType) = ([.. words], FamilyLook.Type);
+            _overviewRoles.Clear();
+            _overviewAfter.Clear();
+            for (var i = 0; i < words.Count; i++)
+            {
+                if (fresh)
+                {
+                    _overview.Children.Add(new HeadValues());
                 }
 
-                (_wordings, _brief) = (words.Count, brief);
-                _wordingRooms = [.. (held ?? []).Select(w => w.Sum(r => ItemRuler.Measure.Wide(r.Text, MeterSteps.Of(r.Step))))];
+                var (after, atEnd) = MeterLayout.Placed(words[i]);
+                ((HeadValues)_overview.Children[i]).Show(atEnd);
+                _overviewRoles.Add([.. atEnd.Select(r => r.Role)]);
+                _overviewAfter.Add(after);
             }
+
+            (_wordings, _brief) = (words.Count, brief);
+            _wordingRooms = [.. (held ?? []).Select(static w => MeterLayout.Wide(w, HeadValues.Ruler))];
+            InvalidateMeasure();
         };
         DrawOverview();
     }
+
+    private IReadOnlyList<IReadOnlyList<MeterRun>> _overviewSaid = [];
+    private TypeLook? _overviewType;
 
     /// <summary>[S-20793] What the overview was last told, shown or not: the headline of a card too small for the widget's items.</summary>
     internal (string Glyph, int? Number, Func<int, string>? Words)? Told { get; private set; }
@@ -1479,7 +1427,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
         {
             if (_answer.Count > 0)
             {
-                DrawAnswer(_answer[_worded], _answerHeld[_worded], _answerRooms[_worded]);
+                DrawAnswer(_answer[_worded]);
             }
             else
             {
@@ -1547,7 +1495,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
         var size = base.ArrangeOverride(finalSize);
         if (_title.Visibility == Visibility.Visible)
         {
-            OntoBaseline(_phrase, _phrased);
+            OntoBaseline(ReferenceEquals(_phrased.Child, _values) ? _values.Line : _phrase, _phrased);
             OntoBaseline(_after, _after);
             if (Trail is Panel { Visibility: Visibility.Visible } parts && _trail.Visibility == Visibility.Visible)
             {
@@ -1566,7 +1514,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
             }
 
             // [S-22496] Rolled up the overview's words too, their plate with them; a title that is gone has no baseline to share.
-            var worded = _overviewRoles.Count > 0 && _title.Opacity > 0 ? _overview.Children.FirstOrDefault(c => c.Visibility == Visibility.Visible) as TextBlock : null;
+            var worded = _overviewRoles.Count > 0 && _title.Opacity > 0 ? _overview.Children.FirstOrDefault(c => c.Visibility == Visibility.Visible) switch { HeadValues values => values.Line, var text => text as TextBlock } : null;
             if (worded is not null)
             {
                 OntoBaseline(worded, _overview);
@@ -1581,9 +1529,9 @@ public sealed partial class HeadView : Grid, IStatusRoom
     }
 
     /// <summary>Drawn moved, with the <paramref name="box"/> it stands in: the text keeps its place in the line's layout.</summary>
-    private void OntoBaseline(TextBlock text, FrameworkElement box)
+    private void OntoBaseline(TextBlock? text, FrameworkElement box)
     {
-        if (box.Visibility != Visibility.Visible)
+        if (text is null || box.Visibility != Visibility.Visible)
         {
             return;
         }

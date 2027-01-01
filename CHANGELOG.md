@@ -12,6 +12,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 ### Changed
 
 - Weather summary shows the weather now and nothing else: a large icon, the temperature, the sky in words and your place, with what it feels like, the wind and the humidity where there is room. Its graph and its title bar are gone.
+- System widgets: the title bar shows only the values, with a comma between them. Point at one to see what it is.
+- System widgets: a value in the title bar takes only the room it needs.
 
 ## [2.5.0] - 2027-01-01
 

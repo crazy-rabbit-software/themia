@@ -737,7 +737,7 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
   has no graph type nor time span to set. A drive has no metrics and so not this style. Tests `MeterRowsTests.S24887_`, `OneDesignMetersTests.S22600_S24887_`.
 - **[S-24888]** **What the title bar says is the user's** (owner, 2026-12-31: "you should be able to choose which metrics to show in the header of the given system widget";
   `MeterConfig.HeadMetrics`): **Metrics in title bar** on the Content tab, a switch each over the same list as Metrics, in the user's order too. Until it is touched it is the kind's own readings
-  (null in the file); none at all is a title bar with the name alone. As many stand as are whole beside the name, from the first; the others are on hover. Tests `MeterConfigTests.S24888_`.
+  (null in the file); none at all is a title bar with the name alone. As many stand as are whole beside the name, from the first, without their names ([S-24904]); the others are on hover. Tests `MeterConfigTests.S24888_`.
 - **[S-24889]** **The metrics are in the user's order** (owner, 2026-12-31: "i mean reorder the metrics"): the picked stand first in both lists, dragged or moved with the
   keyboard as every ordered list of the pages ([S-24900]); one switched on comes last. The files hold the picked keys in that order; an unknown or doubled key is dropped. Tests `MeterConfigTests.S24888_S24889_`.
 - **[S-24890]** **The reading itself is a metric** (owner, 2026-12-31: "the cpu utilization of the 49% memory used stuff should also be a metric that can be shown. smae for up and
@@ -758,8 +758,16 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
 - **[S-22709]** **The bar that fills from below** (`MeterStyle.Rise`, `MeterArch.Upright`): the bar style's box, filled from its foot. One Bluetooth device offers it
   (WR-193), the system widgets do not. A card too small for the reason there is no reading says "--", never nothing (WR-10). Test `ItemSharesTests.S22709_`,
   `DeviceCardTests.S21670_`.
-- **[S-22613]** **A value that changes moves nothing beside it** (WR-189, `MeterLayout.Slack`): each figure and each unit in the title bar has the room of its
-  widest ("888", " MB/s"), the figure ending at its unit, so the marks, the other direction and the name stay where they are.
+- **[S-24904]** **The title bar says values alone** (owner, 2027-01-01, WR-245: "should actually not have a description of the metric, just the metric itself";
+  `MeterLayout.Overview`, `HeadValues`): "52%", never "52% used"; "↓ 3.4 MB/s, ↑ 286 KB/s", never "Down 3.4 MB/s". An arrow is part of its value; a letter that stands for a name
+  (the disk's "R" and "W") is not and stands only on a card too low for a title bar. Open or rolled up, for every kind on the meters' card. Tests `MeterLayoutTests.S24904_`.
+- **[S-24905]** **Each value says on hover what it is**, by the name it is picked by ("Utilization", "Download"), and a screen reader hears the name with the value ("Download: 3.4 MB/s"). Each is a text of its
+  own with its own tooltip, written again in place as it changes, so an open tooltip stays. A kind that has no name for its figure (a price, the bin's size) keeps the card's tooltip there. Tests `MeterLayoutTests.S24905_`.
+- **[S-24906]** **A comma and a space part the values**, the language's own (`shell.transfer.listSeparator`: "، " in Arabic), small and secondary; none at an end, nor beside a value that is switched off, says nothing
+  or has no room. A decimal comma has no space after it and its value a unit, so "31 %, 3,41 GHz" reads as two. Written from the right, the comma stands at its value's left. Tests `MeterLayoutTests.S24904_S24906_`.
+- **[S-24907]** **A value is as wide as it is** (owner, 2027-01-01: "the up/down metrics dont have to have the constant width space, layout shifts when values change are ok"): nothing is held free beside it. Only which
+  values and units stand is chosen by the widest they can become, so none comes and goes as it changes: where not all have room the units are cut short ("3.4 M"), then the last
+  value leaves, and the card's tooltip says it. Tests `MeterLayoutTests.S24907_`.
 - **[S-22690]** **A graph a kind lays itself** (`MeterFacts.Picture`, `MeterMarks`, `MeterMarksView`): in place of the bars, the gauge or the bar a kind may give marks (filled boxes,
   stretches of the gauge's band, icons, names beside a row, targets for the pointer) for a field so wide and so high; the title bar, the margins, the small and the transparent card are the meters' own. The marks share one
   set of sizes (`MeterMarkLayout`: 4 between a few bars, 2 between many, corners of 2, of 5 on a thick bar), stand on whole DIPs from end to end of the field, and where there is no room for the gap it leaves. A mark's
@@ -832,7 +840,7 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
   the fact itself: its bands, its place in the day or the month, or its coming hours; one without any (cloud cover, high and low) is words at every size. The hours fill the
   card, scaled to their highest; a share of a whole stands on the whole, and next to nothing never fills more than its part of a quarter of the kind's scale. Tests `MeterPicturesTests.S22958_`.
 - **[S-22630]** **A change after the name** (`MeterFacts.Change`, a stock's; `MeterRun.AfterName`) stands in its own colour 8 after the name, and the figure with
-  its unit at the bar's end, a smaller fact before it (`Detail`, one share's price before the worth); all in the room of their widest ([S-22613]). In a
+  its unit at the bar's end, a smaller fact before it (`Detail`, one share's price before the worth); a comma between the two ([S-24906]). In a
   narrow title bar the detail goes first, then the figure is rounded, then the change goes; the figure keeps its unit. Rolled up it is the same. A lead (a
   logo) stands before the name. Tests `StockFactsTests.S21108_`.
 - **[S-23965]** **A price is the last on the bar** (`MeterFacts.Lasts`): the age beside an old reading's mark, the chevron and the
@@ -1055,7 +1063,7 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   words'. A real error with nothing held is the message base ([S-18673]). The pointer's words say everything the record does. Test `FactCardTests.S21969_`.
 - **[S-21976]** **A card is laid by its widest value, never by the present one**, so it stays while the value moves. A figure and a phrase say how wide
   they can get (`Held`), a level's word has every word its reading can get (`FactLevels`); the meters'
-  card gives the figure and the line that room ([S-22613]). Without it a text is as wide as it is. Tests `FactCardTests.S21976_`, each family's
+  card chooses their wording by it. Without it a text is as wide as it is. Tests `FactCardTests.S21976_`, each family's
   over `MeterWalk.Same`.
 - **[S-21970]** **Two styles**: **Card** and, on a drive's used and free and a battery's health only (a share of a whole that does not change),
   **Gauge** (natural 160 x 130, `FactSizes.Gauge`): the meters' gauge of the record's share ([S-22612]).

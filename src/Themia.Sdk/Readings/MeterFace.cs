@@ -20,9 +20,27 @@ public enum MeterStep
 }
 
 /// <summary>A stretch of a text on one step in one role.</summary>
-/// <param name="AtEnd">Whether it stands at the end of the room it is held in, as a figure does: what is free is before it.</param>
 /// <param name="AfterName">[S-23960] Whether it stands right after the title bar's name, apart from the rest of its wording, which stands at the bar's end.</param>
-public readonly record struct MeterRun(string Text, MeterStep Step, ColourRole Role, bool AtEnd = false, bool AfterName = false);
+public readonly record struct MeterRun(string Text, MeterStep Step, ColourRole Role, bool AfterName = false)
+{
+    /// <summary>[S-24905] What the value it is part of means ("Download"), said on hover and to a screen reader; empty: the title says it.</summary>
+    public string Tip { get; init; } = string.Empty;
+
+    /// <summary>[S-24906] Whether it is the comma between two values of a title bar, the space after it included.</summary>
+    public bool Parts { get; init; }
+}
+
+/// <summary>[S-24904] One value of a title bar.</summary>
+/// <param name="Runs">Its arrow, figure and unit.</param>
+/// <param name="Comma">What stands between it and the next one; null: it is the last.</param>
+public sealed record MeterValue(IReadOnlyList<MeterRun> Runs, MeterRun? Comma)
+{
+    /// <summary>What it means; empty: the title says it.</summary>
+    public string Tip => Runs.Select(static r => r.Tip).FirstOrDefault(static t => t.Length > 0) ?? string.Empty;
+
+    /// <summary>[S-24905] "Download: 3.4 MB/s", for a screen reader, its arrow in words already; empty: as it is written.</summary>
+    public string Spoken => Tip.Length > 0 ? $"{Tip}: {string.Concat(Runs.SkipWhile(static r => r.Step != MeterStep.BodyStrong).Select(static r => r.Text))}" : string.Empty;
+}
 
 /// <summary>[S-20958] One thing drawn, where it stands in the body, in whole DIPs.</summary>
 /// <param name="Box">Its box; a text's is its ink's width.</param>

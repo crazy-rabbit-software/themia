@@ -325,7 +325,7 @@ public sealed partial class MeterFrame : Grid
 
     /// <summary>[S-23965] What an old reading's age leaves a figure that is the last to go: its least wording at its widest, and its gaps.</summary>
     private double Kept => _facts is { Lasts: true, Bare: false } facts && !RollUps.IsUp(_head)
-        ? HeadForms.PhraseGap + HeadForms.PhraseEnd + MeterLayout.Overview(MeterLayout.Widest(facts)).Words[^1].Sum(r => Wide(r.Text, r.Step))
+        ? HeadForms.PhraseGap + HeadForms.PhraseEnd + MeterLayout.Wide(MeterLayout.Overview(MeterLayout.Widest(facts)).Words[^1], Wide)
         : 0;
 
     /// <summary>The bar's line without the chevron.</summary>

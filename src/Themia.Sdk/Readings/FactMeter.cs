@@ -24,7 +24,7 @@ public static class FactMeter
     {
         ArgumentNullException.ThrowIfNull(card);
         string[] names = [.. Names(card)];
-        var facts = new MeterFacts(names[0], Word(card)) { ShortTitles = names[1..], Tooltip = card.Tooltip };
+        var facts = new MeterFacts(names[0], Word(card)) { ShortTitles = names[1..], Meaning = names[0], Tooltip = card.Tooltip };
         if (card.Off is { } reasons)
         {
             return facts with { Bare = true, Role = ColourRole.TextSecondary, Contexts = [.. reasons.SelectMany(Worded)] };

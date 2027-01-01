@@ -205,7 +205,7 @@ public sealed class StockFactsTests
     {
         static string[] Said(MeterFacts facts) => [.. MeterLayout.Overview(facts).Words.Select(w => string.Concat(w.Select(r => r.Text)).Trim())];
         var owned = new StockConfig { SharesOwned = 10 };
-        Assert.Equal(["+1.51%   418.62   4,186.20 USD", "+1.51%   4,186.20 USD", "+1.51%   4,186 USD", "4,186.20 USD", "4,186 USD"], Said(Of(Quote(), owned)));
+        Assert.Equal(["+1.51%   418.62, 4,186.20 USD", "+1.51%   4,186.20 USD", "+1.51%   4,186 USD", "4,186.20 USD", "4,186 USD"], Said(Of(Quote(), owned)));
 
         // The change alone stands after the name: a wording without it has nothing there.
         Assert.Equal([1, 1, 1, 0, 0], MeterLayout.Overview(Of(Quote(), owned)).Words.Select(w => w.Count(r => r.AfterName)));

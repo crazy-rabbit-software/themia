@@ -20,6 +20,12 @@ public sealed record MeterMetric(string Key, LocalText Name)
 /// <param name="Figures">The longest first, each with the widest it can become.</param>
 public sealed record MeterRow(IReadOnlyList<string> Names, IReadOnlyList<MeterWording> Figures)
 {
+    /// <summary>[S-24904] "↓" of a direction: with its figure in the title bar; empty: none.</summary>
+    public string Arrow { get; init; } = string.Empty;
+
+    /// <summary>The kind's own figure, with the unit it is cut short to in a narrow title bar; null: <see cref="Figures"/> say it.</summary>
+    public MeterWord? Own { get; init; }
+
     /// <summary>What <paramref name="card"/>, the metric's own widget, says, under the name it was picked by; "--" while nothing is read.</summary>
     public static MeterRow Of(string name, FactCard? card)
     {

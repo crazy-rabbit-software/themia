@@ -1,3 +1,4 @@
+using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases;
@@ -68,36 +69,59 @@ public static partial class MeterLayout
     }
 
     /// <summary>
-    /// [S-20960] Rolled up, longest first, the title bar says the first that is whole beside the title: the figure with what it is a share of; both
-    /// directions with their names, with their marks, then the first alone: never nothing while one fits.
+    /// [S-20960] [S-24904] The title bar's wordings, open or rolled up, longest first; it says the first that is whole beside the title. Values alone, each
+    /// with what it means for the pointer ([S-24905]) and a comma between two ([S-24906]); where not all have room their units are cut short, then the
+    /// last leaves: never nothing while one fits.
     /// </summary>
     /// <returns>The wordings, and how many of the last ones are cut short ("3.4 M").</returns>
     public static (IReadOnlyList<IReadOnlyList<MeterRun>> Words, int Brief) Overview(MeterFacts facts)
     {
         ArgumentNullException.ThrowIfNull(facts);
-        if (facts is { Bare: false, Answers: not [null] })
-        {
-            return Chosen(facts);
-        }
-
         static MeterRun Quiet(string text) => new(text, MeterStep.Caption, ColourRole.TextSecondary);
         var dim = facts.Stale is null ? ColourRole.TextSecondary : ColourRole.TextTertiary;
-        MeterRun[] Said(MeterWord figure, ColourRole role) => [new(figure.Value, MeterStep.BodyStrong, role), new(figure.Unit, MeterStep.Caption, dim)];
-        if (facts is { Bare: false, Directions: [var one, var other, ..] })
+        var plain = facts.Stale is null ? ColourRole.TextPrimary : ColourRole.TextTertiary;
+        var comma = new MeterRun(Str.Shell_Transfer_ListSeparator.Text(), MeterStep.Caption, dim) { Parts = true };
+        var meaning = facts.Own is [var only] ? only.Names[0] : facts.Meaning;
+        static MeterRun[] Told(string tip, string arrow, MeterWord figure, ColourRole role, ColourRole unit)
+            => [.. arrow.Length > 0 ? new[] { Quiet(arrow + " ") with { Tip = tip } } : [], new(figure.Value, MeterStep.BodyStrong, role) { Tip = tip }, new(figure.Unit, MeterStep.Caption, unit) { Tip = tip }];
+        MeterRun[] Said(MeterWord figure, ColourRole role) => Told(meaning, string.Empty, figure, role, dim);
+
+        if (!facts.Bare && (facts.Answers is not [null] || facts.Directions.Count > 1))
         {
-            var small = one with { Figure = one.Figure.Shortened };
-            MeterRun[] Way(string name, MeterDirection d) => [.. name.Length > 0 ? new[] { Quiet(name + " ") } : [], .. Said(d.Figure, facts.Stale is null ? ColourRole.TextPrimary : ColourRole.TextTertiary)];
-            IReadOnlyList<MeterRun>[] ways =
-            [
-                [.. Way(one.Name, one), Quiet("   "), .. Way(other.Name, other)],
-                [.. Way(one.Mark, one), Quiet("   "), .. Way(other.Mark, other)],
-                [.. Way(one.Mark, small), Quiet("  "), .. Way(other.Mark, other with { Figure = other.Figure.Shortened })],
-                Way(one.Name, one),
-                Way(one.Mark, one),
-                Way(one.Mark, small),
-                Way(string.Empty, small),
-            ];
-            return (ways, 2);
+            // Each value whole and cut short; null: nothing shorter says it.
+            (MeterRun[] Whole, MeterRun[]? Brief) Way(string tip, string arrow, MeterWord figure, MeterWord? small, ColourRole role)
+                => (Told(tip, arrow, figure, role, dim), small is null ? null : Told(tip, arrow, small, role, dim));
+            (MeterRun[] Whole, MeterRun[]? Brief) One(MeterRow? row) => row is null
+                ? Way(meaning, string.Empty, facts.Figure, facts.Figure.Brief is null ? null : facts.Figure.Shortened, facts.Role)
+                : row.Own is { } own ? Way(row.Names[0], row.Arrow, own, own.Brief is null ? null : own.Shortened, plain)
+                : Way(row.Names[0], row.Arrow, MeterWord.Of(row.Figures[0].Text), row.Figures.Count > 1 ? MeterWord.Of(row.Figures[^1].Text) : null, plain);
+            var values = facts.Answers is not [null] ? facts.Answers.Select(One).ToList()
+                : [.. facts.Directions.Select((d, i) => Way(i < facts.Own.Count ? facts.Own[i].Names[0] : d.Name, d.Arrow, d.Figure, d.Figure.Brief is null ? null : d.Figure.Shortened, plain))];
+            if (values.Count == 0)
+            {
+                return ([[]], 0);
+            }
+
+            IReadOnlyList<MeterRun> Joined(int count, bool small)
+                => [.. values.Take(count).SelectMany((v, i) => (i > 0 ? new[] { comma } : []).Concat(small ? v.Brief ?? v.Whole : v.Whole))];
+            List<IReadOnlyList<MeterRun>> told = [];
+            for (var count = values.Count; count > 0; count--)
+            {
+                told.Add(Joined(count, small: false));
+                if (values.Take(count).Any(static v => v.Brief is not null))
+                {
+                    told.Add(Joined(count, small: true));
+                }
+            }
+
+            // The least is the figure without its arrow.
+            var (first, brief) = values[0];
+            if (brief is not null && brief.Length > 2)
+            {
+                told.Add(brief[1..]);
+            }
+
+            return (told, brief is null ? 0 : brief.Length > 2 ? 2 : 1);
         }
 
         var figure = Said(facts.Figure, facts.Role);
@@ -108,7 +132,7 @@ public static partial class MeterLayout
             MeterRun[] least = Said(facts.Figure with { Value = facts.Figure.Least ?? facts.Figure.Value, Held = facts.Figure.LeastHeld ?? facts.Figure.Held }, facts.Role);
             IReadOnlyList<MeterRun>[] told =
             [
-                .. facts.Detail is { } detail ? new MeterRun[][] { [.. moved, new(detail.Value, MeterStep.Caption, dim, AtEnd: true), Quiet("   "), .. figure] } : [],
+                .. facts.Detail is { } detail ? new MeterRun[][] { [.. moved, new(detail.Value, MeterStep.Caption, dim), comma, .. figure] } : [],
                 [.. moved, .. figure],
                 [.. moved, .. least],
                 figure,
@@ -121,11 +145,10 @@ public static partial class MeterLayout
         if (facts is { Bare: false } and ({ Detail: not null } or { Picture: not null, Worded: false }))
         {
             var least = facts.Figure.Least is { } small ? facts.Figure with { Value = small, Held = facts.Figure.LeastHeld ?? FigureTemplate.Of(small), Unit = string.Empty, HeldUnit = null } : null;
-            return ([.. facts.Detail is { } aside ? new MeterRun[][] { [new(aside.Value, MeterStep.Caption, dim, AtEnd: true), Quiet("   "), .. figure] } : [], figure, .. least is null ? new MeterRun[][] { } : [Said(least, facts.Role)]], least is null ? 0 : 1);
+            return ([.. facts.Detail is { } aside ? new MeterRun[][] { [new(aside.Value, MeterStep.Caption, dim), comma, .. figure] } : [], figure, .. least is null ? new MeterRun[][] { } : [Said(least, facts.Role)]], least is null ? 0 : 1);
         }
 
-        return facts is { Bare: false, ShareName.Length: > 0 } ? ([[.. figure, Quiet(" " + facts.ShareName)], figure], 0)
-            : facts.Figure.Brief is null ? ([figure], 0)
+        return facts.Figure.Brief is null ? ([figure], 0)
             : ([figure, Said(facts.Figure.Shortened, facts.Role)], 1);
     }
 
@@ -139,21 +162,40 @@ public static partial class MeterLayout
         return words is [{ AfterName: true } first, var gap, ..] && string.IsNullOrWhiteSpace(gap.Text) ? (first, [.. words.Skip(2)]) : (null, words);
     }
 
-    /// <summary>
-    /// [S-22613] What each run of a wording gives way to beside itself, so it takes its widest at any value and nothing on the line moves when a value does:
-    /// before a figure, which stands at its unit, and after a unit.
-    /// </summary>
-    /// <param name="held">The same wording at its widest (<see cref="Widest"/>).</param>
-    public static IReadOnlyList<(double Before, double After)> Slack(IReadOnlyList<MeterRun> words, IReadOnlyList<MeterRun> held, MeterRuler ruler)
+    /// <summary>[S-24904] The values of a wording, each on its own, with the comma behind it.</summary>
+    public static IReadOnlyList<MeterValue> Values(IReadOnlyList<MeterRun> words)
     {
         ArgumentNullException.ThrowIfNull(words);
-        ArgumentNullException.ThrowIfNull(held);
-        ArgumentNullException.ThrowIfNull(ruler);
-        return [.. words.Select((run, i) =>
+        List<MeterValue> values = [];
+        List<MeterRun> runs = [];
+        foreach (var word in words)
         {
-            var free = i < held.Count && words.Count == held.Count ? Math.Max(0, ruler(held[i].Text, held[i].Step) - ruler(run.Text, run.Step)) : 0;
-            return run.AtEnd || run.Step == MeterStep.BodyStrong ? (free, 0.0) : (0.0, free);
-        })];
+            if (!word.Parts)
+            {
+                runs.Add(word);
+                continue;
+            }
+
+            values.Add(new([.. runs], word));
+            runs.Clear();
+        }
+
+        return runs.Count > 0 ? [.. values, new([.. runs], null)] : values;
+    }
+
+    /// <summary>The blank after <paramref name="comma"/>, which a text that ends in it does not count.</summary>
+    public static double Gap(MeterRun comma, MeterRuler ruler)
+    {
+        ArgumentNullException.ThrowIfNull(ruler);
+        return Math.Max(0, ruler($"0{comma.Text}0", comma.Step) - ruler($"0{comma.Text.TrimEnd()}0", comma.Step));
+    }
+
+    /// <summary>What a wording takes on the title bar.</summary>
+    public static double Wide(IReadOnlyList<MeterRun> words, MeterRuler ruler)
+    {
+        ArgumentNullException.ThrowIfNull(words);
+        ArgumentNullException.ThrowIfNull(ruler);
+        return words.Sum(r => r.Parts ? ruler(r.Text.TrimEnd(), r.Step) + Gap(r, ruler) : ruler(r.Text, r.Step));
     }
 
     /// <summary>
@@ -172,7 +214,7 @@ public static partial class MeterLayout
         // A kind whose title bar cuts its one name says the body's shorter one before it says no figure.
         titles = titles.Count == 1 ? [titles[0], .. facts.ShortTitles] : titles;
         var (words, brief) = Overview(Widest(facts));
-        double Figure(int fromEnd) => gap + words[^fromEnd].Sum(r => ruler(r.Text, r.Step));
+        double Figure(int fromEnd) => gap + Wide(words[^fromEnd], ruler);
 
         // Beside the figure cut short only the shortest name: a wider bar never says a shorter one than that.
         return MeterNames.Fit(titles, room - Figure(brief + 1), t => ruler(t, MeterStep.BodyStrong))
@@ -192,7 +234,7 @@ public static partial class MeterLayout
             Detail = facts.Detail is { } detail ? Held(detail) : null,
             Change = facts.Change is { } change ? change with { Text = change.Held } : null,
             Directions = [.. facts.Directions.Select(d => d with { Figure = Held(d.Figure) })],
-            Answers = [.. facts.Answers.Select(static r => r is null ? null : r with { Figures = [.. r.Figures.Select(static f => f with { Text = f.Held })] })],
+            Answers = [.. facts.Answers.Select(static r => r is null ? null : r with { Own = r.Own is { } own ? Held(own) : null, Figures = [.. r.Figures.Select(static f => f with { Text = f.Held })] })],
         };
     }
 

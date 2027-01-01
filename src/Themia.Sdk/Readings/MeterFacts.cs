@@ -62,6 +62,9 @@ public sealed record MeterDirection(string Name, string Mark, double Now, MeterW
     public string Hover { get; init; } = string.Empty;
 
     public MeterPlot? Plot { get; init; }
+
+    /// <summary>[S-24904] The mark where it is an arrow: part of the value in a title bar. A letter ("R") is the name cut short and no part of it.</summary>
+    public string Arrow => Mark.Length > 0 && !char.IsLetter(Mark[0]) ? Mark : string.Empty;
 }
 
 /// <summary>[S-22630] A change, after the name.</summary>
@@ -81,13 +84,16 @@ public sealed record MeterFacts(string Title, MeterWord Figure)
     /// <summary>The name's shorter wordings, longest first ("Write (C:)", "Write").</summary>
     public IReadOnlyList<string> ShortTitles { get; init; } = [];
 
+    /// <summary>[S-24905] What the figure means, where the kind has no readings by name (<see cref="Own"/>); empty: the card's own words on hover say it.</summary>
+    public string Meaning { get; init; } = string.Empty;
+
     /// <summary>The figure's colour: primary, or what its pressure says (<see cref="MeterWarning"/>).</summary>
     public ColourRole Role { get; init; } = ColourRole.TextPrimary;
 
     /// <summary>[S-22709] What the gauge and the bar are filled in where they have no regions of their own colours.</summary>
     public ColourRole Fill { get; init; } = ColourRole.Accent;
 
-    /// <summary>[S-20960] What the share is ("used"): said after the figure, whose line says what is free.</summary>
+    /// <summary>[S-20960] What the share is ("used"): said after the figure on a low card, never in the title bar ([S-24904]).</summary>
     public string ShareName { get; init; } = string.Empty;
 
     /// <summary>The share a track shows; null: none.</summary>
@@ -152,7 +158,7 @@ public sealed record MeterFacts(string Title, MeterWord Figure)
         ArgumentNullException.ThrowIfNull(config);
         static MeterWording Said(MeterWord word) => new(word.Value + word.Unit, (word.Held ?? FigureTemplate.Of(word.Value)) + (word.HeldUnit ?? word.Unit));
         var both = !Bare && Directions.Count == config.Readings.Count && Directions.Count > 1;
-        var own = config.Readings.Select((m, i) => both ? new MeterRow([m.Name.Text(), Directions[i].Mark], [Said(Directions[i].Figure)]) : new MeterRow([m.Name.Text()], [Said(Figure)])).ToList();
+        var own = config.Readings.Select((m, i) => both ? new MeterRow([m.Name.Text(), Directions[i].Mark], [Said(Directions[i].Figure)]) { Arrow = Directions[i].Arrow, Own = Directions[i].Figure } : new MeterRow([m.Name.Text()], [Said(Figure)])).ToList();
         var said = config.Said.ToDictionary(static m => m, row);
         for (var i = 0; i < own.Count; i++)
         {
@@ -161,7 +167,7 @@ public sealed record MeterFacts(string Title, MeterWord Figure)
 
         // One reading needs no name beside the title that names it, and two in their own order are said as the kind says them.
         var head = config.InHead;
-        IReadOnlyList<MeterRow?> answers = head.SequenceEqual(config.Readings) ? [null] : [.. head.Select(m => own is [var only] && ReferenceEquals(said[m], only) ? null : said[m])];
+        IReadOnlyList<MeterRow?> answers = head.SequenceEqual(config.Readings) ? [null] : [.. head.Select(m => own is [var only] && ReferenceEquals(said[m], only) ? null : said[m]).Where(static r => r is null || !string.IsNullOrWhiteSpace(r.Figures[0].Text))];
         return this with { Own = own, Rows = [.. config.Shown.Select(m => said[m])], Answers = answers };
     }
 

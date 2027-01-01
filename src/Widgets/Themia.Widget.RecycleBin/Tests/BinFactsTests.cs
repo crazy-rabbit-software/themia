@@ -59,7 +59,7 @@ public sealed class BinFactsTests
     public void S21692_the_count_leaves_the_title_bar_before_the_size_does()
     {
         var (words, brief) = MeterLayout.Overview(Of(37, 1_288_490_189, 5 * Gb));
-        Assert.Equal(["37 items   1.2 GB", "1.2 GB"], words.Select(w => string.Concat(w.Select(r => r.Text))));
+        Assert.Equal(["37 items, 1.2 GB", "1.2 GB"], words.Select(w => string.Concat(w.Select(r => r.Text))));
         Assert.Equal(0, brief);
     }
 }

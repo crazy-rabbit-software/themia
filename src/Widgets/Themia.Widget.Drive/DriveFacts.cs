@@ -34,6 +34,7 @@ public static class DriveFacts
 
             // [S-22605] As the memory beside it: how full, then what is free. Its bars are what is used.
             ShareName = DriveStr.Drive_Used_Alone.Text(locale),
+            Meaning = Strings.Get(locale, Str.Details_Drive_Used),
             Share = used,
             Level = true,
             Regions = MeterPressures.Sections(PressureScale.Usage),

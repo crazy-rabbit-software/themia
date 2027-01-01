@@ -122,43 +122,6 @@ public static partial class MeterLayout
             : MeterRows.Natural(NaturalIn(config.Style, two), config.Shown.Count);
     }
 
-    /// <summary>
-    /// [S-24888] The title bar's wordings where the user chose what it says: all of it with the names, with the shorter names, then the last of them
-    /// left out one after the other. A figure is never without its name but the reading's own, which the bar's title names. Nothing chosen: the name alone.
-    /// </summary>
-    private static (IReadOnlyList<IReadOnlyList<MeterRun>> Words, int Brief) Chosen(MeterFacts facts)
-    {
-        var dim = facts.Stale is null ? ColourRole.TextSecondary : ColourRole.TextTertiary;
-        var (own, brief) = Overview(facts with { Answers = [null], Change = null, Detail = null });
-        List<MeterRun> Said(int count, bool small)
-        {
-            List<MeterRun> runs = [];
-            foreach (var row in facts.Answers.Take(count))
-            {
-                if (runs.Count > 0)
-                {
-                    runs.Add(new("   ", MeterStep.Caption, dim));
-                }
-
-                if (row is null)
-                {
-                    runs.AddRange(own[small ? own.Count - 1 - brief : 0]);
-                    continue;
-                }
-
-                var figure = MeterWord.Of((small ? row.Figures[^1] : row.Figures[0]).Text);
-                runs.Add(new((small ? row.Names[^1] : row.Names[0]) + " ", MeterStep.Caption, dim));
-                runs.Add(new(figure.Value, MeterStep.BodyStrong, facts.Stale is null ? ColourRole.TextPrimary : ColourRole.TextTertiary));
-                runs.Add(new(figure.Unit, MeterStep.Caption, dim));
-            }
-
-            return runs;
-        }
-
-        var all = facts.Answers.Count;
-        return all == 0 ? ([[]], 0) : ([Said(all, false), .. Enumerable.Range(0, all).Select(left => (IReadOnlyList<MeterRun>)Said(all - left, true))], 0);
-    }
-
     private sealed partial class Pen
     {
         /// <summary>

@@ -137,7 +137,7 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
 - **[S-23960]** **The change on the left, the price with its currency on the right** (owner, 2026-12-25: "the stock precentage gain should be on the left and
   all the way on the right should be the value with the currency shown as well"): the logo, the name, the change right after it; at the bar's end the
   figure and the ISO code, "418.62 USD", as the app writes every sum (`StockHolding.Sum`), the code small and secondary as every unit. A rate's
-  the same, "1.0675 EUR". The figure stands in the room of its widest before the code, so nothing moves with a value ([S-22613]). First to go in a narrow bar:
+  the same, "1.0675 EUR". The figure and its code end at the bar's end, as wide as they are (root [S-24907]). First to go in a narrow bar:
   the one share's price, then the figure's decimals, the change, an old answer's age, the chevron, the name's letters, the name; the figure and its code stand to the end (`MeterFacts.Lasts`, root [S-23965]). A card too low
   for a title bar has the same line, name and change, then the figure. With the title bar hidden the card is the graph alone, the newest price beside it ([S-24231]). (Test `S21108_S23960_`.)
 - **[S-23961]** **Currency** (`StockConfig.Currency`, on a stock's page; a rate has none, its pair is its own): the stock's own (the default) or one the ECB

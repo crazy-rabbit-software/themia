@@ -44,7 +44,7 @@ public static class MusicWords
         IReadOnlyList<IReadOnlyList<MeterRun>> Said(string elapsed, string rest)
         {
             var one = new MeterRun(elapsed, MeterStep.BodyStrong, ColourRole.TextPrimary);
-            var two = new MeterRun(rest, MeterStep.Caption, ColourRole.TextSecondary, AtEnd: true);
+            var two = new MeterRun(rest, MeterStep.Caption, ColourRole.TextSecondary);
             return !left ? [[one]] : !played ? [[two]] : [[one, new("   ", MeterStep.Caption, ColourRole.TextSecondary), two], [one]];
         }
 

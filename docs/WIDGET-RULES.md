@@ -1022,6 +1022,9 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
 - **WR-244 The weather summary is the weather now, in a layout of its own.** 2027-01-01: "the weather summary should not show the graph anymore. it should just be a summary of the
   current weather condition. bigger icon, not the standard header, the weather summary widget can have its own layout and style in that regard". Supersedes WR-199, WR-220 and
   WR-200 for this widget. Built: its SPEC [S-24910]..[S-24914].
+- **WR-245 The title bar's metrics: the value alone, by commas.** 2027-01-01: "the metrics that are shown in the system widgets header should actually not have a description of the metric, just
+  the metric itself and also a tooltip when you hover. the up/down metrics dont have to have the constant width space, layout shifts when values change are ok." and "the metrics should be split by comma
+  in the header". Supersedes WR-189 for the title bar. Built: [S-24904]..[S-24907].
 
 ## Content
 

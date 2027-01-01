@@ -160,7 +160,7 @@ public sealed class MeterLayoutTests
         {
             foreach (var (width, height, hidden, gauge) in MeterWalk.Boxes(facts.Title))
             {
-                // Two directions stand in two pieces each, a mark and a figure that keeps its room ([S-22613]).
+                // Two directions stand in two pieces each, a mark and a figure.
                 var most = facts.Directions.Count > 1 ? 5 : 3;
                 Check.True(MeterWalk.Fit(facts, width, height, hidden, gauge).Parts.OfType<MeterText>().Count() <= most, $"{facts.Title} {width}x{height}");
             }
@@ -172,8 +172,8 @@ public sealed class MeterLayoutTests
     {
         static string[] Said(MeterFacts facts) => [.. MeterLayout.Overview(facts).Words.Select(w => string.Concat(w.Select(r => r.Text)))];
         Assert.Equal(["31%"], Said(Load));
-        Assert.Equal(["52% used", "52%"], Said(Memory));
-        Assert.Equal(["Down 3.4 MB/s   Up 3.4 MB/s", "\u2193 3.4 MB/s   \u2191 3.4 MB/s", "\u2193 3.4 M  \u2191 3.4 M"], Said(Network).Take(3));
+        Assert.Equal(["52%"], Said(Memory));
+        Assert.Equal(["\u2193 3.4 MB/s, \u2191 3.4 MB/s", "\u2193 3.4 M, \u2191 3.4 M", "\u2193 3.4 MB/s", "\u2193 3.4 M", "3.4 M"], Said(Network));
         Assert.All(MeterLayout.Overview(Network).Words.Concat(MeterLayout.Overview(Load).Words), w => Assert.Contains(w, r => r.Step == MeterStep.BodyStrong));
     }
 
@@ -403,36 +403,56 @@ public sealed class MeterLayoutTests
         Assert.Equal(MeterBars.Least, bars.Single(b => b.Tone == MeterTone.Missed) is var lost ? lost.Bottom - lost.Top : 0);
     }
 
-    // ---- values that change ------------------------------------------------------------------------------
+    // ---- the title bar's values ----------------------------------------------------------------------------
 
-    /// <summary>WR-189: "keep the text from layout shifting when the values updates. maybe give the values fixed amount of space that they maximally need".</summary>
+    private static string Words(IReadOnlyList<MeterRun> words) => string.Concat(words.Select(r => r.Text));
+
+    private static MeterRow Row(string name, params MeterWording[] figures) => new([name, name[..2]], figures);
+
     [Fact]
-    public void S22613_a_value_that_changes_moves_nothing_beside_it_in_the_title_bar()
+    public void S24904_S24906_the_title_bar_says_values_alone_with_a_comma_between_two_and_none_at_an_end()
     {
-        static double Ruler(string text, MeterStep step) => text.Length * (step == MeterStep.BodyStrong ? 9 : 7);
-        static double[] Places(MeterWord down, MeterWord up)
+        var facts = Load with { Answers = [Row("Speed", "3.4 GHz"), null, Row("Threads", "4,120")] };
+        Assert.Equal(["3.4 GHz, 31%, 4,120", "3.4 GHz, 31%", "3.4 GHz"], MeterLayout.Overview(facts).Words.Select(Words));
+
+        // What the user switched off, or a wording without room for it, leaves no comma behind.
+        Assert.Equal([string.Empty], MeterLayout.Overview(facts with { Answers = [] }).Words.Select(Words));
+        Assert.All(MeterLayout.Overview(Network).Words.Concat(MeterLayout.Overview(facts).Words), w => Assert.Null(MeterLayout.Values(w)[^1].Comma));
+    }
+
+    [Fact]
+    public void S24904_an_arrow_is_part_of_its_value_and_a_letter_is_not()
+    {
+        var disk = Network with { Directions = [Way("Read", "R", 0.5), Way("Write", "W", 0.1)] };
+        Assert.Equal("3.4 MB/s, 3.4 MB/s", Words(MeterLayout.Overview(disk).Words[0]));
+        var chosen = Network with { Answers = [Row("Upload", "0.2 MB/s") with { Arrow = "↑" }, Row("Address", "10.0.0.2")] };
+        Assert.Equal("↑ 0.2 MB/s, 10.0.0.2", Words(MeterLayout.Overview(chosen).Words[0]));
+
+        // A direction the user picked is cut short as one nobody touched: a narrow bar says it still.
+        var own = Network with { Answers = [Row("Upload", "0.2 MB/s") with { Arrow = "↑", Own = Rate("0.2") }] };
+        Assert.Equal(["↑ 0.2 MB/s", "↑ 0.2 M", "0.2 M"], MeterLayout.Overview(own).Words.Select(Words));
+    }
+
+    [Fact]
+    public void S24905_each_value_says_what_it_means_in_every_wording()
+    {
+        var facts = Load with { Own = [Row("Utilization", "31%")], Answers = [null, Row("Speed", "3.4 GHz")] };
+        Assert.Equal([["Utilization: 31%", "Speed: 3.4 GHz"], ["Utilization: 31%"]], MeterLayout.Overview(facts).Words.Select(w => MeterLayout.Values(w).Select(v => v.Spoken)));
+        Assert.All(MeterLayout.Overview(Network).Words, w => Assert.Equal(new[] { "Down", "Up" }.Take(MeterLayout.Values(w).Count), MeterLayout.Values(w).Select(v => v.Tip)));
+        Assert.Equal("Down: 3.4 MB/s", MeterLayout.Values(MeterLayout.Overview(Network).Words[0])[0].Spoken);
+    }
+
+    /// <summary>[S-24907] The wordings and their number are the same at any value: the one chosen at the widest is there to draw.</summary>
+    [Fact]
+    public void S24907_the_widest_has_every_wording_the_values_have()
+    {
+        var chosen = Load with { Answers = [null, Row("Speed", "3.4 GHz", "3.4"), Row("Threads", "--")] };
+        foreach (var facts in new[] { Load, Memory, Network, chosen, Network with { Answers = [Row("Upload", "--")] } })
         {
-            var facts = Network with { Directions = [Way("Down", "↓", 0.5) with { Figure = down }, Way("Up", "↑", 0.1) with { Figure = up }] };
-            var words = MeterLayout.Overview(facts).Words[0];
-            var held = MeterLayout.Overview(MeterLayout.Widest(facts)).Words[0];
-            var slack = MeterLayout.Slack(words, held, Ruler);
-            var at = 0.0;
-            List<double> places = [];
-            for (var i = 0; i < words.Count; i++)
-            {
-                at += slack[i].Before;
-                // A figure stands at its unit, every other run at its start.
-                places.Add(words[i].Step == MeterStep.BodyStrong ? at + Ruler(words[i].Text, words[i].Step) : at);
-                at += Ruler(words[i].Text, words[i].Step) + slack[i].After;
-            }
-
-            return [.. places, at];
+            var (now, held) = (MeterLayout.Overview(facts), MeterLayout.Overview(MeterLayout.Widest(facts)));
+            Assert.Equal((now.Words.Count, now.Brief), (held.Words.Count, held.Brief));
+            Assert.All(now.Words.Zip(held.Words), w => Assert.True(MeterLayout.Wide(w.First, MeterWalk.Ruler) <= MeterLayout.Wide(w.Second, MeterWalk.Ruler)));
         }
-
-        static MeterWord Kilo(string value) => new(value, " KB/s", " K", value, "888", " MB/s");
-        var places = Places(Rate("3.4"), Rate("0.2"));
-        Assert.Equal(places, Places(Rate("888"), Kilo("12")));
-        Assert.Equal(places, Places(Kilo("0"), Rate("56")));
     }
 
     [Fact]

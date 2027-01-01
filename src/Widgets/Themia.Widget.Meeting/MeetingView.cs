@@ -294,7 +294,7 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAwa
     {
         _says = says;
         _frame.Retitle();
-        IReadOnlyList<MeterRun> Said(string text) => [new MeterRun(text, MeterStep.Caption, ColourRole.TextSecondary, AtEnd: true)];
+        IReadOnlyList<MeterRun> Said(string text) => [new MeterRun(text, MeterStep.Caption, ColourRole.TextSecondary)];
         IReadOnlyList<IReadOnlyList<MeterRun>> words = [.. says.Heads.Select(h => Said(h.Text))];
         IReadOnlyList<IReadOnlyList<MeterRun>> held = [.. says.Heads.Select(h => Said(h.Held))];
         _frame.Head.Overview(words, 0, held);

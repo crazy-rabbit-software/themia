@@ -139,7 +139,7 @@ public sealed partial class LevelBar : Grid
         _frame.Head.Overview([now], 0, [held]);
     }
 
-    private static MeterRun Run(string text) => new(text, MeterStep.BodyStrong, ColourRole.TextPrimary, AtEnd: true);
+    private static MeterRun Run(string text) => new(text, MeterStep.BodyStrong, ColourRole.TextPrimary);
 
     /// <summary>
     /// The widest thing the level can say, whose room is held; in a card too narrow for that beside the shortest name, what it says now, so a level
