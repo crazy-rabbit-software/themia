@@ -21,8 +21,10 @@ public sealed class TextRuler
     private object? _type;
 
     /// <param name="figures">Whether the text it measures for is drawn with its figures all of one width (a reading's), or as they are (words).</param>
-    public TextRuler(bool figures = true)
+    /// <param name="boxed">[S-24896] Whether that text has its size from its box (a face's) and so is not enlarged by Windows' own text size.</param>
+    public TextRuler(bool figures = true, bool boxed = false)
     {
+        _text.IsTextScaleFactorEnabled = !boxed;
         if (figures)
         {
             Family.Figures(_text);

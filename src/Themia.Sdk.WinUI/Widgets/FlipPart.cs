@@ -48,6 +48,7 @@ public sealed class FlipCard
             VerticalAlignment = VerticalAlignment.Top,
             TextAlignment = TextAlignment.Center,
             TextWrapping = TextWrapping.NoWrap,
+            IsTextScaleFactorEnabled = false,
         };
 
         _split = new Rectangle

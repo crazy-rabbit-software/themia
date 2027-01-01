@@ -19,7 +19,7 @@ namespace Themia.Sdk.WinUI.Faces;
 /// </summary>
 public sealed partial class ArtPanel : Canvas
 {
-    private readonly TextRuler _ruler = new();
+    private readonly TextRuler _ruler = new(boxed: true);
     private readonly List<FlipCard> _leaves = [];
     private (ArtPlan Plan, double Width, double Height)? _shown;
 
@@ -161,6 +161,7 @@ public sealed partial class ArtPanel : Canvas
             Width = width,
             Height = text.Step.LineHeight,
             TextWrapping = TextWrapping.NoWrap,
+            IsTextScaleFactorEnabled = false,
             Foreground = Family.Brush(text.Role),
             Opacity = text.Strength,
             TextAlignment = text.Place switch { FacePlace.Middle => TextAlignment.Center, FacePlace.End => TextAlignment.Right, _ => TextAlignment.Left },

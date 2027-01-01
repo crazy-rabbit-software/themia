@@ -15,7 +15,7 @@ namespace Themia.Sdk.WinUI.Faces;
 /// </summary>
 public sealed partial class FacePanel : PlacedPanel
 {
-    private readonly TextRuler _ruler = new();
+    private readonly TextRuler _ruler = new(boxed: true);
     private readonly List<TextBlock> _texts = [];
     private readonly List<FaceLine?> _drawn = [];
     private IReadOnlyList<FaceLine> _lines = [];
@@ -34,7 +34,8 @@ public sealed partial class FacePanel : PlacedPanel
         {
             if (i == _texts.Count)
             {
-                var text = new TextBlock { TextWrapping = TextWrapping.NoWrap };
+                // [S-24896] The plan gave the text its size from the box: Windows' own text size on top of it would cut the time.
+                var text = new TextBlock { TextWrapping = TextWrapping.NoWrap, IsTextScaleFactorEnabled = false };
                 Family.Figures(text);
                 _texts.Add(text);
                 _drawn.Add(null);

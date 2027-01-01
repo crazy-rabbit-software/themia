@@ -727,6 +727,9 @@ Strings in `Locales/language-region` and `Locales/widget-prefs`. Tests `WidgetPr
   forms; the form that says most of that order is drawn, on the largest step that fits, and a card too small for a fact is held to the step the
   face has where that fact joins. So a card that grows never says less and never draws its text smaller, in every language. A row of two
   parts has the first at the left inset and the last at the right one (`FaceRules.Row`). A run never ends in a space: a text block leaves it out of its width.
+- **[S-24896]** **A face's text takes its size from its box alone**: Windows' own text size (Accessibility) does not enlarge it, in the clock, the date and the flip leaves, as it drew
+  and as it is measured. Windows enlarges small text more than large, so a size planned to fill the box came out wider and was cut. Themia's Text size ([S-821]) still
+  counts on the steps. (Test `FaceTextSizeTests`; above 100 % needs a live pass.)
 - **[S-3773]** `HourCycle.Locale` in `LocaleFormat.Time` is the clock setting once the app has read it,
   so every time a widget prints (clock, agenda, mail, countdown, sun, freshness lines) follows one
   switch. Before that (and in the tests) it is the language's habit.
