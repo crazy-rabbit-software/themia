@@ -55,6 +55,39 @@ public sealed class FenceSourceTests
     }
 
     [Fact]
+    public void S24898_a_collecting_fence_lets_go_of_an_own_icon_its_rules_do_not_match()
+    {
+        var view = ViewState.Create("Home");
+        var state = new AppState { Views = [view], ActiveViewId = view.Id };
+        var contact = new DeskIconFake { ItemId = "anna", Label = "Anna" };
+        var key = DesktopItemKeys.Of(contact);
+        var (widget, fence) = Fence("folders", FenceSource.Desktop, FenceFileType.Folders);
+        view.AddRange([new WidgetInstance { Id = "contact", Config = contact, Rect = new FracRect(0, 0, 0.05, 0.05) }, widget]);
+        DesktopItem Own(string asked) => new(asked, contact.Label, DesktopItemKind.File);
+
+        // Dropped on a fence that shows folders only: it is none.
+        fence.Items.Add(key);
+        Assert.Equal([key], Assert.Single(DesktopFences.Collect(state, [File("a.png")], own: Own)).Keys);
+        Assert.Empty(fence.Items);
+
+        // Its name matches, or the fence takes everything: it stays.
+        foreach (var rules in new[] { new FenceRuleSet { NameContains = "ann" }, new FenceRuleSet { Everything = true } })
+        {
+            fence.Rules = rules;
+            fence.Items.Add(key);
+            Assert.Empty(DesktopFences.Collect(state, [], own: Own));
+            Assert.Equal([key], fence.Items);
+            fence.Items.Clear();
+        }
+
+        // What is put in by hand holds anything.
+        (fence.Source, fence.Rules) = (FenceSource.Held, new FenceRuleSet { Types = [FenceFileType.Folders] });
+        fence.Items.Add(key);
+        Assert.Empty(DesktopFences.Collect(state, [], own: Own));
+        Assert.Equal([key], fence.Items);
+    }
+
+    [Fact]
     public void S13022_the_first_fence_of_the_view_keeps_an_item_and_an_unlisted_one_is_left_for_the_reconcile()
     {
         var view = ViewState.Create("Home");

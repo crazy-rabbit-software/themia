@@ -1085,7 +1085,7 @@ internal sealed partial class AppHost : IDesktopDesk
 
             // [S-13041] [S-16461] Into a fence or out of one, all of them by where the held icon lands; one that left its view
             // leaves its fence there.
-            DesktopFences.Land(layout, [.. landed], landed[held], to, DeskIconSize(targetView, to), searched: SearchedFences, pointer: pointer);
+            DesktopFences.Land(layout, [.. landed], landed[held], to, DeskIconSize(targetView, to), searched: ClosedFences(FenceIndex.Of(layout), landed), pointer: pointer);
         }, undo: UndoAction.Move);
     }
 
@@ -1159,7 +1159,9 @@ internal sealed partial class AppHost : IDesktopDesk
         var ids = new HashSet<string>(moving.Select(w => w.Id), StringComparer.Ordinal);
         if (moving.TrueForAll(w => w.Config is IDesktopItemConfig))
         {
-            var cell = DesktopFences.DropCell(FenceIndex.Of(ShownArrangement(targetView, target.Surface)), spots[held], to, ids, SearchedFences);
+            var fences = FenceIndex.Of(ShownArrangement(targetView, target.Surface));
+            var closed = DesktopFences.Closed(fences, moving.Select(w => DesktopItemKeys.Of((IDesktopItemConfig)w.Config)), ItemOf, SearchedFences);
+            var cell = DesktopFences.DropCell(fences, spots[held], to, ids, closed);
             var (dx, dy) = (cell.X - spots[held].X, cell.Y - spots[held].Y);
             spots = [.. spots.Select(r => r with { X = r.X + dx, Y = r.Y + dy })];
         }

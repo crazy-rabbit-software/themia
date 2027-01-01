@@ -29,6 +29,29 @@ public static partial class DesktopFences
     /// <summary>A landing decided: the icons that land in reading order, the fence that takes them, the new order of every fence it changes, the boxes of the free ones.</summary>
     private sealed record Landing(List<WidgetInstance> Icons, FenceOn? Target, FracRect Cell, Dictionary<string, List<string>> Items, Dictionary<string, FracRect> Free, bool AtHead);
 
+    /// <summary>
+    /// [S-24898] The fences that take nothing of a move of <paramref name="keys"/>, for <see cref="Preview"/>, <see cref="DropCell(FenceIndex, FracRect, ScreenMetrics, IReadOnlySet{string}, IReadOnlySet{string}?)"/>
+    /// and <see cref="Land"/>: those <paramref name="searched"/>, and a collecting one whose rules do not match all of them (<see cref="FenceRules.Takes"/>).
+    /// It would let go of them again after the drop, so it makes no room for them before it. What it holds already it keeps.
+    /// </summary>
+    public static IReadOnlySet<string>? Closed(FenceIndex fences, IEnumerable<string> keys, Func<string, DesktopItem> item, IReadOnlySet<string>? searched = null)
+    {
+        ArgumentNullException.ThrowIfNull(fences);
+        ArgumentNullException.ThrowIfNull(item);
+        List<DesktopItem>? items = null;
+        HashSet<string>? closed = null;
+        foreach (var on in fences.Fences.Where(on => on.Fence.Source == FenceSource.Desktop))
+        {
+            items ??= [.. keys.Select(item)];
+            if (items.Exists(i => !FenceRules.Takes(on.Fence.Source, on.Fence.Rules, i) && !on.Fence.Items.Contains(i.Key, DesktopItemKeys.Comparer)))
+            {
+                (closed ??= new HashSet<string>(searched ?? new HashSet<string>(), StringComparer.Ordinal)).Add(on.Widget.Id);
+            }
+        }
+
+        return closed ?? searched;
+    }
+
     /// <summary>[S-21750] The key a fence holds <paramref name="icon"/> by: a desktop item's own, an own icon's.</summary>
     private static string KeyOf(WidgetInstance icon) => DesktopItemKeys.Of((IDesktopItemConfig)icon.Config);
 

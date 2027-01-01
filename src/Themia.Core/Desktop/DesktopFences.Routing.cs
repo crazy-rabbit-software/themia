@@ -74,9 +74,14 @@ public static partial class DesktopFences
     /// a listed item its rules no longer match; a search fence (<see cref="FenceSource.Search"/>) holds no desktop item and
     /// lets go of any it held. What was let go is returned by layout, for the free desktop (the caller lays it at free spots,
     /// <see cref="LetGo"/>); an item another fence of that view holds now is not in it. Nothing listed is never taken: an
-    /// item not in the listing stays for the reconcile ([S-13003]).
+    /// item not in the listing stays for the reconcile ([S-13003]). [S-24898] An own icon (a contact, a drive) is on no listing: <paramref name="own"/>
+    /// says what it is to the rules, and a collecting fence lets go of it too where they do not match it.
     /// </summary>
-    public static IReadOnlyList<(Arrangement Layout, IReadOnlyList<string> Keys)> Collect(AppState state, IReadOnlyList<DesktopItem> listing, Func<string, WidgetInstance?>? icon = null)
+    public static IReadOnlyList<(Arrangement Layout, IReadOnlyList<string> Keys)> Collect(
+        AppState state,
+        IReadOnlyList<DesktopItem> listing,
+        Func<string, WidgetInstance?>? icon = null,
+        Func<string, DesktopItem>? own = null)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(listing);
@@ -86,6 +91,7 @@ public static partial class DesktopFences
             listed.TryAdd(item.Key, item);
         }
 
+        DesktopItem? Known(string key) => listed.TryGetValue(key, out var item) ? item : DesktopItemKeys.IsOwn(key) ? own?.Invoke(key) : null;
         var released = new List<(Arrangement, IReadOnlyList<string>)>();
         foreach (var layout in state.Views.Select(v => v.Arrangement))
         {
@@ -100,7 +106,7 @@ public static partial class DesktopFences
                         break;
 
                     case FenceSource.Desktop:
-                        var stale = on.Fence.Items.Where(key => listed.TryGetValue(key, out var item) && !FenceRules.Matches(on.Fence.Rules, item)).ToList();
+                        var stale = on.Fence.Items.Where(key => Known(key) is { } item && !FenceRules.Matches(on.Fence.Rules, item)).ToList();
                         if (stale.Count > 0)
                         {
                             on.Fence.Items.RemoveAll(stale.Contains);

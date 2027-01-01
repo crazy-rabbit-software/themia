@@ -379,6 +379,61 @@ public sealed class FencePreviewTests
     }
 
     [Fact]
+    public void S24898_a_fence_that_collects_takes_and_previews_only_what_its_rules_match()
+    {
+        // x is free, a and b are the fence's. It takes what has "x" in its name, and keeps what it holds.
+        var (layout, fence, config) = Made(ItemStyle.Grid, transparent: false, count: 2);
+        config.Source = FenceSource.Desktop;
+        IReadOnlySet<string>? Closed(string rule, params string[] names)
+        {
+            config.Rules = new FenceRuleSet { NameContains = rule };
+            return DesktopFences.Closed(FenceIndex.Of(layout), names.Select(n => Desk + n), key => new DesktopItem(key, key[Desk.Length..], DesktopItemKind.File));
+        }
+
+        Assert.Null(Closed("x", "x"));
+        Assert.Null(Closed("x", "a"));
+        Assert.Equal(["fence"], Closed("x", "y")!);
+        Assert.Equal(["fence"], Closed("x", "x", "y")!);
+
+        var landed = Over(layout, fence, config, 0, "x");
+        Assert.NotNull(DesktopFences.Preview(FenceIndex.Of(layout), landed, Id("x"), Screen, Box, Closed("x", "x"))!.Target);
+
+        // Refused: no cell of it, nothing makes room, and let go the icon is free beside it at once.
+        var closed = Closed("other", "x");
+        var moving = new HashSet<string>([Id("x")], StringComparer.Ordinal);
+        var off = landed[Id("x")] with { X = landed[Id("x")].X + (2.0 / Grid.Cols) };
+        Assert.Equal(off, DesktopFences.DropCell(FenceIndex.Of(layout), off, Screen, moving, closed));
+        var preview = DesktopFences.Preview(FenceIndex.Of(layout), landed, Id("x"), Screen, Box, closed)!;
+        Assert.Null(preview.Target);
+        Assert.Empty(preview.Counts);
+        Assert.Equal([Id("x")], preview.Rects.Keys);
+
+        layout.Find(Id("x"))!.Rect = landed[Id("x")];
+        DesktopFences.Land(layout, [Id("x")], Id("x"), Screen, Box, searched: closed);
+        Assert.Equal([Desk + "a", Desk + "b"], config.Items);
+        var (at, box) = (layout.Find(Id("x"))!.Rect, fence.Rect);
+        Assert.False(at.X + (at.W / 2) > box.X && at.X + (at.W / 2) < box.Right && at.Y + (at.H / 2) > box.Y && at.Y + (at.H / 2) < box.Bottom);
+
+        // One that holds what is put in it takes anything, whatever rules it has for new items.
+        config.Source = FenceSource.Held;
+        Assert.Null(Closed("other", "x"));
+    }
+
+    [Theory]
+    [InlineData("a.png", false, true)]
+    [InlineData("a.txt", false, false)]
+    [InlineData("a.png.lnk", false, false)]
+    [InlineData("a.png", true, false)]
+    public void S24898_files_from_outside_are_judged_by_what_they_would_be_on_the_desktop(string name, bool folder, bool takes)
+    {
+        var rules = new FenceRuleSet { Types = [FenceFileType.Images] };
+        var item = FenceRules.ItemAt(@"D:\Work\" + name, name, folder);
+        Assert.Equal(takes, FenceRules.Takes(FenceSource.Desktop, rules, item));
+        Assert.True(FenceRules.Takes(FenceSource.Held, rules, item));
+        Assert.False(FenceRules.Takes(FenceSource.Search, rules, item));
+    }
+
+    [Fact]
     public void S20224_a_row_is_carried_by_the_part_it_was_grabbed_at()
     {
         var row = new FracRect(20.0 / Grid.Cols, 30.0 / Grid.Rows, 60.0 / Grid.Cols, 4.0 / Grid.Rows);

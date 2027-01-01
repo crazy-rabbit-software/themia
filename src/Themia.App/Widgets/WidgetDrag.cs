@@ -2,6 +2,7 @@ using Themia.App.Services.Files;
 using Themia.Core.Diagnostics;
 using Themia.Core.Files;
 using Themia.App.Interop;
+using Themia.Sdk;
 
 namespace Themia.App.Widgets;
 
@@ -53,6 +54,7 @@ internal sealed class WidgetDrag : IWidgetDrag, IDisposable
     private ComPtr _rest;
     private bool _restAsked;
     private DesktopDrop? _desk;
+    private IReadOnlyList<DesktopItem>? _items;
 
     /// <summary>Whether the drag is one of our own views', and then the shell's data object for its paths once a forward asked for it (null ref: none, or it could not be made).</summary>
     private readonly bool _own;
@@ -102,6 +104,11 @@ internal sealed class WidgetDrag : IWidgetDrag, IDisposable
 
     /// <summary>[S-24491] Its files told apart: those that lie on the desktop already, and the others. Looked at once, when first asked.</summary>
     public DesktopDrop Desk => _desk ??= FolderNames.OnDesktop(Paths);
+
+    /// <summary>[S-24898] What its files would be on the desktop, by their names and whether each is a folder; none for links, which have no file yet. Looked at once, when first asked.</summary>
+    public IReadOnlyList<DesktopItem> Items => _items ??= Paths.Count > 0
+        ? [.. Paths.Select(path => FenceRules.ItemAt(path, Path.GetFileName(Path.TrimEndingDirectorySeparator(path)), Directory.Exists(path)))]
+        : [.. VirtualFileNames.Select(name => FenceRules.ItemAt(name, name, isFolder: false))];
 
     /// <summary>[S-24490] What letting go here does to icons alone, no file touched; the surface clears it before every hover.</summary>
     public DeskLanding Lands { get; set; }

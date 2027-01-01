@@ -72,6 +72,9 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
   Escape takes it back. It is the fence's own title, never the Header widget ([S-12480]). The bar is the head base (root
   [S-18800]): the same row every kind with a head draws, the search icon at its end ([S-10921]); the rename box is the head's
   (root [S-18802]).
+- **[S-24899]** **Its filter stands at the title bar's end** (owner, 2027-01-01: "if a fence only allows items that match it should show the filter on the topright"): a fence of
+  desktop items that match, or of files that match, says its rules as the bar's phrase (root [S-21603]), as their page names them ("Images, Documents, .psd, “invoice”"; "All items");
+  in a narrower bar the first and how many more ("Images +3"), then nothing. One of what is put in it says none, whatever its rules for new items. Test `FenceTests.S24899_`.
 - **[S-10921]** **The search icon searches the fence** (owner, 2026-12-17, WR-108: "same with search for fences and folder
   portals"): the head's search (root [S-18803]) stands in the title's place; a fence of desktop icons asks the host to lay the
   icons whose name holds every word on its first cells and hide the rest ([S-18810]), a search fence's files and a

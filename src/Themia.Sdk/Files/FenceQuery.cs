@@ -135,13 +135,9 @@ public static class FenceSearch
         ArgumentNullException.ThrowIfNull(rules);
         ArgumentNullException.ThrowIfNull(query);
         ArgumentNullException.ThrowIfNull(file);
-        var extension = FenceRules.ExtensionOfKey(file.Path);
-        var kind = file.IsFolder ? DesktopItemKind.Folder
-            : extension is ".lnk" or ".url" ? DesktopItemKind.Shortcut
-            : DesktopItemKind.File;
         // [S-24808] "All items" is about the desktop's: a search shows what its other rules name.
         var named = rules.Everything ? new FenceRuleSet { Types = rules.Types, Extensions = rules.Extensions, NameContains = rules.NameContains } : rules;
-        if (!FenceRules.Matches(named, new DesktopItem(file.Path, file.Name, kind)))
+        if (!FenceRules.Matches(named, FenceRules.ItemAt(file.Path, file.Name, file.IsFolder)))
         {
             return false;
         }

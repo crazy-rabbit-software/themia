@@ -100,7 +100,7 @@ internal sealed partial class AppHost : IDesktopFences
     /// </summary>
     internal FencePreview? FencePreview(DesktopWindow surface, IReadOnlyDictionary<string, FracRect> landed, string? held, (double X, double Y)? pointer)
         => FencesOf(surface.Layout) is { HasFences: true } fences && surface.Metrics is { IsUsable: true } screen
-            ? DesktopFences.Preview(fences, landed, held, screen, DeskIconSize(surface.Layout.View, screen), SearchedFences, FenceShows, Sorted, pointer)
+            ? DesktopFences.Preview(fences, landed, held, screen, DeskIconSize(surface.Layout.View, screen), ClosedFences(fences, landed.Keys), FenceShows, Sorted, pointer)
             : null;
 
     /// <summary>[S-24268] Where the icons of <paramref name="surface"/>'s fences stand in the boxes <paramref name="sized"/> a resize still held shows them in (<see cref="DesktopFences.Resized"/>); null with no fence among them.</summary>
@@ -148,7 +148,7 @@ internal sealed partial class AppHost : IDesktopFences
         var ids = new HashSet<string>(moving.Select(w => w.Id), StringComparer.Ordinal);
 
         // [S-15666] Every step of the move asks it: the view's fences as last looked up.
-        return landing => DesktopFences.DropCell(FencesOf(layout), landing, metrics, ids, SearchedFences);
+        return landing => FencesOf(layout) is var fences ? DesktopFences.DropCell(fences, landing, metrics, ids, ClosedFences(fences, ids)) : landing;
     }
 
     /// <summary>[S-13042] Which widgets of <paramref name="layout"/> the surface draws no card for now: the icons its fences do not show.</summary>
@@ -314,6 +314,14 @@ internal sealed partial class AppHost : IDesktopFences
     /// <summary>[S-18810] The fences whose head's search holds words (they take no drop), null while none does.</summary>
     private IReadOnlySet<string>? SearchedFences => _fenceSearches.Count == 0 ? null : _fenceSearches.Keys.ToHashSet(StringComparer.Ordinal);
 
+    /// <summary>[S-24898] The fences of <paramref name="fences"/> that take no drop of the icons among the widgets <paramref name="moving"/> (<see cref="DesktopFences.Closed"/>).</summary>
+    private IReadOnlySet<string>? ClosedFences(FenceIndex fences, IEnumerable<string> moving)
+        => DesktopFences.Closed(fences, moving.Select(id => fences.Layout.Find(id)?.Config).OfType<IDesktopItemConfig>().Select(DesktopItemKeys.Of), ItemOf, SearchedFences);
+
+    /// <summary>[S-24898] Whether <paramref name="fence"/> keeps none of <paramref name="drag"/>'s files: its rules do not match every one that has a name already.</summary>
+    private static bool Refuses(FenceOn fence, WidgetDrag drag)
+        => drag.Items.Any(item => !FenceRules.Takes(fence.Fence.Source, fence.Fence.Rules, item) && !fence.Fence.Items.Contains(item.Key, DesktopItemKeys.Comparer));
+
     /// <summary>[S-18810] Which of a fence's items its search finds, by the item's name; null while no fence searches.</summary>
     private Func<string, string, bool>? FenceShows => _fenceSearches.Count == 0 ? null : (fenceId, key)
         => !_fenceSearches.TryGetValue(fenceId, out var query)
@@ -434,7 +442,7 @@ internal sealed partial class AppHost : IDesktopFences
     {
         ArgumentNullException.ThrowIfNull(drag);
         return DesktopFences.Find(State, fenceId) is { } at && drag is Themia.App.Widgets.WidgetDrag files && SurfaceShowing(at.Layout.View, drag) is { } surface
-            ? DropDeskFiles(surface, files, surface.ToContent(drag.ScreenX, drag.ScreenY), fenceId)
+            ? DropDeskFiles(surface, files, surface.ToContent(drag.ScreenX, drag.ScreenY), Refuses(at.Fence, files) ? null : fenceId)
             : DropEffect.None;
     }
 
@@ -442,7 +450,13 @@ internal sealed partial class AppHost : IDesktopFences
     public DropEffect FilesOver(string fenceId, Themia.App.Widgets.IWidgetDrag drag, string title)
     {
         ArgumentNullException.ThrowIfNull(drag);
-        return DesktopFences.Find(State, fenceId) is { } at && drag is Themia.App.Widgets.WidgetDrag files ? DeskFilesOver(at.Layout.View, files, title) : DropEffect.None;
+        if (DesktopFences.Find(State, fenceId) is not { } at || drag is not Themia.App.Widgets.WidgetDrag files)
+        {
+            return DropEffect.None;
+        }
+
+        // [S-24898] What its rules do not match lands on the desktop beside it, and the caption says so.
+        return DeskFilesOver(at.Layout.View, files, Refuses(at.Fence, files) && DesktopFolders.Own() is { } desktop ? FolderPath.DisplayName(desktop) : title);
     }
 
     /// <summary>The display that shows <paramref name="view"/> under the drag, else the first that shows it.</summary>
@@ -660,7 +674,7 @@ internal sealed partial class AppHost : IDesktopFences
             return;
         }
 
-        foreach (var (layout, keys) in DesktopFences.Collect(state, listing, FenceIcon))
+        foreach (var (layout, keys) in DesktopFences.Collect(state, listing, FenceIcon, ItemOf))
         {
             var items = keys.Where(key => DesktopItemKeys.IsOwn(key) || HostDesktopItems.Instance.Find(key) is not null).Select(ItemOf).ToList();
             var left = DesktopFences.LetGo(layout, items, null, null, DeskScreenOf(layout), (DeskCellOf(layout.View).Width, DeskCellOf(layout.View).Height),

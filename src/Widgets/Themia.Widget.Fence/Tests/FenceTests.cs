@@ -20,6 +20,24 @@ public sealed class FenceTests
 
     private static WidgetDescriptor Kind => ModuleCatalog.Of(new WidgetId("fence"));
 
+    [Fact]
+    public void S24899_a_fence_that_shows_only_what_matches_says_its_filter()
+    {
+        (string?, string?) Said(FenceSource source, FenceRuleSet rules) => FenceFilter.Words(source, rules) is var (whole, brief) ? (whole?.Text, brief?.Text) : default;
+        var all = new FenceRuleSet { Types = [FenceFileType.Documents, FenceFileType.Images], Extensions = [".psd"], NameContains = "invoice" };
+
+        Assert.Equal((null, null), Said(FenceSource.Held, all));
+        Assert.Equal((null, null), Said(FenceSource.Desktop, new FenceRuleSet()));
+        Assert.Equal(("Images", null), Said(FenceSource.Desktop, new FenceRuleSet { Types = [FenceFileType.Images] }));
+        Assert.Equal(("Images, Documents, .psd, \u201Cinvoice\u201D", "Images +3"), Said(FenceSource.Desktop, all));
+        Assert.Equal(("\u201CA rather long name\u2026\u201D", null), Said(FenceSource.Search, new FenceRuleSet { NameContains = "A rather long name to look for" }));
+
+        // All items is the desktop's: a search says its other rules.
+        all.Everything = true;
+        Assert.Equal((FenceStr.Fence_Rules_Everything.Text(), null), Said(FenceSource.Desktop, all));
+        Assert.Equal("Images +3", Said(FenceSource.Search, all).Item2);
+    }
+
     private static FenceConfig Full() => new()
     {
         Name = "Work",

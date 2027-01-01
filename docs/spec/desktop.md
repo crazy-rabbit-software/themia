@@ -1436,8 +1436,8 @@ module's `FenceTests`.
   name as drawn, by its target's facts where that is a local file), searched by its name, made a fence of from the menu
   ([S-13008]). What a fence says and draws small of it is the host's (`IDesktopFences.ItemOf`, `IDesktopItems.IconAsync`: the
   picture its view keeps, else the shell's icon of a local target, else the file glyph). Its icon is its widget: none is made
-  for a key without one, and a deleted icon leaves no key (`Lay`). It is on no list of the shell's: a fence's rules and
-  Collect never take it. Tests `FenceGridTests.S21750_`,
+  for a key without one, and a deleted icon leaves no key (`Lay`). It is on no list of the shell's: a fence's rules
+  never fetch it (one they do not match is let go of, [S-24898]). Tests `FenceGridTests.S21750_`,
   `DesktopCommandsTests`; `--check desk-select` moves one into the fence, inside it and out.
 - **[S-21751]** **A copied fence holds copies**: a copied own icon has an id of its own ([S-1411]), so a duplicated view and a
   pasted fence hold their own icons by the copies' keys, in order (`DesktopFences.Rekey`); a fence copied or cut takes its own
@@ -1809,6 +1809,14 @@ module's `FenceTests`.
   bar of a fence open for now it takes that look with its place. Tests `FencePreviewTests.S20463_`; `--check desk-select`.
 - **[S-20464]** **Several icons let go on a rolled-up title bar go in together**, at the end or by the fence's sort, in one undo step that
   gives every one its place and its fence back. Tests `FencePreviewTests.S20464_`, `FenceTitleUndoTests`.
+- **[S-24898]** **A fence that collects takes only what it shows** (owner, 2027-01-01: "if a fence only allows items that match [...] it should also not show a
+  preview of the items when they are dragged over. otherwise people are confused"): icons its rules do not all match ([S-13022]) pass over it as over any widget: no cell,
+  no room made, no look of the fence's, no lit title bar; let go there they are free beside it ([S-16463]). Before, it made room, took them and put them back on the desktop.
+  What it holds already it keeps and orders. Themia's own icons (a contact, a drive, a device) too: on a fence of folders a contact is refused, and one that got in
+  before is let go of as a desktop item is, onto the free desktop (`DesktopFences.Collect`; owner, 2027-01-01: "a contact icon i was able to add to the fence even though
+  only folders are shown in it"). Files from outside go the same way: the caption names the desktop, and they land beside the fence. Links and a paste have no
+  name to judge before: [S-13022] lets go of them after. One place: `DesktopFences.Closed`, `FenceRules.Takes`. Tests `FencePreviewTests.S24898_`, `FenceSourceTests.S24898_`.
+  Needs a live check: an icon and a file from Explorer held over such a fence.
 - **[S-20224]** **A row of a List is carried by where it is grabbed**: taken by the pointer it is as wide as a free icon, the
   part of the row under the pointer (`DesktopFences.Grip`), so it lands under the pointer; before, a row grabbed at its right end
   landed a fence's width to the left. Tests `FencePreviewTests.S20224_`.

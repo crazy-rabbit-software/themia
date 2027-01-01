@@ -164,7 +164,7 @@ internal sealed partial class AppHost
 
                 if (layout is not null && metrics is { } screen && layout.Widgets.Any(w => w.Config is IHoldsDesktopItems))
                 {
-                    DesktopFences.Land(layout, [.. landings.Select(l => l.Id)], held, screen, DeskIconSize(layout.View, screen), searched: SearchedFences, pointer: pointer);
+                    DesktopFences.Land(layout, [.. landings.Select(l => l.Id)], held, screen, DeskIconSize(layout.View, screen), searched: ClosedFences(FenceIndex.Of(layout), landings.Select(l => l.Id)), pointer: pointer);
                 }
             },
             undo: undo);

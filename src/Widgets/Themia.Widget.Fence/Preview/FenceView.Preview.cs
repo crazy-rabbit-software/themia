@@ -13,7 +13,7 @@ namespace Themia.Widget.Fence;
 /// </summary>
 internal sealed partial class FenceView : IWidgetPreviewState
 {
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "empty", "selected", "inactive", "title", "rolledUp", "many", "cut", "sorted", "search", "searching", "searchClosed"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "empty", "selected", "inactive", "title", "rolledUp", "many", "cut", "sorted", "search", "searching", "searchClosed", "filter", "filters"];
 
     /// <summary>[S-11603] The state's own config sizes the card: rolled up, the title bar alone.</summary>
     public Themia.Core.Model.WidgetConfig? DrawnConfig => _fixture.On ? _config : null;
@@ -47,6 +47,11 @@ internal sealed partial class FenceView : IWidgetPreviewState
                     Head.CloseSearch();
                 }
 
+                break;
+            case "filter" or "filters":
+                var rules = state == "filter" ? new FenceRuleSet { Types = [FenceFileType.Documents] }
+                    : new FenceRuleSet { Types = [FenceFileType.Images, FenceFileType.Documents], Extensions = [".psd"], NameContains = "invoice" };
+                await ShowFixtureAsync(new FenceConfig { Name = name, Source = FenceSource.Desktop, Rules = rules }, SampleItems).ConfigureAwait(true);
                 break;
             case "rolledUp":
                 await ShowFixtureAsync(new FenceConfig { Name = name, Head = new() { RollUp = true, RolledUp = true } }, SampleItems).ConfigureAwait(true);

@@ -489,6 +489,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         // [S-14315] The title bar is its display's title rows, never past the card's foot (the frame's rule).
         _frame.Band = Cells.Title;
         Head.Title = HeadLayout.Title(_config.Name, FenceStr.Fence_Label.Text());
+        (Head.Phrase, Head.PhraseFigure) = FenceFilter.Words(_config.Source, _config.Rules);
 
         // [S-20166] Rolled up, some of what it holds: the desktop's items by what their icons are drawn from ([S-21778]), else what it draws itself.
         var held = Searches || _fixture.On ? all : [.. _config.Items.Take(HeadOverview.Most).Select(Fences.ItemOf)];

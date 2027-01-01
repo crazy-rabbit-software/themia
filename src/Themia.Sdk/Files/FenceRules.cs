@@ -113,6 +113,17 @@ public static class FenceRules
             || rules.Types.Any(type => ExtensionsOf(type).Contains(extension, StringComparer.OrdinalIgnoreCase));
     }
 
+    /// <summary>
+    /// [S-24898] Whether a fence of <paramref name="source"/> keeps <paramref name="item"/> let go on it: one that holds what is put in it anything, one that
+    /// collects only what its rules match, a search's nothing.
+    /// </summary>
+    public static bool Takes(FenceSource source, FenceRuleSet? rules, DesktopItem item)
+        => source switch { FenceSource.Held => true, FenceSource.Desktop => Matches(rules, item), _ => false };
+
+    /// <summary>The item the file or folder at <paramref name="path"/> is on a desktop, by its name: a shortcut by its extension.</summary>
+    public static DesktopItem ItemAt(string path, string name, bool isFolder)
+        => new(path, name, isFolder ? DesktopItemKind.Folder : ExtensionOfKey(path) is ".lnk" or ".url" ? DesktopItemKind.Shortcut : DesktopItemKind.File);
+
     /// <summary>A key's extension, lower case with its dot, or empty (a folder, a name with none, a shell item).</summary>
     public static string ExtensionOfKey(string key)
     {
