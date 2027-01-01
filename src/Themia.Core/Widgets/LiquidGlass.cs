@@ -112,17 +112,11 @@ public static class LiquidGlass
     public static IReadOnlyList<(double Spread, double Alpha)> LiftRings(GlassLook look)
     {
         ArgumentNullException.ThrowIfNull(look);
-        return LiftRings(look.ShadowOpacity, look.ShadowBlur);
-    }
-
-    /// <summary>[S-2123] [S-24901] The same of any surface: <paramref name="opacity"/> at its edge, gone <paramref name="blur"/> DIPs out.</summary>
-    public static IReadOnlyList<(double Spread, double Alpha)> LiftRings(double opacity, double blur)
-    {
-        double Falloff(double d) => opacity * Math.Pow(Math.Max(0, 1 - (d / blur)), 2);
+        double Falloff(double d) => look.ShadowOpacity * Math.Pow(Math.Max(0, 1 - (d / look.ShadowBlur)), 2);
         var rings = new List<(double Spread, double Alpha)>(LiftRingCount);
         for (var k = LiftRingCount; k >= 1; k--)
         {
-            var (inner, outer) = (blur * (k - 1) / LiftRingCount, blur * k / LiftRingCount);
+            var (inner, outer) = (look.ShadowBlur * (k - 1) / LiftRingCount, look.ShadowBlur * k / LiftRingCount);
             rings.Add((outer, Falloff(inner) - Falloff(outer)));
         }
 

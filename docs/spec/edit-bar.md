@@ -504,8 +504,8 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   words. Where the options would cut the row's name they stand under it, and one over the other where they are wider than the card: never cut.
   Test `SettingsMenuTests.S2302_`.
 - **[S-2320]** The **bar** (`EditBar`, laid out by `EditBarLayout.Lay`): one row 48 DIPs tall (8, a 32
-  control, 8) centred on each display's work area, on its top edge and melted into it ([S-24882]; it never moves, [S-2329]), Windows' ground with a rim
-  in the accent ([S-24842]), radius 8 at its foot and a flyout's shadow. Left to right: the pages' entries 4 apart (each 12, its
+  control, 8) centred on each display's work area, on its top edge and melted into it ([S-24882]; it never moves, [S-2329]), Windows' ground,
+  radius 8 at its foot, on a shadow ([S-24940]). Left to right: the pages' entries 4 apart (each 12, its
   16 icon, 8, its words in Body, 12; no fill or rim until pointed at); 8, a 1-DIP hairline 20 tall, 8
   (drawn only while something is selected, its room always kept); the **selection's room**, 256 DIPs
   always kept ([S-2324]); a 16 gutter; the **problems' room** (a 40 icon button while there are
@@ -519,7 +519,7 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
 - **[S-24882]** **The bars melt into the edge of the screen** (owner, 2026-12-31: "the topbar and also the screenswitcher as well they should connect to the screen edge, similar to how widgets
   melt together they should melt together with the screen edge and have a radius as well with which they melt together"; `EdgeMelt`): the edit bar, the row of a view being added and the view bar stand on
   the edge of the work area with no gap; where the bar meets the edge its side runs out into it in a curve of its own radius, as two joined cards meet, its free corners round. A view
-  bar in a corner fills it: both its edges melt. The rim follows the outline and leaves the edge itself open (`MeltedRim`, `OutlinePath`). Tests `EdgeMeltTests.S24882_`.
+  bar in a corner fills it: both its edges melt. (`MeltedGround`, `OutlinePath`.) Tests `EdgeMeltTests.S24882_`.
 - **[S-2329]** **The bar has one place** (owner, 2026-11-15: "the topbar should never move"): it stands on
   the work area's top on every display, whatever is selected, and its flyouts hang under it; it slides in and out with
   edit mode ([S-23583]) and is away while a widget is held ([S-23581]). A
@@ -553,17 +553,16 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   from the work area's sides and its foot; radius 8, Windows' own colours always (the ground
   `SolidBackgroundFillColorBase`, the cards `CardBackgroundFillColorDefault` with `CardStrokeColorDefault`),
   never the widgets' look. No title: the entry names the page. The two galleries are windows of their own size ([S-14911]).
-- **[S-24842]** **The bar and all that opens from it have an outline in the accent** (owner, 2026-12-31: "the top edit bar and the menus that also
-  expand from it should get an outline in the primary color so that they are more distinguishable when shown"): the bar, every page's flyout with
-  its beak and the two galleries' windows, 2 thick (`FamilyShape.Stroke`), in the user's accent as it stands in the mode. It is drawn over the page, so
-  a card scrolled half out of sight never covers it.
 - **[S-2326]** Its **beak**: 8 tall and 16 across at its top, its tip over the entry's middle, held to the
   top's straight (the corner's radius and half the beak in from either end), so a flyout pushed in at a
-  screen edge still points at its entry; the beak and the panel one outline with one rim; the shadow is the panel's ([S-24901]).
-- **[S-24901]** **A faint shadow all round the settings** (owner, 2027-01-01: "the settings should get a faint shadow around it so that they are more visible /
-  different from the background"; `PanelLift`): the panel under the beak, and the galleries' window ([S-16558]), stand on the glass cards' rings
-  (`LiquidGlass.LiftRings`, [S-2123]) at a flyout's measures (`ShellMetrics.Shadow`: blur 32, 8 down, 18 % light / 42 % dark at the edge, gone at its end).
-  WinUI's `ThemeShadow` there fell under the foot alone. Plain shapes, no press lands on them. Tests `LiquidGlassTests.S24901_`.
+  screen edge still points at its entry; the beak and the panel one shape; the shadow is the panel's ([S-24940]).
+- **[S-24940]** **The bar and all that hangs from it stand on a shadow, with no outline** (owner, 2027-01-01: "remove the settings outline for karpo and the themia
+  settings respectively. just add the shadow around the topbar and the setting pages"; `PanelLift`, `PanelShadow`): the edit bar, the row of a view being added, every page's
+  flyout and the galleries' windows ([S-16558]), all round, at a flyout's measures (`ShellMetrics.Shadow`: 8 down, 18 % light / 42 % dark at the edge, gone 32 out), as
+  shapes one DIP apart so no step is seen; on a side on the screen's edge it ends there. Karpo's settings cast the same. WinUI's `ThemeShadow` fell under the foot
+  alone. No press lands on it. Tests `PanelShadowTests.S24940_`.
+- **[S-24941]** **In high contrast a line in its place**: with Windows' contrast theme on no shadow is drawn, and each of them has a line round it, 2 thick, in its text's colour
+  (`PanelLift.ContrastLine`, `SystemContrast`), over the page, so a card scrolled half out of sight never covers it. `--render editbar <dir> --only general` draws it (`-contrast`).
 - **[S-2327]** **One flyout at a time**, nothing open as edit mode starts. A page's entry opens its
   flyout, or closes it again; another entry swaps it. It closes on Escape (after going back out of a
   sub-page or an opened card first), on a press anywhere that is not the bar or the flyout (which then
@@ -1271,7 +1270,7 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
 - **[S-14911]** **A window, its cards on the display's grid.** The gallery is a window under the bar on the display it was
   opened on (`WidgetGallery.Frame`; where: [S-16400]): four fifths of the work area each way, never under 1200 by 640 where
   the work area holds that, 24 from the work area's sides and foot at the least; the desktop shows round it and takes its own
-  presses there. Its ground is the edit bar's, its rim ([S-24842]) and lift a flyout's, and it hangs from its button by a flyout's beak
+  presses there. Its ground is the edit bar's, its shadow ([S-24940]) a flyout's, and it hangs from its button by a flyout's beak
   ([S-16558]). 16 in from its sides (8 under its top, [S-16559]) stand the **head** (the tabs, the hint and the search box,
   [S-16401], [S-16560], [S-16557]) over the **well**: a ground of its own with a rim (the desktop's own wallpaper,
   [S-16563]; Windows' sheet where there is no picture) and the display's own grid drawn on it as edit mode draws it ([S-06c]). Every card stands in the well on that grid: its cells are the display's cells
@@ -1408,7 +1407,7 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   106 to 181, most 413), laying 1 to 27 ms of it, building the cards the rest; the worst keystroke ("w", 79 pieces, 1060 ms)
   is gone. Twelve pieces measured 113 to 252 (middle 202): eight it is.
 - **[S-16558]** **The beak** (owner: *"the angle on the top is missing"*): the window and a flyout's beak (8 tall, 16 across)
-  are one outline with one rim and one shadow (`PageFlyout.Outline`), the beak's tip over Add widget's middle
+  are one shape on one shadow (`PageFlyout.Outline`), the beak's tip over Add widget's middle
   ([S-16728], `EditBar.GalleryBox`; held to the straight of the top, `FlyoutPlacement.Tip`), in the flyouts' gap under the bar.
 - **[S-16559]** **Tabs with less room round them** (owner: *"the design of the tabs should have a little less spacing on the top
   and bottom"*): the head is a tab tall (40), 8 under the window's top and 4 over the well (16 and 8 before).

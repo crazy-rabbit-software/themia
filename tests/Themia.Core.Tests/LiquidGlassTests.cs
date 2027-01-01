@@ -93,20 +93,6 @@ public sealed class LiquidGlassTests
     }
 
     [Theory]
-    [InlineData(Themia.Sdk.Kit.ShellMetrics.Shadow.OpacityLight)]
-    [InlineData(Themia.Sdk.Kit.ShellMetrics.Shadow.OpacityDark)]
-    public void S24901_a_panels_shadow_is_darkest_at_its_edge_and_gone_at_its_blurs_end(double opacity)
-    {
-        const double blur = Themia.Sdk.Kit.ShellMetrics.Shadow.Blur;
-        var rings = LiquidGlass.LiftRings(opacity, blur);
-        double At(double d) => rings.Where(ring => ring.Spread > d).Sum(ring => ring.Alpha);
-        Assert.Equal(opacity, At(0), 6);
-        Assert.Equal(0, At(blur));
-        Assert.All(Enumerable.Range(0, (int)blur), d => Assert.True(At(d + 1) <= At(d)));
-        Assert.True(At(blur / 2) < opacity / 2);
-    }
-
-    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void S2123_the_lift_is_rings_that_darken_the_edge_by_its_opacity_and_fade_to_nothing_at_its_blur(bool isDark)

@@ -216,6 +216,9 @@ internal static partial class EditModeCheck
         await bitmap.RenderAsync(root);
         var pixels = (await bitmap.GetPixelsAsync()).ToArray();
         var scale = bitmap.PixelWidth / root.ActualWidth;
+
+        // The bar slid out over the surface's top edge makes the picture that much taller, and every place in it lower.
+        var above = surface.BarAboveForCheck * scale;
         var ink = ((SolidColorBrush)(selected ? WidgetCard.SelectedInk() : WidgetCard.NeutralInk())).Color;
         var worst = 0.0;
         foreach (var marker in EditMarkers.For(cell.Width, cell.Height, root.XamlRoot.RasterizationScale).Where(m => WidgetCard.IsCorner(m.Handle)))
@@ -223,7 +226,7 @@ internal static partial class EditModeCheck
             foreach (var bar in marker.Bars)
             {
                 var x = (int)((cell.X + marker.Hit.X + bar.X + (bar.Width / 2)) * scale);
-                var y = (int)((cell.Y + marker.Hit.Y + bar.Y + (bar.Height / 2)) * scale);
+                var y = (int)(((cell.Y + marker.Hit.Y + bar.Y + (bar.Height / 2)) * scale) + above);
                 if (x < 0 || y < 0 || x >= bitmap.PixelWidth || y >= bitmap.PixelHeight)
                 {
                     continue;

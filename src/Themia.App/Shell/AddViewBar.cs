@@ -93,9 +93,8 @@ internal sealed partial class AddViewBar : Grid
         var inside = new Grid { ColumnDefinitions = { new ColumnDefinition(), new ColumnDefinition { Width = GridLength.Auto } }, Children = { _scroll, commands } };
         SetColumn(commands, 1);
         var frame = new Border { Child = inside, Padding = new Thickness(ShellMetrics.Bar.Pad) };
-        var rim = new MeltedRim(frame, new Themia.Core.Widgets.EdgeMelt(Left: false, Top: false, Right: false, Bottom: true));
+        Children.Add(new MeltedGround(new Themia.Core.Widgets.EdgeMelt(Left: false, Top: false, Right: false, Bottom: true)));
         Children.Add(frame);
-        Children.Add(rim);
         UiLanguage.ApplyFlow(this);
 
         // A press on the bar's ground is the bar's.

@@ -18,7 +18,7 @@ namespace Themia.App.Shell;
 /// [S-2325] [S-2326] A page's flyout hung from its entry on the edit bar, Karpo's (karpo-app, docs/widgets.md
 /// §575, §584; <c>FlyoutHost</c>, <c>Beak</c>): 580 wide, the page in it scrolling past 70 % of the work
 /// area; a beak 8 tall and 16 across at its top pointing at the entry, the beak and the panel one shape
-/// with one rim and one shadow; radius 8; Windows' ground (never the widgets' look). No title: the
+/// under one shadow; radius 8; Windows' ground (never the widgets' look). No title: the
 /// entry names the page.
 /// </summary>
 internal sealed partial class PageFlyout : Grid
@@ -30,13 +30,8 @@ internal sealed partial class PageFlyout : Grid
         IsHitTestVisible = true,
     };
 
-    /// <summary>The one rim round the panel and its beak.</summary>
-    private readonly Microsoft.UI.Xaml.Shapes.Path _rim = new()
-    {
-        Stroke = Family.Brush(ColourRole.Accent),
-        StrokeThickness = FamilyShape.Stroke,
-        IsHitTestVisible = false,
-    };
+    /// <summary>[S-24941] The line round the panel and its beak in high contrast.</summary>
+    private readonly Microsoft.UI.Xaml.Shapes.Path _line = PanelLift.ContrastLine();
 
     private FlyoutSpot _spot;
 
@@ -107,8 +102,8 @@ internal sealed partial class PageFlyout : Grid
         Children.Add(_scroll);
         Children.Add(_pin);
 
-        // [S-24842] Over what scrolls: a card half out of sight never covers it.
-        Children.Add(_rim);
+        // Over what scrolls: a card half out of sight never covers it.
+        Children.Add(_line);
         _pin.SizeChanged += (_, e) => UnderPin(_pin.Child is null ? 0 : e.NewSize.Height + F.Gutter);
         page.PinTo = Pin;
 
@@ -378,7 +373,7 @@ internal sealed partial class PageFlyout : Grid
         Canvas.SetTop(this, spot.Y - F.BeakHeight);
         _spot = spot;
         _ground.Data = Outline(spot.Width, spot.Height, spot.Tip);
-        _rim.Data = Outline(spot.Width, spot.Height, spot.Tip);
+        _line.Data = Outline(spot.Width, spot.Height, spot.Tip, FamilyShape.Stroke / 2);
     }
 
     /// <summary>[S-2327] Scroll by a page or to an end (Page Up / Down, Home, End).</summary>
@@ -400,13 +395,13 @@ internal sealed partial class PageFlyout : Grid
     /// <summary>
     /// [S-2326] The panel and its beak as one outline: the rounded rectangle <paramref name="width"/> ×
     /// <paramref name="height"/> under the beak's 8, the beak's tip <paramref name="tip"/> along its top,
-    /// its sides at 45°; drawn half a hairline in so the rim falls on whole pixels. [S-16558] The widget gallery's window
+    /// its sides at 45°, all of it <paramref name="inset"/> in (half a line round it). [S-16558] The widget gallery's window
     /// hangs from its button by the same outline.
     /// </summary>
-    internal static PathGeometry Outline(double width, double height, double tip)
+    internal static PathGeometry Outline(double width, double height, double tip, double inset = 0)
     {
-        var h = FamilyShape.Stroke / 2;
-        var r = ShellMetrics.OverlayRadius;
+        var h = inset;
+        var r = ShellMetrics.OverlayRadius - h;
         var top = F.BeakHeight + h;
         var bottom = F.BeakHeight + height - h;
         var (left, right) = (h, width - h);

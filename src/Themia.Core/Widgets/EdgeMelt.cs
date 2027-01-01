@@ -30,41 +30,6 @@ public readonly record struct EdgeMelt(bool Left, bool Top, bool Right, bool Bot
     public IReadOnlyList<OutlineFigure> Stroke(double width, double height, double radius, double thickness)
         => Runs(width, height, radius, thickness / 2, whole: !(Left || Top || Right || Bottom));
 
-    /// <summary>
-    /// The corners that turn outward alone, each closed and reaching <paramref name="under"/> into the bar, for a bar whose own
-    /// ground is a plain box.
-    /// </summary>
-    public IReadOnlyList<OutlineFigure> Flares(double width, double height, double radius, double under)
-    {
-        var flares = new List<OutlineFigure>(2);
-        for (var k = 0; k < 4; k++)
-        {
-            var (before, after) = (On(k + 3), On(k));
-            if (before == after)
-            {
-                continue;
-            }
-
-            var turn = Turn(k, width, height, radius, 0);
-            var edge = before ? Way(k + 3) : Back(k);
-            var (cx, cy) = Corner(k, width, height, 0);
-
-            // The far end on the edge, the end on the bar's side, then back under the bar.
-            var (outer, inner) = before ? (turn.From, turn.To) : (turn.To, turn.From);
-            flares.Add(new OutlineFigure(
-                outer.X,
-                outer.Y,
-                [
-                    new OutlineSegment(inner.X, inner.Y, turn.Radius, Outward: before),
-                    new OutlineSegment(inner.X - (edge.X * under), inner.Y - (edge.Y * under), 0),
-                    new OutlineSegment(cx - (edge.X * under), cy - (edge.Y * under), 0),
-                ],
-                Closed: true));
-        }
-
-        return flares;
-    }
-
     /// <summary>Whether side k (top, right, bottom, left, clockwise) stands on the edge.</summary>
     private bool On(int k) => (k % 4) switch
     {
@@ -82,12 +47,6 @@ public readonly record struct EdgeMelt(bool Left, bool Top, bool Right, bool Bot
         2 => (-1, 0),
         _ => (0, -1),
     };
-
-    private static (double X, double Y) Back(int k)
-    {
-        var (x, y) = Way(k);
-        return (-x, -y);
-    }
 
     /// <summary>The corner side k starts at, the line <paramref name="inset"/> inside the shape: a side on the edge runs that much past it.</summary>
     private (double X, double Y) Corner(int k, double width, double height, double inset)

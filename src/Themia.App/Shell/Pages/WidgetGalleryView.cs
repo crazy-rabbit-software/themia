@@ -91,14 +91,15 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     private readonly Border _band = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
 
     /// <summary>
-    /// [S-14911] [S-16558] The window: Windows' sheet, its rim and its lift, under everything of the gallery, hung from the
+    /// [S-14911] [S-16558] The window: Windows' sheet and its lift, under everything of the gallery, hung from the
     /// gallery's button by a beak as every flyout of the bar is (one outline, <see cref="PageFlyout.Outline"/>).
     /// </summary>
     private readonly Grid _window = new();
 
     private readonly Microsoft.UI.Xaml.Shapes.Path _windowGround = new() { IsHitTestVisible = true };
 
-    private readonly Microsoft.UI.Xaml.Shapes.Path _windowRim = new() { IsHitTestVisible = false };
+    /// <summary>[S-24941] The line round it in high contrast.</summary>
+    private readonly Microsoft.UI.Xaml.Shapes.Path _windowLine = PanelLift.ContrastLine();
 
     /// <summary>[S-16401] [S-16402] The head: the categories' tabs, the search box at its end.</summary>
     private readonly Grid _head = new();
@@ -216,14 +217,12 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _samples = new SampleWorld(_ticker, dispatcher);
         _host = new Host(_ticker, this) { Design = design, Samples = _samples, Selected = _selected };
 
-        // [S-14911] The window: the edit bar's own ground with its rim, lifted off the desktop as a flyout is. A press
+        // [S-14911] The window: the edit bar's own ground, lifted off the desktop as a flyout is. A press
         // on it is the gallery's: it never reaches the desktop under it.
         _windowGround.Fill = ShellBrush.Of(ShellRole.CardBase);
-        _windowRim.Stroke = Family.Brush(ColourRole.Accent);
-        _windowRim.StrokeThickness = FamilyShape.Stroke;
         _window.Children.Add(new PanelLift(ShellMetrics.Flyout.BeakHeight));
         _window.Children.Add(_windowGround);
-        _window.Children.Add(_windowRim);
+        _window.Children.Add(_windowLine);
         _window.PointerPressed += (_, e) => e.Handled = true;
 
         _sheet.Background = ShellBrush.Of(ShellRole.CardBase);
@@ -468,7 +467,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         SetBox(_window, new DipRect(frame.Window.X, frame.Window.Y - beak, frame.Window.Width, frame.Window.Height + beak));
         var tip = FlyoutPlacement.Tip((button is { } b ? b.X + (b.Width / 2) : frame.Window.X + (frame.Window.Width / 2)) - frame.Window.X, frame.Window.Width);
         _windowGround.Data = PageFlyout.Outline(frame.Window.Width, frame.Window.Height, tip);
-        _windowRim.Data = PageFlyout.Outline(frame.Window.Width, frame.Window.Height, tip);
+        _windowLine.Data = PageFlyout.Outline(frame.Window.Width, frame.Window.Height, tip, FamilyShape.Stroke / 2);
         Tip = frame.Window.X + tip;
         SetBox(_head, frame.Head);
 

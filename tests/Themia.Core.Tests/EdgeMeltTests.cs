@@ -27,7 +27,6 @@ public sealed class EdgeMeltTests
 
         var line = Assert.Single(melt.Stroke(100, 40, 8, 1));
         Assert.False(line.Closed);
-        Assert.Equal(2, melt.Flares(100, 40, 8, 2).Count);
     }
 
     [Fact]
@@ -47,7 +46,6 @@ public sealed class EdgeMeltTests
         var fill = Points(melt.Fill(100, 40, 8));
         Assert.All(fill, static p => Assert.True(p is { X: >= 0 and <= 100, Y: >= 0 and <= 40 }));
         Assert.True(Assert.Single(melt.Stroke(100, 40, 8, 1)).Closed);
-        Assert.Empty(melt.Flares(100, 40, 8, 2));
     }
 
     /// <summary>Whatever edges and size: no line leaves the shape's own box and its flares, and none is a number no screen can draw.</summary>

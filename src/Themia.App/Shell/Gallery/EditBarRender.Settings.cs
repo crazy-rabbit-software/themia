@@ -54,6 +54,20 @@ internal static partial class EditBarRender
             await SettingsShot(screen, outDir, theme, name, new RenderSettingsHost(), key, after: name.EndsWith("-end", StringComparison.Ordinal) ? f => f.Scroll(Windows.System.VirtualKey.End) : null).ConfigureAwait(true);
         }
 
+        // [S-24941] Windows' contrast theme: no shadow, a line round the bar and the page.
+        if (only is not "appearance")
+        {
+            SystemContrast.Held = true;
+            try
+            {
+                await SettingsShot(screen, outDir, theme, "general-contrast", new RenderSettingsHost(), null).ConfigureAwait(true);
+            }
+            finally
+            {
+                SystemContrast.Held = null;
+            }
+        }
+
         // [S-2311] The preview in other styles: the page at its top with a preset applied (page-<theme>-appearance-<preset>).
         foreach (var preset in DesignPresets.All.Where(p => only is not "general" && p.Id is DesignPresetId.LiquidGlass or DesignPresetId.Paper or DesignPresetId.Midnight).Select(p => p.Id))
         {

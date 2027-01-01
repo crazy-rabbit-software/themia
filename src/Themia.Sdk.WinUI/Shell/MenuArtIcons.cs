@@ -32,7 +32,6 @@ public static class MenuArtIcons
 
     /// <summary>The decoded pictures, shared by every line; UI thread only (all of Themia's windows are on it).</summary>
     private static readonly Dictionary<(MenuArt Art, bool Dark, int Pixels), Task<SvgImageSource?>> Sources = [];
-    private static readonly Windows.UI.ViewManagement.AccessibilitySettings Accessibility = new();
     private static bool _absentLogged;
 
     /// <summary>Explorer's picture of <paramref name="glyph"/> as an icon, or null to keep the glyph.</summary>
@@ -52,7 +51,7 @@ public static class MenuArtIcons
 
         // High contrast: the glyph takes the user's contrast colours; Explorer's art would not.
         // Right to left: a glyph that turns round has art that would not.
-        if (Accessibility.HighContrast
+        if (SystemContrast.On
             || (TextDirection.IsRightToLeft(Strings.Current) && TextDirection.MirrorsGlyph(glyph))
             || Bytes(art, dark: false) is null
             || Bytes(art, dark: true) is null)

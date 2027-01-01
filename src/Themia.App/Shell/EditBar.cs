@@ -1,4 +1,3 @@
-using System.Numerics;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -92,30 +91,15 @@ internal sealed partial class EditBar : Grid
     public EditBar(EditBarCommands commands)
     {
         _commands = commands ?? throw new ArgumentNullException(nameof(commands));
-        var rim = new MeltedRim(_frame, new Themia.Core.Widgets.EdgeMelt(Left: false, Top: true, Right: false, Bottom: false));
         _frame.Padding = new Thickness(0, B.Pad, 0, B.Pad);
+        Children.Add(new MeltedGround(new Themia.Core.Widgets.EdgeMelt(Left: false, Top: true, Right: false, Bottom: false)));
         Children.Add(_frame);
-        Children.Add(rim);
         Height = B.Height;
         HorizontalAlignment = HorizontalAlignment.Center;
         VerticalAlignment = VerticalAlignment.Top;
 
-        // A press on the bar is the bar's: it must not reach the surface, whose press on empty space
-        // starts a rubber band and clears the selection.
-        _frame.PointerPressed += (_, e) => e.Handled = true;
+        _frame.PointerPressed += (_, e) => e.Handled = true; // the bar's own, as its ground's
         _frame.KeyDown += OnKey;
-    }
-
-    /// <summary>[S-2325] The look the bar ([S-24882] melted into the screen's edge, <see cref="MeltedRim"/>) and the pages' flyouts share: Windows' ground, [S-24842] a rim in the accent, radius 8, a flyout's shadow.</summary>
-    internal static void Frame(Border border)
-    {
-        ArgumentNullException.ThrowIfNull(border);
-        border.CornerRadius = new CornerRadius(ShellMetrics.OverlayRadius);
-        border.Background = ShellBrush.Of(ShellRole.CardBase);
-        border.BorderBrush = Family.Brush(ColourRole.Accent);
-        border.BorderThickness = new Thickness(FamilyShape.Stroke);
-        border.Shadow = new ThemeShadow();
-        border.Translation = new Vector3(0, 0, ShellMetrics.Shadow.Elevation);
     }
 
     /// <summary>Whether its buttons are built (edit mode, or a render).</summary>

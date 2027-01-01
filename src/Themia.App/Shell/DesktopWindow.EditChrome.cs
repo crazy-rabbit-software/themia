@@ -462,5 +462,8 @@ internal sealed partial class DesktopWindow
 
     /// <summary>Debug checks: what is drawn of edit mode now, and whether it is on its way.</summary>
     internal (EditChromeLook Look, bool Runs) ChromeForCheck => (_chrome, _chromeRun is not null);
+
+    /// <summary>How far the edit bar stands out over the surface's top edge (DIPs), slid away; a picture of the surface is that much taller.</summary>
+    internal double BarAboveForCheck => _editBar.Visibility == Visibility.Visible ? Math.Max(0, -(_editBar.Margin.Top + _barSlide.Y)) : 0;
 #endif
 }
