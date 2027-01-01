@@ -9,6 +9,10 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ## [Unreleased]
 
+## [2.5.0] - 2027-01-01
+
+All your apps in one widget, system widgets that show what you choose, and settings you reach with fewer clicks.
+
 ### Added
 
 - System widgets: Refresh sets how often all of them read this PC, from every second to every minute.
