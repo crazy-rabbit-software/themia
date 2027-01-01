@@ -56,6 +56,9 @@ public sealed record QuickSetOffer(
     /// <summary>[S-24886] Some selected widget's picture could be seen: false where a colour of its own covers every one's.</summary>
     public bool ShowsImage { get; init; } = true;
 
+    /// <summary>[S-24919] The colours of their own every selected widget has, each with what they share; empty where they have none in common.</summary>
+    public IReadOnlyList<ColourOffer> Colours { get; init; } = [];
+
     public static readonly QuickSetOffer None = new(0, null, null, null);
 
     /// <summary>[S-20051] What every selected widget stands on, or null when they differ.</summary>
@@ -79,6 +82,9 @@ public sealed record QuickSetOffer(
     /// <summary>[S-3702] The title box: one widget only.</summary>
     public bool HasTitle => TitleWidgetId is not null;
 }
+
+/// <summary>[S-24919] One colour slot of the selected widgets: its name, and the colours they gave it (none: it follows the theme), or null where they differ.</summary>
+public sealed record ColourOffer(Themia.Sdk.Kit.ColourSlot Slot, ColourPair? Colours);
 
 /// <summary>
 /// [S-3701]..[S-3711] The rules behind the selection's page: which controls show for a
@@ -164,10 +170,10 @@ public static class QuickSet
         if (widgets.Count == 1)
         {
             var only = widgets[0];
-            return new QuickSetOffer(1, background, only.Id, only.Kind, styleKind, style, items, hasItems, scale, itemText, canAlign, align, image, kind, canScale) { ShowsImage = showsImage, Ground = ground, PaintsCard = painting.Count > 0, ImageOpacity = imageOpacity, CommonPick = pick, IsList = isList };
+            return new QuickSetOffer(1, background, only.Id, only.Kind, styleKind, style, items, hasItems, scale, itemText, canAlign, align, image, kind, canScale) { ShowsImage = showsImage, Ground = ground, PaintsCard = painting.Count > 0, ImageOpacity = imageOpacity, CommonPick = pick, IsList = isList, Colours = ColoursOf(widgets) };
         }
 
-        return new QuickSetOffer(widgets.Count, background, null, null, styleKind, style, items, hasItems, scale, itemText, canAlign, align, image, samePick is not null ? kind : null, canScale) { ShowsImage = showsImage, Ground = ground, PaintsCard = painting.Count > 0, ImageOpacity = imageOpacity, CommonPick = samePick, IsList = isList };
+        return new QuickSetOffer(widgets.Count, background, null, null, styleKind, style, items, hasItems, scale, itemText, canAlign, align, image, samePick is not null ? kind : null, canScale) { ShowsImage = showsImage, Ground = ground, PaintsCard = painting.Count > 0, ImageOpacity = imageOpacity, CommonPick = samePick, IsList = isList, Colours = ColoursOf(widgets) };
     }
 
     /// <summary>
@@ -211,6 +217,31 @@ public static class QuickSet
         var first = widgets[0].ItemTextColours;
         return widgets.All(w => first.SameAs(w.ItemTextColours)) ? first : null;
     }
+
+    /// <summary>
+    /// [S-24919] The slots every one of <paramref name="widgets"/> has as it is set up now, in the first one's order: the same role by the same
+    /// name, so a CPU and a memory graph share "High" and a graph is never coloured through a switch.
+    /// </summary>
+    public static IReadOnlyList<ColourOffer> ColoursOf(IReadOnlyList<WidgetInstance> widgets)
+    {
+        ArgumentNullException.ThrowIfNull(widgets);
+        if (widgets.Count == 0)
+        {
+            return [];
+        }
+
+        var slots = widgets.Select(w => Slots(w)).ToList();
+        return
+        [
+            .. slots[0].Where(slot => slots.TrueForAll(s => s.Contains(slot))).Select(slot =>
+            {
+                var first = widgets[0].Colours.Of(slot.Role);
+                return new ColourOffer(slot, widgets.All(w => first.SameAs(w.Colours.Of(slot.Role))) ? first : null);
+            }),
+        ];
+    }
+
+    private static IReadOnlyList<Themia.Sdk.Kit.ColourSlot> Slots(WidgetInstance widget) => ModuleCatalog.Of(widget.Kind).Colours(widget.Config);
 
     /// <summary>[S-3703] The one value all of <paramref name="values"/> share; null when they differ or there are none.</summary>
     public static T? Common<T>(IEnumerable<T> values)
@@ -334,6 +365,22 @@ public static class QuickSet
             && !w.ItemTextColours.SameAs(colours)
             && Set(() => w.ItemTextColours = colours));
     }
+
+    /// <summary>
+    /// [S-24919] Give every selected widget of <paramref name="view"/> that has the slot <paramref name="role"/> these colours for it, or none for the
+    /// theme's again. Returns how many changed.
+    /// </summary>
+    public static int SetColour(ViewState view, IEnumerable<string> ids, Themia.Sdk.Kit.ColourRole role, ColourPair colours)
+    {
+        ArgumentNullException.ThrowIfNull(colours);
+        return Apply(view, ids, w => Slots(w).Any(s => s.Role == role)
+            && !w.Colours.Of(role).SameAs(colours)
+            && Set(() => w.Colours = w.Colours.With(role, colours)));
+    }
+
+    /// <summary>[S-24919] Every colour of their own off every selected widget of <paramref name="view"/>: each is as it came. Returns how many changed.</summary>
+    public static int ResetColours(ViewState view, IEnumerable<string> ids)
+        => Apply(view, ids, w => w.Colours.IsSet && Set(() => w.Colours = WidgetColours.None));
 
     /// <summary>
     /// [S-6531] Set the content scale of every selected widget of <paramref name="view"/>, as stored

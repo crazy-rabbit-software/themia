@@ -8,6 +8,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 
 namespace Themia.Widget.WeatherFacts;
@@ -40,6 +41,15 @@ public abstract class WeatherFactModule(WeatherFactKind fact)
         <= 0 => Str.Common_Today.Text(),
         1 => WeatherFactsStr.WeatherFacts_Day_Tomorrow.Text(),
         _ => WeatherFactsStr.WeatherFacts_Day_In.Plural(day),
+    };
+
+    /// <summary>[S-24921] The colours of its graph and its levels, where the metric has any.</summary>
+    protected override IReadOnlyList<ColourSlot> Colours(WidgetConfig config) => fact switch
+    {
+        WeatherFactKind.Wind or WeatherFactKind.Gusts => [CommonSlots.Graph, .. CommonSlots.Limits(Str.Facts_Level_Wind_Gale, Str.Facts_Level_Wind_Storm)],
+        WeatherFactKind.Uv => [.. CommonSlots.Uv, CommonSlots.Warnings[0]],
+        WeatherFactKind.Temperature or WeatherFactKind.FeelsLike or WeatherFactKind.Humidity or WeatherFactKind.Precipitation or WeatherFactKind.Pressure => [CommonSlots.Graph],
+        _ => [],
     };
 
     public override FrameworkElement CreateView(IWidgetHost host) => new WeatherFactView(host, fact);

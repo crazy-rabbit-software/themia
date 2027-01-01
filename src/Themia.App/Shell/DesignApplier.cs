@@ -54,7 +54,10 @@ internal static class DesignApplier
     /// <summary>[S-24885] The same keys in the other mode: what stands on a ground that goes against the app's mode is drawn in (<see cref="Widgets.InkScope"/>). Made as asked for.</summary>
     private static readonly Dictionary<string, SolidColorBrush> Twins = new(StringComparer.Ordinal);
 
-    /// <summary>Which key a brush of either set is.</summary>
+    /// <summary>[S-24917] The brushes of the colours a card's widget was given of its own, each for the theme resource it stands in for (<see cref="Worn"/>).</summary>
+    private static readonly Dictionary<(string Key, RgbColor Colour, double Opacity), SolidColorBrush> Own = [];
+
+    /// <summary>Which key a brush of any of these sets is.</summary>
     private static readonly Dictionary<Brush, string> KeyOf = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>[S-24885] How often a theme brush was handed out: something new may hold one.</summary>
@@ -156,9 +159,7 @@ internal static class DesignApplier
             if (accentChanged || tokensChanged)
             {
                 // [S-2133] The data colours as the rendering mode draws them.
-                var mode = _tokens.Rendering;
-                var accent = Accent;
-                Family.Retone(mode == RenderingMode.FullColour ? null : c => LookRules.Tone(c, mode, accent));
+                Family.Retone(Tone);
             }
 
             var fontName = DesignLook.FontFamilyName(design.FontFamily);
@@ -321,6 +322,47 @@ internal static class DesignApplier
 
         return twin;
     }
+
+    /// <summary>
+    /// [S-24917] A theme brush as a card with colours of its own has it: the user's where <paramref name="own"/> gives its resource one, else
+    /// <see cref="Counterpart"/>'s. One of this method's own brushes is asked by the resource it stood in for, so a colour taken back is the theme's again.
+    /// </summary>
+    /// <param name="text">It draws words.</param>
+    public static Brush? Worn(Brush brush, bool dark, CardColours? own, bool text)
+    {
+        ArgumentNullException.ThrowIfNull(brush);
+        if (own is null || !KeyOf.TryGetValue(brush, out var key) || own.For(key, text) is not { } drawn)
+        {
+            return Counterpart(brush, dark);
+        }
+
+        if (!Own.TryGetValue((key, drawn.Colour, drawn.Opacity), out var worn))
+        {
+            worn = new SolidColorBrush(HexBrush.Colour(drawn.Colour)) { Opacity = drawn.Opacity };
+            Own[(key, drawn.Colour, drawn.Opacity)] = worn;
+            KeyOf[worn] = key;
+        }
+
+        return worn;
+    }
+
+    /// <summary>[S-24919] What a widget draws <paramref name="role"/> in without a colour of its own, as it is now.</summary>
+    public static Color? RoleColour(ColourRole role) => Brush(ColourRoles.WidgetKey(role), default) is SolidColorBrush brush ? brush.Color : null;
+
+    /// <summary>[S-2133] What the design's rendering mode makes of a data colour; null: nothing.</summary>
+    public static Func<RgbColor, RgbColor>? Tone
+    {
+        get
+        {
+            var (mode, accent) = (_tokens.Rendering, Accent);
+            return mode == RenderingMode.FullColour ? null : c => LookRules.Tone(c, mode, accent);
+        }
+    }
+
+#if DEBUG
+    /// <summary>[S-24920] For the colours check: the theme resource <paramref name="brush"/> stands for, if it is one of this engine's.</summary>
+    public static string? ResourceOf(Brush brush) => KeyOf.GetValueOrDefault(brush);
+#endif
 
     private static bool AppIsDark => Application.Current.RequestedTheme == ApplicationTheme.Dark;
 

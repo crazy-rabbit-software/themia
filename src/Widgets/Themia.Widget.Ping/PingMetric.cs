@@ -38,6 +38,9 @@ public abstract class PingMetricModule(string key)
             current, value => ping.Window = value));
     }
 
+    /// <summary>[S-24921] The colours of its graph and its levels, where the metric has any.</summary>
+    protected override IReadOnlyList<ColourSlot> Colours(WidgetConfig config) => Kind.Key is "loss" or "answered" ? CommonSlots.Limits(Str.Widget_Colours_SomeLost, Str.Widget_Colours_ManyLost) : [CommonSlots.Graph];
+
     public override FrameworkElement CreateView(IWidgetHost host)
         => new SystemMetricView(host, Kind, new PingMetricPart(Kind.Key));
 }

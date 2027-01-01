@@ -15,6 +15,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Items;
 using Themia.Widget.Meeting;
@@ -43,6 +44,7 @@ public sealed class MeetingModule : IWidgetModule
         Glyph = Glyphs.Meeting,
         Sizing = c => HeadLayout.Over(MeetingLayout.Natural, ((MeetingConfig)c).Head),
         Traits = WidgetTraits.HasItems,
+        Colours = static _ => [CommonSlots.Events],
         Links = LinkUse.Both(LinkTopicId.HoveredEvent, LinkTopicId.HoveredDate, LinkTopicId.HoveredPerson),
         Add = new(AddFolderId.CalendarMail, 0, 1),
         Merges = [new MergeFrom("nextMeeting") { Writes = """{ "pick": "Next" }""" }],

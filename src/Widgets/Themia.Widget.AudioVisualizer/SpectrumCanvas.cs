@@ -23,7 +23,6 @@ internal sealed partial class SpectrumCanvas : Canvas
     private const double Least = FamilyShape.Stroke;
 
     private readonly AudioVisualizerStyle _style;
-    private readonly Brush _accent = Family.Brush(ColourRole.Accent);
     private readonly float[] _levels = new float[Spectrum.Bands];
     private double _width;
     private double _height;
@@ -59,11 +58,11 @@ internal sealed partial class SpectrumCanvas : Canvas
         switch (style)
         {
             case AudioVisualizerStyle.Wave:
-                Children.Add(new Path { Fill = _accent, Data = new PathGeometry { Figures = { _shape } } });
+                Children.Add(new Path { Fill = Family.Brush(ColourRole.Accent), Data = new PathGeometry { Figures = { _shape } } });
                 break;
 
             case AudioVisualizerStyle.Ring:
-                Children.Add(_drawn = new Path { Stroke = _accent, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, Data = _spokes });
+                Children.Add(_drawn = new Path { Stroke = Family.Brush(ColourRole.Accent), StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, Data = _spokes });
                 break;
 
             case AudioVisualizerStyle.Bars:
@@ -124,7 +123,7 @@ internal sealed partial class SpectrumCanvas : Canvas
         while (_bars.Count < _marks)
         {
             var drop = new TranslateTransform();
-            var bar = new Rectangle { Fill = _accent, RenderTransform = drop };
+            var bar = new Rectangle { Fill = Family.Brush(ColourRole.Accent), RenderTransform = drop };
             Children.Add(bar);
             _bars.Add((bar, drop));
         }

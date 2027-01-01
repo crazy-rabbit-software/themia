@@ -292,7 +292,7 @@ public sealed class EditBarLayoutTests
         // Nothing of their own to set: Layout and Appearance.
         Assert.Equal([SelectionTab.Style, SelectionTab.Appearance], SelectionPage.Tabs(SelectionPage.Sections(bare, ownLines: true)).Select(t => t.Tab));
         Assert.All(Enum.GetValues<SelectionSection>(), s => Assert.Equal(
-            s switch { SelectionSection.Appearance => SelectionTab.Appearance, SelectionSection.Style => SelectionTab.Style, _ => SelectionTab.Settings },
+            s switch { SelectionSection.Appearance or SelectionSection.Colours => SelectionTab.Appearance, SelectionSection.Style => SelectionTab.Style, _ => SelectionTab.Settings },
             SelectionPage.TabOf(s)));
     }
 

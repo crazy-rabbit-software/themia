@@ -9,6 +9,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Widget.HabitHistory;
 
@@ -38,6 +39,7 @@ public sealed class HabitHistoryModule : IWidgetModule
         Glyph = Glyph,
         Sizing = static c => Themia.Sdk.Bases.Head.HeadLayout.Over(Themia.Sdk.Readings.MeterLayout.Natural, ((HabitHistoryConfig)c).Head),
         Traits = WidgetTraits.None,
+        Colours = static _ => [CommonSlots.Done],
         Links = LinkUse.Of([LinkTopicId.HoveredDate], [LinkTopicId.HoveredDate]),
 
         // [S-6907] Beside the habit tracker in Notes & tools.

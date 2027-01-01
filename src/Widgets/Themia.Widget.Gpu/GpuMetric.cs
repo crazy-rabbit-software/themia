@@ -12,6 +12,7 @@ using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Devices;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Facts;
 
@@ -37,6 +38,14 @@ public abstract class GpuMetricModule(string key)
             menu.Lines.Add(adapter);
         }
     }
+
+    /// <summary>[S-24921] The colours of its graph and its levels, where the metric has any.</summary>
+    protected override IReadOnlyList<ColourSlot> Colours(WidgetConfig config) => Kind.Key switch
+    {
+        "temperature" => CommonSlots.Heat,
+        "dedicated" => CommonSlots.Filling,
+        _ => [],
+    };
 
     public override FrameworkElement CreateView(IWidgetHost host)
         => new SystemMetricView(host, Kind, new GpuMetricPart(Kind.Key));

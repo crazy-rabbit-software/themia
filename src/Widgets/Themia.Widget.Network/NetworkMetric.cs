@@ -36,6 +36,9 @@ public abstract class NetworkMetricModule(string key)
         }
     }
 
+    /// <summary>[S-24921] The colours of its graph and its levels, where the metric has any.</summary>
+    protected override IReadOnlyList<ColourSlot> Colours(WidgetConfig config) => Kind.Key is "received" or "sent" ? [CommonSlots.Graph] : [];
+
     public override FrameworkElement CreateView(IWidgetHost host)
         => new SystemMetricView(host, Kind, new NetworkMetricPart(Kind.Key));
 }

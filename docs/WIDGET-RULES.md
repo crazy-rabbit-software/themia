@@ -1025,6 +1025,9 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
 - **WR-245 The title bar's metrics: the value alone, by commas.** 2027-01-01: "the metrics that are shown in the system widgets header should actually not have a description of the metric, just
   the metric itself and also a tooltip when you hover. the up/down metrics dont have to have the constant width space, layout shifts when values change are ok." and "the metrics should be split by comma
   in the header". Supersedes WR-189 for the title bar. Built: [S-24904]..[S-24907].
+- **WR-246 Every widget has colours of its own.** 2027-01-01: "let me customize the colors of every individual widget as well. for example the color of the bar chart, or even
+  the colors of the segments. it should be customizable on a widget level." A widget that draws a part in a colour that says something lists it ([S-24915]); one of text
+  and icons, or of colours that are data, has none. Built: [S-24915]..[S-24921].
 
 ## Content
 

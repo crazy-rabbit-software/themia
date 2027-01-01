@@ -39,6 +39,7 @@ public sealed class MemoryModule : IWidgetModule
         Glyph = Glyphs.Memory,
         Sizing = c => Sizing((MemoryConfig)c),
         Traits = WidgetTraits.None,
+        Colours = static c => CommonSlots.Meter(c, CommonSlots.Load),
         Links = LinkUse.Of([], [LinkTopicId.HoveredInstant]),
         Add = new(AddFolderId.System, 0, 1),
     };

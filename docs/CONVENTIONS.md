@@ -339,6 +339,12 @@ look through `LinkLights`/`LinkCard`/`CardLinks`. A widget with days follows `Ho
 **Data sources** ([S-23849]): a widget that shows an outside service's data says so in its descriptor (`WidgetDescriptor.Sources`, a metric's
 `MetricKind.Sources`, out of `DataSources`); About lists `DataSources.All` once, with each site and licence. Never a source line on a widget or its settings.
 
+## A widget's own colours
+
+**A widget's own colours** ([S-24915]..[S-24921]): a widget that draws a part in a role that says something (a graph, a level, done) lists it in
+`WidgetDescriptor.Colours` (a metric kind overrides `MetricModule.Colours`), by a name out of `CommonSlots` where there is one. Its view asks `Family.Brush`
+for the role and knows nothing of it; what copies a colour out of a brush implements `ICopiesInk`. `--check colours` finds a slot nothing draws.
+
 ## On/off controls
 
 **On/off controls** ([S-23840]..[S-23848]): one click is one change. State that is somebody else's (Windows, a player) goes through one `SwitchDriver`

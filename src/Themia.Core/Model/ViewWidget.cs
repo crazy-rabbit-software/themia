@@ -5,7 +5,7 @@ namespace Themia.Core.Model;
 
 /// <summary>
 /// [S-19600] What a view's arrangement and every one scaled from it share of one widget: its id, its config ([S-13]) and its own look (background,
-/// item fill, text colour, scale, alignment). A layout places it through a <see cref="WidgetInstance"/>, which holds the
+/// item fill, text colour, its own colours, scale, alignment). A layout places it through a <see cref="WidgetInstance"/>, which holds the
 /// box alone and forwards the rest here, so a config or look written through any placement is the widget's.
 /// </summary>
 public sealed class ViewWidget
@@ -31,6 +31,15 @@ public sealed class ViewWidget
     /// <summary>[S-6540] The widget's own item text colours, or none; see <see cref="WidgetInstance.ItemTextColours"/>.</summary>
     public ColourPair ItemTextColours { get; set; } = ColourPair.None;
 
+    /// <summary>[S-24916] The colours the widget was given of its own; see <see cref="WidgetInstance.Colours"/>.</summary>
+    [JsonIgnore]
+    public WidgetColours Colours { get; set; } = WidgetColours.None;
+
+    /// <summary>[S-24916] <see cref="Colours"/> as the file has it: not written while none is set.</summary>
+    [JsonInclude]
+    [JsonPropertyName("colours")]
+    internal WidgetColours? StoredColours { get => Colours.IsSet ? Colours : null; set => Colours = value ?? WidgetColours.None; }
+
     /// <summary>[S-6530] The widget's own content scale; see <see cref="WidgetInstance.Scale"/>.</summary>
     public double Scale { get; set; } = 1.0;
 
@@ -53,6 +62,7 @@ public sealed class ViewWidget
         BackgroundImageOpacity = source.BackgroundImageOpacity;
         ItemBackground = source.ItemBackground.Clone();
         ItemTextColours = source.ItemTextColours;
+        Colours = source.Colours;
         Scale = source.Scale;
         Align = source.Align;
     }
@@ -67,6 +77,7 @@ public sealed class ViewWidget
             && BackgroundImageOpacity.Equals(other.BackgroundImageOpacity)
             && ItemBackground.SameAs(other.ItemBackground)
             && ItemTextColours.SameAs(other.ItemTextColours)
+            && Colours.SameAs(other.Colours)
             && Scale.Equals(other.Scale)
             && Align == other.Align;
     }

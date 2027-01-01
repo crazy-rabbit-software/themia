@@ -34,6 +34,7 @@ All your apps in one widget, system widgets that show what you choose, and setti
 - Apps: a widget with all your apps, those from the Store too. One click starts one, and Hide from list takes out those you don't want to see. The Apps widget of Themia 1 comes over with an import.
 - System widgets: No graph, a layout style that shows only your metrics.
 - System widgets: put the metrics in the order you like, and choose which of them the title bar shows.
+- Colours: give each widget colours of its own, like its graph, download and upload, or the steps of the air quality. Under Appearance, with Default for each and Reset colours for all.
 - System widgets: the reading itself, like utilization, memory in use, download or upload, is a metric too.
 
 ### Changed

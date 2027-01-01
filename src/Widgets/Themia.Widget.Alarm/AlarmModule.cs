@@ -38,6 +38,7 @@ public sealed class AlarmModule : IWidgetModule
         Glyph = Glyph,
         Sizing = static config => TimeFrameLayout.Taller(((AlarmConfig)config).Head),
         Traits = WidgetTraits.None,
+        Colours = static _ => [CommonSlots.Main(Str.Widget_Colours_Days), new(ColourRole.Caution, Str.Alarm_Ringing.Local())],
         Add = new(AddFolderId.Time, 0, 1),
     };
 

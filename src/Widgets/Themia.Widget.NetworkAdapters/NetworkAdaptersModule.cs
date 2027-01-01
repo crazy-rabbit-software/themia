@@ -9,6 +9,7 @@ using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Devices;
 using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Items;
 using Themia.Widget.NetworkAdapters;
@@ -41,6 +42,7 @@ public sealed class NetworkAdaptersModule : IWidgetModule
         Sizing = c => Sizing((NetworkAdaptersConfig)c),
         TransparentSizing = c => Sizing((NetworkAdaptersConfig)c, WidgetGround.Transparent),
         Traits = WidgetTraits.HasItems,
+        Colours = static c => ((NetworkAdaptersConfig)c).Charts ? [CommonSlots.Main(Str.Details_Network_Download), new(ColourRole.AccentSecond, Str.Details_Network_Upload.Local())] : [],
         Add = new(AddFolderId.System, 1, 3),
     };
 

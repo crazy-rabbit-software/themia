@@ -8,6 +8,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Drive;
 using Themia.Sdk.Bases.Head;
@@ -97,6 +98,7 @@ public sealed class DriveModule : IWidgetModule
         // [S-24630] A drive's bars are its share in strips, no history: one slim bar as the Bar is.
         Sizing = config => HeadLayout.Over(MeterLayout.NaturalIn(((DriveConfig)config).Style is MeterStyle.Bars ? MeterStyle.Bar : ((DriveConfig)config).Style), ((DriveConfig)config).Head),
         Traits = WidgetTraits.HasItems,
+        Colours = static c => CommonSlots.Meter(c, CommonSlots.Filling),
         Links = LinkUse.Of([LinkTopicId.HoveredDrive], []),
         Add = new(AddFolderId.Devices, 2, OneDriveKinds.Drive.Rank),
         Presets = OneDriveKinds.Presets,

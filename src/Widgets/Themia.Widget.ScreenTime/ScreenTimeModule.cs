@@ -4,9 +4,11 @@ using Themia.App.Shell;
 using Themia.App.Shell.Config;
 using Themia.App.Widgets;
 using Themia.Core.Links;
+using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Widget.ScreenTime;
 using Themia.Sdk.Bases.Head;
@@ -36,6 +38,12 @@ public sealed class ScreenTimeModule : IWidgetModule
         Glyph = Glyphs.Hours,
         Sizing = c => Sizing((ScreenTimeConfig)c),
         Traits = WidgetTraits.None,
+        Colours = static c => ((ScreenTimeConfig)c).Style switch
+        {
+            ScreenTimeStyle.Apps => [],
+            ScreenTimeStyle.Bar or ScreenTimeStyle.Gauge => [CommonSlots.Graph, new(ColourRole.Caution, Str.Widget_Colours_OverUsual.Local())],
+            _ => [CommonSlots.Graph],
+        },
         Links = LinkUse.Of(
             [LinkTopicId.HoveredDate],
             [LinkTopicId.HoveredApp, LinkTopicId.SelectedApp, LinkTopicId.SelectedDate, LinkTopicId.HoveredDate]),

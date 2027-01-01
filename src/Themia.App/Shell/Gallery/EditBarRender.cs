@@ -358,7 +358,7 @@ internal static partial class EditBarRender
     private static bool _countingErrors;
 
     /// <summary>One widget of a selection shot: its kind, where its card is, its name, and whether it is selected.</summary>
-    private sealed record PropsCard(WidgetId Kind, double X, double Y, double W, double H, bool Selected, string? Style = null, string? ItemColor = null, double Scale = 1.0, string ItemText = "", FillChoice? Background = null, FillChoice? Items = null, ContentAlign? Align = null, string? Config = null);
+    private sealed record PropsCard(WidgetId Kind, double X, double Y, double W, double H, bool Selected, string? Style = null, string? ItemColor = null, double Scale = 1.0, string ItemText = "", FillChoice? Background = null, FillChoice? Items = null, ContentAlign? Align = null, string? Config = null, string Colours = "");
 
     /// <summary>[S-2340]..[S-2343] The selection's page beside real cards, each case on the stand-in display.</summary>
     /// <summary>[S-16720] <c>--case</c>: the one selection case drawn; null: every one.</summary>
@@ -461,6 +461,11 @@ internal static partial class EditBarRender
         // [S-16662] WR-73 A Bluetooth device's Device line open: the first connected and every device this PC has paired.
         PropsCard[] bluetoothDevice = [new(new WidgetId("bluetoothDevice"), 140, 160, 300, 60, true)];
 
+        // [S-24919] Widgets with colours of their own.
+        PropsCard[] own = [new(new WidgetId("cpu"), 140, 160, 300, 200, true, Colours: "accent=#FF8000,critical=#B5179E")];
+        PropsCard[] ownAir = [new(new WidgetId("airQuality"), 140, 160, 300, 130, true, Colours: "levelGood=#1E90FF,levelFair=#00A0A0")];
+        PropsCard[] ownTwo = [new(new WidgetId("cpu"), 140, 160, 300, 160, true, Colours: "accent=#FF8000"), new(new WidgetId("memory"), 140, 320, 300, 160, true)];
+
         // [S-2378] A timer whose look is its base.
         PropsCard[] stopwatch = [new(new WidgetId("stopwatch"), 140, 160, 300, 60, true)];
 
@@ -550,6 +555,13 @@ internal static partial class EditBarRender
             (toggle, "toggle-target", "w/Toggles", null, null),
             // [S-24830] [S-24835] A system widget's page: its metrics, the time span and the refresh of them all.
             (cpu, "cpu", null, null, null),
+
+            // [S-24919] A widget's own colours on its Appearance tab: none set, some, one's picker open, and two widgets that differ in one.
+            (cpu, "colours-none", "tab:appearance", null, null),
+            (own, "colours", "tab:appearance", null, null),
+            (own, "colours-open", "tab:appearance" + TabThen + "colour/critical", null, null),
+            (ownAir, "colours-bands", "tab:appearance", null, null),
+            (ownTwo, "colours-two", "tab:appearance", null, null),
             (cpu, "cpu-metrics", "w/" + Str.Readings_Metrics.Text(), null, null),
             (weather, "weather", null, null, null),
             (weather, "weather-location", "w/" + Str.Shell_Place_Location.Text(), "zur", null),
@@ -878,6 +890,7 @@ internal static partial class EditBarRender
             model.Background = spec.Background?.Clone() ?? new FillChoice();
             model.Scale = spec.Scale;
             model.ItemTextColours = ColourPair.Of(spec.ItemText);
+            model.Colours = WidgetRender.Own(spec.Colours) ?? WidgetColours.None;
             model.Align = spec.Align;
             if (spec.Config is { } fragment)
             {

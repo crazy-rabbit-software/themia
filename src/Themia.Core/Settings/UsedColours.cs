@@ -38,6 +38,7 @@ public static class UsedColours
         (ColourUse.Card, OfFill(widget.Background, dark)),
         (ColourUse.Item, OfFill(widget.ItemBackground, dark)),
         (ColourUse.ItemText, widget.ItemTextColours.In(dark)),
+        .. widget.Colours.Set.Select(s => (ColourUse.Part, s.Colours.Shared(dark))),
         .. (widget.Config as IColoured)?.SetColours() ?? [],
     ];
 

@@ -5,6 +5,8 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using Themia.App.Shell;
 using Themia.Core.Diagnostics;
+using Themia.Core.Widgets;
+using Themia.Sdk.WinUI;
 
 namespace Themia.App.Widgets;
 
@@ -21,7 +23,11 @@ internal interface IInkScopeOwner
 /// the other mode this puts the twins in the place of the shared brushes, on everything inside, and back when it does not. A view knows nothing of it:
 /// it goes on asking for its roles, and what it sets later is exchanged as it is set. Colours that are no theme's (a user's, a
 /// calendar's) are never touched, and the items' own text is the item palette's (<see cref="ItemPalette"/>).
-/// <para>Costs nothing on a ground of the app's own mode: only a ground that goes against it is walked, and only after a brush was handed out.</para>
+/// <para>
+/// [S-24917] The same exchange draws the colours the user gave this one widget (<see cref="CardColours"/>): a role with one is that colour's brush here
+/// and the theme's on every other card.
+/// </para>
+/// <para>Costs nothing on a ground of the app's own mode without colours of its own: only the others are walked, and only after a brush was handed out.</para>
 /// </summary>
 internal sealed class InkScope
 {
@@ -32,6 +38,7 @@ internal sealed class InkScope
 
     private readonly FrameworkElement _root;
     private bool _dark = DesignApplier.IsDark;
+    private CardColours? _own;
     private bool _hooked;
     private bool _due;
     private long _seen;
@@ -46,18 +53,19 @@ internal sealed class InkScope
     /// <summary>Whether what stands here is the dark theme's.</summary>
     public bool Dark => _dark;
 
-    /// <summary>The mode of the ground from now on. Cheap where it is the app's and was.</summary>
-    public void Set(bool dark)
+    /// <summary>The mode of the ground from now on, and the colours of its own the widget on it has (null: none). Cheap where it is the app's with none, and was.</summary>
+    public void Set(bool dark, CardColours? own = null)
     {
         var against = dark != DesignApplier.IsDark;
-        if (!against && !_hooked)
+        var apart = against || own is not null;
+        if (!apart && !_hooked)
         {
             _dark = dark;
             return;
         }
 
-        var turned = _dark != dark || !_hooked || !against;
-        _dark = dark;
+        var turned = _dark != dark || !_hooked || !apart || !CardColours.Same(_own, own);
+        (_dark, _own) = (dark, own);
         if (turned)
         {
             // Before the theme turns: Windows' controls read their resources again as it does.
@@ -65,13 +73,13 @@ internal sealed class InkScope
             _root.RequestedTheme = !against ? ElementTheme.Default : dark ? ElementTheme.Dark : ElementTheme.Light;
         }
 
-        if (against && !_hooked)
+        if (apart && !_hooked)
         {
             _hooked = true;
             _due = true;
             _root.LayoutUpdated += OnLayout;
         }
-        else if (!against)
+        else if (!apart)
         {
             Release();
         }
@@ -89,8 +97,8 @@ internal sealed class InkScope
 
     /// <summary>The brush of a theme key for something inside <paramref name="element"/>'s ground: for a part that copies its colour rather than draws with the brush.</summary>
     public static Brush? Of(FrameworkElement element, string key)
-        => Above(element) is { } scope && scope._dark != DesignApplier.IsDark
-            ? DesignApplier.Counterpart(DesignApplier.Brush(key, default), scope._dark)
+        => Above(element) is { } scope && (scope._dark != DesignApplier.IsDark || scope._own is not null)
+            ? DesignApplier.Worn(DesignApplier.Brush(key, default), scope._dark, scope._own, text: false)
             : null;
 
     /// <summary>New content was laid out, before it is drawn: what of it holds a brush of the app's mode takes this ground's.</summary>
@@ -137,7 +145,7 @@ internal sealed class InkScope
 
             foreach (var property in properties)
             {
-                Exchange(node, property, _dark);
+                Exchange(node, property, node is TextBlock or RichTextBlock);
             }
 
             if (node is Control control && (force || !known))
@@ -149,9 +157,14 @@ internal sealed class InkScope
             {
                 foreach (var inline in text.Inlines)
                 {
-                    Exchange(inline, TextElement.ForegroundProperty, _dark);
+                    Exchange(inline, TextElement.ForegroundProperty, text: true);
                 }
             }
+        }
+
+        if (force && node is ICopiesInk copies)
+        {
+            copies.CopyInk();
         }
 
         // An icon's own text inside takes the icon's colour.
@@ -167,7 +180,8 @@ internal sealed class InkScope
         }
     }
 
-    private static DependencyProperty[] Colours(DependencyObject node) => node switch
+    /// <summary>The properties of <paramref name="node"/> that hold a colour.</summary>
+    internal static DependencyProperty[] Colours(DependencyObject node) => node switch
     {
         TextBlock => TextColours,
         RichTextBlock => RichTextColours,
@@ -199,7 +213,7 @@ internal sealed class InkScope
         {
             if (sender.GetValue(property) is Brush && Above(sender) is { } scope)
             {
-                Exchange(sender, property, scope._dark);
+                scope.Exchange(sender, property, sender is TextBlock or RichTextBlock);
             }
         }
         catch (Exception ex)
@@ -208,9 +222,10 @@ internal sealed class InkScope
         }
     }
 
-    private static void Exchange(DependencyObject node, DependencyProperty property, bool dark)
+    /// <param name="text">It draws words, which need more contrast than a shape.</param>
+    private void Exchange(DependencyObject node, DependencyProperty property, bool text)
     {
-        if (node.GetValue(property) is Brush current && DesignApplier.Counterpart(current, dark) is { } right && !ReferenceEquals(current, right))
+        if (node.GetValue(property) is Brush current && DesignApplier.Worn(current, _dark, _own, text) is { } right && !ReferenceEquals(current, right))
         {
             node.SetValue(property, right);
         }
@@ -228,7 +243,7 @@ internal sealed class InkScope
         var changed = false;
         foreach (var (key, value) in resources.ToList())
         {
-            if (value is Brush current && DesignApplier.Counterpart(current, _dark) is { } right && !ReferenceEquals(current, right))
+            if (value is Brush current && DesignApplier.Worn(current, _dark, _own, text: false) is { } right && !ReferenceEquals(current, right))
             {
                 resources[key] = right;
                 changed = true;

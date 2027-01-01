@@ -7,6 +7,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI;
 using Themia.Widget.RecycleBin;
@@ -34,6 +35,7 @@ public sealed class RecycleBinModule : IWidgetModule
         Glyph = Glyphs.RecycleBin,
         Sizing = config => HeadLayout.Over(MeterLayout.Slim, ((RecycleBinConfig)config).Head),
         Traits = WidgetTraits.None,
+        Colours = static _ => [CommonSlots.Graph, .. CommonSlots.Filling],
         Add = new(AddFolderId.Files, 0, 3),
     };
 

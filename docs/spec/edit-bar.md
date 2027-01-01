@@ -2456,6 +2456,10 @@ rules in Core `Model/QuickSet.cs` and `Shell/SelectionPage.cs`
   (`QuickSet.SetItemTextColor`); Default empties the widgets' own text colour, a colour sets it. It
   never touches their item background. The offer reads the shared own colour, empty, or mixed (null,
   shown as Default; `QuickSet.CommonItemText`). One pick, one undo step.
+- **[S-24919]** **Colours**, a section of its own under Appearance's rows, for a widget that has any ([S-24915]): one row a colour, named as the part is
+  (Download, Nearly full), with the one colour control and its **Default**, whose swatch is the theme's colour now. While any is set a last row, **Reset colours**, takes
+  all of them back. Several widgets offer the colours they all have by the same name; one they differ in says so and a pick sets it on all. Shown on
+  the cards at once; one pick, one undo step (`QuickSet.SetColour`, `ResetColours`). Free, as every look of a widget is. Tests `WidgetColoursTests.S24919_`.
 - **[S-6530]** Each widget has a **scale of its own** (`WidgetInstance.Scale`, a factor, 1 = 100 %),
   50–200 % on a 5 % grain (`WidgetScale.Normalise`: clamped and rounded; not a number is 100 %).
   A new widget is at 100 %; a copy keeps its scale. It magnifies the whole card's content —

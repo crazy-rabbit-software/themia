@@ -417,7 +417,7 @@ internal static partial class SettingsCheck
                 said.Append(System.Globalization.CultureInfo.InvariantCulture, $"{node.GetType().Name} {at.X:0.#},{at.Y:0.#},{at.Width:0.#},{at.Height:0.#} {ui.Opacity:0.##}");
                 said.Append(node switch
                 {
-                    TextBlock t => $" \"{t.Text}\" {t.FontSize:0.#} {t.FontWeight.Weight} {t.FontFamily.Source} {t.CharacterSpacing} {Microsoft.UI.Xaml.Documents.Typography.GetNumeralAlignment(t)} {t.TextAlignment} {Ink(t.Foreground)}",
+                    TextBlock t => $" \"{t.Text}\" {t.FontSize:0.#} {t.FontWeight.Weight} {t.FontFamily.Source} {t.CharacterSpacing} {Microsoft.UI.Xaml.Documents.Typography.GetNumeralAlignment(t)} {t.TextAlignment} {Ink(t.Foreground)} {string.Join(' ', t.Inlines.Select(i => Ink(i.Foreground)))}",
                     FontIcon icon => $" {icon.Glyph} {Ink(icon.Foreground)}",
                     Border b => $" {Ink(b.Background)} {Ink(b.BorderBrush)} {b.CornerRadius}",
                     Panel p => $" {Ink(p.Background)}",

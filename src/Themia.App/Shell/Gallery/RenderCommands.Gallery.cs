@@ -68,6 +68,7 @@ internal static partial class RenderCommands
         SceneRender.Recipe,
         SceneRender.View,
         FamilyCheckRender.Command,
+        ColoursCheck.Command,
         InlineCheckRender.Command,
         StillTextCheck.Command,
         TextSelectionCheck.Command,

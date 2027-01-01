@@ -183,6 +183,12 @@ internal static partial class SettingsTries
             }
         }
 
+        foreach (var (slot, _) in offer.Colours.Where(c => !ColoursCheck.Unseen.ContainsKey((model.Kind.Value, c.Slot.Role))))
+        {
+            // [S-24919] A colour no theme has. Left out: one no preview state shows, named with why in the colours check.
+            yield return new($"Colours: {slot.Label.Text()}", "#B5179E", m => m.Colours = m.Colours.With(slot.Role, ColourPair.Of("#B5179E")));
+        }
+
         foreach (var (line, works) in SelectionPage.AppearanceLines(offer))
         {
             if (!works)

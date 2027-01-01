@@ -202,6 +202,10 @@ public static class DesignLook
     /// <summary>[S-2100] The default card's colour in the theme.</summary>
     public static RgbColor NeutralCard(bool dark) => dark ? DarkCard : LightCard;
 
+    /// <summary>[S-24885] The ground <paramref name="card"/> is as far as the design says: its colour at its opacity over Themia's card of the mode; that card where it paints none.</summary>
+    public static RgbColor Ground(CardFill? card, bool dark)
+        => card is { Painted: true, Colour: { } own } painted ? Over(FillChoice.Alpha(painted.Opacity), own, NeutralCard(dark)) : NeutralCard(dark);
+
     /// <summary>
     /// [S-24350] Themia's neutral card as a choice of its own opacity: what the Cards slider sets where no colour was
     /// picked. It is drawn as the default card is (<see cref="Card"/>), so it follows the mode and takes the accent's tint.

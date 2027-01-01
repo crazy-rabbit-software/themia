@@ -22,7 +22,7 @@ namespace Themia.App.Shell.Gallery;
 /// <summary>
 /// [S-1917] Debug only: draw one widget, in a real <see cref="WidgetCard"/> on a preview host, to a
 /// PNG, off-screen. <c>Themia.exe --render widget &lt;Kind&gt; &lt;out.png&gt; [w h] [--theme light|dark]
-/// [--state name] [--span s] [--style name] [--chart area|line|bars|candles] [--detail simple|detailed] [--scale f] [--align left|center|right] [--background fill] [--own-items fill] [--own-item-text #RRGGBB] [--transparent] [--background-image path] [--machine sample] [--config json]</c> ([S-1931]: the system widgets on the sample machine, not this PC) ([S-6006]: any styled kind, in one of its styles). Without a size the card is drawn at its kind's min, natural and max
+/// [--state name] [--span s] [--style name] [--chart area|line|bars|candles] [--detail simple|detailed] [--scale f] [--align left|center|right] [--background fill] [--own-items fill] [--own-item-text #RRGGBB] [--colours slot=#RRGGBB,..] [--transparent] [--background-image path] [--machine sample] [--config json]</c> ([S-1931]: the system widgets on the sample machine, not this PC) ([S-6006]: any styled kind, in one of its styles). Without a size the card is drawn at its kind's min, natural and max
 /// (<see cref="SizeFit.CheckedAt"/>, [S-2448]), labelled, side by side on one page; with one, once at that size. The widget has its
 /// kind's default config; the host is a preview, so nothing it does reaches the machine.
 /// <c>--reference</c> adds, beside the first card, a stock WinUI card at the same size (a Border with
@@ -37,7 +37,7 @@ internal static class WidgetRender
     private const string Scope = "widget-render";
 
     /// <summary>What follows <c>--render widget</c>.</summary>
-    internal const string Usage = "<Kind> <out.png> [w h] [--theme light|dark] [--state name] [--style name] [--sizes WxH,..|range|steps|matrix|wrap] [--keys k1,k2|text:abc] [--design k=v,..] [--chart area|line|bars|candles] [--detail simple|detailed] [--span s] [--config json] [--scale f] [--align left|center|right] [--background fill] [--own-items fill] [--own-item-text #RRGGBB] [--background-image path] [--wallpaper path] [--transparent] [--place-cleared] [--device locating|denied|unavailable|located] [--machine sample] [--reference] [--tree] [--layout-json out.json] [--hover fx,fy] [--pressed fx,fy]";
+    internal const string Usage = "<Kind> <out.png> [w h] [--theme light|dark] [--state name] [--style name] [--sizes WxH,..|range|steps|matrix|wrap] [--keys k1,k2|text:abc] [--design k=v,..] [--chart area|line|bars|candles] [--detail simple|detailed] [--span s] [--config json] [--scale f] [--align left|center|right] [--background fill] [--own-items fill] [--own-item-text #RRGGBB] [--colours slot=#RRGGBB,..] [--background-image path] [--wallpaper path] [--transparent] [--place-cleared] [--device locating|denied|unavailable|located] [--machine sample] [--reference] [--tree] [--layout-json out.json] [--hover fx,fy] [--pressed fx,fy]";
 
     public static RenderCommand Command { get; } = new(
         RenderVerb.Render,
@@ -69,6 +69,7 @@ internal static class WidgetRender
         ("--background", v => DesignText.Fill(v) is not null, "default, transparent or #RRGGBB[@percent]"),
         ("--own-items", v => DesignText.Fill(v) is not null, "default, transparent or #RRGGBB[@percent]"),
         ("--own-item-text", v => HexColor.TryParse(v, out _, out _, out _), "#RRGGBB"),
+        ("--colours", v => Own(v) is not null, "slot=#RRGGBB,..; the slots: " + string.Join(", ", ColourSlots.Roles.Select(ColourSlots.Key))),
         ("--background-image", BackgroundImage.IsImagePath, "a picture file's full path"),
         ("--scale", v => double.TryParse(v, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out _), "a number"),
         ("--span", v => int.TryParse(v, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out _), "a whole number"),
@@ -105,6 +106,26 @@ internal static class WidgetRender
     private static FillChoice _ownItems = new();
 
     private static ColourPair _ownItemText = ColourPair.None;
+
+    /// <summary>[S-24917] The cards' own colours (<c>--colours accent=#C42B1C,critical=#FFD60A</c>).</summary>
+    private static WidgetColours _own = WidgetColours.None;
+
+    /// <summary>The colours a <c>--colours</c> value names; null for a slot or a colour there is none of.</summary>
+    internal static WidgetColours? Own(string text)
+    {
+        var own = WidgetColours.None;
+        foreach (var part in text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            if (part.Split('=') is not [var key, var hex] || ColourSlots.Of(key) is not { } role || ColourPair.Of(hex) is not { IsSet: true } colours)
+            {
+                return null;
+            }
+
+            own = own.With(role, colours);
+        }
+
+        return own;
+    }
 
     /// <summary>[S-14340] The arguments of the render being drawn (a batch job's, or the process's), for what reads them per card.</summary>
     private static string[] _args = Environment.GetCommandLineArgs();
@@ -220,6 +241,8 @@ internal static class WidgetRender
         // [S-6547] The widget's own item layer, over the app-wide one --design sets: the per-widget override.
         _ownItems = DesignText.Fill(RenderCommandLine.Option(args, "--own-items")) ?? new FillChoice();
         _ownItemText = DesignText.Colours(RenderCommandLine.Option(args, "--own-item-text")) ?? ColourPair.None;
+
+        _own = RenderCommandLine.Option(args, "--colours") is { } colours ? Own(colours) ?? WidgetColours.None : WidgetColours.None;
 
         // [S-6590] --background-image <path>: the cards' own background image, a picture file's full path.
         _backgroundImage = RenderCommandLine.Option(args, "--background-image") is { } imagePath && BackgroundImage.IsImagePath(imagePath) ? imagePath : null;
@@ -505,6 +528,7 @@ internal static class WidgetRender
             model.Scale = _scale;
             model.ItemBackground = _ownItems.Clone();
             model.ItemTextColours = _ownItemText;
+            model.Colours = _own;
             model.Align = _align;
             if (style is { } chosen)
             {

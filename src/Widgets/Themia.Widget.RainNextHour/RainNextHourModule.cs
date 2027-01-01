@@ -40,6 +40,7 @@ public sealed class RainNextHourModule : IWidgetModule
         Glyph = Glyphs.Rain,
         Sizing = c => HeadLayout.Over(WidgetSizing.Of(NaturalWidth, NaturalHeight - HeadLayout.NaturalBand), ((RainNextHourConfig)c).Head),
         Traits = WidgetTraits.None,
+        Colours = static _ => [CommonSlots.Rain],
         Links = LinkUse.None,
         Sources = _ => DataSources.Weather,
         Add = new(AddFolderId.Weather, 0, 3),

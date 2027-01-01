@@ -34,6 +34,12 @@ internal sealed partial class AppHost
     /// <summary>[S-6544] The widgets' own item text colour, or empty for the app-wide one, in one step.</summary>
     public void SetItemText(IReadOnlyList<string> ids, ColourPair colours) => Change(ids, (view, of) => QuickSet.SetItemText(view, of, colours));
 
+    /// <summary>[S-24919] One colour of the widgets' own, or none for the theme's, in one step.</summary>
+    public void SetColour(IReadOnlyList<string> ids, Themia.Sdk.Kit.ColourRole role, ColourPair colours) => Change(ids, (view, of) => QuickSet.SetColour(view, of, role, colours));
+
+    /// <summary>[S-24919] All of the widgets' own colours back to the theme's, in one step.</summary>
+    public void ResetColours(IReadOnlyList<string> ids) => Change(ids, QuickSet.ResetColours);
+
     /// <summary>[S-6531] The widgets' own content scale, in one step.</summary>
     public void SetScale(IReadOnlyList<string> ids, double scale) => Change(ids, (view, of) => QuickSet.SetScale(view, of, scale));
 

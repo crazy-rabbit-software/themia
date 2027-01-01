@@ -650,7 +650,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         ApplyGrounds(radiusPx);
 
         // [S-24885] What stands on it, in the ink that reads there: before a view that draws with values asks for them.
-        _inks.Set(BackgroundImage.InkDark(cardFill, fill, HasImage ? ImageShows : 0, DesignApplier.IsDark));
+        _inks.Set(BackgroundImage.InkDark(cardFill, fill, HasImage ? ImageShows : 0, DesignApplier.IsDark), OwnColours(HasImage && !fill.Painted ? fill : cardFill));
 
         // [S-23545] What a view draws with values, not with the design's brushes.
         (_view as IWidgetLookAware)?.ApplyLook(DesignApplier.ContentFont);
@@ -658,6 +658,11 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         // [S-23711] Its full screen stands on the same.
         _fullScreen?.Paint();
     }
+
+    /// <summary>[S-24917] What the widget's own colours are drawn in on <paramref name="ground"/>, a card's fill; on no fill (the wallpaper, a picture) as they were picked.</summary>
+    private CardColours? OwnColours(CardFill ground) => Model.Colours.IsSet
+        ? CardColours.Of(Model.Colours, ModuleCatalog.Of(Model.Kind).Colours(Model.Config), DesignApplier.IsDark, ground.Painted ? DesignLook.Ground(ground, DesignApplier.IsDark) : null, DesignApplier.Tone)
+        : null;
 
     /// <summary>[S-6512] The items' fills and text, from this widget's own layer or the app-wide one, on this card.</summary>
     private void ApplyItems()

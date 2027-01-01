@@ -45,6 +45,8 @@ internal sealed partial class DesktopWindow
         SetGround: ground => _host.SetGround(ids, ground))
     {
         SharedLines = SharedLinesOf,
+        SetColour = (role, colours) => _host.SetColour(ids, role, colours),
+        ResetColours = () => _host.ResetColours(ids),
         SetBackgroundImageOpacity = opacity => _host.SetBackgroundImageOpacity(ids, opacity),
         ImageUnusable = AppServices.PictureFiles.Unusable,
 

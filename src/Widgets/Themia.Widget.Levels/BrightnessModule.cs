@@ -35,6 +35,7 @@ public sealed class BrightnessModule : IWidgetModule
         Glyph = Glyphs.Brightness,
         Sizing = static config => LevelLayout.Natural(((BrightnessConfig)config).Head),
         Traits = WidgetTraits.HasItems,
+        Colours = static _ => [CommonSlots.Level],
         Add = new(AddFolderId.Devices, 1, 0),
     };
 

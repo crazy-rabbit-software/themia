@@ -109,7 +109,7 @@ internal sealed partial class WidgetCard
 
             // A popup is outside the tree that carries the theme, the language's flow and the design's font.
             RequestedTheme = dark ? ElementTheme.Dark : ElementTheme.Light;
-            _inks.Set(BackgroundImage.InkDark(fill, painted, picture is not null ? _card.ImageShows : 0, dark));
+            _inks.Set(BackgroundImage.InkDark(fill, painted, picture is not null ? _card.ImageShows : 0, dark), _card.OwnColours(picture is not null && !painted.Painted ? painted : fill));
             _scope.FlowDirection = _card.FlowDirection;
             if (DesignApplier.ContentFont is { } font)
             {

@@ -7,6 +7,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Parts;
 using Themia.Widget.AudioVisualizer;
@@ -35,6 +36,7 @@ public sealed class AudioVisualizerModule : IWidgetModule
         Glyph = Glyphs.Visualizer,
         Sizing = c => VisualizerArrangement.Sizing((AudioVisualizerConfig)c),
         Traits = WidgetTraits.None,
+        Colours = static _ => [CommonSlots.Main(Str.Widget_Colours_Sound)],
         Add = new(AddFolderId.Media, 0, 1),
     };
 

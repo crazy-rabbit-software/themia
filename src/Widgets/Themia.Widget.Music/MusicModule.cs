@@ -46,6 +46,7 @@ public sealed class MusicModule : IWidgetModule
 
         // [S-16509] Its face is one item that lights where a click opens the player.
         Traits = WidgetTraits.HasItems,
+        Colours = static _ => [CommonSlots.Progress],
         Add = new(AddFolderId.Media, 0, 0, Popular: 7),
 
         // [S-16230] [S-16513] The parts it was split into fold back into it where they stand, with what each showed.

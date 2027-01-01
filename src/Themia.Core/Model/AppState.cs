@@ -78,6 +78,18 @@ public sealed partial class WidgetInstance
     public ColourPair ItemTextColours { get => Widget.ItemTextColours; set => Widget.ItemTextColours = value; }
 
     /// <summary>
+    /// [S-24916] The colours this widget alone draws its own parts in (its graph, its levels), by the slots its kind has
+    /// (<see cref="WidgetDescriptor.Colours"/>); a slot not in it follows the theme and the accent. Set on the selection's page.
+    /// </summary>
+    [JsonIgnore]
+    public WidgetColours Colours { get => Widget.Colours; set => Widget.Colours = value; }
+
+    /// <summary>[S-24916] <see cref="Colours"/> as the file has it: not written while none is set.</summary>
+    [JsonInclude]
+    [JsonPropertyName("colours")]
+    internal WidgetColours? StoredColours { get => Colours.IsSet ? Colours : null; set => Colours = value ?? WidgetColours.None; }
+
+    /// <summary>
     /// [S-6530] This widget's own content scale, a factor (1 is 100 %): 0.5..2 on a 5 % grain
     /// (<see cref="WidgetScale"/>). It multiplies the display's scale ([S-6532]); like it, it magnifies
     /// what is inside the card, never the card's cell.

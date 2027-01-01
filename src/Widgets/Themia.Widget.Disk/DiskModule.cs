@@ -47,6 +47,7 @@ public abstract class DiskWidgetModule : IWidgetModule
             Glyph = Glyphs.Disk,
             Sizing = c => HeadLayout.Over(MeterLayout.NaturalIn((DiskRateConfig)c, two: role == DiskRole.Both), ((DiskRateConfig)c).Head),
             Traits = WidgetTraits.None,
+            Colours = c => c is IMeterStyle { Style: MeterStyle.Values } ? [] : role == DiskRole.Both ? [CommonSlots.Main(Str.Details_Disk_Read), new(ColourRole.AccentSecond, Str.Details_Disk_Write.Local())] : [CommonSlots.Graph],
             Links = LinkUse.Of([LinkTopicId.HoveredDrive], [LinkTopicId.HoveredInstant]),
             Add = new(AddFolderId.System, 0, rank),
         };

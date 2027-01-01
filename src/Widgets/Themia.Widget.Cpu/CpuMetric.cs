@@ -11,6 +11,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Devices;
 using Themia.Sdk.Facts;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Facts;
 
@@ -23,6 +24,9 @@ namespace Themia.Widget.Cpu;
 public abstract class CpuMetricModule(string key)
     : MetricModule(CpuKinds.Of(key), CpuFactsJsonContext.Default, AddFolderId.CpuFacts, CpuKinds.Rank(key))
 {
+    /// <summary>[S-24921] The colours of its graph and its levels, where the metric has any.</summary>
+    protected override IReadOnlyList<ColourSlot> Colours(WidgetConfig config) => Kind.Key == "temperature" ? CommonSlots.Heat : [];
+
     public override FrameworkElement CreateView(IWidgetHost host)
         => new SystemMetricView(host, Kind, new CpuMetricPart(Kind.Key));
 }

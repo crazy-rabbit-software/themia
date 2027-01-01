@@ -10,6 +10,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Readings;
@@ -42,6 +43,7 @@ public abstract class NetworkReadingModule : IWidgetModule
             CreateDefault = create,
             Json = NetworkJsonContext.Default,
             Traits = WidgetTraits.None,
+            Colours = c => c is IMeterStyle { Style: MeterStyle.Values } ? [] : role == NetworkRole.Both ? [CommonSlots.Main(Str.Details_Network_Download), new(ColourRole.AccentSecond, Str.Details_Network_Upload.Local())] : [CommonSlots.Graph],
             Keywords = keywords,
             Label = label,
             Description = description,

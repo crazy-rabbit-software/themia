@@ -6,6 +6,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Kit;
 using Themia.Sdk.Timers;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
@@ -33,6 +34,7 @@ public sealed class StopwatchModule : IWidgetModule
         Description = StopwatchStr.Stopwatch_Desc.Local(),
         Glyph = Glyph,
         Traits = WidgetTraits.None,
+        Colours = static _ => [CommonSlots.Progress],
         Sizing = c => TimeFrameLayout.Taller(((StopwatchConfig)c).Head),
         Add = new(AddFolderId.Time, 0, 3),
     };

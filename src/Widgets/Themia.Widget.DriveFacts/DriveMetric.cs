@@ -11,6 +11,7 @@ using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 
 namespace Themia.Widget.DriveFacts;
@@ -32,6 +33,9 @@ public abstract class DriveMetricModule(string key)
         ArgumentNullException.ThrowIfNull(config);
         menu.Lines.Add(DriveMenuLines.Drive(menu, config.Drive, value => config.Drive = value, drives));
     }
+
+    /// <summary>[S-24921] The colours of its graph and its levels, where the metric has any.</summary>
+    protected override IReadOnlyList<ColourSlot> Colours(WidgetConfig config) => Kind.Key is "used" or "free" ? [CommonSlots.Graph, .. CommonSlots.Filling] : [];
 
     public override FrameworkElement CreateView(IWidgetHost host) => new DriveMetricView(host, Kind);
 }

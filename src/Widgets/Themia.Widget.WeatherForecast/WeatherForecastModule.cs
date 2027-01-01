@@ -9,6 +9,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Widget.WeatherForecast;
 
@@ -39,6 +40,7 @@ public sealed class WeatherForecastModule : IWidgetModule
         Sizing = c => Sizing((WeatherForecastConfig)c),
         TransparentSizing = c => Sizing((WeatherForecastConfig)c, WidgetGround.Transparent),
         Traits = WidgetTraits.HasItems,
+        Colours = static c => c is WeatherForecastConfig { Style: ForecastStyle.Curve } ? [CommonSlots.Rain] : [],
         Links = LinkUse.Both(LinkTopicId.HoveredDate),
         Sources = _ => DataSources.Weather,
         Add = new(AddFolderId.Weather, 0, 2, Popular: 2),

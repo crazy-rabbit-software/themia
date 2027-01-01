@@ -34,6 +34,7 @@ public sealed class FocusSessionModule : IWidgetModule
         Description = FocusSessionStr.Panels_Focus_Desc.Local(),
         Glyph = Glyph,
         Traits = WidgetTraits.None,
+        Colours = static _ => [CommonSlots.Progress],
         Sizing = c => TimeFrameLayout.Natural(((FocusSessionConfig)c).Head),
         Add = new(AddFolderId.Time, 1, 1),
     };

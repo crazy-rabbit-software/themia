@@ -11,6 +11,7 @@ using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Devices;
 using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Bluetooth;
@@ -41,6 +42,7 @@ public sealed class BluetoothModule : IWidgetModule
         Sizing = c => Sizing((BluetoothConfig)c),
         TransparentSizing = c => Sizing((BluetoothConfig)c, WidgetGround.Transparent),
         Traits = WidgetTraits.HasItems,
+        Colours = static c => ((BluetoothConfig)c).Style is ItemStyle.RowList or ItemStyle.Grid ? [new(ColourRole.Critical, Str.Facts_Level_Low.Local())] : [CommonSlots.Graph, new(ColourRole.Critical, Str.Facts_Level_Low.Local())],
         Links = LinkUse.Of([LinkTopicId.HoveredDevice], [LinkTopicId.HoveredDevice]),
         Add = new(AddFolderId.Devices, 1, 2),
     };
@@ -72,6 +74,7 @@ public sealed class BluetoothDeviceModule : IWidgetModule
         Glyph = Glyphs.Bluetooth,
         Sizing = static c => HeadLayout.Over(MeterLayout.NaturalIn(((BluetoothDeviceConfig)c).Style), ((BluetoothDeviceConfig)c).Head),
         Traits = WidgetTraits.HasItems,
+        Colours = static _ => [CommonSlots.Graph, CommonSlots.Low],
         Links = LinkUse.Of([LinkTopicId.HoveredDevice], []),
         Add = new(AddFolderId.Devices, 1, 1),
     };

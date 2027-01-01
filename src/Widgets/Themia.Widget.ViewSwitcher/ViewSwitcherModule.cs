@@ -7,6 +7,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Widget.ViewSwitcher;
 
@@ -30,6 +31,7 @@ public sealed class ViewSwitcherModule : IWidgetModule
         Keywords = ["screen", "space", "desktop", "workspace", "switch", "views", "pages", "pager", "view bar"],
         Sizing = c => Natural((ViewSwitcherConfig)c),
         Traits = WidgetTraits.None,
+        Colours = static c => c is ViewSwitcherConfig { Style: ViewBarType.Inline or ViewBarType.Dots } ? [CommonSlots.Main(Str.Widget_Colours_Selected)] : [],
         // Beside the fence: what arranges the desktop itself.
         Add = new(AddFolderId.Files, 0, 6),
     };

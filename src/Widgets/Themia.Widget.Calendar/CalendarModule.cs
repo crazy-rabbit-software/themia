@@ -10,6 +10,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Calendar;
 
@@ -64,6 +65,7 @@ public sealed class CalendarModule : CalendarKindModule
         Glyph = Glyphs.Calendar,
         Sizing = c => CalendarSizing.Sizing((CalendarKindConfig)c),
         Traits = WidgetTraits.HasItems,
+        Colours = static _ => [CommonSlots.Main(Str.Widget_Colours_TodayAndEvents)],
         Links = CalendarLinks,
         Add = new(AddFolderId.CalendarMail, 0, 0, Popular: 3),
         Merges = [new MergeFrom("calendarHeader") { Fold = MergeFold.Under }],
@@ -86,6 +88,7 @@ public sealed class CalendarWeekModule : CalendarKindModule
         Glyph = Glyphs.WeekPlanner,
         Sizing = c => CalendarSizing.Sizing((CalendarKindConfig)c),
         Traits = WidgetTraits.HasItems,
+        Colours = static _ => [CommonSlots.Events],
         Links = CalendarLinks,
         Add = new(AddFolderId.CalendarMail, 0, 3),
     };
@@ -107,6 +110,7 @@ public sealed class CalendarStripModule : CalendarKindModule
         Glyph = Glyphs.Calendar,
         Sizing = c => CalendarSizing.Sizing((CalendarKindConfig)c),
         Traits = WidgetTraits.HasItems,
+        Colours = static _ => [CommonSlots.Events],
         Links = CalendarLinks,
         Add = new(AddFolderId.CalendarMail, 0, 4),
     };
@@ -128,6 +132,7 @@ public sealed class CalendarDayModule : CalendarKindModule
         Glyph = Glyphs.Calendar,
         Sizing = c => CalendarSizing.Sizing((CalendarKindConfig)c),
         Traits = WidgetTraits.HasItems,
+        Colours = static _ => [CommonSlots.Events],
         Links = CalendarLinks,
         Add = new(AddFolderId.CalendarMail, 0, 5),
 
@@ -152,6 +157,7 @@ public sealed class CalendarYearModule : CalendarKindModule
         Glyph = Glyphs.Calendar,
         Sizing = c => CalendarSizing.Sizing((CalendarKindConfig)c),
         Traits = WidgetTraits.HasItems,
+        Colours = static _ => [CommonSlots.Main(Str.Widget_Colours_TodayAndEvents)],
         Links = CalendarLinks,
         Add = new(AddFolderId.CalendarMail, 0, 6),
     };
@@ -173,6 +179,7 @@ public sealed class CalendarAgendaModule : CalendarKindModule
         Glyph = Glyphs.Calendar,
         Sizing = c => CalendarSizing.Sizing((CalendarKindConfig)c),
         Traits = WidgetTraits.HasItems,
+        Colours = static _ => [CommonSlots.Events],
         Links = CalendarLinks,
         Add = new(AddFolderId.CalendarMail, 0, 7),
     };

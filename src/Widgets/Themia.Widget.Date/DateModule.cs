@@ -5,6 +5,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Date;
 using Themia.App.Shell;
@@ -35,6 +36,13 @@ public sealed class DateModule : IWidgetModule
         Glyph = Glyph,
         Sizing = config => Sizing(config as DateConfig ?? new DateConfig()),
         Traits = WidgetTraits.OneReadout,
+        Colours = static c => ((DateConfig)c).Style switch
+        {
+            DateWidgetStyle.Written or DateWidgetStyle.Page or DateWidgetStyle.Numbers or DateWidgetStyle.BigDay or DateWidgetStyle.Wheels or DateWidgetStyle.Neighbours => [],
+            DateWidgetStyle.DeskCalendar or DateWidgetStyle.Block or DateWidgetStyle.Watch => [new(ColourRole.PaperMark, Str.Shell_Appearance_Accent.Local())],
+            DateWidgetStyle.Rings => [CommonSlots.Main(Str.Widget_Colours_Year), new(ColourRole.Gain, Str.Widget_Colours_Month.Local()), new(ColourRole.Caution, Str.Widget_Colours_Week.Local())],
+            _ => [CommonSlots.Main(Str.Shell_Appearance_Accent)],
+        },
         Links = LinkUse.Of([LinkTopicId.HoveredDate], []),
         // [S-6907] Beside the clock, among the time's widgets.
         Add = new(AddFolderId.Time, 0, 4),

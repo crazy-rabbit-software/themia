@@ -38,6 +38,7 @@ public sealed class CpuModule : IWidgetModule
         Glyph = Glyphs.Cpu,
         Sizing = c => Sizing((CpuConfig)c),
         Traits = WidgetTraits.None,
+        Colours = static c => CommonSlots.Meter(c, CommonSlots.Load),
         Links = LinkUse.Of([], [LinkTopicId.HoveredInstant]),
         Add = new(AddFolderId.System, 0, 0, Popular: 8),
         Merges = CpuMerges.All,

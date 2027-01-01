@@ -10,6 +10,7 @@ using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Battery;
@@ -37,6 +38,7 @@ public sealed class BatteryModule : IWidgetModule
         Glyph = Glyphs.Battery,
         Sizing = config => HeadLayout.Over(MeterLayout.NaturalIn((BatteryConfig)config), ((BatteryConfig)config).Head),
         Traits = WidgetTraits.None,
+        Colours = static c => CommonSlots.Meter(c, c is BatteryConfig { Style: MeterStyle.Bars } ? [new(ColourRole.Caution, Str.Widget_Colours_GettingLow.Local()), CommonSlots.Low] : [CommonSlots.Low]),
         Links = LinkUse.None,
         Add = new(AddFolderId.Devices, 0, 0),
     };

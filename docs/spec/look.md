@@ -1125,6 +1125,28 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
 - **[S-6547]** Debug: `--design itemText=#RRGGBB` sets the app-wide item text colour of a render;
   `--render widget … --own-items <fill> --own-item-text #RRGGBB` give the cards a layer and a text
   colour of their own, the per-widget override.
+- **[S-24915]** **A widget has colours of its own** (owner, 2027-01-01: "let me customize the colors of every individual widget as well. for example
+  the color of the bar chart, or even the colors of the segments. it should be customizable on a widget level"). A widget lists them in its descriptor
+  (`WidgetDescriptor.Colours`, a `ColourSlot` each: the role its view draws the part in, and what that part is called there), as its config stands: a
+  style without a graph has no graph's colour. A slot's default is its role's theme colour, so it follows the mode and the accent until it is set.
+  Parts there are any number of (drives, devices, a processor's cores) share one colour and its levels. Never a slot: text and
+  surfaces (Item text, Item background and Background are theirs), a mark that says something went wrong, and a colour that is the user's own
+  data or a service's (a calendar's, an app's, a folder's). What stands on the wallpaper has none. Tests `WidgetColoursTests.S24915_`.
+- **[S-24916]** They are part of the widget's own look (`ViewWidget.Colours`, each light and dark, by the slot's name), so a copy, a layout, every view it is
+  on, an undo and a backup carry them. Nothing is written while none is set. A slot this build does not know or that is no pair of colours is left out and
+  logged, a text that is no colour is repaired; the widget and its other colours stay. Tests `WidgetColoursTests.S24916_`.
+- **[S-24917]** **No view knows of it**: a view asks for its role as ever (`Family.Brush`) and the card exchanges the brush (`InkScope`, `CardColours`,
+  `DesignApplier.Worn`), on the desktop, in full screen and in the page's preview. A colour set is drawn as picked where it stands out from the card at 3:1,
+  words at 4.5:1, else moved in lightness until it does; on no fill (the wallpaper, a picture alone) as picked. The rendering mode ([S-2133]) has its
+  say over it. A colour of another style's slot is kept and not drawn. With none set a card draws what it always did and nothing is walked.
+  A part that copies a colour instead of drawing with the brush asks again when told (`ICopiesInk`). Tests `WidgetColoursTests.S24917_`.
+- **[S-24918]** What stands on an accent of a widget's own (a switched-on tile's words, today's number) is black or white, whichever reads there.
+  Tests `WidgetColoursTests.S24918_`.
+- **[S-24920]** Debug: `--check colours <out.txt> [--theme …] [--kinds a,b]` draws every kind in every style and state with each of its colours changed: a slot nothing
+  draws, or a part that kept the theme's colour for one, is a finding; beside each it lists what the kind draws without a slot. The few slots no
+  preview state shows are named there with why. `--render widget … --colours accent=#RRGGBB,critical=…` gives the cards colours of their own.
+- **[S-24921]** A part is called the same everywhere (`CommonSlots`: Graph, Progress, Tight, Nearly full, Low). An air quality index names its bands as its scale does.
+  Tests `WidgetColoursTests.S24921_`.
 - **[S-837]** Tracks follow the control they stand for: a seek bar is a slider
   (`SliderTrackFill` = `ControlStrongFillColorDefault`, value `AccentFillColorDefault`, 4px), and so
   are the tracks that stand for a progress bar or ring (Pomodoro's ring). None uses the disabled fill, which reads

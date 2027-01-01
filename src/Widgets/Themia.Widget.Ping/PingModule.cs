@@ -10,6 +10,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Readings;
@@ -37,6 +38,7 @@ public sealed class PingModule : IWidgetModule
         Description = PingStr.WidgetsA_Catalog_Ping_Description.Local(),
         Glyph = Glyphs.Ping,
         Traits = WidgetTraits.None,
+        Colours = static c => CommonSlots.Meter(c, new ColourSlot(ColourRole.Critical, PingStr.Ping_NoAnswer.Local())),
         Sizing = c => Sizing((PingConfig)c),
         Links = LinkUse.Of([], [LinkTopicId.HoveredInstant]),
         Add = new(AddFolderId.System, 0, 5),

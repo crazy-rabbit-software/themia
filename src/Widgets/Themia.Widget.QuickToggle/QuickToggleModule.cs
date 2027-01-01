@@ -109,6 +109,7 @@ public sealed class QuickToggleModule : IWidgetModule
         // [S-21054] Every target one size; a switch the line Windows' own is ([S-24635]). Another style never resizes a card that stands.
         Sizing = c => ((QuickToggleConfig)c).Style == QuickToggleStyle.Switch ? WidgetSizing.Of(240, 30) : WidgetSizing.Of(110, 100),
         Traits = WidgetTraits.OneReadout,
+        Colours = static _ => [CommonSlots.Main(Str.Toggle_On)],
         Add = new(AddFolderId.QuickSettings, 0, 0),
         Presets = QuickToggleTargets.Presets,
         Merges = QuickToggleTargets.Merges,

@@ -7,6 +7,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Clock;
 
@@ -33,6 +34,7 @@ public sealed class ClockModule : IWidgetModule
         Glyph = Glyphs.Clock,
         Sizing = c => Sizing((ClockConfig)c),
         Traits = WidgetTraits.HasItems | WidgetTraits.OneReadout,
+        Colours = static c => c is ClockConfig { Style: ClockStyle.Analog, DrawsSeconds: true } ? [CommonSlots.Main(Str.Widget_Colours_SecondHand)] : [],
         Add = new(AddFolderId.Time, 0, 0, Popular: 0),
     };
 

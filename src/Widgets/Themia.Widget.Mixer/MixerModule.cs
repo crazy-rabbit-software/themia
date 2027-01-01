@@ -9,6 +9,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Mixer;
 
@@ -35,6 +36,7 @@ public sealed class MixerModule : IWidgetModule
         Glyph = Glyphs.Mixer,
         Sizing = c => HeadLayout.Over(MixerLayout.Sizing((MixerConfig)c), ((MixerConfig)c).Head), // [S-20415]
         Traits = WidgetTraits.HasItems,
+        Colours = static _ => [CommonSlots.Level],
         Links = LinkUse.Both(LinkTopicId.HoveredApp),
         Add = new(AddFolderId.Media, 0, 3),
     };

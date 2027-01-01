@@ -47,6 +47,12 @@ internal sealed record SelectionCommands(
     /// <summary>[S-11751] A shared setting's lines, wired to every widget that holds it (<see cref="SharedRowLines"/>); null: none.</summary>
     public Func<SharedRow, IReadOnlyList<SettingsLine>>? SharedLines { get; init; }
 
+    /// <summary>[S-24919] One colour of the widgets' own, or none for the theme's.</summary>
+    public Action<Themia.Sdk.Kit.ColourRole, ColourPair>? SetColour { get; init; }
+
+    /// <summary>[S-24919] All of the widgets' own colours back to the theme's.</summary>
+    public Action? ResetColours { get; init; }
+
     /// <summary>[S-24839] How much of the widgets' background image shows.</summary>
     public Action<double>? SetBackgroundImageOpacity { get; init; }
 
@@ -99,6 +105,7 @@ internal static class SelectionRows
                 SelectionSection.Shows => PageRows.Of(own, "w"),
                 SelectionSection.Shared => Shared(model, commands),
                 SelectionSection.Style => [.. SelectionPage.LayoutLines(offer).SelectMany(line => Layout(line, offer, commands, widget))],
+                SelectionSection.Colours => Colours(offer, commands),
                 _ => Appearance(offer, commands),
             };
 
@@ -308,6 +315,35 @@ internal static class SelectionRows
         Colour = MenuColour.OfPair(offer.ItemText, DesignApplier.IsDark, commands.SetItemText,
             new ColorChoiceOptions { Use = ColourUse.ItemText, DefaultLabel = Str.Common_Default.Text(), Presets = ColorPresets.Surfaces, DefaultColor = AppItemTextColour }),
     };
+
+    /// <summary>
+    /// [S-24919] The widgets' own colours, a row a slot as it names it, each with Default (the theme's colour as it is now); under them the way back for all of
+    /// them, while one is set.
+    /// </summary>
+    private static List<PageRow> Colours(QuickSetOffer offer, SelectionCommands commands)
+    {
+        var rows = offer.Colours.Select(colour =>
+        {
+            var role = colour.Slot.Role;
+            return new PageRow("colour/" + Themia.Sdk.Kit.ColourSlots.Key(role), SettingsRowKind.Colour)
+            {
+                Text = colour.Slot.Label.Text(),
+                Icon = PageRows.IconOf(Glyphs.Eyedropper, null),
+                IconKey = Glyphs.Eyedropper,
+                Caption = colour.Colours is null ? Mixed : null,
+                Colour = MenuColour.OfPair(colour.Colours, DesignApplier.IsDark, pair => commands.SetColour?.Invoke(role, pair),
+                    new ColorChoiceOptions { Use = ColourUse.Part, DefaultLabel = Str.Common_Default.Text(), Presets = ColorPresets.Windows, DefaultColor = () => DesignApplier.RoleColour(role) },
+                    shared: true),
+            };
+        }).ToList();
+
+        if (offer.Colours.Any(c => c.Colours is not { IsSet: false }))
+        {
+            rows.Add(PageRows.Of(new SettingsCommand("colour/reset", Str.Widget_Colours_Reset.Text(), Glyphs.Undo, () => commands.ResetColours?.Invoke())));
+        }
+
+        return rows;
+    }
 
     /// <summary>[S-6593] The background image, under the content; Windows' picker chooses one.</summary>
     private static PageRow ImageRow(QuickSetOffer offer, SelectionCommands commands) => PageRows.Of(SelectionPage.Image(

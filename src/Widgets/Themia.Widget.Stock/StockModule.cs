@@ -9,6 +9,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Stock;
 
@@ -68,6 +69,7 @@ public sealed class StockModule : IWidgetModule
         Description = StockStr.WidgetsA_Catalog_Stocks_Description.Local(),
         Glyph = Glyphs.Stocks,
         Traits = WidgetTraits.None,
+        Colours = static _ => [new(ColourRole.Gain, Str.Facts_Level_Rising.Local()), new(ColourRole.Critical, Str.Facts_Level_Falling.Local())],
         Sizing = c => Sizing((StockConfig)c),
         Links = LinkUse.Of([LinkTopicId.HoveredInstant, LinkTopicId.HoveredDate], [LinkTopicId.HoveredInstant]), // [S-17707] its graph's moments
         Sources = c => Sources((StockConfig)c),

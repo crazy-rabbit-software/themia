@@ -62,6 +62,14 @@ public static class ReadableColour
     public static RgbColor Accent(RgbColor accent, RgbColor ground, bool dark)
         => Moved(accent, lighter: dark, c => Contrast(DesignLook.AccentFill(c, dark), ground) >= Shape);
 
+    /// <summary>[S-24917] A shape of a colour of the person's own (a bar, a line) on <paramref name="ground"/>: as picked where it stands out at <see cref="Shape"/>, else moved to the side that reaches it.</summary>
+    public static RgbColor Mark(RgbColor colour, RgbColor ground)
+    {
+        var lighter = LiquidGlass.Luminance(colour) >= LiquidGlass.Luminance(ground);
+        var end = lighter ? new RgbColor(255, 255, 255) : new RgbColor(0, 0, 0);
+        return Moved(colour, Contrast(end, ground) >= Shape ? lighter : !lighter, c => Contrast(c, ground) >= Shape);
+    }
+
     /// <summary><paramref name="colour"/> in its own hue, lighter or darker by the least that makes <paramref name="reads"/> true; the end of the way where nothing does.</summary>
     private static RgbColor Moved(RgbColor colour, bool lighter, Func<RgbColor, bool> reads)
     {

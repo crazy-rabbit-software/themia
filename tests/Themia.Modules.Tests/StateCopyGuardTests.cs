@@ -70,6 +70,7 @@ public sealed class StateCopyGuardTests
         widget.BackgroundImageOpacity = 0.4;
         widget.ItemBackground = FillChoice.Of("#405060", 0.7);
         widget.ItemTextColours = ColourPair.Of("#708090");
+        widget.Colours = WidgetColours.None.With(Themia.Sdk.Kit.ColourRole.Accent, ColourPair.Of("#A0B0C0"));
         widget.Scale = 1.5;
         widget.Align = ContentAlign.Center;
         ((ClockConfig)widget.Config).HiddenParts = [];

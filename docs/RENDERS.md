@@ -101,6 +101,8 @@ Themia.exe --render recipe <id> <out.png> [--states kind=state,..] [--scale <n>]
            # group placed, as a scene; --edit: edit mode, the placed widgets selected; no state: its "sample" preview [S-2475]
 Themia.exe --check menus <out.json> [--kinds a,b] [--png <dir>]   # every kind's right-click menus (card in use and in edit mode, one and
            # several selected, its items'), read as data and held to the one structure, PASS or FAIL; --png draws each [S-23697]
+Themia.exe --check colours <out.txt> [--theme light|dark] [--kinds a,b]   # every kind in every style and state with each of its own colours changed: one nothing draws,
+           # or a part that kept the theme's, is a finding, PASS or FAIL [S-24920]
 Themia.exe --check menu-ground <outDir> [--theme light|dark]   # every way a menu is built, opened three times: its ground is there and opaque as it opens [S-24260],
            # and nothing of it comes later than its first picture (the keyboard's focus ring apart); PASS or FAIL [S-24598]
 Themia.exe --check text-selection <outDir> [--on-display]   # text selected in notes on a real surface, every style and theme: seen, also under its bar and its menu; both

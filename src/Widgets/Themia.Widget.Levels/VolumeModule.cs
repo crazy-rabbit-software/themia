@@ -36,6 +36,7 @@ public sealed class VolumeModule : IWidgetModule
         Glyph = Glyphs.Volume,
         Sizing = static config => LevelLayout.Natural(((VolumeConfig)config).Head),
         Traits = WidgetTraits.HasItems,
+        Colours = static _ => [CommonSlots.Level],
         Add = new(AddFolderId.Media, 0, 2),
     };
 

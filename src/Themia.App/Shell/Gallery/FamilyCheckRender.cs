@@ -31,7 +31,7 @@ internal static class FamilyCheckRender
     private const string Scope = "family-check";
 
     /// <summary>Interaction states: they say nothing about the family's look.</summary>
-    private static readonly HashSet<string> Skip = new(StringComparer.Ordinal)
+    internal static readonly HashSet<string> Skip = new(StringComparer.Ordinal)
     {
         "hover", "pressed", "focus", "hovered", "selected", "lasso", "inactive", "fullname", "packaged", "unknown",
         "confirm", "editing", "open", "linked", "sticker", "file", "dropTarget",

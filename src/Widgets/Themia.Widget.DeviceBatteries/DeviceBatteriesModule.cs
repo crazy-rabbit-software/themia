@@ -1,3 +1,4 @@
+using Themia.Core.Localization;
 using Themia.Core.Model;
 using System.Text.Json.Serialization;
 using Microsoft.UI.Xaml;
@@ -8,6 +9,7 @@ using Themia.Sdk.Items;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Devices;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Widget.DeviceBatteries;
 
@@ -32,6 +34,7 @@ public sealed class DeviceBatteriesModule : IWidgetModule
         Sizing = c => Sizing((DeviceBatteriesConfig)c),
         TransparentSizing = c => Sizing((DeviceBatteriesConfig)c, WidgetGround.Transparent),
         Traits = WidgetTraits.HasItems,
+        Colours = static c => ((DeviceBatteriesConfig)c).Style is ItemStyle.RowList or ItemStyle.Grid ? [new(ColourRole.Critical, Str.Facts_Level_Low.Local())] : [CommonSlots.Graph, new(ColourRole.Critical, Str.Facts_Level_Low.Local())],
         Links = LinkUse.Of([LinkTopicId.HoveredDevice], [LinkTopicId.HoveredDevice]),
         Add = new(AddFolderId.Devices, 1, 3),
     };

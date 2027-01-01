@@ -8,6 +8,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Sun;
 
@@ -31,6 +32,7 @@ public sealed class SunModule : IWidgetModule
         Glyph = Glyphs.Sun,
         Sizing = c => SunLayout.Sizing((SunConfig)c),
         Traits = WidgetTraits.None,
+        Colours = static _ => [new(ColourRole.Sun, Str.Groups_Recipe_Sun.Local()), new(ColourRole.Moon, Str.Groups_Recipe_Moon.Local())],
         Links = LinkUse.None,
         Add = new(AddFolderId.Weather, 1, 0),
     };

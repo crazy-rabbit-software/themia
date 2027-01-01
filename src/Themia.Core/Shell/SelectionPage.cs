@@ -21,6 +21,9 @@ public enum SelectionSection
 
     /// <summary>Appearance: background, item background, item text, background image, scale.</summary>
     Appearance,
+
+    /// <summary>[S-24919] Colours: what the widgets draw with, a row a slot, under Appearance on its tab.</summary>
+    Colours,
 }
 
 /// <summary>[S-3723] The lines the Appearance tab can hold, in order (<see cref="SelectionPage.AppearanceLines"/>).</summary>
@@ -222,6 +225,11 @@ public static class SelectionPage
 
         sections.Add(SelectionSection.Style);
         sections.Add(SelectionSection.Appearance);
+        if (offer.Colours.Count > 0)
+        {
+            sections.Add(SelectionSection.Colours);
+        }
+
         return sections;
     }
 
@@ -378,7 +386,7 @@ public static class SelectionPage
     /// <summary>[S-2345] [S-2378] The tab a section stands on: Appearance and Style their own, every other Settings.</summary>
     public static SelectionTab TabOf(SelectionSection section) => section switch
     {
-        SelectionSection.Appearance => SelectionTab.Appearance,
+        SelectionSection.Appearance or SelectionSection.Colours => SelectionTab.Appearance,
         SelectionSection.Style => SelectionTab.Style,
         _ => SelectionTab.Settings,
     };
@@ -414,6 +422,7 @@ public static class SelectionPage
         SelectionSection.Shared => Str.Groups_Page_Shared.Text(),
         SelectionSection.Style => Str.EditBar_Page_LayoutTab.Text(),
         SelectionSection.Appearance => Str.Settings_Section_Appearance.Text(),
+        SelectionSection.Colours => Str.Widget_Colours_Section.Text(),
         _ => throw new ArgumentOutOfRangeException(nameof(section), section, "not a section"),
     };
 }

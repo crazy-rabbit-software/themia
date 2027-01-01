@@ -10,6 +10,7 @@ using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Facts;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Facts;
 
@@ -22,6 +23,14 @@ namespace Themia.Widget.Memory;
 public abstract class MemoryMetricModule(string key)
     : MetricModule(MemoryKinds.Of(key), MemoryFactsJsonContext.Default, AddFolderId.MemoryFacts, MemoryKinds.Rank(key))
 {
+    /// <summary>[S-24921] The colours of its graph and its levels, where the metric has any.</summary>
+    protected override IReadOnlyList<ColourSlot> Colours(WidgetConfig config) => Kind.Key switch
+    {
+        "available" => [CommonSlots.Graph, .. CommonSlots.Filling],
+        "committed" => CommonSlots.Filling,
+        _ => [],
+    };
+
     public override FrameworkElement CreateView(IWidgetHost host)
         => new SystemMetricView(host, Kind, new MemoryMetricPart(Kind.Key));
 }

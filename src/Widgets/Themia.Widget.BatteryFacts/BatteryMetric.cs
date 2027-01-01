@@ -23,6 +23,15 @@ namespace Themia.Widget.BatteryFacts;
 public abstract class BatteryMetricModule(string key)
     : MetricModule(BatteryKinds.Of(key), BatteryFactsJsonContext.Default, AddFolderId.BatteryFacts, BatteryKinds.Rank(key))
 {
+    /// <summary>[S-24921] The colours of its graph and its levels, where the metric has any.</summary>
+    protected override IReadOnlyList<ColourSlot> Colours(WidgetConfig config) => Kind.Key switch
+    {
+        "status" or "time" => [CommonSlots.Graph, CommonSlots.Low],
+        "health" => [CommonSlots.Graph, .. CommonSlots.Limits(Str.Facts_Level_Worn, Str.Facts_Level_Poor)],
+        "temperature" => CommonSlots.Heat,
+        _ => [],
+    };
+
     public override FrameworkElement CreateView(IWidgetHost host)
         => new SystemMetricView(host, Kind, new BatteryMetricPart(Kind.Key));
 }

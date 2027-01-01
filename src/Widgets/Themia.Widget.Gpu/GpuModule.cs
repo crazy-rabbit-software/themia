@@ -38,6 +38,7 @@ public sealed class GpuModule : IWidgetModule
         Description = GpuStr.Shell_Meters_GpuDescription.Local(),
         Glyph = Glyphs.Gpu,
         Traits = WidgetTraits.None,
+        Colours = static c => CommonSlots.Meter(c, CommonSlots.Load),
         Sizing = c => Sizing((GpuConfig)c),
         Links = LinkUse.Of([], [LinkTopicId.HoveredInstant]),
         Add = new(AddFolderId.System, 0, 2),

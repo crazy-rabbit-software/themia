@@ -35,6 +35,7 @@ public sealed class AirQualityModule : IWidgetModule
         Glyph = Glyph,
         Sizing = c => AirLayout.Sizing((AirQualityConfig)c),
         Traits = WidgetTraits.None,
+        Colours = static c => c is AirQualityConfig air ? CommonSlots.Air(AirQualityRules.Resolve(air.Scale, air.Latitude, air.Longitude) == AirQualityScale.Us) : [],
         Links = LinkUse.None,
         Sources = _ => DataSources.Air,
         Add = new(AddFolderId.Weather, 0, 4),

@@ -27,6 +27,20 @@ public abstract class AirMetricModule(string key)
     protected override void SourceLines(WidgetMenuLines menu, WidgetConfig config)
         => menu.Lines.AddRange(WeatherPlaceRows.Lines(menu, (AirMetricConfig)config));
 
+    /// <summary>[S-24921] The colours of its graph and its levels, where the metric has any.</summary>
+    protected override IReadOnlyList<ColourSlot> Colours(WidgetConfig config) => Kind.Key switch
+    {
+        nameof(AirFactKind.Index) => [.. CommonSlots.Air(AirQualityRules.Resolve(AirQualityScale.Auto, ((AirMetricConfig)config).Latitude, ((AirMetricConfig)config).Longitude) == AirQualityScale.Us), .. CommonSlots.Warnings],
+        nameof(AirFactKind.Uv) => [.. CommonSlots.Uv, .. CommonSlots.Warnings],
+        nameof(AirFactKind.Pollen) =>
+        [
+            new(ColourRole.LevelGood, Str.Facts_Level_Pollen_Low.Local()), new(ColourRole.LevelModerate, Str.Facts_Level_Pollen_Moderate.Local()),
+            new(ColourRole.LevelBad, Str.Facts_Level_Pollen_High.Local()), CommonSlots.Warnings[0],
+        ],
+        nameof(AirFactKind.Ozone) or nameof(AirFactKind.Pm10) or nameof(AirFactKind.Pm25) => [CommonSlots.Graph],
+        _ => [new(ColourRole.Caution, Str.Facts_Level_Pollen_High.Local())],
+    };
+
     public override FrameworkElement CreateView(IWidgetHost host) => new AirMetricView(host, Enum.Parse<AirFactKind>(Kind.Key));
 }
 

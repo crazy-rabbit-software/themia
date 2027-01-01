@@ -73,6 +73,11 @@ public sealed partial class WidgetInstance
             repairs.Add($"widget '{Id}': {ownTextRepair}");
         }
 
+        // [S-24916] The colours of its own parts: each a colour, or the theme's.
+        var (colours, colourRepairs) = WidgetColours.Repaired(Colours);
+        Colours = colours;
+        repairs.AddRange(colourRepairs.Select(repair => $"widget '{Id}': {repair}"));
+
         // [S-6533] A scale outside 50–200 % or off the 5 % grain: the nearest one it may hold.
         if (WidgetScale.Repair(this) is { } scale)
         {

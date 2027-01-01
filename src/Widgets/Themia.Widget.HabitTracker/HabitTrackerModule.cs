@@ -9,6 +9,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Widget.HabitTracker;
 
@@ -35,6 +36,7 @@ public sealed class HabitTrackerModule : IWidgetModule
         Glyph = Glyph,
         Sizing = static c => Themia.Sdk.Bases.Head.HeadLayout.Over(HabitListPlan.Sizing(), ((HabitTrackerConfig)c).Head),
         Traits = WidgetTraits.HasItems,
+        Colours = static _ => [CommonSlots.Done],
         Links = LinkUse.Both(LinkTopicId.HoveredDate),
         Add = new(AddFolderId.Notes, 1, 0),
     };

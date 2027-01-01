@@ -163,8 +163,7 @@ public static class ItemLook
     public static (bool Dark, RgbColor Under) On(FillChoice fill, bool dark, CardFill? card = null)
     {
         ArgumentNullException.ThrowIfNull(fill);
-        var neutral = DesignLook.NeutralCard(dark);
-        var under = card is { Painted: true, Colour: { } own } painted ? DesignLook.Over(FillChoice.Alpha(painted.Opacity), own, neutral) : neutral;
+        var under = DesignLook.Ground(card, dark);
         var on = card?.Dark ?? dark;
         return fill.Kind == FillKind.Colour && HexColor.TryParse(fill.Colours.Ground(dark), out var r, out var g, out var b)
             ? (ReadableColour.Ground(new RgbColor(r, g, b), FillChoice.Alpha(fill.Opacity), under, on).Dark, under)
