@@ -67,7 +67,6 @@ public sealed partial class ViewLinksConformanceTests
         ["Themia.Widget.Notes"] = "a note's day is when it was written, a word of its row",
         ["Themia.Widget.Moon"] = "[S-24695] the moon of now",
         ["Themia.Widget.Sun"] = "[S-24695] the sun of now",
-        ["Themia.Widget.WeatherNow"] = "[S-24695] the weather of now",
     };
 
     /// <summary>[S-24530] (owner, 2026-12-26) The widgets with days in them, whatever their code calls one.</summary>

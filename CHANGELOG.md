@@ -9,6 +9,10 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ## [Unreleased]
 
+### Changed
+
+- Weather summary shows the weather now and nothing else: a large icon, the temperature, the sky in words and your place, with what it feels like, the wind and the humidity where there is room. Its graph and its title bar are gone.
+
 ## [2.5.0] - 2027-01-01
 
 All your apps in one widget, system widgets that show what you choose, and settings you reach with fewer clicks.

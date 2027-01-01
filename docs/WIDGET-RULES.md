@@ -1019,6 +1019,9 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   utilization of the 49% memory used stuff should also be a metric that can be shown. smae for up and download etc." Built: [S-24887]..[S-24890].
 - **WR-243 A processor's graph never moves.** 2026-12-31: "when showing multiple cpu graphs they shift their layout with their values. this should not happen. everyone should have a
   fied position and size and not shift based on value". Built: [S-24895].
+- **WR-244 The weather summary is the weather now, in a layout of its own.** 2027-01-01: "the weather summary should not show the graph anymore. it should just be a summary of the
+  current weather condition. bigger icon, not the standard header, the weather summary widget can have its own layout and style in that regard". Supersedes WR-199, WR-220 and
+  WR-200 for this widget. Built: its SPEC [S-24910]..[S-24914].
 
 ## Content
 

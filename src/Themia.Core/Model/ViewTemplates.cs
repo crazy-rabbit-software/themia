@@ -88,7 +88,7 @@ public static class ViewTemplates
         At("drives", 95, 14, 30, 13, """{ "style": "standing" }"""),
     ]);
 
-    /// <summary>The hours and the days ahead, one over the other; beside them the rain of the next hour, the air, the sun and the moon.</summary>
+    /// <summary>The weather now and the days ahead, one over the other; beside them the rain of the next hour, the air, the sun and the moon.</summary>
     public static ViewTemplate Weather { get; } = new("weather", Str.ViewTemplates_Weather, Str.ViewTemplates_WeatherAbout, Glyphs.Weather, ViewStands.Middle,
     [
         At("weatherNow", 0, 0, 59, 20),

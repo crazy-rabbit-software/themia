@@ -11,7 +11,7 @@ namespace Themia.Core.Widgets;
 /// <param name="At">The hour's stamp: an instant for a temperature, the end of the hour for a precipitation sum.</param>
 public sealed record WeatherHour(DateTimeOffset At)
 {
-    /// <summary>[S-21195] The sky's WMO code, 0 to 99; an hour's own, not the day's.</summary>
+    /// <summary>The sky's WMO code, 0 to 99; an hour's own, not the day's.</summary>
     public int? Code { get; init; }
 
     public double? Temperature { get; init; }

@@ -131,8 +131,8 @@ public partial class HeadGuardTests
         // The rule above is only as good as what it finds: the kinds the head was built for are among the modules it reads.
         Holds("a frame of its own", Headed, "Bluetooth", "Calendar", "Clipboard", "Contacts", "DeviceBatteries", "Drives", "Email", "Fence", "Folder", "HabitTracker", "Meeting", "Mixer", "NetworkAdapters", "Notes", "Notifications", "Rss", "Scratchpad", "ScreenTimeApps", "Tasks", "TopProcesses");
 
-        // And those whose head a shared view holds: a kind that leaves its frame for one of these moves down here, never out.
-        Holds("the timers' or the meters' frame", SharedFrame().IsMatch, "AirQuality", "Alarm", "Battery", "Countdown", "Drive", "FocusSession", "HabitHistory", "Moon", "Pomodoro", "RainNextHour", "ScreenTime", "Stopwatch", "Sun", "WeatherNow");
+        // And those whose head a shared view holds: a kind that leaves its frame for one of these moves down here, and out only when it has no head at all any more (the weather summary, [S-24910]).
+        Holds("the timers' or the meters' frame", SharedFrame().IsMatch, "AirQuality", "Alarm", "Battery", "Countdown", "Drive", "FocusSession", "HabitHistory", "Moon", "Pomodoro", "RainNextHour", "ScreenTime", "Stopwatch", "Sun");
         Holds("the answers' view", Answers().IsMatch, "WeatherForecast");
     }
 

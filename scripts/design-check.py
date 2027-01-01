@@ -43,12 +43,14 @@ from cardfacts import (FAULT, LARGE, WARNING, Look, add_look_arguments, box_of, 
                        parts, plan_of, render, right, table as rows_of, words)
 
 # The kinds whose face is read from across the room, so the Hero steps are theirs. The design specs decide its members.
-FACES = {'clock', 'date', 'alarm', 'countdown', 'stopwatch', 'pomodoro', 'focusSession', 'text', 'quote', 'header', 'icon'}
+FACES = {'clock', 'date', 'alarm', 'countdown', 'stopwatch', 'pomodoro', 'focusSession', 'text', 'quote', 'header', 'icon', 'weatherNow'}
 # The kinds whose items' pictures are their content, at the Item size the user chose; and the kind that is a glyph.
 FILES = {'fence', 'folder', 'recentFiles', 'fileQuery'}
 GLYPH_KIND = 'icon'
 # The kinds whose glyph is the reading itself (rain, a moon), 16 or 32 by the form (D3 c; the weather finals name them).
 SKY = {'weatherNow', 'weatherForecast', 'moon'}
+# The kind whose sky is its largest part, on the Hero steps in a large card (owner, 2027-01-01, WR-244: "bigger icon"; [S-24911]).
+LARGE_SKY = 'weatherNow'
 
 FITTED = 'clock'  # the kind whose time is fitted to its box where no card is under it
 
@@ -173,10 +175,10 @@ def least_form(c, p, at):
 def icons(kind, c):
     found = []
     if kind != GLYPH_KIND:
-        off = [p for p in c.drawn if 'gl' in p and not on(p['fs'], ICONS)]
+        off = [p for p in c.drawn if 'gl' in p and not on(p['fs'], ICONS + HERO if kind == LARGE_SKY else ICONS)]
         if off:
             found.append(finding('icon', 'a glyph off the icon steps', sizes_of(off, size)))
-        found += largest(c)
+        found += [] if kind == LARGE_SKY else largest(c)
     if kind not in FILES:
         found += beside(c)
     return found

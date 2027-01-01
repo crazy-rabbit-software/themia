@@ -14,16 +14,9 @@ internal sealed partial class WeatherNowView : IWidgetSample
     public Task ShowSampleAsync()
     {
         var reading = SamplePlaceReading();
-        ShowHours();
+        _pinned = SampleDay.Now;
         _feed.Preview(reading, FetchStatus.Ok);
         return Task.CompletedTask;
-    }
-
-    /// <summary>The sample day's hours, read at its moment.</summary>
-    private void ShowHours()
-    {
-        _pinned = SampleDay.Now;
-        _hours.Preview(new Fetched<WeatherHours>(FetchStatus.Ok, SampleHours.Weather(), null, SampleDay.MinutesAgo(4)), FetchStatus.Ok);
     }
 
     /// <summary>The sample place; the sample day's reading there.</summary>

@@ -1,90 +1,77 @@
 using Themia.Core.Localization;
 using Themia.Core.Model;
-using Themia.Core.Time;
 using Themia.Core.Widgets;
+using Themia.Sdk.Devices;
 using Themia.Sdk.Kit;
-using Themia.Sdk.Readings;
 
 namespace Themia.Widget.WeatherNow;
 
-/// <summary>[S-21191] What the card is told: the reading, the hours where they are held, the scale, the moment and the clock it is read by.</summary>
-public sealed record NowSky(CurrentWeather Reading, WeatherHours? Hours, TemperatureUnit Unit, DateTimeOffset Now, TimeZoneInfo Zone, Locale Locale)
+/// <summary>What the card is told: the reading, where it is of, the scale, the moment, and since when an old reading holds (null: it is a new one).</summary>
+public sealed record NowSky(CurrentWeather Reading, double Latitude, double Longitude, string? Place, TemperatureUnit Unit, DateTimeOffset Now, Locale Locale, TimeOnly? Stale = null);
+
+/// <summary>A current value under or beside the weather.</summary>
+/// <param name="Held">The widest it can be: whether it has room never turns on the reading of the moment.</param>
+public sealed record NowFact(string Name, string Value, string Held);
+
+/// <summary>[S-24910] What the card can say; <see cref="WeatherNowFace"/> says which of it a box shows, and where.</summary>
+/// <param name="Glyph">The sky; null without a reading.</param>
+/// <param name="Words">The sky in words, the longest first; without a reading why there is none.</param>
+/// <param name="Stale">Since when an old reading holds: it stands in the place's line, with the warning.</param>
+public sealed record NowSays(string? Glyph, string Degrees, IReadOnlyList<string> Words, string? Place, IReadOnlyList<NowFact> Facts, string? Stale, string Tooltip)
 {
-    /// <summary>Today as it is held, or null; by its date, so an answer kept over midnight names no wrong day.</summary>
-    public ForecastDay? Today => Reading.Days.FirstOrDefault(d => d.Day == DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(Now, Zone).DateTime));
+    /// <summary>The time alone, in a card too narrow for <see cref="Stale"/>.</summary>
+    public string? StaleShort { get; init; }
+
+    /// <summary>The line under the sky's words.</summary>
+    public string? Under => Stale ?? Place;
 }
 
-/// <summary>One of the coming hours: its temperature in the card's unit, its sky (what falls where something does), and whether rain or snow falls in it.</summary>
-public readonly record struct NowHour(DateTimeOffset At, double? Temperature, int? Code, bool Wet);
-
-/// <summary>[S-21191] [S-21192] The weather now as the meters' facts: the sky, the day's high and low and the temperature in the title bar, the coming hours as bars. Pure.</summary>
+/// <summary>[S-24910] The weather now in words and figures. Pure.</summary>
 public static class WeatherNowFacts
 {
-    /// <summary>The hours ahead the graph shows, the one under way with them.</summary>
-    public const int Span = 24;
-
-    /// <summary>What the title bar calls the card: the sky, in words, then in one.</summary>
-    public static IReadOnlyList<string> Titles(Locale locale, int? code) => [.. new[] { WeatherReport.Describe(locale, code), WeatherWords.Brief(locale, code) }.Distinct()];
-
-    /// <param name="ruler">How wide a text is drawn: what stands round the graph is there whole or not at all.</param>
-    /// <param name="stale">Since when an old reading holds; null: it is a new one.</param>
-    public static MeterFacts Of(NowSky sky, MeterRuler ruler, TimeOnly? stale = null)
+    public static NowSays Of(NowSky sky)
     {
         ArgumentNullException.ThrowIfNull(sky);
-        ArgumentNullException.ThrowIfNull(ruler);
         var (locale, reading) = (sky.Locale, sky.Reading);
-        var titles = Titles(locale, reading.Code);
+        string[] words = [.. new[] { WeatherReport.Describe(locale, reading.Code), WeatherWords.Brief(locale, reading.Code) }.Distinct()];
         var (number, unit) = WeatherReport.TemperatureParts(reading.Temperature, sky.Unit);
-        var day = sky.Today is { High: { } high, Low: { } low } ? $"{WeatherReport.Degrees(high)} {WeatherReport.Degrees(low)}" : null;
-        return new MeterFacts(titles[0], new MeterWord(number, " " + unit, Held: "-88"))
+        var (facts, stale) = (Facts(locale, reading), sky.Stale is { } at ? AnswerSay.From(locale, at) : null);
+        IEnumerable<string?> tip = [sky.Place, $"{words[0]}, {number} {unit}", .. facts.Select(f => $"{f.Name} {f.Value}")];
+        return new(
+            WeatherGlyph.Of(WeatherReport.Look(reading.Code), DeskThings.IsDark(sky.Now, sky.Latitude, sky.Longitude)),
+            WeatherReport.Degrees(reading.Temperature), words, sky.Place, facts, stale,
+            string.Join('\n', tip.Where(t => !string.IsNullOrEmpty(t))))
         {
-            ShortTitles = [.. titles.Skip(1)],
-            Role = stale is null ? ColourRole.TextPrimary : ColourRole.TextTertiary,
-            Detail = day is null ? null : new MeterWord(day, Held: "-88° -88°"),
-            Picture = WeatherNowRound.Of(sky, ruler),
-            Stale = stale is { } at ? AnswerSay.From(locale, at) : null,
-            StaleShort = stale is { } then ? LocaleFormat.Time(locale, then) : string.Empty,
-            Tooltip = $"{titles[0]}, {number} {unit}{(day is null ? string.Empty : $"\n{day}")}\n{string.Join('\n', WeatherNowRound.Said(sky).Select(s => $"{s.Name} {s.Value}"))}",
+            StaleShort = sky.Stale is { } then ? LocaleFormat.Time(locale, then) : null,
         };
     }
 
-    /// <summary>A bar for each of <paramref name="hours"/>, as high as its temperature; one with rain or snow in it in the accent, a dry one neutral.</summary>
-    public static MeterColumns Bars(IReadOnlyList<NowHour> hours)
+    /// <summary>[S-24912] No reading yet: "--" and <paramref name="why"/>, no picture and no value.</summary>
+    public static NowSays Nothing(IReadOnlyList<string> why, string? place)
     {
-        ArgumentNullException.ThrowIfNull(hours);
-        return MeterColumns.Apart([.. hours.Select(h => new MeterColumn(h.Temperature ?? double.NaN, h.Wet ? ColourRole.Accent : ColourRole.TextTertiary))]) is { Empty: false } bars ? bars : MeterColumns.Awaited;
+        ArgumentNullException.ThrowIfNull(why);
+        return new(null, "--", why, place, [], null, why.Count > 0 ? why[0] : string.Empty);
     }
 
-    /// <summary>The coming hours, the one under way first, as the reading says it; none where they are not held or none of them is now.</summary>
-    public static IReadOnlyList<NowHour> Ahead(NowSky sky)
+    /// <summary>What it feels like, the wind and the humidity; one the answer does not hold is not there.</summary>
+    private static List<NowFact> Facts(Locale locale, CurrentWeather reading)
     {
-        ArgumentNullException.ThrowIfNull(sky);
-        var held = sky.Hours?.Hours ?? [];
-        var from = -1;
-        for (var i = 0; i < held.Count && held[i].At <= sky.Now; i++)
+        List<NowFact> facts = [];
+        if (reading.FeelsLike is { } feels && double.IsFinite(feels))
         {
-            from = i;
+            facts.Add(new(WeatherNowStr.WeatherNow_FeelsLike.Text(locale), WeatherReport.Degrees(feels), WeatherNowFace.Widest[0]));
         }
 
-        if (from < 0 || sky.Now - held[from].At >= TimeSpan.FromHours(1))
+        if (reading.WindKilometresPerHour is { } wind && double.IsFinite(wind))
         {
-            return [];
+            facts.Add(new(WeatherNowStr.WeatherNow_Wind.Text(locale), WeatherReport.Wind(wind), WeatherReport.Wind(188)));
         }
 
-        // What fell in an hour is stamped at its end: the rain of a bar is the next hour's.
-        List<NowHour> ahead = [];
-        for (var i = from; i < Math.Min(from + Span, held.Count); i++)
+        if (reading.Humidity is { } humid && double.IsFinite(humid))
         {
-            var value = (i == from ? sky.Reading.Temperature : null) ?? WeatherWords.In(sky.Unit, held[i].Temperature);
-            var wet = i + 1 < held.Count && WeatherWords.IsWet(held[i + 1]);
-            var code = i == from ? sky.Reading.Code : held[i].Code;
-
-            // [S-23381] The sky is a moment's, the rain an hour's: a wet hour shows what falls in it, never a dry cloud over a blue bar.
-            ahead.Add(new(held[i].At, value, wet && !Falls(code) && Falls(held[i + 1].Code) ? held[i + 1].Code : code, wet));
+            facts.Add(new(WeatherNowStr.WeatherNow_Humidity.Text(locale), WeatherReport.Humidity(locale, humid), WeatherReport.Humidity(locale, 100)));
         }
 
-        return ahead;
+        return facts;
     }
-
-    private static bool Falls(int? code) => WeatherReport.Look(code) is WeatherLook.Drizzle or WeatherLook.Rain or WeatherLook.Snow or WeatherLook.Thunderstorm;
 }

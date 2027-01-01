@@ -8,19 +8,17 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
-using Themia.Sdk.Bases.Head;
 using Themia.Sdk.WinUI;
 using Themia.Widget.WeatherNow;
-using Themia.Sdk.Kit;
 
 [assembly: ThemiaWidget("weatherNow", typeof(WeatherNowModule))]
 
 namespace Themia.Widget.WeatherNow;
 
-/// <summary>[S-11100] The weather where the user says they are: what it is like out, and what is coming. SPEC.md beside this file.</summary>
+/// <summary>[S-24910] What it is like out now where the user says they are. SPEC.md beside this file.</summary>
 public sealed class WeatherNowModule : IWidgetModule
 {
-    /// <summary>[S-21190] A new card, its title bar in it.</summary>
+    /// <summary>[S-24911] A new card: the largest icon of a card this wide, and the current values under it.</summary>
     private const double NaturalWidth = 300, NaturalHeight = 200;
 
     /// <summary>[S-2035] A click on the card opens MSN Weather's forecast for its place ([S-2006]); nothing with no place.</summary>
@@ -37,7 +35,7 @@ public sealed class WeatherNowModule : IWidgetModule
         Label = WeatherNowStr.Widget_WeatherCurrent_Label.Local(),
         Description = WeatherNowStr.WidgetsA_Catalog_Weather_Description.Local(),
         Glyph = Glyphs.Weather,
-        Sizing = c => HeadLayout.Over(WidgetSizing.Of(NaturalWidth, NaturalHeight - HeadLayout.NaturalBand), ((WeatherNowConfig)c).Head),
+        Sizing = _ => WidgetSizing.Of(NaturalWidth, NaturalHeight),
         Traits = WidgetTraits.None,
         Links = LinkUse.None,
         Sources = _ => DataSources.Weather,

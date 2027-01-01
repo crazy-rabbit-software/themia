@@ -17,7 +17,7 @@ public sealed class OnlineStylesTests
     [Fact]
     public void S6000_each_online_kind_offers_its_styles_in_menu_order_the_default_first()
     {
-        // [S-21190] The weather summary has one look, no Style choice.
+        // [S-24910] The weather summary has one look, no Style choice.
         Assert.Empty(Names(new WidgetId("weatherNow")));
         Assert.Equal(["table", "curve", "grid"], Names(new WidgetId("weatherForecast")));
         Assert.Equal(["bar", "gauge"], Names(new WidgetId("airQuality"))); // [S-23391]

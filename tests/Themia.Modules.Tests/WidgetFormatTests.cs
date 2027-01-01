@@ -78,6 +78,7 @@ public sealed class WidgetFormatTests
         [("RainNextHour", WidgetFormats.Clock)] = "when the last answer came, while the source fails",
         [("Rss", WidgetFormats.Clock)] = "the lists' shared words of a time; it writes ages alone",
         [("WeatherForecast", WidgetFormats.Clock)] = "when the last answer came, while the source fails",
+        [("WeatherNow", WidgetFormats.Clock)] = "when the last answer came, while the source fails",
     };
 
     [Fact]
@@ -139,7 +140,7 @@ public sealed class WidgetFormatTests
         WidgetConfig[] configs = [new ClockConfig(), new AlarmConfig(), new WeatherNowConfig(), new ClockConfig { Style = ClockStyle.Analog }];
 
         Assert.True(clock.OneForAll);
-        Assert.Equal(new SharedReading(3, Mixed: false), SharedSettings.Read(clock, configs));
+        Assert.Equal(new SharedReading(2, Mixed: false), SharedSettings.Read(clock, configs));
         Assert.Contains(clock, SharedSettings.Among(configs));
         Assert.Equal(0, SharedSettings.Spread(clock, configs[0], configs));
     }

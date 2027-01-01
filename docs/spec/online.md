@@ -597,7 +597,7 @@ the rows in `Themia.Sdk.WinUI` (`WeatherPlaceRows`), the store in `Themia.Core/S
   1..14 days. Every value is range-checked; a missing daily block still yields a reading.
 - **[S-721]** Day labels: "Today", then the culture's own abbreviated weekday (English while the app
   runs globalization-invariant).
-- [S-11100]: moved with the Weather now widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.WeatherNow/`); [S-722] with the readings into the weather facts family's (`src/Widgets/Themia.Widget.WeatherFacts/`, a widget a fact, [S-13900]).
+- The Weather summary widget is its module's `SPEC.md` (`src/Widgets/Themia.Widget.WeatherNow/`, [S-24910]..[S-24914]); [S-722] moved with the readings into the weather facts family's (`src/Widgets/Themia.Widget.WeatherFacts/`, a widget a fact, [S-13900]).
 - The Weather forecast widget is its module's `SPEC.md` (`src/Widgets/Themia.Widget.WeatherForecast/`, [S-21210]..[S-21216]).
 - **[S-729]** The last good answers persist in the sealed `web` shelf of the offline store
   ([S-2660]; `schemaVersion` 1 inside, one writer, saved after each fetch that brought a new answer).

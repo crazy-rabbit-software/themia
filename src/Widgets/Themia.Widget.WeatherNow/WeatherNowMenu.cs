@@ -8,7 +8,7 @@ using Themia.Sdk.WinUI;
 namespace Themia.App.Shell.Config;
 
 /// <summary>
-/// [S-6174] The reading's options, all on its page ([S-3719]): Appearance and the title bar's (the host's), then the location's search
+/// [S-6174] The reading's options, all on its page ([S-3719]): Appearance (the host's), then the location's search
 /// ([S-3722]); the temperature unit and how often the weather is asked are the settings', followed, never the widget's own
 /// ([S-3590]).
 /// </summary>
@@ -20,6 +20,5 @@ internal static class WeatherNowMenu
         ArgumentNullException.ThrowIfNull(config);
 
         menu.Lines.AddRange(WeatherPlaceRows.Lines(menu, config));
-        ChartMenuLines.Add(menu, config);
     }
 }

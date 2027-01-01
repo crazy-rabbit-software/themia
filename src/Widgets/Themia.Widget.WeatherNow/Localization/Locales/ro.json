@@ -1,9 +1,7 @@
 {
   "widget.weatherCurrent.label": "Rezumat meteo",
   "widgetsA.catalog.weather.description": "Condițiile de unde ești",
-  "weatherNow.title": "Vreme",
   "weatherNow.feelsLike": "Resimțit",
   "weatherNow.wind": "Vânt",
-  "weatherNow.humidity": "Umiditate",
-  "weatherNow.rain": "Ploaie"
+  "weatherNow.humidity": "Umiditate"
 }

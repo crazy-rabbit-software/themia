@@ -70,13 +70,6 @@ public static partial class MeterLayout
             var (side, end) = Edge(room);
             var box = new GraphBox(side, end, _w - (2 * side), _h - (2 * end));
 
-            // [S-22967] What stands round it is the card's to draw, as every mark is; the graph is any other's, in the box that leaves.
-            if (picture is MeterFramed framed)
-            {
-                var laid = box is { Width: >= 1, Height: >= 1 } ? framed.Lay(room.Chart, box.Width, box.Height) : new(MeterColumns.Awaited, default, []);
-                (picture, box) = (laid.Graph, laid.Box with { X = box.X + laid.Box.X, Y = box.Y + laid.Box.Y });
-            }
-
             switch (picture)
             {
                 case MeterLevel { Arched: true } level when Arched(_w - (2 * side), _h - (2 * end)):

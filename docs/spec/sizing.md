@@ -716,8 +716,6 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
   ([S-6752], `chartType`) on every system widget's graph style, the single values with a history, the weather, rain, the network adapters, the battery and the
   stock, whose bars have open and close and so have **Candles** first. It is offered only while a graph is drawn (not for the gauge and the bar). The area and the line have the bars' place and scale, a point an update; a gap stays a gap; two directions are stacked in an
   area and cross as lines; only what stands in a region has its colour; an hour ahead keeps its bar's colour. Tests `MeterTracesTests`, `ChartLooksTests`.
-- **[S-22967]** **A graph in a frame** (`MeterFramed`): words and icons round a graph, in lines of their own or free over its bars, never on what is drawn (WR-187); the kind says
-  for a field and a graph type which steps there is room for, the graph's box and what stands round it, and the graph is drawn as every other is. Tests `WeatherNowTests.S21195_`, `S23380_`.
 - **[S-24831]** **A battery's graph is amber to a half and red to a fifth** (owner, 2026-12-31: "add amber battery step"; `MeterPressures.Sections`,
   `MeterBars.Falls`): not charging, 0–20 % Critical, 21–50 % Caution, else the accent. Little is what warns here, so all that is filled has the one
   colour of the region the charge is in: a full battery's foot is not red. Each moment of a history has its own. Its desktop icon too; the figure
@@ -826,10 +824,10 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
 - **[S-22954]** **The moons** (`MeterMoons`): discs from tonight to the next full or new moon in equal steps of time, as large as the card lets them be, side by side, on a high card
   under each other; never two for one day, and where one has room, tonight's. Tests `MeterPicturesTests.S22954_`.
 - **[S-22955]** **A single value is words on a low or small card** (`MeterFacts.Worded`): its graph and title bar begin at 80 high and 100 wide; under that it is name, figure and one line, as
-  every one-fact system widget is. A widget of its own (the weather now, the rain) is its graph there. The bar is asked for again when the reading comes. Tests `MeterPicturesTests.S22955_`.
+  every one-fact system widget is. A widget of its own (the rain) is its graph there. The bar is asked for again when the reading comes. Tests `MeterPicturesTests.S22955_`.
 - **[S-22956]** **The sky's and the scales' colours** are tokens (`ColourRole`, App.xaml): the sun, the moon and the six bands of a scale, light and dark.
 - **[S-22957]** **A widget on the meters' card that is no meter** (`MeterFrameView`): it hands over its title, its facts, or why there are none; the frame, the message, the pointer's
-  light, the title bar's settings and the roll-up are the base's. The weather summary, rain, air quality, the sun and the moon stand on it.
+  light, the title bar's settings and the roll-up are the base's. Rain, air quality, the sun and the moon stand on it.
 - **[S-22958]** **The one-fact widgets of the sky** (`FactMeter`) are on the same card as the system's ([S-22611]): the weather, the air, the sun's and the moon's times. The graph is only of
   the fact itself: its bands, its place in the day or the month, or its coming hours; one without any (cloud cover, high and low) is words at every size. The hours fill the
   card, scaled to their highest; a share of a whole stands on the whole, and next to nothing never fills more than its part of a quarter of the kind's scale. Tests `MeterPicturesTests.S22958_`.

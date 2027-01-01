@@ -470,7 +470,8 @@ public sealed partial class ModuleConformanceTests
             .Select(Code).ToList();
 
         // [S-24240] The gallery's one light is its card's, over the photo of the day: a picture is no item, and no item background goes on it ([S-6571]).
-        if (id == "gallery")
+        // [S-24910] The weather summary's is its card's too: one reading, no items.
+        if (id is "gallery" or "weatherNow")
         {
             code = [.. code.Select(c => c.Replace("OpensLight", string.Empty, StringComparison.Ordinal))];
         }

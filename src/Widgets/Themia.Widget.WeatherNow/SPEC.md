@@ -1,41 +1,37 @@
 # Weather summary (WEATHER)
 
-The module `weatherNow` ([S-6911]), named **Weather summary** ([S-13904]): what it is like out where the user says they are, and what is coming, from
+The module `weatherNow` ([S-6911]), named **Weather summary** ([S-13904]): what it is like out now where the user says they are, from
 open-meteo. Its id stays `weatherNow`. Its tags are this file's alone; the root `SPEC.md` holds the host's sections and what the weather widgets
 share (the request [S-720], the place [S-728], [S-2260], the stored answers [S-729], Refresh [S-730], the place row [S-2840]..[S-2853], the glyphs
-[S-733]; the background web sync [S-2663]; the words [S-21189]; the meters' card it stands on [S-22600]..[S-22613], [S-22950]..[S-22957]).
+[S-733]; the background web sync [S-2663]; the words [S-21189]).
 
-Owning files: everything in this folder: `WeatherNowModule.cs` (descriptor, view factory, JSON context), `WeatherNowConfig.cs` (its place and its
-title bar), `WeatherNowFacts.cs` (what the title bar says and the hours' bars, pure), `WeatherNowRound.cs` (the hours' columns and the line over them, pure), `WeatherNowView.cs` (it reads the reading and the hours through
-`IWidgetHost.Weather` and hands them to the card), `WeatherNowMenu.cs` (its
-properties-menu lines), `Samples/`, `Preview/` (Debug renders: `--state sample|stale|loading|offline|failed|noHours|night|noPlace`),
+Owning files: everything in this folder: `WeatherNowModule.cs` (descriptor, view factory, JSON context), `WeatherNowConfig.cs` (its place),
+`WeatherNowFacts.cs` (what the card says, pure), `WeatherNowFace.cs` (which of it a box shows, and where, pure), `WeatherNowView.cs` (it reads the reading through
+`IWidgetHost.Weather` and draws the parts), `WeatherNowMenu.cs` (its
+properties-menu lines), `Samples/`, `Preview/` (Debug renders: `--state sample|stale|loading|offline|failed|storm|night|noPlace`),
 `Localization/Locales/` (its own `WeatherNowStr`). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
 
 - [S-722]: with the readings in the weather facts family's `SPEC.md` (`Themia.Widget.WeatherFacts`).
 - **[S-13904]** Its name is **Weather summary** in the catalogue, the add page and the selection's page, in every language (owner, 2026-11-19: "the
-  weather widget should be called weather summary or similar"); its title bar says "Weather". Test `WeatherNowTests.S13904_`.
-- **[S-11100]** **What it shows** is the weather now and in the coming hours; the place is never named ([S-12801]: the group's Header widget's to
-  name). Pressure, cloud cover and the next days have their own widgets and are not on it.
-- **[S-21190]** **One look for every size**, on the meters' card (`MeterFrameView`, [S-22957]): no Style and no Item choice, a title bar as the lists have; a new
-  card 300 x 200. A saved Item choice (`base`) is no part of it any more: the card opens as this look in its box. Tests `WeatherNowTests.S21190_`.
-- **[S-21191]** **The title bar says it** (WR-200, `WeatherNowFacts.Of`): the sky as its glyph (a clear night's is the moon) and in words, at the right end today's high and low, quiet, and the temperature. In a
-  narrow bar the high and low go first, then the sky has its one word. An answer kept over midnight says no high and low of yesterday. Tests `WeatherNowTests.S21191_`.
-- **[S-21192]** **The hours** (`WeatherNowFacts.Ahead`, `Bars`, [S-22951]): the next 24 from the one under way, each as high as its temperature; one with rain or snow in the
-  accent, a dry one grey. What fell in an hour is stamped at its end, so an hour's rain is the next stamp's. The first is the reading the title bar says. Hours not held, or none
-  that is now: no bars; a card without a title bar says the temperature then. Tests `WeatherNowTests.S21192_`.
-- **[S-23380]** **Columns one can read** (WR-220: "the temperature graph on the bottom is not really usable"; `WeatherNowRound`, root [S-22967]): as many hours as have room, each a column with its
-  temperature over its bar, its sky and its time under it, the first "Now". Always the same day ahead: a column stands for one hour, two, three, four, six, eight or twelve, the
-  fewest whose texts have room (300 wide: six, four hours apart), at the temperature of its first; rain in any of them is the column's colour and its sky. As an area or a line
-  the points stand over the middle of the columns and the temperatures free over them. On a lower card the line over the hours ([S-21195]) goes first, then the skies; the
-  temperatures and the times go together, and the 24 hours' bars are left alone, as on a card too narrow for two columns. Tests `WeatherNowTests.S23380_`.
-- **[S-23381]** **A wet hour shows what falls in it**: the sky's code is a moment's, the rain an hour's, so an hour with rain whose own code is a dry cloud takes the sky of the stamp its rain
-  has. Test `WeatherNowTests.S23381_`.
-- **[S-21195]** **Over the hours a line** (WR-199, `WeatherNowRound.Said`): what it feels like, today's chance of rain, the wind and the humidity, each by its glyph (what it feels like by its name), as
-  many as stand whole, the last to go first. In the card's tooltip they are all in words. An answer kept from before the hours had a `weather_code` shows no sky. The graph's type is a setting
-  (root [S-22966]). Tests `WeatherNowTests.S21195_`.
-- **[S-6174]** Its options are all on the properties menu ([S-3719]); it has no settings page: Appearance ([S-3723]) and the title bar's, then
-  **Location**, the weather family's search ([S-3722], `WeatherPlaceRows`, Clear location under it, [S-2848]). The **Temperature unit** and the **Time
-  format** (the hours) are one value for all widgets ([S-24372]); how often the weather is asked is its Refresh line, one value for every weather widget
+  weather widget should be called weather summary or similar"). Test `WeatherNowTests.S13904_`.
+- **[S-24910]** **The weather now and nothing else, in a layout of its own** (owner, 2027-01-01: "the weather summary should not show the graph anymore. it should
+  just be a summary of the current weather condition. bigger icon, not the standard header, the weather summary widget can have its own layout and
+  style in that regard"): no title bar, no graph, no Style. First the sky as a large icon, the temperature and the sky in words, then the place (the
+  city's name), then three values of now: what it feels like, the wind, the humidity; one the answer does not hold is not there. Words too long for their
+  line stand in smaller type before they say less ("Heavy freezing rain", then "Rain"). The coming hours, today's high and low and the
+  chance of rain have their own widgets. The tooltip says all of it. Tests `WeatherNowTests.S24910_`.
+- **[S-24911]** **One ladder of sizes** (`WeatherNowFace`): the temperature alone; with its icon; with the words; with the place; then larger, icon and temperature together, from 16
+  and 14 to 68 and 40, 96 and 68, 136 and 96; the three values from an icon of 96 on, and at every height once they have room beside the widest line. A box takes
+  the highest step one of five arrangements has room for (a line; icon and temperature beside two lines; the icon beside all the words; over them; over everything), so a larger
+  card never says less nor smaller. What fits is asked of the widest temperature, so no weather changes the layout. It is one object, so it stands in the middle of the
+  card's height, and under 100 wide in the middle of its width too. A new card is 300 x 200. Tests `WeatherNowTests.S24911_`.
+- **[S-24912]** **Without a title bar the card itself says what is wrong**: an old reading stays, its temperature quiet, and the place's line says since when it holds, with the warning
+  ("From 9:20 AM"; too narrow: the time; else the warning alone); loading and offline are "--" with why and no picture; a load that failed with nothing held is the
+  message with Retry ([S-18673]); no place is the card's Set up ([S-1862]). Tests `WeatherNowTests.S24912_`.
+- **[S-24913]** **A clear night is the moon**, by the sun at the place (`DeskThings.IsDark`), so a city far away is right; every other sky has one icon. Test `WeatherNowTests.S24913_`.
+- **[S-24914]** A title bar and a graph type an older version saved are not read; the widget keeps its place and its box. Test `WeatherNowTests.S24914_`.
+- **[S-6174]** Its options are all on the properties menu ([S-3719]); it has no settings page: Appearance ([S-3723]), then
+  **Location**, the weather family's search ([S-3722], `WeatherPlaceRows`, Clear location under it, [S-2848]). The **Temperature unit** is one value for all widgets ([S-24372]); how often the weather is asked is its Refresh line, one value for every weather widget
   (root [S-20660]). Tests `WeatherNowMenuTests`.
 - **[S-2035]** A click on the card ([S-2000]) opens MSN Weather's forecast for the widget's place, in the UI language's market and the unit shown
   ([S-2006], `WeatherNowModule.Opens`); nothing while it has no place (it shows Set up then).

@@ -20,12 +20,6 @@ public sealed class WeatherNowMenuTests
     }
 
     [Fact]
-    public void S21195_the_graphs_type_is_its_one_look()
-    {
-        Assert.Equal([Str.Chart_Type.Text()], Build(new WeatherNowConfig()).StyleLines.Select(l => l.Text));
-    }
-
-    [Fact]
     public void S6174_the_first_level_is_appearance_then_use_my_location_the_location_search_and_no_link()
     {
         var lines = Build(new WeatherNowConfig());

@@ -1326,7 +1326,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   WR-33: "for gauge i like name under arc, but the arc should actually go over the name as well if the space allows
   it": its kind's name under the value, no glyph, [S-17860]) and the graphs (the top line: [glyph 16] 8 [the reading,
   BodyStrong] 8 [a measure the kind offers a choice of, Body secondary: the air graph's "PM2.5 µg/m³"]). Data a single
-  widget needs stays: a world clock's city, a stock's symbol, a countdown's or an alarm's own name, the names in a list
+  widget needs stays: a world clock's city, the weather summary's ([S-24910]), a stock's symbol, a countdown's or an alarm's own name, the names in a list
   of several (adapters, drives, apps), the calendar's period with its arrows, the folder's tool line (where its tools
   act), the volume's output (it follows the default device), the moon's month over its grid.
 - **[S-12802]** **The Header widget names the place** ([S-9604]): it holds the shared place and shows its city after

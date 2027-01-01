@@ -31,14 +31,6 @@
           "scale": 1,
           "config": {
             "kind": "weatherNow",
-            "chart": "Bars",
-            "head": {
-              "place": "Top",
-              "rollUp": false,
-              "rolledUp": false,
-              "title": "",
-              "icon": ""
-            },
             "latitude": 47.3667,
             "longitude": 8.55,
             "locationName": "Z\u00FCrich, Zurich, Switzerland",

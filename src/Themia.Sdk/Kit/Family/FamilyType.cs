@@ -23,6 +23,9 @@ namespace Themia.Sdk.Kit;
 /// </summary>
 public static class FamilyType
 {
+    /// <summary>A large figure's line: no letter of it hangs under it, so the words come as close as they do under small type.</summary>
+    public static TypeStep Figure(TypeStep step) => step with { LineHeight = Math.Ceiling(step.FontSize * 1.15) };
+
     /// <summary>
     /// [S-821] The user's text size: every step is its base size times this. Set only by the
     /// appearance engine, on the UI thread (<see cref="SetTextScale"/>); tests use <see cref="StepsAt"/>.
