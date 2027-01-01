@@ -559,7 +559,11 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   a card scrolled half out of sight never covers it.
 - **[S-2326]** Its **beak**: 8 tall and 16 across at its top, its tip over the entry's middle, held to the
   top's straight (the corner's radius and half the beak in from either end), so a flyout pushed in at a
-  screen edge still points at its entry; the beak and the panel one outline with one rim and one shadow.
+  screen edge still points at its entry; the beak and the panel one outline with one rim; the shadow is the panel's ([S-24901]).
+- **[S-24901]** **A faint shadow all round the settings** (owner, 2027-01-01: "the settings should get a faint shadow around it so that they are more visible /
+  different from the background"; `PanelLift`): the panel under the beak, and the galleries' window ([S-16558]), stand on the glass cards' rings
+  (`LiquidGlass.LiftRings`, [S-2123]) at a flyout's measures (`ShellMetrics.Shadow`: blur 32, 8 down, 18 % light / 42 % dark at the edge, gone at its end).
+  WinUI's `ThemeShadow` there fell under the foot alone. Plain shapes, no press lands on them. Tests `LiquidGlassTests.S24901_`.
 - **[S-2327]** **One flyout at a time**, nothing open as edit mode starts. A page's entry opens its
   flyout, or closes it again; another entry swaps it. It closes on Escape (after going back out of a
   sub-page or an opened card first), on a press anywhere that is not the bar or the flyout (which then
@@ -2378,14 +2382,19 @@ rules in Core `Model/QuickSet.cs` and `Shell/SelectionPage.cs`
   level (user request 2026-10-19): a mouse press that travels 4 DIPs ([S-913]) starts it, the others give way as it
   passes them ([S-22970]), and the release moves the item there and saves once. It is drawn in the panel's own window
   with the pointer captured, never an OLE drag. Ctrl+Up / Down on a focused item line moves it a place ([S-3748]), the
-  focus staying on it. Each item line carries a grip before its chevron and says both ways in its tooltip and its
-  automation help ("Drag to reorder, or press Ctrl+Up or Ctrl+Down"). A release on the line it started on is not a
+  focus staying on it. Each such line carries a grip before its name, whose tooltip says both ways ("Drag to reorder, or press Ctrl+Up or
+  Ctrl+Down", [S-24900]). A release on the line it started on is not a
   click.
 - **[S-22970]** **A list reorders while it is dragged** (owner, 2026-12-25: "reordering the views should also be instant, right now it only
   swaps place when releasing. the background of the item should also not be transparent when reordering."): on every page (views, a widget's
   lists) the held card or row follows the pointer over the others, solid (its fill laid over the flyout's own sheet, `EditMarkers.Over`), and each one it passes steps aside once it is half covered, so what is seen is the
   order the release writes; the held one never leaves the list. The rule is Core's (`ReorderDrag`, cards of any heights), the drawing
   `PartField.Draggable`. Tests `ReorderDragTests.S22970_`.
+- **[S-24900]** **Every row of an ordered list can be dragged, and looks it** (owner, 2027-01-01: "i cannot change the order of the metrics. i want to be able to
+  change them by dragging and droping in the settings"): a row with an order has Windows' gripper before its name, as a view's card has, and is pressed anywhere but on its
+  box. What moves is the row's border, the thing that stands in the list (`PageView.RowOf`): the row inside it found no neighbours and was never taken, in no list of any
+  page. A row among them with no order of its own (a detail under its column, [S-20115]) gives way too. `--render editbar <dir> --only indents` takes each of every ordered
+  list on every page and holds it a place on: FAILED where it does not go. The pointer's own press is a live check.
 - **[S-3749]** A **link row** (Karpo's, §351) leads only where the user must go to do something the widget
   cannot (owner, 2026-11-16: "remove … actually all links from the settings menus. (only show links like setup
   account etc)"): a widget's **Manage accounts** and **Add an account** (`WidgetMenuLines.AccountsLine`, to

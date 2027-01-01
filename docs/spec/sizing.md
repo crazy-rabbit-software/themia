@@ -741,7 +741,7 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
   `MeterConfig.HeadMetrics`): **Metrics in title bar** on the Content tab, a switch each over the same list as Metrics, in the user's order too. Until it is touched it is the kind's own readings
   (null in the file); none at all is a title bar with the name alone. As many stand as are whole beside the name, from the first; the others are on hover. Tests `MeterConfigTests.S24888_`.
 - **[S-24889]** **The metrics are in the user's order** (owner, 2026-12-31: "i mean reorder the metrics"): the picked stand first in both lists, dragged or moved with the
-  keyboard as every ordered list of the pages; one switched on comes last. The files hold the picked keys in that order; an unknown or doubled key is dropped. Tests `MeterConfigTests.S24888_S24889_`.
+  keyboard as every ordered list of the pages ([S-24900]); one switched on comes last. The files hold the picked keys in that order; an unknown or doubled key is dropped. Tests `MeterConfigTests.S24888_S24889_`.
 - **[S-24890]** **The reading itself is a metric** (owner, 2026-12-31: "the cpu utilization of the 49% memory used stuff should also be a metric that can be shown. smae for up and
   download etc."; `MeterConfig.Readings`): Utilization of the processor and the graphics card, memory In use, a battery's Charge, the ping, Download and Upload, Read and Write, first
   in both lists. They are off under the graph of a new widget and on in its title bar. Tests `MeterConfigTests.S24890_`.

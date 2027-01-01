@@ -38,26 +38,11 @@ internal sealed partial class PageView
 
     /// <summary>
     /// [S-2310] [S-2317] The grip a thing is dragged by (Windows' gripper, in the secondary text colour), at its head's
-    /// start, 16 × 32 (Karpo's §551 handle): a press on it is the drag's, never the head's click.
+    /// start: a press on it is the drag's, never the head's click.
     /// </summary>
     private FrameworkElement Grip(PageRow row)
     {
-        var grip = new Border
-        {
-            Width = P.Handle,
-            Height = P.Control,
-            Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(), // hit-testable, clear
-            Child = new FontIcon
-            {
-                Glyph = Glyphs.GripperVertical,
-                FontSize = Fluent.IconSize,
-                Foreground = Family.Brush(Themia.Sdk.Kit.ColourRole.TextSecondary),
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-            },
-            Tag = row.Key + "#grip",
-        };
-        ToolTipService.SetToolTip(grip, Str.Menu_ReorderHint.Text());
+        var grip = PartField.Grip(row.Key);
         _grips[row.Key] = grip;
         return grip;
     }

@@ -19,6 +19,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - The processor's temperature is also read from OpenHardwareMonitor, while its remote web server runs.
 - Title bar text: set the words in any widget's title bar, first under Content.
 - Image opacity: make a widget's background image as faint as you like.
+- Fences that show only matching items say what they show at the top right, like “Images, Documents”.
 - Apps: a widget with all your apps, those from the Store too. One click starts one, and Hide from list takes out those you don't want to see. The Apps widget of Themia 1 comes over with an import.
 - System widgets: No graph, a layout style that shows only your metrics.
 - System widgets: put the metrics in the order you like, and choose which of them the title bar shows.
@@ -40,6 +41,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Import, Export and Reset are three buttons in one row, Settings, under Data.
 - The edit bar and everything that opens from it have an outline in your accent colour.
 - The edit bar and the view bar grow out of the edge of the screen instead of floating beside it.
+- The settings and the widget gallery have a soft shadow all round, so they stand out from the desktop.
 - The edit bar steps aside while you draw a selection on the desktop.
 
 ### Fixed
@@ -52,6 +54,10 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - In light mode, widgets and fences in Themia's own style are as bright as the edit bar and its menus.
 - The widget gallery is light in light mode when Windows itself is dark, and its headings are readable on any wallpaper.
 - Picking an icon or a font no longer rebuilds the whole list and scrolls it away.
+- Clock and Date: the time and the date are no longer too large and cut off when Windows' own text size is above 100 %.
+- Fences that show only matching items no longer make room for an item they don't take; let go there, it lands beside the fence. That holds for contacts, drives and other icons of Themia's own too.
+- Lists in the settings can be put in order by dragging again, like metrics, drives and a table's columns; each row has a grip.
+- Stock: gold, silver, platinum and palladium are found by their codes, like XAU/USD.
 
 ## [2.4.1] - 2026-12-31
 

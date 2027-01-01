@@ -221,10 +221,9 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _windowGround.Fill = ShellBrush.Of(ShellRole.CardBase);
         _windowRim.Stroke = Family.Brush(ColourRole.Accent);
         _windowRim.StrokeThickness = FamilyShape.Stroke;
+        _window.Children.Add(new PanelLift(ShellMetrics.Flyout.BeakHeight));
         _window.Children.Add(_windowGround);
         _window.Children.Add(_windowRim);
-        _window.Shadow = new ThemeShadow();
-        _window.Translation = new System.Numerics.Vector3(0, 0, (float)ShellMetrics.Shadow.Elevation);
         _window.PointerPressed += (_, e) => e.Handled = true;
 
         _sheet.Background = ShellBrush.Of(ShellRole.CardBase);

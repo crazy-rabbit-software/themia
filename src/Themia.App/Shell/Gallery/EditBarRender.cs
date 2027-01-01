@@ -634,6 +634,9 @@ internal static partial class EditBarRender
             (air, "sources-none-air", null, null, null),
             (air, "air-layout", "tab:style", null, null),
             (clock, "clock-zone", "w/Timezone", "york", null),
+
+            // [S-24900] The metrics picked, each with its grip, and those not picked under them.
+            (cpu, "metrics-order", "w/" + Str.Readings_Metrics.Text(), null, null),
             (weather, "setup-weather", SetupOpen, null, null),
             (icon, "desktop-icon", null, null, null),
             (iconFile, "desktop-icon-file", null, null, null),

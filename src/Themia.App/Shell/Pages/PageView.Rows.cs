@@ -61,7 +61,15 @@ internal sealed partial class PageView
             _ => new Border(),
         };
 
-        return new Border { Child = body, Tag = row.Key + "#row", CornerRadius = new CornerRadius(P.CardRadius) };
+        var line = new Border { Child = body, Tag = row.Key + "#row", CornerRadius = new CornerRadius(P.CardRadius) };
+        if (row is { Kind: SettingsRowKind.Item, Order: { } order })
+        {
+            // [S-24900] What stands in the list is this border: it is what moves among the others, pressed anywhere on it.
+            line.Background = new SolidColorBrush(); // hit-testable, clear
+            PartField.Draggable(this, line, line, order, 0);
+        }
+
+        return line;
     }
 
     /// <summary>[S-24352] All the styles stand there, not the first eight alone.</summary>

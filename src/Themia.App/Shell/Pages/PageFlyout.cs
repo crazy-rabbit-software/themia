@@ -1,4 +1,3 @@
-using System.Numerics;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -103,6 +102,7 @@ internal sealed partial class PageFlyout : Grid
         _scroll.Content = page;
         _scroll.Margin = new Thickness(0, F.BeakHeight, 0, 0);
         _scroll.CornerRadius = new CornerRadius(ShellMetrics.OverlayRadius);
+        Children.Add(new PanelLift(F.BeakHeight));
         Children.Add(_ground);
         Children.Add(_scroll);
         Children.Add(_pin);
@@ -111,8 +111,6 @@ internal sealed partial class PageFlyout : Grid
         Children.Add(_rim);
         _pin.SizeChanged += (_, e) => UnderPin(_pin.Child is null ? 0 : e.NewSize.Height + F.Gutter);
         page.PinTo = Pin;
-        Shadow = new ThemeShadow();
-        Translation = new Vector3(0, 0, ShellMetrics.Shadow.Elevation);
 
         // A press on the flyout is the flyout's: never the surface's (a rubber band, a deselect).
         PointerPressed += (_, e) => e.Handled = true;

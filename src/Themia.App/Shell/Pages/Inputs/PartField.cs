@@ -6,10 +6,12 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Themia.Core.Geometry;
+using Themia.Core.Localization;
 using Themia.App.Widgets;
 using Themia.Core.Settings;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Kit;
 using Windows.System;
 using P = Themia.Sdk.Kit.ShellMetrics.Page;
 using static Themia.App.Shell.RowFrame;
@@ -21,7 +23,8 @@ internal static class PartField
 {
     /// <summary>
     /// [S-3549] [S-3732] One of the user's own things: its icon and name, what it holds ([S-24433]), its icon buttons at its end (their
-    /// keys work while it has the keyboard: F2, Delete), dragged up or down, or Ctrl+Up / Down, to reorder.
+    /// keys work while it has the keyboard: F2, Delete). [S-24900] One of a list with an order has a grip before its name and is dragged by any of it
+    /// (<see cref="Draggable"/>, by who stands it in the list), or moved with Ctrl+Up / Down.
     /// </summary>
     public static ContentControl Row(IInputPage page, PageRow row)
     {
@@ -49,7 +52,7 @@ internal static class PartField
 
         var item = new ContentControl
         {
-            Content = Lay(row, tools, row.Caption),
+            Content = Lay(row, tools, row.Caption, lead: row.Order is null ? null : Grip(row.Key)),
             IsTabStop = true,
             UseSystemFocusVisuals = true,
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
@@ -80,12 +83,32 @@ internal static class PartField
             }
         };
 
-        if (row.Order is { } list)
-        {
-            Draggable(page.Ground, item, item, list, 0);
-        }
-
         return item;
+    }
+
+    /// <summary>
+    /// [S-2310] [S-2317] [S-24900] The grip one of an ordered list is dragged by (Windows' gripper, in the secondary text colour), at its start, 16 × 32
+    /// (Karpo's §551 handle).
+    /// </summary>
+    public static Border Grip(string key)
+    {
+        var grip = new Border
+        {
+            Width = P.Handle,
+            Height = P.Control,
+            Background = new SolidColorBrush(), // hit-testable, clear
+            Child = new FontIcon
+            {
+                Glyph = Glyphs.GripperVertical,
+                FontSize = Fluent.IconSize,
+                Foreground = Family.Brush(ColourRole.TextSecondary),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+            },
+            Tag = key + "#grip",
+        };
+        ToolTipService.SetToolTip(grip, Str.Menu_ReorderHint.Text());
+        return grip;
     }
 
     /// <summary>[S-22970] The list each dragged part stands in, by the part: those of one list give way to one another.</summary>
@@ -206,20 +229,19 @@ internal static class PartField
                 return null;
             }
 
-            // Outwards from the held one: before it the places down to the first, after it the ones up to the last.
-            var drawn = list.Children.OfType<FrameworkElement>()
-                .Select(part => (Part: part, Place: Ordered.TryGetValue(part, out var own) && own.Count == order.Count ? own.Index : -1))
-                .Where(one => one.Place >= 0)
-                .ToList();
-            var at = drawn.FindIndex(one => ReferenceEquals(one.Part, moved));
-            var first = at - order.Index;
-            if (at < 0 || first < 0 || first + order.Count > drawn.Count)
+            // Outwards from the held one: before it the places down to the first, after it the ones up to the last. A row between them with no order of
+            // its own (a column's detail, [S-20115]) has its place counted and gives way as they do.
+            var drawn = list.Children.OfType<FrameworkElement>().ToList();
+            var first = drawn.IndexOf(moved) - order.Index;
+            if (first < 0 || first + order.Count > drawn.Count)
             {
                 return null;
             }
 
-            var parts = drawn.Skip(first).Take(order.Count).ToList();
-            return parts.Select(one => one.Place).SequenceEqual(Enumerable.Range(0, order.Count)) ? new Held([.. parts.Select(one => one.Part)], order.Index, gap) : null;
+            var parts = drawn.GetRange(first, order.Count);
+            return parts.Select((part, place) => !Ordered.TryGetValue(part, out var own) || (own.Index == place && own.Count == order.Count)).All(stands => stands)
+                ? new Held([.. parts], order.Index, gap)
+                : null;
         }
 
         /// <summary>Held <paramref name="dy"/> from where it was taken: it follows the pointer, those it passed stand aside.</summary>
@@ -259,10 +281,6 @@ internal static class PartField
                     var fill = card.Background;
                     card.Background = Over(fill);
                     return () => card.Background = fill;
-                case ContentControl { Content: Panel row }:
-                    var under = row.Background;
-                    row.Background = Over(under);
-                    return () => row.Background = under;
                 default:
                     return () => { };
             }
@@ -281,6 +299,28 @@ internal static class PartField
             return new SolidColorBrush(shown);
         }
     }
+
+#if DEBUG
+    /// <summary>[S-24900] For the sweep of every page: whether <paramref name="part"/>, one of an ordered list as it is drawn, can be taken and put a place on; null where it is none.</summary>
+    internal static bool? DebugDrags(FrameworkElement part)
+    {
+        if (!Ordered.TryGetValue(part, out var order))
+        {
+            return null;
+        }
+
+        if (Held.Take(part, order, 0) is not { } held)
+        {
+            return false;
+        }
+
+        var on = order.Index + 1 < order.Count ? 1 : -1;
+        held.To(on * (part.ActualHeight + 1) * (order.Count > 1 ? 1 : 0));
+        var moved = held.Place == order.Index + (order.Count > 1 ? on : 0);
+        held.PutBack();
+        return moved;
+    }
+#endif
 
     /// <summary>Whether <paramref name="source"/> is inside a <typeparamref name="T"/> within <paramref name="root"/>.</summary>
     public static bool IsIn<T>(DependencyObject source, DependencyObject root)

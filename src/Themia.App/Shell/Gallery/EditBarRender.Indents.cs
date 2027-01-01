@@ -70,6 +70,7 @@ internal static partial class EditBarRender
             ("refresh email", () => Selected(["email"])),
             ("several", () => Selected(["clock", "countdown", "clock"])),
             ("several-lists", () => Selected(["contacts", "email", "folder"])),
+            ("metrics", () => Selected(["cpu"], set: config => (((MeterConfig)config).Metrics, ((MeterConfig)config).HeadMetrics) = (["processes", "load", "speed"], ["speed", "load"]))),
             ("layout-editor", () => new PageView(() => new PageModel("layout", [new PageSection("pane", null, [.. AppLayoutPane.Lines(pane, LayoutSource.App, edits).Select(l => PageRows.Of(l))])]))),
         ];
         foreach (var module in ModuleCatalog.Widgets)
@@ -83,7 +84,7 @@ internal static partial class EditBarRender
 
         // A style's page opens only the rows its kind's own did not have.
         var opened = new HashSet<string>(StringComparer.Ordinal);
-        var (rows, wrong) = (0, 0);
+        var (rows, wrong, ordered, stuck) = (0, 0, new HashSet<string>(StringComparer.Ordinal), 0);
         foreach (var (name, build) in pages)
         {
             var said = new HashSet<string>(StringComparer.Ordinal);
@@ -117,6 +118,16 @@ internal static partial class EditBarRender
 
                 await turn.Task.ConfigureAwait(true);
                 view.UpdateLayout();
+                foreach (var part in Under<FrameworkElement>(view).Where(p => p.Tag is string))
+                {
+                    // [S-24900] Each of an ordered list goes a place on when it is held there.
+                    if (PartField.DebugDrags(part) is { } drags && ordered.Add($"{name} {part.Tag}"))
+                    {
+                        stuck += drags ? 0 : 1;
+                        Console.WriteLine($"order {name}: {part.Tag}{(drags ? string.Empty : ": FAILED, it cannot be dragged")}");
+                    }
+                }
+
                 foreach (var (line, ok) in Names(view).Concat(Indents(view)))
                 {
                     if (said.Add(line))
@@ -132,11 +143,12 @@ internal static partial class EditBarRender
         }
 
         Console.WriteLine($"indents: {rows} opened rows on {pages.Count} pages, {wrong} not in line with their name: {(wrong == 0 ? "PASS" : "FAIL")}");
-        return wrong == 0;
+        Console.WriteLine($"order: {ordered.Count} parts of ordered lists, {stuck} that cannot be dragged: {(stuck == 0 && ordered.Count > 0 ? "PASS" : "FAIL")}");
+        return wrong == 0 && stuck == 0 && ordered.Count > 0;
     }
 
     /// <summary>The selection's page over widgets of <paramref name="kinds"/>, all selected.</summary>
-    private static PageView Selected(string[] kinds, Action<WidgetMenuLines>? lines = null, int? style = null)
+    private static PageView Selected(string[] kinds, Action<WidgetMenuLines>? lines = null, int? style = null, Action<WidgetConfig>? set = null)
     {
         var view = ViewState.Create("render");
         var ids = new List<string>();
@@ -148,6 +160,7 @@ internal static partial class EditBarRender
                 WidgetStyles.Set(model.Config, value);
             }
 
+            set?.Invoke(model.Config);
             ScratchViews.Place(view, model);
             ids.Add(model.Id);
         }
@@ -287,7 +300,9 @@ internal static partial class EditBarRender
     /// <summary>What is drawn under <paramref name="root"/>, in its order: words, marks, boxes; no ground, no hairline, nothing hidden; without what its lines draw unless <paramref name="lines"/>.</summary>
     private static IEnumerable<FrameworkElement> Marks(DependencyObject root, bool lines = true)
     {
-        if (root is FrameworkElement { Visibility: Visibility.Collapsed } or FrameworkElement { ActualWidth: 0 })
+        // [S-24900] A grip stands before the line's name, which starts where every row's does.
+        if (root is FrameworkElement { Visibility: Visibility.Collapsed } or FrameworkElement { ActualWidth: 0 }
+            || (root is FrameworkElement { Tag: string tag } && tag.EndsWith("#grip", StringComparison.Ordinal)))
         {
             yield break;
         }
