@@ -1,7 +1,6 @@
 # Renders and checks
 
-Every command that draws Themia off-screen or checks it, in Debug builds. The rules for using them are in
-[CLAUDE.md](../CLAUDE.md).
+Every command that draws Themia off-screen or checks it, in Debug builds.
 
 The renders and checks are one command surface ([S-69]): `Themia.exe --render <name> …` draws off-screen to PNGs (and
 JSON) and exits; `Themia.exe --check <name> …` runs a check, prints and writes its `ok`/`FAIL` lines and its verdict

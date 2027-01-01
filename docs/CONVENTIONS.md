@@ -1,6 +1,6 @@
 # Conventions by subject
 
-The long form of the short rules in [CLAUDE.md](../CLAUDE.md): read a subject here before changing it. The behaviour itself is in
+How each part is meant to be built: read a subject here before changing it. What every change follows is in [PRINCIPLES.md](PRINCIPLES.md). The behaviour itself is in
 [SPEC.md](../SPEC.md)'s files; where the two differ, the SPEC holds.
 
 ## Where things are

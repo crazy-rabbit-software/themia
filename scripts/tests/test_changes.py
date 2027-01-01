@@ -103,7 +103,7 @@ class Kinds(unittest.TestCase):
             self.assertEqual(changes.ALL, kinds(path)[0], path)
 
     def test_S14342_docs_tests_and_other_scripts_draw_nothing(self):
-        self.assertEqual(set(), kinds('SPEC.md', 'docs/spec/desktop.md', 'CLAUDE.md', 'docs/STORE.md', 'tests/Themia.Core.Tests/KitPlannerTests.cs',
+        self.assertEqual(set(), kinds('SPEC.md', 'docs/spec/desktop.md', 'docs/STORE.md', 'tests/Themia.Core.Tests/KitPlannerTests.cs',
                                       'scripts/changes.py', 'store/scenes.json')[0])
 
     def test_S14342_a_deleted_file_is_followed_by_the_types_it_had(self):

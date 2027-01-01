@@ -18,7 +18,7 @@ Debug builds also carry render commands (`--render list`) that write PNGs of the
 desktop. They are how UI changes are checked ([RENDERS.md](RENDERS.md)): attach the picture to the pull request. Google sign-in needs a client secret at
 build time (`THEMIA_CLIENT_SECRETS`, `google=<secret>`); a build without it refuses Google sign-in up front.
 
-Where things are, and the engineering principles every change follows: [CLAUDE.md](../CLAUDE.md).
+Where things are: [CONVENTIONS.md](CONVENTIONS.md). The engineering principles every change follows: [PRINCIPLES.md](PRINCIPLES.md).
 
 The behaviour is pinned in [SPEC.md](../SPEC.md), one tagged `[S-NN]` rule at a time; tests carry the same tags.
 

@@ -1,6 +1,6 @@
 # The widget kit
 
-What a widget is built from, and the rules its look follows. Read `CLAUDE.md` first; this file adds to it and never
+What a widget is built from, and the rules its look follows. Read [PRINCIPLES.md](PRINCIPLES.md) first; this file adds to it and never
 overrides it. What the parts do, rule by rule, is in [SPEC.md](../SPEC.md)'s files (`docs/spec/modules.md`,
 `docs/spec/sizing.md`); where this guide and a rule there differ, the rule holds.
 
@@ -202,7 +202,7 @@ to today's JSON discriminators (`clock`, `weatherNow`, `rss`), so state files ke
 - **An unknown id on load** (a settings file exported from a build with a module this one lacks, a
   hand edit) is **dropped** with a logged notice (Q15, decided): the widget leaves its view, the
   rest of the document loads, the log names the id and the view, and the next save no longer holds
-  it. No placeholder card, no raw JSON kept. This is a deliberate exception to `CLAUDE.md`'s "never
+  it. No placeholder card, no raw JSON kept. This is a deliberate exception to `PRINCIPLES.md`'s "never
   delete user data on a recoverable error": a widget whose code is not in this build is not a
   recoverable error (nothing this build can do brings it back), so it is treated like any other
   closed-set value the build does not know. `SPEC.md` states it in the store's section when the

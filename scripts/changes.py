@@ -22,7 +22,7 @@ sources); a file that is not code -> the classes that name it (a fixture); a fil
 csproj or Directory.Build.* -> everything.
 
 Three steps out or more is not followed: before an install or a merge the checks run over every kind changed since
-the last full sweep and the full tests run (CLAUDE.md, Definition of done).
+the last full sweep and the full tests run ([S-14344]).
 """
 import os
 import re
@@ -258,7 +258,7 @@ def pick_tests(files, tags, index):
             continue
         if path.startswith('src/') and not path.endswith('.cs'):
             changed_shared = True
-        if path.startswith(('scripts/', 'tools/', '.claude/')):
+        if path.startswith(('scripts/', 'tools/')):
             continue
         # Anything else (a fixture, a locale): the classes that name the file.
         stem = os.path.splitext(name)[0]

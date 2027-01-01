@@ -1,7 +1,7 @@
 """[S-14341] The renders the widget checks share: one render pass, many judges.
 
 The gap check (scripts/gap-check.py), the item check (scripts/item-check.py), the size check (scripts/size-check.py) and
-the widget audit (.claude/workflows/widget-audit.js) look at the same pictures: a kind in a state at a set of sizes, drawn by
+the widget audit look at the same pictures: a kind in a state at a set of sizes, drawn by
 `Themia.exe --render widget <kind> <png> --sizes <s> --transparent --layout-json <json> --state <s> --machine sample` (always
 a state and the sample machine: a render never reads this PC). This module draws each of them once per build and keeps it:
 

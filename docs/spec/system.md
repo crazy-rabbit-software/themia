@@ -577,11 +577,11 @@ action, the seven kinds that were folded into it); Bluetooth is a module of its 
   source-scanning guards; for a file that is not code the classes naming it; everything for the test projects' shared
   code, a csproj or Directory.Build.*. `--all` both suites whole and the check scripts' own tests (`scripts/tests`); `--filter` and `--spec` narrow. A run that finishes
   no test for `--hang` seconds names the tests still running and ends (exit 2).
-- **[S-14344]** **Not everything every time** (CLAUDE.md, Definition of done 4): while working, the build, the tests a
+- **[S-14344]** **Not everything every time** (owner, 2026-11-20): while working, the build, the tests a
   change touches and the checks and audit over the kinds it touches; before an install or a merge, both test suites and
   the checks over every kind changed since the checkout's last full sweep; a full sweep of every kind only when shared
   layout code or the check rules change (`--changed` then picks every kind itself and says why). The widget audit
-  (`.claude/workflows/widget-audit.js`) takes `kinds` (a list, `'all'`, or by default what the branch changed) and the
+  takes `kinds` (a list, `'all'`, or by default what the branch changed) and the
   rules it judges from `docs/WIDGET-RULES.md` itself.
 - **[S-11802]** **The sample machine's drives** (`SamplePc.Drives`): System (C:), 931 GB with 419 GB free;
   Data (D:), 1.8 TB with 1.1 TB free; one USB stick (E:, "STICK"), 58 GB with 31 GB free. On the sample
@@ -1053,7 +1053,7 @@ Shared strings in `Locales/widgets-details`.
   have nothing, on the processor source's own tick, one request at a time, never waited for; without an answer again after
   30 s; a reading older than the interval ([S-24830]) and 9 s is none. Another port, a password or a single network address in its settings is not read.
 - **[S-24832]** OpenHardwareMonitor (owner, 2026-12-31: "read openhardwaremonitor again"): its own web server, the same address and, like
-  LibreHardwareMonitor's, off until its user turns on Options › Remote Web Server › Run; its WMI is not read (no WMI, `CLAUDE.md`). Its `/data.json`
+  LibreHardwareMonitor's, off until its user turns on Options › Remote Web Server › Run; its WMI is not read (no WMI, `docs/PRINCIPLES.md`). Its `/data.json`
   names no sensor by an id and offers none alone, so the list itself is the reading (`CpuSensorWeb.Named`): under a processor (picture `cpu.png`), among
   its temperatures, "CPU Package", else "CPU Tctl", else the hottest of them. A value is read as the program writes it, with a comma or a point, in °C
   or °F; 1–150 °C or left out. The whole list is asked for every 5 s at the most. Tests `CpuSensorWebTests.S24832_`.
