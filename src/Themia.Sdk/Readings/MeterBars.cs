@@ -82,7 +82,8 @@ public static class MeterBars
 
     /// <summary>The bars of <paramref name="facts"/> in a field <paramref name="width"/> by <paramref name="height"/>.</summary>
     /// <param name="lead">[S-23522] While they glide, how many bars that left the field are drawn before its first; each then stands exactly a slot from the next, not on a whole DIP.</param>
-    public static IReadOnlyList<MeterBar> Of(MeterFacts facts, double width, double height, int lead = 0)
+    /// <param name="scale">[S-24902] The display's: the processors' bars are laid in its pixels.</param>
+    public static IReadOnlyList<MeterBar> Of(MeterFacts facts, double width, double height, int lead = 0, double scale = 1)
     {
         ArgumentNullException.ThrowIfNull(facts);
         if (facts.Bare || width <= 0 || height <= 0)
@@ -93,10 +94,9 @@ public static class MeterBars
         if (facts.Cores.Count > 0)
         {
             // [S-24834] Each processor's history where they all have room for one, else each one's load now.
-            var cells = Cells(facts, width, height);
-            return cells.Count == 0 ? Cores(facts, width, height)
-                : [.. cells.SelectMany((cell, i) => Bars(facts, [facts.CoreCourses[i]], facts.CoreCourses[i], cell.Width, cell.Height, 0, fine: true)
-                    .Select(bar => bar with { X = bar.X + cell.X, Top = bar.Top + cell.Y, Bottom = bar.Bottom + cell.Y }))];
+            IEnumerable<MeterBar> bars = Histories(facts, width, height, scale) is { Count: > 0 } histories ? histories
+                : Cells(facts, width, height, scale).Count > 0 ? [] : Cores(facts, width, height, scale);
+            return [.. bars.Select(bar => new MeterBar(bar.X / scale, bar.Width / scale, bar.Top / scale, bar.Bottom / scale, bar.Tone))];
         }
 
         if (facts is { Level: true, Share: { } share })
@@ -109,8 +109,10 @@ public static class MeterBars
     }
 
     /// <summary>[S-24834] The cells of the processors' histories; empty: there are none, or no room for them.</summary>
-    internal static IReadOnlyList<GraphBox> Cells(MeterFacts facts, double width, double height)
-        => facts.CoreCourses.Count == 0 || facts.CoreCourses.Count != facts.Cores.Count ? [] : CoreGrid.Of(facts.Cores.Count, width, height);
+    internal static IReadOnlyList<GraphBox> Cells(MeterFacts facts, double width, double height, double scale)
+        => HasHistories(facts) ? CoreGrid.Of(facts.Cores.Count, width, height, scale) : [];
+
+    private static bool HasHistories(MeterFacts facts) => facts.CoreCourses.Count > 0 && facts.CoreCourses.Count == facts.Cores.Count;
 
     /// <summary>[S-22605] A share without a history: bars of the field's height, as many as the share fills of the width.</summary>
     private static List<MeterBar> Filled(MeterFacts facts, double share, double width, double height)
@@ -197,48 +199,54 @@ public static class MeterBars
     internal static (double From, double To) Slot(int index, int slots, double width, double gap = Gap)
         => (Math.Round(index * (width + gap) / slots), Math.Round((index + 1) * (width + gap) / slots) - gap);
 
-    /// <summary>[S-22610] A bar a processor, side by side over the whole field, each up to its load now.</summary>
-    private static List<MeterBar> Cores(MeterFacts facts, double width, double height)
+    /// <summary>[S-22610] A bar a processor, each up to its load now, in pixels.</summary>
+    private static IEnumerable<MeterBar> Cores(MeterFacts facts, double width, double height, double scale)
     {
-        var bars = new List<MeterBar>();
-        var count = facts.Cores.Count;
-        var pitch = width / count;
-        var gap = pitch >= Pitch ? Gap : pitch >= FamilyShape.Track ? FamilyShape.Hairline : 0;
-
-        // More processors than whole DIPs have room for touch, none left out.
-        double At(int i) => i == count ? width + gap : gap > 0 ? Math.Round(i * (width + gap) / count) : i * pitch;
-        for (var i = 0; i < count; i++)
+        var least = CoreGrid.Whole(Least, scale);
+        foreach (var (place, i) in CoreGrid.Loads(facts.Cores.Count, width, height, scale).Select(static (p, i) => (p, i)))
         {
-            var (x, end) = (At(i), At(i + 1) - gap);
-            if (end > x)
+            var load = facts.Cores[i];
+            var (foot, under) = (place.Y + place.Height, 0.0);
+            foreach (var part in Parts(facts, load, MeterTone.First))
             {
-                var load = facts.Cores[i];
-                var under = 0.0;
-                foreach (var part in Parts(facts, load, MeterTone.First))
+                var to = Math.Min(Math.Max(Math.Round(part.To * place.Height), under == 0 ? least : under), place.Height);
+                if (to > under)
                 {
-                    var to = Math.Clamp(Math.Round(part.To * height), under == 0 ? Least : under, height);
-                    if (to > under)
-                    {
-                        bars.Add(new(x, end - x, height - to, height - under, part.Tone));
-                        under = to;
-                    }
-                }
-
-                if (under == 0 && double.IsFinite(load))
-                {
-                    bars.Add(new(x, end - x, height - Least, height, MeterTone.First));
+                    yield return new(place.X, place.Width, foot - to, foot - under, part.Tone);
+                    under = to;
                 }
             }
-        }
 
-        return bars;
+            if (under == 0 && double.IsFinite(load))
+            {
+                yield return new(place.X, place.Width, foot - Math.Min(least, place.Height), foot, MeterTone.First);
+            }
+        }
     }
 
+    /// <summary>[S-24834] [S-24902] Each processor's history in its cell, in pixels; none where they have no room.</summary>
+    private static List<MeterBar> Histories(MeterFacts facts, double width, double height, double scale)
+    {
+        if (!HasHistories(facts))
+        {
+            return [];
+        }
+
+        var gap = CoreGrid.Whole(FineGap, scale);
+        var (cells, slots) = CoreGrid.Bars(facts.Cores.Count, width, height, scale, CoreGrid.Whole(FinePitch, scale), gap, most => MeterCourse.Within([facts.CoreCourses[0]], most).Slots);
+        return [.. cells.SelectMany((cell, i) => Bars(facts, [facts.CoreCourses[i]], facts.CoreCourses[i], cell.Width, cell.Height, 0, new Fine(slots, gap, CoreGrid.Whole(Least, scale)))
+            .Select(bar => bar with { X = bar.X + cell.X, Top = bar.Top + cell.Y, Bottom = bar.Bottom + cell.Y }))];
+    }
+
+    /// <summary>A small graph's bars, in pixels: how many have room, the gap between them and the least height of one.</summary>
+    private readonly record struct Fine(int Most, double Gap, double Least);
+
     /// <summary>[S-22604] One update, one bar, or [S-24221] one step of a chosen span: the newest is the bar at the right, the next one pushes it on as it is. No bar is drawn over again.</summary>
-    private static List<MeterBar> Bars(MeterFacts facts, MeterPlot?[] plots, MeterPlot plot, double width, double height, int lead, bool fine = false)
+    private static List<MeterBar> Bars(MeterFacts facts, MeterPlot?[] plots, MeterPlot plot, double width, double height, int lead, Fine? fine = null)
     {
         var bars = new List<MeterBar>();
-        var steps = MeterCourse.Of(plots, width, fine);
+        var steps = fine is { } small ? MeterCourse.Within(plots, small.Most) : MeterCourse.Of(plots, width);
+        var least = fine?.Least ?? Least;
         var slots = steps.Slots;
         double Value(int series, int fromNow) => steps.Value(series, fromNow);
         double Sum(int fromNow)
@@ -262,7 +270,7 @@ public static class MeterBars
         double Tall(double value) => Math.Round(Math.Clamp(value / top, 0, 1) * height);
         void Add(int fromNow, double from, double to, MeterTone tone)
         {
-            var (x, end) = lead > 0 ? Even(slots - 1 - fromNow) : Slot(slots - 1 - fromNow, slots, width, fine ? FineGap : Gap);
+            var (x, end) = lead > 0 ? Even(slots - 1 - fromNow) : Slot(slots - 1 - fromNow, slots, width, fine?.Gap ?? Gap);
             if (end > x && to > from)
             {
                 bars.Add(new(x, end - x, height - to, height - from, tone));
@@ -273,7 +281,7 @@ public static class MeterBars
         {
             if (!double.IsFinite(Value(0, i)) && steps.Missed(i))
             {
-                Add(i, 0, Least, MeterTone.Missed);
+                Add(i, 0, least, MeterTone.Missed);
                 continue;
             }
 
@@ -282,7 +290,7 @@ public static class MeterBars
             {
                 if (Value(series, i) is var value && double.IsFinite(value))
                 {
-                    var to = Math.Max(under + (series == 0 ? Least : 0), under + Tall(value));
+                    var to = Math.Max(under + (series == 0 ? least : 0), under + Tall(value));
                     if (series == 0 && plot.Top is 1 && facts.Regions.Count > 0)
                     {
                         // [S-22609] Only what stands in a region has its colour.

@@ -749,6 +749,10 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
   should have a fied position and size"). Windows gives no number for a processor that was idle for longer than the time between two reads (`PDH_CSTATUS_INVALID_DATA`; on a PC with 24 processors
   about one reading in 25 at one a second); it was left out, so the grid was laid for fewer and every later graph moved up. Such a processor reads 0 % (`PdhQuery.Loads`), and one that could not be
   read for another reason, or a whole read that failed, is a gap in its own cell: the processors once seen keep their cells (`CpuCoreRules.Loads`). Tests `CpuCoreRulesTests.S24895_`.
+- **[S-24902]** **The processors' bars are on whole pixels** (owner, 2027-01-01: "the small barcharts in the cpu widget when showing all cores are not designed pixel perfect, the
+  spacing is not perfect"; `CoreGrid`): laid in the display's own pixels, every cell is of one size, every bar of one width, and the gaps between bars, between columns and between rows are each
+  one. Nothing is rounded for itself. What does not divide widens the gaps between the columns alike, and the rest stands half at each side; the number of bars in a cell is the one that leaves
+  least. The loads of [S-22610] stand in as few rows as leave at most 4 free at each side. Tests `MeterRowsTests.S24902_`; `--check fill-fit` measures it on the pixels.
 - **[S-22611]** **One-fact system widgets** (`FactMeter` over `FactCard`, WR-181): a family of the processor, graphics, memory, battery, drives, network
   and ping stands on this card with its name, its figure and one line, and a graph only of the fact itself. No rows, no causes, nothing asked of
   the hub for them. A share of a whole is said in percent, the amount its line.

@@ -66,7 +66,8 @@ internal static class FillFitCheck
 
     /// <summary>A graph over a field: its ink reaches both sides and stands on the foot.</summary>
     /// <param name="Columns">Rectangles, all of whose edges are on whole pixels; else a line or an area.</param>
-    private sealed record Graph(string Name, double Width, double Height, Func<FrameworkElement> Make, bool Columns, bool Foot = true, bool Rounded = false);
+    /// <param name="Even">[S-24902] Its columns are of one width with one gap; what does not divide is free at both sides alike.</param>
+    private sealed record Graph(string Name, double Width, double Height, Func<FrameworkElement> Make, bool Columns, bool Foot = true, bool Rounded = false, bool Even = false);
 
     private static async Task<int> RunAsync(RenderRun run, string outPath)
     {
@@ -174,7 +175,7 @@ internal static class FillFitCheck
                 yield return new($"trend {look} {width}x{height}", width, height, () => Shown(new MeterTrendView(), v => v.Show(new MeterTrend([.. values.Take(60)], ColourRole.Accent, look), bare: false, dim: false, default, alone: false)), look == TrendLook.Bars);
             }
 
-            yield return new($"processors {width}x{height}", width, height, () => Shown(new MeterBarsView(), v => v.Show(new MeterFacts("CPU", new MeterWord("50", "%")) { Cores = [.. values.Take(12)] }, ChartType.Bars, bare: false, default)), Columns: true);
+            yield return new($"processors {width}x{height}", width, height, () => Shown(new MeterBarsView(), v => v.Show(new MeterFacts("CPU", new MeterWord("50", "%")) { Cores = [.. values.Take(12)] }, ChartType.Bars, bare: false, default)), Columns: true, Even: true);
             yield return new($"laps {width}x{height}", width, height, () => Timer(new([.. values.Take(12).Select(v => new TimeBlock(1, v))]) { Columns = 12 }, width, height), Columns: true);
 
             // The panel's own box is rounded by the layout: one that is whole at every scale.
@@ -343,7 +344,30 @@ internal static class FillFitCheck
 
         double Column(int x) => Enumerable.Range(0, rows).Max(y => At(y, x));
         var (first, last) = (Column(left), Column(right - 1));
-        if ((first < 0.2 || last < 0.2) && graph is not { Columns: true, Rounded: true })
+        if (graph.Even)
+        {
+            var inked = Enumerable.Range(left, right - left).Select(x => Column(x) > 0.5).ToList();
+            var runs = new List<(bool Ink, int Length)>();
+            foreach (var ink in inked)
+            {
+                if (runs.Count > 0 && runs[^1].Ink == ink)
+                {
+                    runs[^1] = (ink, runs[^1].Length + 1);
+                }
+                else
+                {
+                    runs.Add((ink, 1));
+                }
+            }
+
+            var (before, after) = (inked.IndexOf(true), inked.Count - 1 - inked.LastIndexOf(true));
+            var inner = runs.SkipWhile(static r => !r.Ink).Reverse().SkipWhile(static r => !r.Ink).ToList();
+            if (before < 0 || Math.Abs(before - after) > 1 || inner.Distinct().Count() > 2)
+            {
+                faults.Add($"its columns are not even ({before} and {after} free at the sides, {string.Join(", ", inner.Distinct().Select(static r => $"{r.Length} {(r.Ink ? "wide" : "apart")}"))})");
+            }
+        }
+        else if ((first < 0.2 || last < 0.2) && graph is not { Columns: true, Rounded: true })
         {
             faults.Add(FormattableString.Invariant($"it does not reach both sides ({first * 100:0} % and {last * 100:0} % of the outermost pixels)"));
         }

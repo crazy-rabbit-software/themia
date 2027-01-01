@@ -172,14 +172,55 @@ public sealed class MeterRowsTests
         Assert.All(cells, c =>
         {
             Assert.True(c is { X: >= 0, Y: >= 0, Width: >= CoreGrid.LeastWidth, Height: >= CoreGrid.LeastHeight } && c.X + c.Width <= 576 && c.Y + c.Height <= 300, $"{c}");
-            Assert.True(Math.Abs(c.Width - cells[0].Width) <= 1 && Math.Abs(c.Height - cells[0].Height) <= 1);
+            Assert.Equal((cells[0].Width, cells[0].Height), (c.Width, c.Height));
         });
 
         var facts = new MeterFacts("CPU", new MeterWord("40", "%")) { Cores = [.. Enumerable.Repeat(0.4, count)], CoreCourses = [.. Enumerable.Range(0, count).Select(static _ => Plot())] };
         var bars = MeterBars.Of(facts, 576, 300);
-        Assert.All(cells, c => Assert.True(bars.Count(b => b.X >= c.X && b.X + b.Width <= c.X + c.Width && b.Top >= c.Y && b.Bottom <= c.Y + c.Height) > 1, $"no history in {c}"));
-        Assert.Equal(bars.Count, cells.Sum(c => bars.Count(b => b.X >= c.X && b.X < c.X + c.Width && b.Bottom > c.Y && b.Bottom <= c.Y + c.Height)));
+        Assert.Equal(cells.Select(static c => c.Y + c.Height).Distinct().Order(), bars.Where(b => !bars.Any(o => o.X == b.X && o.Top == b.Bottom)).Select(static b => b.Bottom).Distinct().Order());
         Assert.Equal(count, MeterTraces.Of(facts, ChartType.Line, 576, 300, smooth: false).Lines.Count);
+    }
+
+    /// <summary>
+    /// Owner, 2027-01-01: "the small barcharts in the cpu widget when showing all cores are not designed pixel perfect, the spacing is not perfect."
+    /// Every cell and every bar was rounded for itself, so beside one of 14 pixels stood one of 16.
+    /// </summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(1.25)]
+    [InlineData(1.5)]
+    [InlineData(1.75)]
+    [InlineData(2)]
+    public void S24902_the_processors_bars_are_of_one_width_with_one_gap_on_whole_pixels(double scale)
+    {
+        foreach (var count in new[] { 4, 6, 8, 12, 16, 20, 24, 32, 64 })
+        {
+            foreach (var histories in new[] { true, false })
+            {
+                var facts = new MeterFacts("CPU", new MeterWord("40", "%"))
+                {
+                    Cores = [.. Enumerable.Repeat(0.4, count)],
+                    CoreCourses = histories ? [.. Enumerable.Range(0, count).Select(static _ => Plot())] : [],
+                };
+                for (var (width, height) = (150.0, 50.0); width <= 700; (width, height) = (width + 7, height + 3))
+                {
+                    var at = $"{count} in {width} x {height} at {scale}, histories {histories}";
+                    var bars = MeterBars.Of(facts, width, height, scale: scale).Select(b => (From: b.X * scale, To: (b.X + b.Width) * scale, Foot: b.Bottom * scale, Top: b.Top * scale)).ToList();
+                    Assert.All(bars, b => Assert.All(new[] { b.From, b.To, b.Foot, b.Top }, edge => Assert.True(Math.Abs(edge - Math.Round(edge)) < 1e-6, $"{edge} is between two pixels: {at}")));
+                    Assert.True(bars.Select(static b => Math.Round(b.To - b.From)).Distinct().Count() == 1, $"bars of several widths: {at}");
+
+                    var rows = bars.GroupBy(static b => Math.Round(b.Foot)).OrderBy(static g => g.Key).Select(static g => g.OrderBy(static b => b.From).ToList()).ToList();
+                    Assert.True(rows.Zip(rows.Skip(1), static (a, b) => Math.Round(b[0].Foot - a[0].Foot)).Distinct().Count() <= 1, $"rows unevenly apart: {at}");
+                    var full = rows[0];
+                    var gaps = full.Zip(full.Skip(1), static (a, b) => Math.Round(b.From - a.To)).ToList();
+
+                    // Between the bars of a graph, and between the graphs.
+                    Assert.True(gaps.Distinct().Count() <= 2, $"gaps of {string.Join(", ", gaps.Distinct())}: {at}");
+                    var (left, right) = (full[0].From, Math.Floor((width * scale) + 0.001) - full[^1].To);
+                    Assert.True(left >= 0 && Math.Abs(left - right) <= 1.001 && left <= width * scale / 10, $"{left} free on the left and {right} on the right: {at}");
+                }
+            }
+        }
     }
 
     [Fact]
@@ -187,7 +228,7 @@ public sealed class MeterRowsTests
     {
         var facts = new MeterFacts("CPU", new MeterWord("40", "%")) { Cores = [.. Enumerable.Repeat(0.4, 64)], CoreCourses = [.. Enumerable.Range(0, 64).Select(static _ => Plot())] };
         Assert.Empty(CoreGrid.Of(64, 200, 60));
-        Assert.Equal(64, MeterBars.Of(facts, 200, 60).Select(static b => b.X).Distinct().Count());
+        Assert.Equal(64, MeterBars.Of(facts, 200, 60).Select(static b => (b.X, b.Bottom)).Distinct().Count());
 
         // The view then draws the bars: a line has nothing to show.
         Assert.False(MeterTraces.Draws(facts, 200, 60));

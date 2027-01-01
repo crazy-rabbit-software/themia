@@ -35,19 +35,20 @@ public static class MeterTraces
     /// Whether <paramref name="facts"/> has a course over time a line can show in a field <paramref name="width"/> by <paramref name="height"/>: a share
     /// without a history has none, nor have the processors where only their loads now have room ([S-24834]).
     /// </summary>
-    public static bool Draws(MeterFacts facts, double width, double height)
+    public static bool Draws(MeterFacts facts, double width, double height, double scale = 1)
     {
         ArgumentNullException.ThrowIfNull(facts);
-        return !facts.Bare && !facts.Level && (facts.Cores.Count == 0 ? Plots(facts).Any(p => p is not null) : MeterBars.Cells(facts, width, height).Count > 0);
+        return !facts.Bare && !facts.Level && (facts.Cores.Count == 0 ? Plots(facts).Any(p => p is not null) : MeterBars.Cells(facts, width, height, scale).Count > 0);
     }
 
     /// <summary>The history of <paramref name="facts"/> in a field <paramref name="width"/> by <paramref name="height"/>.</summary>
     /// <param name="smooth">[S-23520] As a curve.</param>
     /// <param name="lead">[S-23522] While it glides, how many updates that left the field are drawn before its first.</param>
-    public static MeterTrace Of(MeterFacts facts, ChartType type, double width, double height, bool smooth, int lead = 0)
+    /// <param name="scale">[S-24902] The display's: the processors' cells are laid in its pixels.</param>
+    public static MeterTrace Of(MeterFacts facts, ChartType type, double width, double height, bool smooth, int lead = 0, double scale = 1)
     {
         ArgumentNullException.ThrowIfNull(facts);
-        if (!Draws(facts, width, height) || width <= Alone || height <= 2 * Air)
+        if (!Draws(facts, width, height, scale) || width <= Alone || height <= 2 * Air)
         {
             return MeterTrace.None;
         }
@@ -55,7 +56,7 @@ public static class MeterTraces
         // [S-24834] Each processor's own, in its cell.
         if (facts.Cores.Count > 0)
         {
-            var each = MeterBars.Cells(facts, width, height).Select((cell, i) => (Cell: cell, Trace: Of(facts, [facts.CoreCourses[i]], type, cell.Width, cell.Height, smooth, 0, fine: true))).ToList();
+            var each = MeterBars.Cells(facts, width, height, scale).Select((cell, i) => (Cell: cell, Trace: Of(facts, [facts.CoreCourses[i]], type, cell.Width, cell.Height, smooth, 0, fine: true))).ToList();
             IReadOnlyList<MeterShape> Placed(Func<MeterTrace, IReadOnlyList<MeterShape>> of)
                 => [.. each.SelectMany(e => of(e.Trace).Select(s => s with { Points = [.. s.Points.Select(p => p with { X = p.X + e.Cell.X, Y = p.Y + e.Cell.Y })] }))];
             return new(Placed(static t => t.Washes), Placed(static t => t.Lines), []);

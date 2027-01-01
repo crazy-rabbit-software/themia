@@ -12,13 +12,13 @@ internal sealed class MeterCourse
     private readonly int _size, _open;
     private readonly bool _mean;
 
-    private MeterCourse(IReadOnlyList<MeterPlot?> plots, double width, bool fine)
+    private MeterCourse(IReadOnlyList<MeterPlot?> plots, int most)
     {
         _plots = plots;
         var plot = plots.FirstOrDefault(static p => p is not null);
         _missed = plot?.Missed ?? [];
         _mean = plot?.Top is 1;
-        Slots = MeterBars.Updates(width, fine);
+        Slots = most;
         _size = 1;
         if (plot?.Span is { Covers: > 0 } span)
         {
@@ -39,7 +39,10 @@ internal sealed class MeterCourse
 
     /// <summary>The course of <paramref name="plots"/>, two directions' together, in a field <paramref name="width"/> wide.</summary>
     /// <param name="fine">[S-24834] A small graph among others: its slots are half as wide.</param>
-    public static MeterCourse Of(IReadOnlyList<MeterPlot?> plots, double width, bool fine = false) => new(plots, width, fine);
+    public static MeterCourse Of(IReadOnlyList<MeterPlot?> plots, double width, bool fine = false) => new(plots, MeterBars.Updates(width, fine));
+
+    /// <summary>[S-24902] The same where <paramref name="most"/> slots have room.</summary>
+    public static MeterCourse Within(IReadOnlyList<MeterPlot?> plots, int most) => new(plots, Math.Clamp(most, 1, MeterSpanTrack.MostReadings));
 
     /// <summary>How many slots the field has.</summary>
     public int Slots { get; }

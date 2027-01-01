@@ -51,6 +51,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Image opacity shows the right percentage below 50 %.
 - Refresh takes effect at once in every system widget, also with several selected.
 - CPU: with Show each processor on, every graph keeps its place and size, however idle its processor is.
+- CPU: with Show each processor on, all bars are equally wide and equally spaced, on every screen scaling.
 - In light mode, widgets and fences in Themia's own style are as bright as the edit bar and its menus.
 - The widget gallery is light in light mode when Windows itself is dark, and its headings are readable on any wallpaper.
 - Picking an icon or a font no longer rebuilds the whole list and scrolls it away.

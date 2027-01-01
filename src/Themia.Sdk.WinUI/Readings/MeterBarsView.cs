@@ -94,7 +94,7 @@ public sealed partial class MeterBarsView : Panel
     {
         var scale = _scale = XamlRoot?.RasterizationScale ?? 1;
         var (wide, high) = (Math.Max(0, width - (2 * _field.Side)), Math.Max(0, height - _field.Top - _field.Bottom));
-        var traced = _chart != ChartType.Bars && _facts is { } read && MeterTraces.Draws(read, wide, high);
+        var traced = _chart != ChartType.Bars && _facts is { } read && MeterTraces.Draws(read, wide, high, scale);
         var step = _glide.Step(_facts is { } history ? MeterBars.Live(history, traced, wide) : null, wide);
         var on = CardPixels.Edges(new(_field.Side, _field.Top, wide, high), scale);
         Clip = traced || step.Moved > 0 ? new RectangleGeometry { Rect = new Rect(on.X, 0, on.Width, traced ? on.Y + on.Height : height) } : null;
@@ -102,8 +102,8 @@ public sealed partial class MeterBarsView : Panel
         Canvas.SetTop(_trace, _field.Top);
 
         // A curve's first bend needs the value before it: one more than the glide passes over.
-        _trace.Show(traced ? MeterTraces.Of(_facts!, _chart, wide, high, FamilyMotion.SmoothGraphs, step.Moved > 0 ? step.Moved + 1 : 0) : MeterTrace.None, _bare, new(_field.Side, _field.Top, wide, high), cut: false);
-        var bars = traced || _facts is not { } facts ? [] : MeterBars.Of(facts, wide, high, step.Moved);
+        _trace.Show(traced ? MeterTraces.Of(_facts!, _chart, wide, high, FamilyMotion.SmoothGraphs, step.Moved > 0 ? step.Moved + 1 : 0, scale) : MeterTrace.None, _bare, new(_field.Side, _field.Top, wide, high), cut: false);
+        var bars = traced || _facts is not { } facts ? [] : MeterBars.Of(facts, wide, high, step.Moved, scale);
         var boxes = new List<GraphBox>(bars.Count);
         foreach (var (tone, shape) in _shapes)
         {
