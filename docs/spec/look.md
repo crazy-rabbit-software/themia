@@ -1192,7 +1192,7 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
   its Appearance tab while the app fades at all (`ViewWidget.NeverFades`; a fence's holds for its icons). Copy style carries it. Tests `S25020_`.
 - **[S-25021]** **It is whole at once** when the pointer comes within 24 of it (`IdleFade.Reach`), a finger touches it, it has the keyboard or an icon in it is selected with
   the desktop's keys, in edit mode, while something is dragged over the display (a widget or an icon
-  from another display too), while a view comes in, and while something in it asks for
+  from another display too), while a view comes in, while the desktop is called up over the windows ([S-25085]), and while something in it asks for
   attention: an alarm rings, a phase waits for its answer, a figure or a list's first reading is in the caution or critical colour
   (`Attention`, said by the frames the kinds draw in). Its menu open, it stays. Its time starts again when the last of these ends. Tests `S25021_`.
 - **[S-25022]** **Where it is set**: Appearance, More, When not used: Fade widgets, and while it is on Fade after (5 to 120 s, 10 by default) and Visible when faded
@@ -1211,7 +1211,7 @@ draws it (`Bases/Head/HeadView.Dress.cs`); no kind knows of it.
   repaired to Default, a font that is not installed is drawn in Windows' own and kept. No size: no widget has one, the app's text size is for all.
   A widget too small for its title bar says its name on its face, in the card's font and colour as the rest of it. Tests `S25025_`.
 - **[S-25026]** **Title colour**: one for light and dark until each has its own, as a widget's own colours ([S-24917]): moved to 4.5:1 on what the card paints
-  (`CardColours.Words`), as picked on the wallpaper or a picture. The icon the person put before the title follows; the kind's own mark
+  (`CardColours.Words`), as picked on the wallpaper or a picture, so on a transparent list too whose items have cards of their own ([S-20054]). The icon the person put before the title follows; the kind's own mark
   does not. Test `S25026_`.
 - **[S-25027]** **Show buttons on hover**: the bar's buttons (search, back, sort, the chevron that rolls it up, start and pause) are seen only while the pointer is in
   the widget, a fence's icons with it, the widget has the keyboard, an icon in it is selected with the desktop's keys, its menu is open, or it

@@ -337,6 +337,33 @@ internal static class PeekCheck
             await Back("put back", "app", "app").ConfigureAwait(true);
             report.Expect(host.HidesEverything(second), "and hidden again");
 
+            host.DesktopDoubleClicked(second);
+
+            // [S-25021] What faded is whole while the desktop is up, and its time starts again after.
+            bool All(double seen) => desk.Surfaces.All(s => s.ShownCards.All(c => Math.Abs(c.Opacity - seen) < 0.02));
+            host.Mutate(s => (s.Design.FadeUnused, s.Design.FadeAfterSeconds) = (true, DesignNumbers.FadeAfter.Min));
+            await Task.Delay(TimeSpan.FromSeconds(DesignNumbers.FadeAfter.Min + 1.5)).ConfigureAwait(true);
+            report.Expect(All(host.State.Design.FadeStrength), "the widgets nobody uses are faded");
+            await PressAsync().ConfigureAwait(true);
+            report.Expect(All(1), "called up, all are whole at once");
+            await Over("up, over faded widgets", "app").ConfigureAwait(true);
+            await PressAsync().ConfigureAwait(true);
+            await Back("put back", "app", "app").ConfigureAwait(true);
+            report.Expect(All(1) && desk.Surfaces.All(s => s.FadeDueForCheck), "put back, their time starts again");
+            host.Mutate(s => s.Design.FadeUnused = false);
+
+            // Another view while it is up: by a view key, which the desktop has then; it stays up. Windows gives no window of such a desktop the keyboard: the surface takes it as said.
+            desk.UseCheckButton(static () => false);
+            await PressAsync().ConfigureAwait(true);
+            await Over("up, for another view", "app").ConfigureAwait(true);
+            var (on, shown) = (host.DesktopKeysSurface, host.DesktopKeysSurface?.CurrentViewId);
+            var switched = on is not null && host.SwitchByKey(on, new ViewKey(0, 1));
+            report.Expect(switched && on!.CurrentViewId != shown && ReferenceEquals(host.DesktopKeysSurface, on), $"a view key shows the next view ({on?.Monitor.Id ?? "no surface has the keys"}, {switched}), the keys still on the desktop ({host.DesktopKeysSurface?.Monitor.Id})");
+            await Over("another view shown", "app").ConfigureAwait(true);
+            await PressAsync().ConfigureAwait(true);
+            await Back("put back with that view", "app", "app").ConfigureAwait(true);
+            desk.UseCheckButton(null);
+
             // Closed while it is up: no window of ours is left.
             await PressAsync().ConfigureAwait(true);
             await Over("up, and Themia ends", "app").ConfigureAwait(true);

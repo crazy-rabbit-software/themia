@@ -21,6 +21,8 @@ internal sealed partial class DesktopWindow
             return;
         }
 
+        // [S-25021] All of it is to be seen while it is up.
+        PassFade();
         if (_peekGround is { } gone)
         {
             _root.Children.Remove(gone);

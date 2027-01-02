@@ -56,8 +56,8 @@ internal sealed partial class DesktopWindow
 
         _fades = may;
 
-        // [S-25021] All of it is used: edit mode, something dragged over the display (also from another one of ours, [S-78]), a view on its way in.
-        var all = EditMode || _drag is not null || Aimed || _show is not null || CardBuild.Busy;
+        // [S-25021] All of it is used: edit mode, the desktop up over the windows, something dragged over the display (also from another one of ours, [S-78]), a view on its way in.
+        var all = EditMode || _host.Peeking || _drag is not null || Aimed || _show is not null || CardBuild.Busy;
         var next = _fade.Pass(FadeNow, may ? TimeSpan.FromSeconds(Design.FadeAfterSeconds) : null, all);
         foreach (var card in _cards)
         {
