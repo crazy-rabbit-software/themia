@@ -2883,7 +2883,8 @@ toolbar's snap switch. Rules in Core `ViewOps` and `ViewBarRules` (tests `ViewsT
   A view arranged on another grid has it at the same cells across and down and the same part of the free room, so at an edge it
   stays at the edge. It may lie over what stands there, as any widget may. All of it is the change's own undo step
   (`WidgetShape.EveryView`), and it counts as one widget for the licence. Views belong to no display, so it is on every
-  display's. The showcase views leave it off. Tests `EveryViewTests`, `--check switch 1 <out.txt> --widget`.
+  display's. Undoing that it is on one view only brings it back on the others as it is set now, not as it was when it left them
+  (`EveryView.CameBack`). The showcase views leave it off. Tests `EveryViewTests`, `--check switch 1 <out.txt> --widget`.
 - **[S-24621]** A card asks its display for the views (`IWidgetHost.Views`): all of them in order, the shown one marked, a change
   told once; show one (from the last press, as the bar), duplicate one, open one's settings. A preview has none.
 
