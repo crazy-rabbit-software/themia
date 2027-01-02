@@ -194,7 +194,7 @@ internal sealed partial class DesktopWindow
         return true;
     }
 
-    /// <summary>[S-13042] The icons no card draws now: the ones their fences do not show, [S-20220] as a held move would leave them.</summary>
+    /// <summary>[S-13042] The widgets no card draws now, icons nearly always: the ones their fences do not show, [S-20220] as a held move would leave them.</summary>
     private HashSet<string> UndrawnIcons(Themia.Core.Model.Arrangement layout)
     {
         var hidden = _host.FenceHidden(layout, Metrics);
@@ -210,7 +210,28 @@ internal sealed partial class DesktopWindow
             hidden.UnionWith(layout.Widgets.Where(w => Themia.Core.Desktop.DesktopViews.IsOfIcons(w.Config)).Select(w => w.Id));
         }
 
+        // [S-24969] A double-click hid everything here.
+        if (_host.HidesEverything(this))
+        {
+            hidden.UnionWith(layout.Widgets.Select(w => w.Id));
+        }
+
         return hidden;
+    }
+
+    /// <summary>[S-24969] Everything on this display was hidden, or comes back: each card is drawn or not, as the host says now.</summary>
+    internal void SyncHidden()
+    {
+        if (_closed)
+        {
+            return;
+        }
+
+        var hidden = UndrawnIcons(Layout);
+        foreach (var card in _cards)
+        {
+            card.Visibility = hidden.Contains(card.Model.Id) ? Visibility.Collapsed : Visibility.Visible;
+        }
     }
 
     /// <summary>[S-20222] The icons a move held are drawn as their config and the host say again: after the drop the look they were held in.</summary>

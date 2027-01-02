@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "빈 바탕 화면 두 번 클릭",
+  "desktop.click.hideEverything": "모두 숨기기",
+  "desktop.click.hideIcons": "아이콘과 펜스 숨기기",
+  "desktop.click.open": "무언가 열기",
+  "desktop.click.nothing": "아무것도 하지 않음",
+  "desktop.click.target": "프로그램, 파일 또는 폴더",
+  "desktop.click.folder": "폴더 선택…",
+  "desktop.click.arguments": "인수",
+  "desktop.click.showEverything": "아이콘과 위젯 표시",
+  "desktop.click.hidden": "이 디스플레이에서 숨김",
+  "desktop.click.hiddenBody": "바탕 화면을 다시 두 번 클릭하거나 마우스 오른쪽 단추로 클릭하면 모두 돌아옵니다.",
+  "desktop.click.showAgain": "다시 표시",
+  "desktop.folder.asWidget": "위젯으로 표시",
+  "items.openWith.always": "항상 한 번 클릭으로 열기"
+}

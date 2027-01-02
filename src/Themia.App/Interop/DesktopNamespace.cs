@@ -31,10 +31,12 @@ internal static unsafe partial class DesktopNamespace
     private const uint SfgaoHidden = 0x00080000;
     private const uint SsfShowAllObjects = 0x00000001;
     private const uint SsfShowSuperHidden = 0x00040000;
+    private const uint SsfDoubleClickInWebView = 0x00000080;
 
     /// <summary>SHELLSTATE's first bit field: fShowAllObjects is bit 0, fShowSuperHidden bit 15.</summary>
     private const uint ShowAllObjectsBit = 1u << 0;
     private const uint ShowSuperHiddenBit = 1u << 15;
+    private const uint DoubleClickInWebViewBit = 1u << 5;
     private const uint SfgaoStream = 0x00400000;
     private const uint SfgaoFolder = 0x20000000;
     private const uint SfgaoFileSystem = 0x40000000;
@@ -169,6 +171,16 @@ internal static unsafe partial class DesktopNamespace
         var state = stackalloc uint[16];
         SHGetSetSettings(state, SsfShowAllObjects | SsfShowSuperHidden, 0);
         return ((state[0] & ShowAllObjectsBit) != 0, (state[0] & ShowSuperHiddenBit) != 0);
+    }
+
+    /// <summary>[S-24971] File Explorer's "Single-click to open an item (point to select)", as the shell keeps it (read only).</summary>
+    public static bool OpensOnOneClick()
+    {
+        // The bit says double-click. Set first: a shell that answers nothing leaves the double-click Windows comes with.
+        var state = stackalloc uint[16];
+        state[0] = DoubleClickInWebViewBit;
+        SHGetSetSettings(state, SsfDoubleClickInWebView, 0);
+        return (state[0] & DoubleClickInWebViewBit) == 0;
     }
 
     private const string IconSettingsKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\HideDesktopIcons\NewStartPanel";

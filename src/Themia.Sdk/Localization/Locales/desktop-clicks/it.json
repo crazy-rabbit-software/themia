@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "Doppio clic sul desktop vuoto",
+  "desktop.click.hideEverything": "Nascondi tutto",
+  "desktop.click.hideIcons": "Nascondi icone e riquadri",
+  "desktop.click.open": "Apri qualcosa",
+  "desktop.click.nothing": "Non fare nulla",
+  "desktop.click.target": "Programma, file o cartella",
+  "desktop.click.folder": "Scegli una cartella…",
+  "desktop.click.arguments": "Argomenti",
+  "desktop.click.showEverything": "Mostra icone e widget",
+  "desktop.click.hidden": "Nascosto su questo schermo",
+  "desktop.click.hiddenBody": "Fai di nuovo doppio clic sul desktop per far tornare tutto, oppure fai clic con il tasto destro.",
+  "desktop.click.showAgain": "Mostra di nuovo",
+  "desktop.folder.asWidget": "Mostra come widget",
+  "items.openWith.always": "Apri sempre con un clic"
+}

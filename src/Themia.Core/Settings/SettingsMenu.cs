@@ -24,6 +24,12 @@ public interface ISettingsMenuHost
     /// <summary>[S-933] Ask Windows to start Themia at sign-in, or not; what it reached comes back as <see cref="Startup"/>.</summary>
     void SetStartup(bool on);
 
+    /// <summary>[S-24971] Windows opens folders' items with one click (File Explorer's options).</summary>
+    bool WindowsOpensOnOneClick { get; }
+
+    /// <summary>[S-24970] Windows' picker over folders or files, handed what to do with what is picked.</summary>
+    void Browse(bool folder, Action<string> chosen);
+
     /// <summary>[S-920] Game mode is holding the widgets now.</summary>
     bool Suspended { get; }
 
@@ -110,6 +116,13 @@ public static partial class SettingsMenu
         public const string Startup = "startup";
 
         public const string GameMode = "gameMode";
+
+        /// <summary>[S-24967] The Desktop section of General and its lines.</summary>
+        public const string Desktop = "clicks";
+        public const string OpenItems = Desktop + "/openItems";
+        public const string DoubleClick = Desktop + "/doubleClick";
+        public const string DoubleClickOpens = DoubleClick + "/opens";
+        public const string DoubleClickArguments = DoubleClick + "/arguments";
         public const string Appearance = "appearance";
         public const string Motion = "motion";
         public const string Language = "language";

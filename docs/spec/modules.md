@@ -116,7 +116,7 @@ Module sections live in `src/Widgets/*/SPEC.md` and `src/Providers/*/SPEC.md` ([
 - **[S-6913]** A widget's view asks the host for what it needs through the `IWidgetHost` its
   module's `CreateView` is handed, never through the host's statics: the shared ticker and the UI
   thread's dispatcher, the one launcher (`IShellLauncher`: every target classified on the literal
-  string, each link kind on its own allow list, never a command line; a file starts in its own folder, as from
+  string, each link kind on its own allow list, never a command line, [S-24970] but for a program of the user's own; a file starts in its own folder, as from
   Explorer, `LaunchTargets.StartFolder`, issue 206), whether its card is a
   preview ([S-1251]), ⚙ › Accounts (false where there is none, a debug render), and the
   host's services a widget reads: the Recycle Bin (`IRecycleBin`: the one answer how full it is and

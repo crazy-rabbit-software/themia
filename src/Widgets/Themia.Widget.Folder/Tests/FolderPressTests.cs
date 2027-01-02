@@ -37,12 +37,17 @@ public sealed class FolderPressTests
     [Fact]
     public void S4121_open_items_with_says_which_click_opens()
     {
-        Assert.True(FolderGesture.Opens(ItemClickMode.Double, twice: true));
-        Assert.False(FolderGesture.Opens(ItemClickMode.Double, twice: false));
-        Assert.True(FolderGesture.Opens(ItemClickMode.Single, twice: false));
-        Assert.False(FolderGesture.Opens(ItemClickMode.Single, twice: true));
+        Assert.True(FolderGesture.Opens(ItemClickMode.Default, twice: true, oneClick: false));
+        Assert.False(FolderGesture.Opens(ItemClickMode.Default, twice: false, oneClick: false));
+        Assert.True(FolderGesture.Opens(ItemClickMode.Single, twice: false, oneClick: false));
+        Assert.False(FolderGesture.Opens(ItemClickMode.Single, twice: true, oneClick: false));
+
+        // [S-24973] Default is the desktop's own setting.
+        Assert.True(FolderGesture.Opens(ItemClickMode.Default, twice: false, oneClick: true));
+        Assert.False(FolderGesture.Opens(ItemClickMode.Default, twice: true, oneClick: true));
 
         // Ctrl and Shift only ever select.
-        Assert.False(FolderGesture.Opens(ItemClickMode.Single, twice: false, plain: false));
+        Assert.False(FolderGesture.Opens(ItemClickMode.Default, twice: false, oneClick: true, plain: false));
+        Assert.False(FolderGesture.Opens(ItemClickMode.Single, twice: false, oneClick: false, plain: false));
     }
 }

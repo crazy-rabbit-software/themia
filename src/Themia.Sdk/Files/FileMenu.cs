@@ -99,6 +99,9 @@ public enum FileCommand
     /// <summary>[S-24958] "Move to view ›": the selected desktop icons to another view.</summary>
     MoveToView,
 
+    /// <summary>[S-24981] "Show as widget": a Folder widget of the folder beside its icon.</summary>
+    ShowAsWidget,
+
     /// <summary>The shell's full classic menu (<c>IContextMenu</c>).</summary>
     ShowMoreOptions,
 

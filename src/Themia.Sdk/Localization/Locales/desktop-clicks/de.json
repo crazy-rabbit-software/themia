@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "Doppelklick auf den leeren Desktop",
+  "desktop.click.hideEverything": "Alles ausblenden",
+  "desktop.click.hideIcons": "Symbole und Symbolrahmen ausblenden",
+  "desktop.click.open": "Etwas öffnen",
+  "desktop.click.nothing": "Nichts tun",
+  "desktop.click.target": "Programm, Datei oder Ordner",
+  "desktop.click.folder": "Ordner auswählen…",
+  "desktop.click.arguments": "Argumente",
+  "desktop.click.showEverything": "Symbole und Widgets einblenden",
+  "desktop.click.hidden": "Auf diesem Bildschirm ausgeblendet",
+  "desktop.click.hiddenBody": "Ein weiterer Doppelklick auf den Desktop holt alles zurück, ein Rechtsklick auch.",
+  "desktop.click.showAgain": "Wieder einblenden",
+  "desktop.folder.asWidget": "Als Widget anzeigen",
+  "items.openWith.always": "Immer mit einem Klick öffnen"
+}

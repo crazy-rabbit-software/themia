@@ -216,12 +216,10 @@ public static class ItemMenuLines
             v => set(Enum.IsDefined((DesktopIconSize)v) ? (DesktopIconSize)v : DesktopIconSize.Medium));
     }
 
-    /// <summary>[S-20372] [S-1327] Whether one click or two open an item: the one line of every widget that asks (the file lists, a desktop icon).</summary>
+    /// <summary>[S-20372] [S-24973] Whether one click always opens an item, whatever the desktop is set to: the one line of every widget that asks (the file lists, a desktop icon).</summary>
     public static SettingsLine OpenWith(WidgetMenuLines menu, ItemClickMode mode, Action<ItemClickMode> set)
     {
         ArgumentNullException.ThrowIfNull(menu);
-        return menu.Choice(Glyphs.Open, Str.Items_OpenWith.Text(),
-            [(ItemClickMode.Double, Str.Items_OpenWith_Double.Text()), (ItemClickMode.Single, Str.Items_OpenWith_Single.Text())],
-            mode, set);
+        return menu.Toggle(Glyphs.Open, Str.Items_OpenWith_Always.Text(), mode == ItemClickMode.Single, on => set(on ? ItemClickMode.Single : ItemClickMode.Default));
     }
 }

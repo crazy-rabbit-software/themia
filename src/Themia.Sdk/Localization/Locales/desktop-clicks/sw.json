@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "Kubofya mara mbili eneo-kazi tupu",
+  "desktop.click.hideEverything": "Ficha kila kitu",
+  "desktop.click.hideIcons": "Ficha aikoni na nyuzio",
+  "desktop.click.open": "Fungua kitu",
+  "desktop.click.nothing": "Usifanye chochote",
+  "desktop.click.target": "Programu, faili au folda",
+  "desktop.click.folder": "Chagua folda…",
+  "desktop.click.arguments": "Hoja",
+  "desktop.click.showEverything": "Onyesha aikoni na wijeti",
+  "desktop.click.hidden": "Imefichwa kwenye skrini hii",
+  "desktop.click.hiddenBody": "Bofya eneo-kazi mara mbili tena ili kurudisha kila kitu, au libofye kulia.",
+  "desktop.click.showAgain": "Onyesha tena",
+  "desktop.folder.asWidget": "Onyesha kama wijeti",
+  "items.openWith.always": "Fungua kwa kubofya mara moja kila wakati"
+}

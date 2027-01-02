@@ -57,6 +57,9 @@ public enum DesktopMenuCommand
     /// <summary>[S-24803] View › Show desktop icons: all of them on this display, or none.</summary>
     ShowIcons,
 
+    /// <summary>[S-24969] Everything a double-click hid on this display back, its first line while it is hidden.</summary>
+    ShowEverything,
+
     /// <summary>The clipboard's files into the desktop folder, as Ctrl+V ([S-5545]).</summary>
     Paste,
 
@@ -135,6 +138,7 @@ public sealed record DesktopMenuEntry(DesktopMenuCommand? Command, DesktopMenuGr
 /// <param name="IconsShown">[S-24803] The display shows the desktop's icons.</param>
 /// <param name="MoreOptions">[S-24806] Windows' menus offer Show more options.</param>
 /// <param name="ManyViews">[S-24959] There is a view besides the one in sight.</param>
+/// <param name="EverythingHidden">[S-24969] A double-click hid everything on this display.</param>
 public readonly record struct DesktopBackgroundFacts(
     bool ClipboardHasFiles,
     bool HasTerminal,
@@ -144,7 +148,8 @@ public readonly record struct DesktopBackgroundFacts(
     DesktopIconLayout IconLayout = DesktopIconLayout.Below,
     bool IconsShown = true,
     bool MoreOptions = true,
-    bool ManyViews = false)
+    bool ManyViews = false,
+    bool EverythingHidden = false)
 {
     /// <summary>The facts of <paramref name="state"/> on the display <paramref name="displayId"/> the menu opens on, which shows <paramref name="view"/>: how its icons are drawn ([S-24430]) and the last sort.</summary>
     public static DesktopBackgroundFacts Of(AppState state, ViewState view, string displayId, bool clipboardHasFiles, bool hasTerminal, DesktopUndoName? undo = null)
@@ -177,7 +182,7 @@ public static class DesktopBackground
     /// **Edit mode** and **Add widget**, where an app's lines go; **Show more options** last. One
     /// separator between the groups, never two in a row and none at an end. [S-13103] **Undo …** after Paste shortcut
     /// while Ctrl+Z would take back one of the desktop's file steps (a delete, a copy, a move, a new folder, a shortcut,
-    /// a rename), as Explorer's own line ("Undo Delete").
+    /// a rename), as Explorer's own line ("Undo Delete"). [S-24969] Over them all Show icons and widgets, while everything on the display is hidden.
     /// </summary>
     public static IReadOnlyList<DesktopMenuEntry> Menu(DesktopBackgroundFacts facts)
     {
@@ -202,6 +207,11 @@ public static class DesktopBackground
                 DesktopMenuEntry.Radio(DesktopMenuCommand.SortByItemType, facts.Sort == DesktopSortBy.ItemType),
                 DesktopMenuEntry.Radio(DesktopMenuCommand.SortByDateModified, facts.Sort == DesktopSortBy.DateModified)),
         };
+
+        if (facts.EverythingHidden)
+        {
+            lines.InsertRange(0, [DesktopMenuEntry.Of(DesktopMenuCommand.ShowEverything), DesktopMenuEntry.Separator]);
+        }
 
         if (facts.ManyViews)
         {

@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "Двойной щелчок по пустому рабочему столу",
+  "desktop.click.hideEverything": "Скрыть всё",
+  "desktop.click.hideIcons": "Скрыть значки и ограждения",
+  "desktop.click.open": "Открыть что-нибудь",
+  "desktop.click.nothing": "Ничего не делать",
+  "desktop.click.target": "Программа, файл или папка",
+  "desktop.click.folder": "Выбрать папку…",
+  "desktop.click.arguments": "Аргументы",
+  "desktop.click.showEverything": "Показать значки и виджеты",
+  "desktop.click.hidden": "Скрыто на этом экране",
+  "desktop.click.hiddenBody": "Дважды щёлкните рабочий стол ещё раз, чтобы всё вернуть, или щёлкните его правой кнопкой.",
+  "desktop.click.showAgain": "Показать снова",
+  "desktop.folder.asWidget": "Показать как виджет",
+  "items.openWith.always": "Всегда открывать одним щелчком"
+}

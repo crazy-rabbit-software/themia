@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "Dwukrotne kliknięcie pustego pulpitu",
+  "desktop.click.hideEverything": "Ukryj wszystko",
+  "desktop.click.hideIcons": "Ukryj ikony i ramki",
+  "desktop.click.open": "Otwórz coś",
+  "desktop.click.nothing": "Nie rób nic",
+  "desktop.click.target": "Program, plik lub folder",
+  "desktop.click.folder": "Wybierz folder…",
+  "desktop.click.arguments": "Argumenty",
+  "desktop.click.showEverything": "Pokaż ikony i widżety",
+  "desktop.click.hidden": "Ukryto na tym ekranie",
+  "desktop.click.hiddenBody": "Kliknij pulpit ponownie dwukrotnie, aby wszystko przywrócić, albo kliknij go prawym przyciskiem.",
+  "desktop.click.showAgain": "Pokaż ponownie",
+  "desktop.folder.asWidget": "Pokaż jako widżet",
+  "items.openWith.always": "Zawsze otwieraj jednym kliknięciem"
+}

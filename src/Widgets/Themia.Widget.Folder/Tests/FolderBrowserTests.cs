@@ -21,7 +21,7 @@ public sealed class FolderBrowserTests
 
         Assert.Equal(FolderStyle.List, config.Style);
         Assert.Equal(FolderNavigation.Explorer, config.Navigation);
-        Assert.Equal(ItemClickMode.Double, config.ClickMode);
+        Assert.Equal(ItemClickMode.Default, config.ClickMode);
         Assert.False(config.ShowExtensions);
         Assert.Equal([FolderColumn.Cloud, FolderColumn.Size, FolderColumn.Modified], config.Columns);
     }

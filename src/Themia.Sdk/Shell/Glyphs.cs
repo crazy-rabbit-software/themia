@@ -284,6 +284,9 @@ public static class Glyphs
     public static readonly string Stop = From(0xE71A);
     public static readonly string Hide = From(0xED1A, 0xECC9);
 
+    /// <summary>An eye: what was hidden is seen again.</summary>
+    public static readonly string Show = From(0xE7B3);
+
     /// <summary>[S-16671] A checklist's ticked box (Segoe's CheckboxComposite): an item shown.</summary>
     public static readonly string Checked = From(0xE73A);
 

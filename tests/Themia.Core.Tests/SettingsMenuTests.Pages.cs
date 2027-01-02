@@ -29,10 +29,10 @@ public sealed partial class SettingsMenuTests
         IEnumerable<SettingsLine> On(string tab) => page.Sections.Where(s => page.Tabs.Single(t => t.Key == tab).Sections.Contains(s.Key)).SelectMany(s => s.Lines);
 
         Assert.Equal(["General", "Licence", "About"], page.Tabs.Select(t => t.Title));
-        Assert.Equal([SettingsMenu.Keys.General, SettingsMenu.Keys.Backup], page.Tabs[0].Sections);
+        Assert.Equal([SettingsMenu.Keys.General, SettingsMenu.Keys.Desktop, SettingsMenu.Keys.Backup], page.Tabs[0].Sections);
         Assert.Equal("Data", page.Sections.Single(s => s.Key == SettingsMenu.Keys.Backup).Heading);
         Assert.Equal(
-            ["language/display", "startup", "gameMode", "backup/file", "backup/list", "uninstall"],
+            ["language/display", "startup", "gameMode", "clicks/openItems", "clicks/doubleClick", "backup/file", "backup/list", "uninstall"],
             On(SettingsMenu.Keys.General).Where(l => l is not SettingsSeparator && !l.Key.EndsWith("/outcome", StringComparison.Ordinal)).Select(l => l.Key));
 
         // [S-24375] [S-24989] Nothing is folded away but the two long lists: the backups, and the data sources in a card of About.

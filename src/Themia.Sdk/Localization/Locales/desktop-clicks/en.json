@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "Double-click the empty desktop",
+  "desktop.click.hideEverything": "Hide everything",
+  "desktop.click.hideIcons": "Hide icons and fences",
+  "desktop.click.open": "Open something",
+  "desktop.click.nothing": "Do nothing",
+  "desktop.click.target": "Program, file or folder",
+  "desktop.click.folder": "Choose a folder…",
+  "desktop.click.arguments": "Arguments",
+  "desktop.click.showEverything": "Show icons and widgets",
+  "desktop.click.hidden": "Hidden on this display",
+  "desktop.click.hiddenBody": "Double-click the desktop again to bring everything back, or right-click it.",
+  "desktop.click.showAgain": "Show again",
+  "desktop.folder.asWidget": "Show as widget",
+  "items.openWith.always": "Always open with one click"
+}

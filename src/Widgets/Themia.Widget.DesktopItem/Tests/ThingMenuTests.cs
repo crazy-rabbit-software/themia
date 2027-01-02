@@ -59,7 +59,7 @@ public sealed class ThingMenuTests
         Assert.False(config.WaitsForTarget);
         Assert.True(Lines(config)[0].SetsUp);
         Assert.Contains(Lines(config), l => l.Text == Str.Folder_ColName.Text());
-        Assert.DoesNotContain(Lines(config), l => l.Text == DesktopItemStr.DesktopItem_NameLines.Text() || l.Text == Str.Items_OpenWith.Text());
+        Assert.DoesNotContain(Lines(config), l => l.Text == DesktopItemStr.DesktopItem_NameLines.Text() || l.Text == Str.Items_OpenWith_Always.Text());
     }
 
     [Fact]
@@ -110,7 +110,7 @@ public sealed class ThingMenuTests
         {
             var lines = Lines(new DesktopItemConfig { Thing = thing });
             Assert.True(lines[0].SetsUp);
-            Assert.Contains(lines, l => l.Text == Str.Items_OpenWith.Text());
+            Assert.Contains(lines, l => l.Text == Str.Items_OpenWith_Always.Text());
         }
     }
 

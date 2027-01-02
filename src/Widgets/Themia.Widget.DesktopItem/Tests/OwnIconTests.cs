@@ -24,7 +24,7 @@ public sealed class OwnIconTests
         var config = Assert.IsType<DesktopItemConfig>(WidgetConfig.CreateDefault(new WidgetId("desktopItem")));
 
         Assert.Equal((string.Empty, string.Empty, false), (config.Target, config.Label, config.IsLayout));
-        Assert.Equal((2, ItemClickMode.Double), (config.LabelLines, config.ClickMode));
+        Assert.Equal((2, ItemClickMode.Default), (config.LabelLines, config.ClickMode));
         Assert.False(string.IsNullOrWhiteSpace(config.ItemId));
         Assert.Empty(config.Repair());
     }
@@ -62,7 +62,7 @@ public sealed class OwnIconTests
         var repairs = config.Repair();
 
         Assert.Equal(3, repairs.Count);
-        Assert.Equal((ItemClickMode.Double, 2), (config.ClickMode, config.LabelLines));
+        Assert.Equal((ItemClickMode.Default, 2), (config.ClickMode, config.LabelLines));
         Assert.False(string.IsNullOrWhiteSpace(config.ItemId));
         Assert.Equal("https://a.example/", config.Target);
     }

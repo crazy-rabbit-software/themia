@@ -64,6 +64,8 @@ internal sealed partial class IconPageView
 
         public bool Active => page.Active;
 
+        public bool OpensOnOneClick => desk.OpensOnOneClick;
+
         public bool IsFocused(string key) => false;
 
         public (int Position, int Count)? PositionOf(string key)

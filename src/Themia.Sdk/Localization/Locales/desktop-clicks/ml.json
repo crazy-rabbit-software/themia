@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "ഒഴിഞ്ഞ ഡെസ്‌ക്‌ടോപ്പിൽ ഡബിൾ ക്ലിക്ക്",
+  "desktop.click.hideEverything": "എല്ലാം മറയ്ക്കുക",
+  "desktop.click.hideIcons": "ഐക്കണുകളും ഫെൻസുകളും മറയ്ക്കുക",
+  "desktop.click.open": "എന്തെങ്കിലും തുറക്കുക",
+  "desktop.click.nothing": "ഒന്നും ചെയ്യരുത്",
+  "desktop.click.target": "പ്രോഗ്രാം, ഫയൽ അല്ലെങ്കിൽ ഫോൾഡർ",
+  "desktop.click.folder": "ഫോൾഡർ തിരഞ്ഞെടുക്കുക…",
+  "desktop.click.arguments": "ആർഗ്യുമെന്റുകൾ",
+  "desktop.click.showEverything": "ഐക്കണുകളും വിജറ്റുകളും കാണിക്കുക",
+  "desktop.click.hidden": "ഈ ഡിസ്‌പ്ലേയിൽ മറച്ചു",
+  "desktop.click.hiddenBody": "എല്ലാം തിരികെ കൊണ്ടുവരാൻ ഡെസ്‌ക്‌ടോപ്പിൽ വീണ്ടും ഡബിൾ ക്ലിക്ക് ചെയ്യുക, അല്ലെങ്കിൽ റൈറ്റ് ക്ലിക്ക് ചെയ്യുക.",
+  "desktop.click.showAgain": "വീണ്ടും കാണിക്കുക",
+  "desktop.folder.asWidget": "വിജറ്റായി കാണിക്കുക",
+  "items.openWith.always": "എപ്പോഴും ഒറ്റ ക്ലിക്കിൽ തുറക്കുക"
+}

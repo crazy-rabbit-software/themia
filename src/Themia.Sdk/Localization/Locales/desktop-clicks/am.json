@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "ባዶውን ዴስክቶፕ ሁለቴ ጠቅ ማድረግ",
+  "desktop.click.hideEverything": "ሁሉንም ደብቅ",
+  "desktop.click.hideIcons": "አዶዎችን እና አጥሮችን ደብቅ",
+  "desktop.click.open": "የሆነ ነገር ክፈት",
+  "desktop.click.nothing": "ምንም አታድርግ",
+  "desktop.click.target": "ፕሮግራም፣ ፋይል ወይም አቃፊ",
+  "desktop.click.folder": "አቃፊ ምረጥ…",
+  "desktop.click.arguments": "ግቤቶች",
+  "desktop.click.showEverything": "አዶዎችን እና ዊጀቶችን አሳይ",
+  "desktop.click.hidden": "በዚህ ማሳያ ላይ ተደብቋል",
+  "desktop.click.hiddenBody": "ሁሉንም ለመመለስ ዴስክቶፑን እንደገና ሁለቴ ጠቅ ያድርጉ ወይም በቀኝ ጠቅ ያድርጉት።",
+  "desktop.click.showAgain": "እንደገና አሳይ",
+  "desktop.folder.asWidget": "እንደ ዊጀት አሳይ",
+  "items.openWith.always": "ሁልጊዜ በነጠላ ጠቅታ ክፈት"
+}

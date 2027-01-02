@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "النقر المزدوج على سطح المكتب الفارغ",
+  "desktop.click.hideEverything": "إخفاء كل شيء",
+  "desktop.click.hideIcons": "إخفاء الأيقونات والإطارات",
+  "desktop.click.open": "فتح شيء ما",
+  "desktop.click.nothing": "عدم فعل شيء",
+  "desktop.click.target": "برنامج أو ملف أو مجلد",
+  "desktop.click.folder": "اختيار مجلد…",
+  "desktop.click.arguments": "الوسيطات",
+  "desktop.click.showEverything": "إظهار الأيقونات والأدوات",
+  "desktop.click.hidden": "مخفي على هذه الشاشة",
+  "desktop.click.hiddenBody": "انقر نقرًا مزدوجًا على سطح المكتب مرة أخرى لإعادة كل شيء، أو انقر عليه بالزر الأيمن.",
+  "desktop.click.showAgain": "إظهار مجددًا",
+  "desktop.folder.asWidget": "عرض كأداة",
+  "items.openWith.always": "الفتح دائمًا بنقرة واحدة"
+}

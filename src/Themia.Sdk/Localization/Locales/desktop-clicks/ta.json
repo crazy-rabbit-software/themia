@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "காலியான டெஸ்க்டாப்பில் இருமுறை கிளிக்",
+  "desktop.click.hideEverything": "அனைத்தையும் மறை",
+  "desktop.click.hideIcons": "ஐகான்களையும் வேலிகளையும் மறை",
+  "desktop.click.open": "ஏதாவது திற",
+  "desktop.click.nothing": "எதுவும் செய்யாதே",
+  "desktop.click.target": "நிரல், கோப்பு அல்லது கோப்புறை",
+  "desktop.click.folder": "கோப்புறையைத் தேர்ந்தெடு…",
+  "desktop.click.arguments": "வாதங்கள்",
+  "desktop.click.showEverything": "ஐகான்களையும் விட்ஜெட்டுகளையும் காட்டு",
+  "desktop.click.hidden": "இந்தத் திரையில் மறைக்கப்பட்டது",
+  "desktop.click.hiddenBody": "அனைத்தையும் மீண்டும் கொண்டுவர டெஸ்க்டாப்பை மறுபடியும் இருமுறை கிளிக் செய்யவும், அல்லது வலது கிளிக் செய்யவும்.",
+  "desktop.click.showAgain": "மீண்டும் காட்டு",
+  "desktop.folder.asWidget": "விட்ஜெட்டாகக் காட்டு",
+  "items.openWith.always": "எப்போதும் ஒரே கிளிக்கில் திற"
+}

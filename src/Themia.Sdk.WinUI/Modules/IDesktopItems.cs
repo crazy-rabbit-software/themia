@@ -41,6 +41,9 @@ public interface IDesktopItems
     /// <summary>[S-6626] Whether the desktop has the keyboard: a selection is drawn active, else inactive.</summary>
     bool Active { get; }
 
+    /// <summary>[S-24971] Whether one click opens an item on the desktop (the setting, or what Windows is set to): asked at each click.</summary>
+    bool OpensOnOneClick { get; }
+
     /// <summary>[S-5570] Whether <paramref name="key"/> is the focused item while the desktop has the keyboard: what a screen reader is told has the focus.</summary>
     bool IsFocused(string key);
 

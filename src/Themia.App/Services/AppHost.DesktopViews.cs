@@ -94,6 +94,8 @@ internal sealed partial class AppHost
             return;
         }
 
+        // [S-24969] What is put on a view is seen there.
+        ShowHiddenView(viewId);
         var moved = 0;
         Mutate(
             state =>

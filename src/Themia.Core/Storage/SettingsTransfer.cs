@@ -205,7 +205,8 @@ public static class SettingsTransfer
     /// <para>
     /// Start with Windows is the exception: it is a fact about this PC's registry rather than a
     /// preference, and importing another machine's answer would leave the setting saying something
-    /// the registry does not.
+    /// the registry does not. [S-24970] What a double-click on the desktop opens is this PC's too: a file never brings a program
+    /// to be started, nor what it is started with.
     /// </para>
     /// </summary>
     public static void Apply(AppState target, AppState incoming)
@@ -213,9 +214,15 @@ public static class SettingsTransfer
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(incoming);
 
-        var runAtStartup = target.Preferences.RunAtStartup;
+        var now = target.Preferences;
+        var (runAtStartup, does, opens, with) = (now.RunAtStartup, now.DesktopDoubleClick, now.DesktopOpens, now.DesktopOpensWith);
         target.CopyFrom(incoming);
         target.Preferences.RunAtStartup = runAtStartup;
+        (target.Preferences.DesktopOpens, target.Preferences.DesktopOpensWith) = (opens, with);
+        if (target.Preferences.DesktopDoubleClick == DesktopDoubleClick.Open)
+        {
+            target.Preferences.DesktopDoubleClick = does;
+        }
     }
 
     /// <summary>
@@ -453,6 +460,19 @@ public static class SettingsTransfer
                 ("label", Strings.Get(locale, Str.Settings_Language_Label)),
                 ("before", old.Language.ToString()),
                 ("after", @new.Language.ToString())));
+        }
+
+        if (old.OpenItems != @new.OpenItems)
+        {
+            changes.Add(Strings.Format(locale, Str.Shell_Transfer_Change,
+                ("label", Strings.Get(locale, Str.Items_OpenWith)), ("before", old.OpenItems.ToString()), ("after", @new.OpenItems.ToString())));
+        }
+
+        // [S-24970] One that opens something is not taken over (Apply).
+        if (old.DesktopDoubleClick != @new.DesktopDoubleClick && @new.DesktopDoubleClick != DesktopDoubleClick.Open)
+        {
+            changes.Add(Strings.Format(locale, Str.Shell_Transfer_Change,
+                ("label", Strings.Get(locale, Str.Desktop_Click_Empty)), ("before", old.DesktopDoubleClick.ToString()), ("after", @new.DesktopDoubleClick.ToString())));
         }
 
         Toggle(Str.Shell_Settings_General_GameMode, old.GameModeSuspend, @new.GameModeSuspend);

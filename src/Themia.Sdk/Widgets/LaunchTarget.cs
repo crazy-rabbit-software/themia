@@ -212,6 +212,23 @@ public static class LaunchTargets
     public static string StartFolder(string target)
         => Path.IsPathFullyQualified(target) ? Path.GetDirectoryName(target) ?? string.Empty : string.Empty;
 
+    /// <summary>[S-24970] The longest arguments a program is started with: past it they are a payload.</summary>
+    public const int MaxArgumentsLength = 2048;
+
+    /// <summary>
+    /// [S-24970] Whether <paramref name="target"/> is a program, the one thing that may be started with arguments: a path to an
+    /// <c>.exe</c>, which Windows starts itself. A script or a command file is read by a shell, for which arguments are commands.
+    /// </summary>
+    public static bool IsProgram(string? target)
+        => Classify(target) is { Kind: LaunchKind.LocalPath, Value: var path } && path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>[S-24970] Why <paramref name="arguments"/> cannot be a program's, or None.</summary>
+    public static LaunchRefusal ArgumentsRefusal(string? arguments)
+        => arguments is null ? LaunchRefusal.None
+            : arguments.Length > MaxArgumentsLength ? LaunchRefusal.TooLong
+            : HasControlCharacter(arguments) ? LaunchRefusal.ControlCharacters
+            : LaunchRefusal.None;
+
     /// <summary>A sentence for a refusal, shown under the box that produced it.</summary>
     public static string RefusalMessage(LaunchRefusal refusal, Locale? locale = null)
     {

@@ -71,6 +71,9 @@ internal sealed partial class AppHost
     internal void GoToIcon(DesktopWindow surface, string viewId, string key)
     {
         var at = surface.CurrentViewId == viewId ? surface : _windows.FirstOrDefault(w => w.IsAlive && w.CurrentViewId == viewId) ?? surface;
+
+        // [S-24969] What is looked for is seen.
+        ShowHiddenView(viewId);
         Mutate(state =>
         {
             if (at.CurrentViewId != viewId)

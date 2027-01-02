@@ -52,7 +52,7 @@ public sealed class OwnIconMenuTests
         Assert.Equal(
             [
                 DesktopItemStr.WidgetsC_Shortcuts_Column_Target.Text(), Str.Folder_ColName.Text(), DesktopItemStr.WidgetsC_Shortcuts_Icon_Label.Text(), "-",
-                DesktopItemStr.DesktopItem_NameLines.Text(), Str.Items_OpenWith.Text(),
+                DesktopItemStr.DesktopItem_NameLines.Text(), Str.Items_OpenWith_Always.Text(),
             ],
             lines.Lines.Select(l => l.IsSeparator ? "-" : l.Text));
         Assert.Empty(lines.StyleLines);
@@ -215,20 +215,20 @@ public sealed class OwnIconMenuTests
     }
 
     [Fact]
-    public void S9505_open_with_is_a_choice_of_one_and_picking_the_current_stores_nothing()
+    public void S9505_S24973_one_click_is_a_switch_and_off_is_the_desktops_own_setting()
     {
-        var config = new DesktopItemConfig { ClickMode = ItemClickMode.Double };
+        var config = new DesktopItemConfig { ClickMode = ItemClickMode.Default };
         var built = Build(config);
-        var options = Line(built.Lines.Lines, Str.Items_OpenWith.Text()).Children!;
 
-        Assert.All(options, o => Assert.IsType<SettingsRadio>(o));
-        Assert.Equal([true, false], options.Select(o => o.Checked == true));
-
-        options[0].Action!();
-        Assert.Equal(0, built.Saves);
-
-        options[1].Action!();
+        var off = Assert.IsType<SettingsToggle>(Line(built.Lines.Lines, Str.Items_OpenWith_Always.Text()));
+        Assert.False(off.On);
+        off.Set(true);
         Assert.Equal(ItemClickMode.Single, config.ClickMode);
         Assert.Equal(1, built.Saves);
+
+        var on = Assert.IsType<SettingsToggle>(Line(Build(config).Lines.Lines, Str.Items_OpenWith_Always.Text()));
+        Assert.True(on.On);
+        on.Set(false);
+        Assert.Equal(ItemClickMode.Default, config.ClickMode);
     }
 }

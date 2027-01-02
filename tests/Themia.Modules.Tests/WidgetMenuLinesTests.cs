@@ -22,7 +22,7 @@ public sealed class WidgetMenuLinesTests
     [Fact]
     public void S3718_a_choice_is_a_submenu_of_one_group_with_the_current_option_marked()
     {
-        var choice = Lines().Choice("g", "Open with", [(ItemClickMode.Double, "Double"), (ItemClickMode.Single, "Single")], ItemClickMode.Single, _ => { });
+        var choice = Lines().Choice("g", "Open with", [(ItemClickMode.Default, "Double"), (ItemClickMode.Single, "Single")], ItemClickMode.Single, _ => { });
 
         Assert.Null(choice.Action);
         var options = choice.Children!;
@@ -35,7 +35,7 @@ public sealed class WidgetMenuLinesTests
     public void S3718_picking_another_option_sets_it_and_saves_and_the_current_one_does_nothing()
     {
         var set = new List<ItemClickMode>();
-        var options = Lines().Choice("g", "Open with", [(ItemClickMode.Double, "Double"), (ItemClickMode.Single, "Single")], ItemClickMode.Double, set.Add).Children!;
+        var options = Lines().Choice("g", "Open with", [(ItemClickMode.Default, "Double"), (ItemClickMode.Single, "Single")], ItemClickMode.Default, set.Add).Children!;
 
         options[0].Action!();
         Assert.Empty(set);

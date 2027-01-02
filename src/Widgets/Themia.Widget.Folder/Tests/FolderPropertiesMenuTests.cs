@@ -78,7 +78,7 @@ public sealed class FolderPropertiesMenuTests
                 FolderStr.WidgetsB_Settings_Folder_SortBy_Label.Text(),
                 FolderStr.WidgetsB_Settings_Folder_Reverse_Label.Text(),
                 "-",
-                Str.Items_OpenWith.Text(),
+                Str.Items_OpenWith_Always.Text(),
                 FolderStr.WidgetsB_Settings_Folder_OpenFolders_Label.Text(),
             ],
             lines.Lines.Select(l => l.IsSeparator ? "-" : l.Text));

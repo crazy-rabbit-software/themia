@@ -97,6 +97,9 @@ internal sealed partial class AppHost
 
         CheckArrangements();
 
+        // [S-24969] A display that shows another view now shows it whole.
+        _hidden.Follow(State);
+
         // [S-20891] Every scaled arrangement follows its view's design as that stands now.
         _ = RefreshScaled(); // ignore: every surface is drawn after this whatever moved
 
@@ -521,6 +524,13 @@ internal sealed partial class AppHost
         if (enabled)
         {
             EndPeeks();
+
+            // [S-24969] What is arranged is seen.
+            if (_hidden.ShowAll())
+            {
+                SyncHidden();
+            }
+
             License.AskAgainWhileLimited();
         }
 

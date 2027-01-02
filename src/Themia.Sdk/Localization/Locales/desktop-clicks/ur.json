@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "خالی ڈیسک ٹاپ پر ڈبل کلک",
+  "desktop.click.hideEverything": "سب کچھ چھپائیں",
+  "desktop.click.hideIcons": "آئیکنز اور باڑیں چھپائیں",
+  "desktop.click.open": "کچھ کھولیں",
+  "desktop.click.nothing": "کچھ نہ کریں",
+  "desktop.click.target": "پروگرام، فائل یا فولڈر",
+  "desktop.click.folder": "فولڈر منتخب کریں…",
+  "desktop.click.arguments": "آرگومنٹس",
+  "desktop.click.showEverything": "آئیکنز اور ویجیٹس دکھائیں",
+  "desktop.click.hidden": "اس ڈسپلے پر چھپا ہوا",
+  "desktop.click.hiddenBody": "سب کچھ واپس لانے کے لیے ڈیسک ٹاپ پر دوبارہ ڈبل کلک کریں، یا اس پر دایاں کلک کریں۔",
+  "desktop.click.showAgain": "دوبارہ دکھائیں",
+  "desktop.folder.asWidget": "ویجیٹ کے طور پر دکھائیں",
+  "items.openWith.always": "ہمیشہ ایک کلک سے کھولیں"
+}

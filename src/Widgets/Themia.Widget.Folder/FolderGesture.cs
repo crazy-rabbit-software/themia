@@ -61,9 +61,9 @@ public sealed class FolderGesture
 
     public static bool PastThreshold(double dx, double dy) => SelectionBand.PastThreshold(dx, dy);
 
-    /// <summary>[S-1327] Whether a click opens an item, by the list's Open items with: a double-click (<paramref name="twice"/>), or a plain single one (<paramref name="plain"/>: without Ctrl or Shift, which only ever select).</summary>
-    public static bool Opens(ItemClickMode mode, bool twice, bool plain = true)
-        => twice ? mode == ItemClickMode.Double : mode == ItemClickMode.Single && plain;
+    /// <summary>[S-1327] Whether a click opens an item, by the list's Open items with and the desktop's ([S-24973]): a double-click (<paramref name="twice"/>), or a plain single one (<paramref name="plain"/>: without Ctrl or Shift, which only ever select).</summary>
+    public static bool Opens(ItemClickMode mode, bool twice, bool oneClick, bool plain = true)
+        => plain && mode.Opens(twice, oneClick);
 
     /// <summary>[S-6412] The press kind from what the pointer is over: only the icon and the name carry the item.</summary>
     public static FolderPress Classify(bool onItem, bool onIconOrName)

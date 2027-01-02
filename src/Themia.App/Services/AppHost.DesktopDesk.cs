@@ -133,6 +133,7 @@ internal sealed partial class AppHost : IDesktopDesk
         HostFileClipboard.Instance.Changed += RepaintDesk;
         StateChanged += OnDeskStateChanged;
         _command.SettingsChanged += HostDesktopItems.Instance.Refresh;
+        _command.SettingsChanged += ReadWindowsClicks;
 
         // [S-5548] New ›'s file types are read once, off the UI thread, before the first menu asks for them.
         _ = ShellNewTemplates.GetAsync();
@@ -140,6 +141,7 @@ internal sealed partial class AppHost : IDesktopDesk
 
     private void StopDesk()
     {
+        _command.SettingsChanged -= ReadWindowsClicks;
         _command.SettingsChanged -= HostDesktopItems.Instance.Refresh;
         StateChanged -= OnDeskStateChanged;
         HostFileClipboard.Instance.Changed -= RepaintDesk;
@@ -653,14 +655,15 @@ internal sealed partial class AppHost : IDesktopDesk
         }
 
         var name = config is { OwnName.Length: > 0 } ? config.OwnName : HostDesktopItems.Instance.Find(key)?.Name ?? DesktopItemKeys.FallbackName(key);
-        Str why = outcome switch
-        {
-            LaunchOutcome.Missing => Str.Desktop_NotOpened_Missing,
-            LaunchOutcome.Refused => Str.Desktop_NotOpened_Refused,
-            _ => Str.Desktop_NotOpened_Failed,
-        };
-        return why.Format(("name", name));
+        return NotOpenedText(outcome).Format(("name", name));
     }
+
+    private static Str NotOpenedText(LaunchOutcome outcome) => outcome switch
+    {
+        LaunchOutcome.Missing => Str.Desktop_NotOpened_Missing,
+        LaunchOutcome.Refused => Str.Desktop_NotOpened_Refused,
+        _ => Str.Desktop_NotOpened_Failed,
+    };
 
     private nint DeskOwner => (KeyboardSurface ?? DesktopKeysSurface ?? _windows.FirstOrDefault(w => w.IsAlive))?.Hwnd ?? 0;
 
@@ -1320,9 +1323,13 @@ internal sealed partial class AppHost : IDesktopDesk
     }
 
     /// <summary>
-    /// [S-5591] A gesture expects arrivals.
+    /// [S-5591] A gesture expects arrivals. [S-24969] They are seen where they land.
     /// </summary>
-    private void ExpectLanding(DesktopLandingHint hint) => _landings.Expect(hint);
+    private void ExpectLanding(DesktopLandingHint hint)
+    {
+        ShowHiddenView(hint.ViewId);
+        _landings.Expect(hint);
+    }
 
     /// <summary>[S-5591] Where one reconcile's arrivals land, and each spot's display.</summary>
     private IReadOnlyList<DesktopLandingSpot?> LandingSpots(IReadOnlyList<DesktopItem> arrivals) => _landings.Place(arrivals);

@@ -57,6 +57,13 @@ public sealed partial class SettingsMenuTests
 
         public void SetStartup(bool on) => StartupAsked.Add(on);
 
+        public bool WindowsOpensOnOneClick { get; set; }
+
+        /// <summary>[S-24970] What the picker gives.</summary>
+        public string Picked { get; set; } = @"C:\Picked";
+
+        public void Browse(bool folder, Action<string> chosen) => chosen(Picked);
+
         public void ReplayIntro(IntroMode mode) => Replayed.Add(mode);
 
         public Locale WindowsLanguage { get; set; } = Locale.De;
@@ -193,7 +200,7 @@ public sealed partial class SettingsMenuTests
 
         var host = new FakeHost { Startup = new AutostartStatus(AutostartState.Off, AutostartProblem.Failed, "0x80070005") };
         var keys = SettingsMenu.General(host).Select(l => l.Key).ToArray();
-        Assert.Equal(["language/display", "startup", "startup/advice", "startup/detail", "gameMode"], keys);
+        Assert.Equal(["language/display", "startup", "startup/advice", "startup/detail", "gameMode", "clicks", "clicks/openItems", "clicks/doubleClick"], keys);
     }
 
     [Fact]

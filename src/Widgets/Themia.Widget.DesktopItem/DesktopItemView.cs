@@ -364,7 +364,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
         _pressModified = ctrl || shift;
         var touch = point.PointerDeviceType != Microsoft.UI.Input.PointerDeviceType.Mouse;
         _opened = _clicks.Press(point.Timestamp, point.Position.X, point.Position.Y, DoubleClick.DoubleClickTime, touch)
-            && DesktopCommands.OpensOn(_config, twice: true);
+            && DesktopCommands.OpensOn(_config, twice: true, _host.DesktopItems.OpensOnOneClick);
         if (_opened)
         {
             // [S-5530] After this press is through: the card's part of it (the keyboard lease) must not take the foreground back from what opens.
@@ -450,7 +450,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
     /// </summary>
     private void StartSecondClick()
     {
-        if (!Renamable || DesktopCommands.OpensOn(_config, twice: false))
+        if (!Renamable || DesktopCommands.OpensOn(_config, twice: false, _host.DesktopItems.OpensOnOneClick))
         {
             return;
         }
@@ -482,10 +482,10 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
 
     private void OnPressLost(object sender, PointerRoutedEventArgs e) => _pressed = false;
 
-    /// <summary>[S-9505] A single click opens an own icon whose Open with says so; never a modified click, which only selects.</summary>
+    /// <summary>[S-9505] [S-24971] A single click opens where one does; never a modified click, which only selects.</summary>
     private void OnTapped(object sender, TappedRoutedEventArgs e)
     {
-        if (!Acts || !DesktopCommands.OpensOn(_config, twice: false) || _pressModified || _box is not null)
+        if (!Acts || !DesktopCommands.OpensOn(_config, twice: false, _host.DesktopItems.OpensOnOneClick) || _pressModified || _box is not null)
         {
             return;
         }

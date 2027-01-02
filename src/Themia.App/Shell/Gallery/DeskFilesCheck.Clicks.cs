@@ -15,6 +15,95 @@ internal static partial class DeskFilesCheck
     private static async Task ClicksAsync(Desk desk)
     {
         await FenceOfSelectionAsync(desk).ConfigureAwait(true);
+        await FolderAsWidgetAsync(desk).ConfigureAwait(true);
+        await DoubleClicksAsync(desk).ConfigureAwait(true);
+        await OneClickAsync(desk).ConfigureAwait(true);
+    }
+
+    /// <summary>[S-24981] "Show as widget" on a folder: a Folder widget of it beside the icon, which stays, and one undo.</summary>
+    private static async Task FolderAsWidgetAsync(Desk desk)
+    {
+        var report = desk.Report;
+        var on = desk.Surfaces.Count - 1;
+        var before = desk.Surfaces[on].Layout.Widgets.Select(w => w.Id).ToHashSet();
+        var files = Directory.GetFileSystemEntries(desk.Folder).Order().ToList();
+        desk.Context("Folder A", on);
+        report.Expect(await desk.ChooseAsync(on, Str.Desktop_Folder_AsWidget.Text()).ConfigureAwait(true), "a folder's menu shows it as a widget");
+        await desk.UntilAsync(() => desk.Surfaces[on].Layout.Widgets.Count > before.Count).ConfigureAwait(true);
+        var made = desk.Surfaces[on].Layout.Widgets.FirstOrDefault(w => !before.Contains(w.Id));
+        report.Expect(made?.Config is IShowsFolder shows && DesktopItemKeys.Comparer.Equals(shows.Folder, desk.Key("Folder A")), "the widget shows that folder");
+        report.Expect(before.All(id => desk.Surfaces[on].Layout.Find(id) is not null), "its icon and everything else stay");
+        var members = DesktopFences.Members(desk.Surfaces[on].Layout).Keys.ToHashSet();
+        report.Expect(made is not null && !desk.Surfaces[on].Layout.Widgets.Any(w => w.Id != made.Id && !members.Contains(w.Id) && Lattice.Overlaps(w.Rect, made.Rect)), "it covers nothing");
+        desk.Host.Undo();
+        await Desk.TurnsAsync().ConfigureAwait(true);
+        report.Expect(desk.Surfaces[on].Layout.Widgets.Select(w => w.Id).ToHashSet().SetEquals(before), "one undo takes the widget away");
+        report.Expect(Directory.GetFileSystemEntries(desk.Folder).Order().SequenceEqual(files), "the folder is not touched");
+    }
+
+    /// <summary>[S-24967] [S-24969] A double-click on the empty desktop: everything away on that display alone, and every way back.</summary>
+    private static async Task DoubleClicksAsync(Desk desk)
+    {
+        var report = desk.Report;
+        var (host, surface) = (desk.Host, desk.Surfaces[0]);
+        var all = surface.Layout.Widgets.Count(w => surface.Draws(w.Id));
+        int Drawn(int on = 0) => desk.Surfaces[on].Layout.Widgets.Count(w => desk.Surfaces[on].Draws(w.Id));
+
+        desk.Click("Folder A");
+        host.DesktopDoubleClicked(surface);
+        report.Expect(Drawn() == 0, $"a double-click on the empty desktop hides everything ({Drawn()} of {all} left)");
+        report.Expect(!host.IsSelected(desk.Key("Folder A")), "what is hidden is not selected");
+        if (desk.Surfaces.Count > 1)
+        {
+            report.Expect(Drawn(1) == all, $"the other display keeps everything ({Drawn(1)} of {all})");
+        }
+
+        host.Mutate(_ => { });
+        await Desk.TurnsAsync().ConfigureAwait(true);
+        report.Expect(Drawn() == 0, "a change elsewhere brings nothing back");
+
+        host.DesktopDoubleClicked(surface);
+        report.Expect(Drawn() == all, $"the next brings all of it back ({Drawn()} of {all})");
+
+        host.DesktopDoubleClicked(surface);
+        var menu = host.DesktopMenuLines(surface, new Windows.Foundation.Point(400, 300));
+        report.Expect(menu[0].Text == Str.Desktop_Click_ShowEverything.Text(), "the desktop's menu offers it first");
+        menu[0].Action!();
+        report.Expect(Drawn() == all, "the menu brings all of it back");
+
+        host.DesktopDoubleClicked(surface);
+        host.SetEditMode(true);
+        await Desk.TurnsAsync().ConfigureAwait(true);
+        report.Expect(Drawn() == all, "edit mode brings all of it back");
+        host.SetEditMode(false);
+        await Desk.TurnsAsync().ConfigureAwait(true);
+
+        host.Mutate(s => s.Preferences.DesktopDoubleClick = DesktopDoubleClick.HideIcons);
+        host.DesktopDoubleClicked(surface);
+        await Desk.TurnsAsync().ConfigureAwait(true);
+        report.Expect(!DesktopViews.IconsOn(host.State, surface.Monitor.Id) && Drawn() == surface.Layout.Widgets.Count(w => !DesktopViews.IsOfIcons(w.Config)), "set to icons and fences it hides those alone");
+        host.DesktopDoubleClicked(surface);
+        await Desk.TurnsAsync().ConfigureAwait(true);
+        report.Expect(Drawn() == all, "and shows them again");
+
+        host.Mutate(s => s.Preferences.DesktopDoubleClick = DesktopDoubleClick.Nothing);
+        host.DesktopDoubleClicked(surface);
+        report.Expect(Drawn() == all, "set to nothing it does nothing");
+        host.Mutate(s => s.Preferences.DesktopDoubleClick = DesktopDoubleClick.HideEverything);
+        await Desk.TurnsAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>[S-24971] How many clicks open an item is the setting's, or what Windows says.</summary>
+    private static async Task OneClickAsync(Desk desk)
+    {
+        var (report, host) = (desk.Report, desk.Host);
+        report.Expect(host.OpensOnOneClick == host.WindowsOpensOnOneClick, $"as in Windows ({(host.WindowsOpensOnOneClick ? "one click" : "double click")} here)");
+        host.Mutate(s => s.Preferences.OpenItems = OpenItemsWith.SingleClick);
+        report.Expect(host.OpensOnOneClick, "one click opens where it is set to");
+        host.Mutate(s => s.Preferences.OpenItems = OpenItemsWith.DoubleClick);
+        report.Expect(!host.OpensOnOneClick, "a double click where it is set to");
+        host.Mutate(s => s.Preferences.OpenItems = OpenItemsWith.Windows);
+        await Desk.TurnsAsync().ConfigureAwait(true);
     }
 
     /// <summary>[S-24965] [S-24966] "Create fence from selection" for icons apart, side by side, in a fence and at the edge.</summary>

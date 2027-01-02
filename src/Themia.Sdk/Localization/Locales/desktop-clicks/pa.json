@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "ਖਾਲੀ ਡੈਸਕਟਾਪ ਉੱਤੇ ਡਬਲ ਕਲਿੱਕ",
+  "desktop.click.hideEverything": "ਸਭ ਕੁਝ ਲੁਕਾਓ",
+  "desktop.click.hideIcons": "ਆਈਕਨ ਅਤੇ ਵਾੜਾਂ ਲੁਕਾਓ",
+  "desktop.click.open": "ਕੁਝ ਖੋਲ੍ਹੋ",
+  "desktop.click.nothing": "ਕੁਝ ਨਾ ਕਰੋ",
+  "desktop.click.target": "ਪ੍ਰੋਗਰਾਮ, ਫਾਈਲ ਜਾਂ ਫੋਲਡਰ",
+  "desktop.click.folder": "ਫੋਲਡਰ ਚੁਣੋ…",
+  "desktop.click.arguments": "ਆਰਗੂਮੈਂਟ",
+  "desktop.click.showEverything": "ਆਈਕਨ ਅਤੇ ਵਿਜੇਟ ਦਿਖਾਓ",
+  "desktop.click.hidden": "ਇਸ ਡਿਸਪਲੇ ਉੱਤੇ ਲੁਕਾਇਆ",
+  "desktop.click.hiddenBody": "ਸਭ ਕੁਝ ਵਾਪਸ ਲਿਆਉਣ ਲਈ ਡੈਸਕਟਾਪ ਉੱਤੇ ਫਿਰ ਡਬਲ ਕਲਿੱਕ ਕਰੋ, ਜਾਂ ਸੱਜਾ ਕਲਿੱਕ ਕਰੋ।",
+  "desktop.click.showAgain": "ਫਿਰ ਦਿਖਾਓ",
+  "desktop.folder.asWidget": "ਵਿਜੇਟ ਵਜੋਂ ਦਿਖਾਓ",
+  "items.openWith.always": "ਹਮੇਸ਼ਾ ਇੱਕ ਕਲਿੱਕ ਨਾਲ ਖੋਲ੍ਹੋ"
+}

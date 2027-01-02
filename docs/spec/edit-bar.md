@@ -384,11 +384,11 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   bar** ([S-3544]). Then under **All displays** what they share ([S-3545]). Every line names its display
   (`display:<id>/scale`); the host's writes take the display (`SetScale(displayId, …)`, `Show(displayId, …)`).
 - **[S-2315]** The **General** tab ([S-20310]): first the app's own rows, the Language (a lookup, [S-24374]), Start with Windows, Pause
-  during full-screen apps ([S-3525]; no Quit Themia, [S-3532]; there is no Snap to grid, [S-06]); then **Data** ([S-24374]): the settings file ([S-3575]), the backups ([S-24989]). The regional
+  during full-screen apps and, under Desktop, Open items with ([S-24971]) and the double-click on the empty desktop ([S-24967]) ([S-3525]; no Quit Themia, [S-3532]; there is no Snap to grid, [S-06]); then **Data** ([S-24374]): the settings file ([S-3575]), the backups ([S-24989]). The regional
   formats are the widgets' ([S-24372]). Motion is the Appearance's ([S-2316]).
 - **[S-23643]** **The desktop icons have no line on the General page** (owner, 2026-12-25: "desktop icon settings should be removed
   from the general settings as they are already accessible via right click"): their size ([S-5593]) and their layout ([S-13970])
-  are the view's ([S-24430]): the desktop's own menu, View › ([S-5557]), sets the view in sight, every value of each a line there, and the view's card any view. Tests `SettingsMenuTests.S23643_`.
+  are the view's ([S-24430]): the desktop's own menu, View › ([S-5557]), sets the view in sight (what clicks do is in no menu and has its section, [S-24967]), every value of each a line there, and the view's card any view. Tests `SettingsMenuTests.S23643_`.
 - **[S-2317]** **Karpo's components, one to one** (`karpo-app` `Karpo.Dock/SettingsPanel.Layout.cs` `PanelMetrics`,
   `SettingsPanel.Paint.cs`, `SettingsPanel.Picker.cs`; docs/widgets.md §548, §551, §578, §592, §670), drawn with
   Themia's tokens (`ShellMetrics.Page`, `Fluent`, `ShellRole`), checked against Karpo's code 2026-11-15:
@@ -2555,7 +2555,7 @@ itself is ⚙ › General › About ([S-3580]). Owning files: `Themia.Core/Stora
   have landed — and if that backup cannot be written nothing is imported.
 - **[S-498]** The import replaces the state **in place** in one mutation (`AppState.CopyFrom`: every stored property,
   `StateCopyGuardTests.S498_` fail on one left out), then gives connected
-  displays without an assignment a view as at startup. Start with Windows keeps this PC's value: it
+  displays without an assignment a view as at startup. What a double-click on the desktop opens stays this PC's ([S-24970]). Start with Windows keeps this PC's value: it
   is a fact about the registry here, not a preference. The desktop layer's memory (`desktop`: the known set, the
   stand-ins, the sort, [S-5522]) is replaced with the views it belongs to, and the desktop as it is now is read against
   it in the same mutation: a reset's empty known set lays every icon on the fresh views, as a new state does. *(Until

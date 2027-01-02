@@ -17,8 +17,11 @@ public enum FolderNavigation
 /// ([S-19961]): every file list's settings (<see cref="FileListConfig"/>), and its own: the folder, how opening one works,
 /// hidden items.
 /// </summary>
-public sealed class FolderConfig : FileListConfig
+public sealed class FolderConfig : FileListConfig, IShowsFolder
 {
+    /// <inheritdoc />
+    string IShowsFolder.Folder { get => Path; set => Path = value; }
+
     /// <inheritdoc />
     [JsonIgnore]
     public override FileListUse Use => FileListUse.Place | FileListUse.Edit;

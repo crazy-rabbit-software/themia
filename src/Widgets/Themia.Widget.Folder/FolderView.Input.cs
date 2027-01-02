@@ -122,6 +122,7 @@ internal partial class FolderView
         var ctrl = e.KeyModifiers.HasFlag(VirtualKeyModifiers.Control);
         var shift = e.KeyModifiers.HasFlag(VirtualKeyModifiers.Shift);
         var visual = VisualAt(e.OriginalSource);
+        _second = _presses.Press(point.Timestamp, point.Position.X, point.Position.Y, DoubleClick.DoubleClickTime, point.PointerDeviceType != Microsoft.UI.Input.PointerDeviceType.Mouse);
 
         // [S-6626] A press takes the keyboard lease ([S-800]): the selection is the active one again.
         _active = true;
@@ -152,6 +153,13 @@ internal partial class FolderView
 
         RefreshSelectionVisuals();
     }
+
+    /// <summary>[S-24972] The presses on the list: where one click opens, the second of a double-click opens nothing more.</summary>
+    private readonly DoublePress _presses = new();
+
+    private bool _second;
+
+    private static readonly Windows.UI.ViewManagement.UISettings DoubleClick = new();
 
     private void OnPointerMoved(object sender, PointerRoutedEventArgs e)
     {
@@ -224,7 +232,7 @@ internal partial class FolderView
         }
 
         // [S-1327] Single-click mode opens on a plain click; Ctrl/Shift clicks only ever select.
-        if (FolderGesture.Opens(_config.ClickMode, twice: false, plain: !ctrl && !shift) && e.Pointer.PointerDeviceType != Microsoft.UI.Input.PointerDeviceType.Pen)
+        if (!_second && FolderGesture.Opens(_config.ClickMode, twice: false, _widgetHost.DesktopItems.OpensOnOneClick, plain: !ctrl && !shift) && e.Pointer.PointerDeviceType != Microsoft.UI.Input.PointerDeviceType.Pen)
         {
             OpenEntry(visual.Entry);
         }
@@ -242,7 +250,7 @@ internal partial class FolderView
 
     private void OnDoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
     {
-        if (FolderGesture.Opens(_config.ClickMode, twice: true) && VisualAt(e.OriginalSource) is { } visual)
+        if (FolderGesture.Opens(_config.ClickMode, twice: true, _widgetHost.DesktopItems.OpensOnOneClick) && VisualAt(e.OriginalSource) is { } visual)
         {
             e.Handled = true;
             OpenEntry(visual.Entry);

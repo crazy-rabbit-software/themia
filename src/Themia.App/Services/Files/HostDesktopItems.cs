@@ -28,6 +28,8 @@ internal interface IDesktopDesk
 
     bool Active { get; }
 
+    bool OpensOnOneClick { get; }
+
     string? RenamingWidget { get; }
 
     string? DropTargetWidget { get; }
@@ -167,6 +169,8 @@ internal sealed class HostDesktopItems : IDesktopItems
 
     /// <inheritdoc />
     public bool Active => Desk?.Active == true;
+
+    public bool OpensOnOneClick => Desk?.OpensOnOneClick == true;
 
     /// <inheritdoc />
     public bool IsCut(string key) => HostFileClipboard.Instance.IsCut(key);

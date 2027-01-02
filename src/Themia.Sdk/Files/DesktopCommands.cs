@@ -95,7 +95,7 @@ public sealed record DeskIcon(string Key, DeskIconKind Kind, string Value, strin
         if (config.Item.Length > 0)
         {
             var kind = DesktopItemKeys.IsShellItem(config.Item) ? DeskIconKind.ShellItem : DeskIconKind.Item;
-            return new DeskIcon(key, kind, config.Item, string.Empty, Opens: true, PathExists: true, ItemClickMode.Double);
+            return new DeskIcon(key, kind, config.Item, string.Empty, Opens: true, PathExists: true, ItemClickMode.Default);
         }
 
         // [S-21763] A drive or a device: its own place to open, no file of anybody's (nothing to copy, cut or drop into).
@@ -192,11 +192,11 @@ public static class DesktopCommands
     /// <summary>The Recycle Bin as the shell's drop target is asked for: its item under the desktop.</summary>
     public const string RecycleBinItem = "::{645FF040-5081-101B-9F08-00AA002F954E}";
 
-    /// <summary>[S-5530] [S-9505] Whether a click opens an icon: a double-click (<paramref name="twice"/>) one of the desktop's always, an own icon by its Open with.</summary>
-    public static bool OpensOn(IDesktopItemConfig config, bool twice)
+    /// <summary>[S-5530] [S-9505] [S-24971] Whether a click opens an icon: one of the desktop's by the desktop's setting, an own icon by its Open with.</summary>
+    public static bool OpensOn(IDesktopItemConfig config, bool twice, bool oneClick)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return config.Item.Length > 0 ? twice : config.ClickMode == (twice ? ItemClickMode.Double : ItemClickMode.Single);
+        return (config.Item.Length > 0 ? ItemClickMode.Default : config.ClickMode).Opens(twice, oneClick);
     }
 
     /// <summary>
@@ -242,7 +242,7 @@ public static class DesktopCommands
     /// <item>Several own icons: Open, Copy path where every one has a path, Delete.</item>
     /// <item>Both sources: Open and, where every one has a path, Copy path.</item>
     /// </list>
-    /// Every menu then holds, for several icons, Create fence ([S-13008], [S-24966]), and for any Move to view while there is another ([S-24958]), Edit mode ([S-65]) and, where the shell has a classic menu for it
+    /// Every menu then holds, for several icons, Create fence ([S-13008], [S-24966]), for one folder Show as widget ([S-24981]), and for any Move to view while there is another ([S-24958]), Edit mode ([S-65]) and, where the shell has a classic menu for it
     /// (desktop items; one own icon whose path is there), Show more options last.
     /// </summary>
     public static DeskMenu Menu(IReadOnlyList<DeskIcon> selection, DeskMenuFacts facts, Func<string, bool> isFolder)
@@ -347,6 +347,11 @@ public static class DesktopCommands
         if (selection.Count > 1)
         {
             lines.Add(new(FileCommand.CreateFence));
+        }
+        else if (selection[0] is { Kind: DeskIconKind.Item } one && isFolder(one.Value))
+        {
+            // [S-24981] One folder: its contents in a widget.
+            lines.Add(new(FileCommand.ShowAsWidget));
         }
 
         // [S-24958] To another view, where there is one: every icon too.

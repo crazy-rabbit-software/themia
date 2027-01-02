@@ -338,11 +338,12 @@ public sealed partial class SettingsMenuTests
 
         // RunAtStartup is what Windows was last asked, kept for when it cannot be read ([S-935]): the settings ask Windows.
         // Refresh and Region are set on the pages of the widgets that follow them and nowhere on the bar's ([S-24373]; RefreshLineTests, WidgetFormatTests).
+        // DesktopOpens and DesktopOpensWith are asked for only where the double-click opens something ([S-24970], its own test).
         // RecentColours is the colour picker's memory of what was mixed ([S-1575]), not a setting: no page sets it.
         string[] fields =
         [
             .. typeof(DesignState).GetProperties().Where(p => p.CanWrite).Select(p => "design." + JsonNamingPolicy.CamelCase.ConvertName(p.Name)),
-            .. typeof(AppPreferences).GetProperties().Where(p => p.CanWrite && p.Name is not (nameof(AppPreferences.Refresh) or nameof(AppPreferences.Region) or nameof(AppPreferences.RecentColours) or nameof(AppPreferences.RunAtStartup))).Select(p => "preferences." + JsonNamingPolicy.CamelCase.ConvertName(p.Name)),
+            .. typeof(AppPreferences).GetProperties().Where(p => p.CanWrite && p.Name is not (nameof(AppPreferences.Refresh) or nameof(AppPreferences.Region) or nameof(AppPreferences.RecentColours) or nameof(AppPreferences.RunAtStartup) or nameof(AppPreferences.DesktopOpens) or nameof(AppPreferences.DesktopOpensWith))).Select(p => "preferences." + JsonNamingPolicy.CamelCase.ConvertName(p.Name)),
             "windows.startup", "monitorScales", "monitorViews", "disabledMonitors", "defaultViewForNewDisplays",
 
             // [S-3544] This display's view bar: every field of it from Display ▾ alone (its type and labels too, [S-5400], [S-5405]).

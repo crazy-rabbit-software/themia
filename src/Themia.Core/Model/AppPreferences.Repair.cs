@@ -21,6 +21,22 @@ public sealed partial class AppPreferences
             repairs.Add("unknown language; following Windows");
         }
 
+        // [S-24967] [S-24971] A number that names no choice (the names are read strictly) is the default.
+        if (!Enum.IsDefined(DesktopDoubleClick))
+        {
+            DesktopDoubleClick = DesktopDoubleClick.HideEverything;
+            repairs.Add("unknown double-click on the desktop; it hides everything");
+        }
+
+        if (!Enum.IsDefined(OpenItems))
+        {
+            OpenItems = OpenItemsWith.Windows;
+            repairs.Add("unknown way to open items; as in Windows");
+        }
+
+        DesktopOpens ??= string.Empty;
+        DesktopOpensWith ??= string.Empty;
+
         // [S-1575] The recent colours: what is no colour dropped, each once, one line at most.
         var recent = ColourPicker.Recent(RecentColours);
         if (RecentColours is null || !recent.SequenceEqual(RecentColours))

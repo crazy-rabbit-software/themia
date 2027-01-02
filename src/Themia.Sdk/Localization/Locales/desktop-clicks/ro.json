@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "Dublu clic pe desktopul gol",
+  "desktop.click.hideEverything": "Ascunde tot",
+  "desktop.click.hideIcons": "Ascunde pictogramele și chenarele",
+  "desktop.click.open": "Deschide ceva",
+  "desktop.click.nothing": "Nu face nimic",
+  "desktop.click.target": "Program, fișier sau folder",
+  "desktop.click.folder": "Alege un folder…",
+  "desktop.click.arguments": "Argumente",
+  "desktop.click.showEverything": "Afișează pictogramele și widgeturile",
+  "desktop.click.hidden": "Ascuns pe acest ecran",
+  "desktop.click.hiddenBody": "Fă din nou dublu clic pe desktop ca să revină totul, sau fă clic dreapta pe el.",
+  "desktop.click.showAgain": "Afișează din nou",
+  "desktop.folder.asWidget": "Afișează ca widget",
+  "items.openWith.always": "Deschide mereu cu un singur clic"
+}

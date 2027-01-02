@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "खाली डेस्कटॉप पर डबल क्लिक",
+  "desktop.click.hideEverything": "सब कुछ छिपाएँ",
+  "desktop.click.hideIcons": "आइकन और फ़ेंस छिपाएँ",
+  "desktop.click.open": "कुछ खोलें",
+  "desktop.click.nothing": "कुछ न करें",
+  "desktop.click.target": "प्रोग्राम, फ़ाइल या फ़ोल्डर",
+  "desktop.click.folder": "फ़ोल्डर चुनें…",
+  "desktop.click.arguments": "आर्ग्युमेंट",
+  "desktop.click.showEverything": "आइकन और विजेट दिखाएँ",
+  "desktop.click.hidden": "इस डिस्प्ले पर छिपा हुआ",
+  "desktop.click.hiddenBody": "सब कुछ वापस लाने के लिए डेस्कटॉप पर फिर डबल क्लिक करें, या उस पर राइट क्लिक करें।",
+  "desktop.click.showAgain": "फिर दिखाएँ",
+  "desktop.folder.asWidget": "विजेट के रूप में दिखाएँ",
+  "items.openWith.always": "हमेशा एक क्लिक से खोलें"
+}

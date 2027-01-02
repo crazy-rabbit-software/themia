@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "ಖಾಲಿ ಡೆಸ್ಕ್‌ಟಾಪ್ ಮೇಲೆ ಡಬಲ್ ಕ್ಲಿಕ್",
+  "desktop.click.hideEverything": "ಎಲ್ಲವನ್ನೂ ಮರೆಮಾಡು",
+  "desktop.click.hideIcons": "ಐಕಾನ್‌ಗಳು ಮತ್ತು ಬೇಲಿಗಳನ್ನು ಮರೆಮಾಡು",
+  "desktop.click.open": "ಏನನ್ನಾದರೂ ತೆರೆ",
+  "desktop.click.nothing": "ಏನನ್ನೂ ಮಾಡಬೇಡ",
+  "desktop.click.target": "ಪ್ರೋಗ್ರಾಂ, ಫೈಲ್ ಅಥವಾ ಫೋಲ್ಡರ್",
+  "desktop.click.folder": "ಫೋಲ್ಡರ್ ಆಯ್ಕೆಮಾಡಿ…",
+  "desktop.click.arguments": "ಆರ್ಗ್ಯುಮೆಂಟ್‌ಗಳು",
+  "desktop.click.showEverything": "ಐಕಾನ್‌ಗಳು ಮತ್ತು ವಿಜೆಟ್‌ಗಳನ್ನು ತೋರಿಸು",
+  "desktop.click.hidden": "ಈ ಡಿಸ್‌ಪ್ಲೇಯಲ್ಲಿ ಮರೆಮಾಡಲಾಗಿದೆ",
+  "desktop.click.hiddenBody": "ಎಲ್ಲವನ್ನೂ ಮರಳಿ ತರಲು ಡೆಸ್ಕ್‌ಟಾಪ್ ಅನ್ನು ಮತ್ತೆ ಡಬಲ್ ಕ್ಲಿಕ್ ಮಾಡಿ, ಅಥವಾ ಬಲ ಕ್ಲಿಕ್ ಮಾಡಿ.",
+  "desktop.click.showAgain": "ಮತ್ತೆ ತೋರಿಸು",
+  "desktop.folder.asWidget": "ವಿಜೆಟ್ ಆಗಿ ತೋರಿಸು",
+  "items.openWith.always": "ಯಾವಾಗಲೂ ಒಂದೇ ಕ್ಲಿಕ್‌ನಲ್ಲಿ ತೆರೆ"
+}

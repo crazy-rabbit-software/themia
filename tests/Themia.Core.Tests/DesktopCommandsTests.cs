@@ -21,7 +21,7 @@ public sealed class DesktopCommandsTests
     private const string App = @"C:\Tools\app.exe";
     private const string Share = @"\\server\share\x";
 
-    private static DeskIconFake Config(string target = "", string item = "", string id = "id1", LayoutNode? layout = null, ItemClickMode click = ItemClickMode.Double)
+    private static DeskIconFake Config(string target = "", string item = "", string id = "id1", LayoutNode? layout = null, ItemClickMode click = ItemClickMode.Default)
         => new() { Item = item, ItemId = id, Target = target, Layout = layout, ClickMode = click };
 
     private static LayoutNode Pane(string? target)
@@ -57,7 +57,7 @@ public sealed class DesktopCommandsTests
             return false;
         });
 
-        Assert.Equal(new DeskIcon(Desk + "a.txt", DeskIconKind.Item, Desk + "a.txt", string.Empty, Opens: true, PathExists: true, ItemClickMode.Double), icon);
+        Assert.Equal(new DeskIcon(Desk + "a.txt", DeskIconKind.Item, Desk + "a.txt", string.Empty, Opens: true, PathExists: true, ItemClickMode.Default), icon);
         Assert.False(icon.Own);
         Assert.Equal(Desk + "a.txt", icon.FilePath);
         Assert.Equal(Desk + "a.txt", icon.PathText);
@@ -109,7 +109,7 @@ public sealed class DesktopCommandsTests
         var config = Config(App, id: "both", layout: Pane(App));
         var both = DeskIcon.Of(config, _ => throw new InvalidOperationException("probed"));
 
-        Assert.Equal(new DeskIcon("*icon:lay", DeskIconKind.OwnLayout, string.Empty, string.Empty, Opens: false, PathExists: false, ItemClickMode.Double), empty);
+        Assert.Equal(new DeskIcon("*icon:lay", DeskIconKind.OwnLayout, string.Empty, string.Empty, Opens: false, PathExists: false, ItemClickMode.Default), empty);
         Assert.False(blank.Opens);
         Assert.True(assigned.Opens);
         Assert.Equal(DeskIconKind.OwnLayout, both.Kind);
@@ -200,7 +200,7 @@ public sealed class DesktopCommandsTests
     {
         var icon = DeskIcon.Of(Config(target), _ => throw new InvalidOperationException("probed"));
 
-        Assert.Equal(new DeskIcon("*icon:id1", DeskIconKind.OwnRefused, string.Empty, target, Opens: false, PathExists: false, ItemClickMode.Double), icon);
+        Assert.Equal(new DeskIcon("*icon:id1", DeskIconKind.OwnRefused, string.Empty, target, Opens: false, PathExists: false, ItemClickMode.Default), icon);
         Assert.True(icon.Own);
         Assert.Null(icon.FilePath);
         Assert.Null(icon.PathText);
@@ -332,12 +332,38 @@ public sealed class DesktopCommandsTests
         Assert.Equal(
             [
                 FileCommand.Open, FileCommand.PinToQuickAccess, FileCommand.PinToStart, FileCommand.CompressToZip, FileCommand.CopyAsPath,
-                FileCommand.Properties, Sep, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions,
+                FileCommand.Properties, Sep, FileCommand.ShowAsWidget, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions,
             ],
             List(menu));
 
         // Open stays Explorer's on the desktop: there is no "Open in new window" beside it.
         Assert.DoesNotContain(menu.Lines, line => line.Command == FileCommand.OpenInNewWindow);
+    }
+
+    [Theory]
+    [InlineData(ItemClickMode.Default, false, true, false)]
+    [InlineData(ItemClickMode.Default, true, false, true)]
+    [InlineData(ItemClickMode.Single, false, false, true)]
+    [InlineData(ItemClickMode.Single, true, false, true)]
+    public void S24973_a_click_opens_by_the_desktops_setting_and_a_double_click_then_opens_nothing_more(ItemClickMode mode, bool oneClick, bool onTwo, bool onOne)
+    {
+        Assert.Equal((onTwo, onOne), (mode.Opens(twice: true, oneClick), mode.Opens(twice: false, oneClick)));
+
+        var own = Config(App, click: mode);
+        Assert.Equal((onTwo, onOne), (DesktopCommands.OpensOn(own, twice: true, oneClick), DesktopCommands.OpensOn(own, twice: false, oneClick)));
+
+        // A file of the desktop has no choice of its own.
+        var file = Config(item: Desk + "a.txt", click: mode);
+        Assert.Equal((!oneClick, oneClick), (DesktopCommands.OpensOn(file, twice: true, oneClick), DesktopCommands.OpensOn(file, twice: false, oneClick)));
+    }
+
+    [Fact]
+    public void S24981_one_folder_of_the_desktop_offers_its_widget_and_nothing_else_does()
+    {
+        Assert.Contains(FileCommand.ShowAsWidget, List(Menu([Item("Docs")], null, "Docs")));
+        Assert.DoesNotContain(FileCommand.ShowAsWidget, List(Menu([Item("a.txt")])));
+        Assert.DoesNotContain(FileCommand.ShowAsWidget, List(Menu([Own(App)])));
+        Assert.DoesNotContain(FileCommand.ShowAsWidget, List(Menu([Item("Docs"), Item("More")], null, "Docs", "More")));
     }
 
     [Fact]
@@ -836,17 +862,17 @@ public sealed class DesktopCommandsTests
         {
             var config = new DeskIconFake { Thing = new DeskThing { Kind = kind, Id = id } };
 
-            Assert.True(DesktopCommands.OpensOn(config, twice: true));
-            Assert.False(DesktopCommands.OpensOn(config, twice: false));
+            Assert.True(DesktopCommands.OpensOn(config, twice: true, oneClick: false));
+            Assert.False(DesktopCommands.OpensOn(config, twice: false, oneClick: false));
             Assert.Equal(opens, Assert.Single(DesktopCommands.Open([DeskIcon.Of(config, _ => false)]).Open).Launch);
 
             config.ClickMode = ItemClickMode.Single;
-            Assert.Equal((false, true), (DesktopCommands.OpensOn(config, twice: true), DesktopCommands.OpensOn(config, twice: false)));
+            Assert.Equal((false, true), (DesktopCommands.OpensOn(config, twice: true, oneClick: false), DesktopCommands.OpensOn(config, twice: false, oneClick: false)));
         }
 
-        // A file of the desktop opens on a double-click whatever an own icon would do.
+        // A file of the desktop opens as the desktop is set to, whatever an own icon would do.
         var file = new DeskIconFake { Item = Desk + "a.txt", ClickMode = ItemClickMode.Single };
-        Assert.Equal((true, false), (DesktopCommands.OpensOn(file, twice: true), DesktopCommands.OpensOn(file, twice: false)));
+        Assert.Equal((true, false), (DesktopCommands.OpensOn(file, twice: true, oneClick: false), DesktopCommands.OpensOn(file, twice: false, oneClick: false)));
     }
 
     [Fact]

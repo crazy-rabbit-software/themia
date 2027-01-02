@@ -44,7 +44,7 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   offered (WR-136): its line, key, column and setting are not there, never greyed; a list that is no folder takes no drop at
   all. Every file list has: open, Open with, Open file location, Copy, Share, Copy as path, Properties, Windows' own menu,
   the selection and its keys, dragging out (a copy or a link where the list is no folder), the head's search, List type,
-  Density, Item style and size, Columns, Column titles, extensions, Sort by, Open items with. The head and the body are laid by the
+  Density, Item style and size, Columns, Column titles, extensions, Sort by, Always open with one click. The head and the body are laid by the
   head base's container (`HeadFrame`, root [S-20290]); rolled up, each shows the icons of its files in their order (root [S-20166]). Tests
   `FolderMenuTests.S20250_`.
 - **[S-1320]** Settings (orig. S-14..S-24, S-58), one config for every style ([S-4121]): `Path` (empty = profile),
@@ -201,7 +201,7 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   has no settings page. Under Style what the style draws ([S-4121]): Details columns (a submenu of switches), Show
   file extensions. On Content **Folder** (one row, root [S-20374]:
   checked by `FolderPath` as it is typed and refused with the reason, never repaired; empty means the user folder) and **Show hidden items**, then **Sort by** (Name / Date
-  modified / Date created / Size) and **Reverse order** ([S-20377]); behind a divider **Open items with** (Double / Single click) and **Open folders** (In Explorer / Inside the widget).
+  modified / Date created / Size) and **Reverse order** ([S-20377]); behind a divider **Always open with one click** and **Open folders** (In Explorer / Inside the widget).
   (Tests `FolderPropertiesMenuTests`.)
 - **[S-4122]** Debug renders: `--render widget Folder <out> --style list|details|grid --state sample|pictures`
   lists the sample day's folders (`sample`, `pictures`, …; root [S-2056]), written under the temp folder; its menu's
@@ -326,7 +326,7 @@ config beside Next meeting's is the module host's `DeskInfoHostTests`.
   are its own: a List in the **Dense** row (its density since [S-17470], so a placed one keeps its rows), the name over the
   folder it is in, when it was opened at the end (its part **Date opened**), the last opened first; the
   table's columns Folder, Size and Opened (Type and Cloud offered; no Git and no Items, which are one folder's). Sort by
-  offers Date opened in the place of Date modified. Its Content tab says whose list it is and holds Open items with; it has no
+  offers Date opened in the place of Date modified. Its Content tab says whose list it is and holds Always open with one click; it has no
   count (WR-124: its size decides how many are seen). It replaces the kit list it was ([S-4842], [S-4844], [S-4845],
   [S-11200], [S-20011] retired): what changes on a placed one is the head over its rows, the Folder's selection and menus, and
   what its items say ([S-22200]). A stored one holds its density alone; the rest is new. Tests
@@ -362,7 +362,7 @@ how the host searches (FILE-QUERY, [S-20260]..[S-20264]). Tests `Tests/FileQuery
   Set up opens the first of the two rows that is.
 - **[S-20267]** Its Content tab: **Look in**, the folders as the menu's list (Add a folder with Windows' picker,
   each folder's path in its row, root [S-20374], at most 12, their names at the line's end; no order); **Include subfolders**, on in a new one; **Files**, the patterns
-  in a box ("*.pptx; *.pdf"), refused with its reason under it ([S-20260]); **Show hidden items**; **Sort by** ([S-20218]); Open items with. The order is
+  in a box ("*.pptx; *.pdf"), refused with its reason under it ([S-20260]); **Show hidden items**; **Sort by** ([S-20218]); Always open with one click. The order is
   every file list's line, on Content. A stored folder that is no full path, or stands twice, is dropped and said in the log by
   number; a stored pattern that cannot match stays for its row to explain.
 - **[S-20268]** What the list lacks is said in its last row, one Caption line: "The search reached its limit: there may be more" for a search that
@@ -383,7 +383,7 @@ OneDrive folders with online-only files (none is downloaded), files arriving whi
 The kind `apps` (`Themia.Core.Model.AppsConfig`), Themia 1's Apps. The host reads the apps (`IWidgetHost`'s `IInstalledApps`, root [S-24893]). Tests `Tests/AppsTests.cs`.
 
 - **[S-24891]** Every app of this PC, the Start menu's and the Store's (owner, 2026-12-31: "implement and add the apps widget again where you can see all
-  the windows apps."): the file list ([S-20250]) over them, by name, each with its own icon, as a Grid in a new one, else a List or Details. One click starts an app (Open items with is the user's, as in every
+  the windows apps."): the file list ([S-20250]) over them, by name, each with its own icon, as a Grid in a new one, else a List or Details. One click starts an app (Always open with one click is the user's, as in every
   file list). It is a list of shortcuts, not a folder: no cut, copy, rename, delete, drop or paste, so nothing done here removes an app. A Store app is started by its id and has no file: none of Explorer's menu, not dragged out.
 - **[S-24892]** **Hide from list** in an app's menu takes it out of this widget; **Hidden apps** on the Content tab names them, each brought back by its row. The config holds what was hidden by its target and name
   (`HiddenApp`), so one that is uninstalled still has its name there. The app itself is never touched.

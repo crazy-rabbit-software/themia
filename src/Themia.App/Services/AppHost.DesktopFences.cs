@@ -611,6 +611,7 @@ internal sealed partial class AppHost : IDesktopFences
             }
 
             // [S-24804] Made here, it is seen here.
+            ShowHiddenView(view.Id);
             DesktopViews.ShowFor(State, surface.Monitor.Id, [widget.Config]);
         }, undo: UndoAction.Add);
         Log.Info(Scope, $"a fence was made with {keys.Count} item(s)");

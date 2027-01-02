@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "খালি ডেস্কটপে ডাবল ক্লিক",
+  "desktop.click.hideEverything": "সবকিছু লুকান",
+  "desktop.click.hideIcons": "আইকন ও ফেন্স লুকান",
+  "desktop.click.open": "কিছু খুলুন",
+  "desktop.click.nothing": "কিছুই করবেন না",
+  "desktop.click.target": "প্রোগ্রাম, ফাইল বা ফোল্ডার",
+  "desktop.click.folder": "একটি ফোল্ডার বেছে নিন…",
+  "desktop.click.arguments": "আর্গুমেন্ট",
+  "desktop.click.showEverything": "আইকন ও উইজেট দেখান",
+  "desktop.click.hidden": "এই ডিসপ্লেতে লুকানো",
+  "desktop.click.hiddenBody": "সবকিছু ফিরিয়ে আনতে ডেস্কটপে আবার ডাবল ক্লিক করুন, অথবা ডান ক্লিক করুন।",
+  "desktop.click.showAgain": "আবার দেখান",
+  "desktop.folder.asWidget": "উইজেট হিসেবে দেখান",
+  "items.openWith.always": "সবসময় এক ক্লিকে খুলুন"
+}

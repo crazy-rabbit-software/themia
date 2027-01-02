@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "Dvojklik na prázdnou plochu",
+  "desktop.click.hideEverything": "Skrýt vše",
+  "desktop.click.hideIcons": "Skrýt ikony a ohrádky",
+  "desktop.click.open": "Něco otevřít",
+  "desktop.click.nothing": "Nedělat nic",
+  "desktop.click.target": "Program, soubor nebo složka",
+  "desktop.click.folder": "Vybrat složku…",
+  "desktop.click.arguments": "Argumenty",
+  "desktop.click.showEverything": "Zobrazit ikony a widgety",
+  "desktop.click.hidden": "Na tomto displeji skryto",
+  "desktop.click.hiddenBody": "Dalším dvojklikem na plochu se vše vrátí, nebo na ni klikněte pravým tlačítkem.",
+  "desktop.click.showAgain": "Znovu zobrazit",
+  "desktop.folder.asWidget": "Zobrazit jako widget",
+  "items.openWith.always": "Vždy otevírat jedním kliknutím"
+}

@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "Double-clic sur le bureau vide",
+  "desktop.click.hideEverything": "Tout masquer",
+  "desktop.click.hideIcons": "Masquer les icônes et les cadres",
+  "desktop.click.open": "Ouvrir quelque chose",
+  "desktop.click.nothing": "Ne rien faire",
+  "desktop.click.target": "Programme, fichier ou dossier",
+  "desktop.click.folder": "Choisir un dossier…",
+  "desktop.click.arguments": "Arguments",
+  "desktop.click.showEverything": "Afficher les icônes et les widgets",
+  "desktop.click.hidden": "Masqué sur cet écran",
+  "desktop.click.hiddenBody": "Double-cliquez à nouveau sur le bureau pour tout retrouver, ou faites un clic droit dessus.",
+  "desktop.click.showAgain": "Réafficher",
+  "desktop.folder.asWidget": "Afficher comme widget",
+  "items.openWith.always": "Toujours ouvrir en un clic"
+}

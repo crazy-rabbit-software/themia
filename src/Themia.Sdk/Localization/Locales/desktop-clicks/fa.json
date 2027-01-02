@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "دوبار کلیک روی دسکتاپ خالی",
+  "desktop.click.hideEverything": "پنهان کردن همه چیز",
+  "desktop.click.hideIcons": "پنهان کردن نمادها و حصارها",
+  "desktop.click.open": "باز کردن چیزی",
+  "desktop.click.nothing": "هیچ کاری نکن",
+  "desktop.click.target": "برنامه، فایل یا پوشه",
+  "desktop.click.folder": "انتخاب پوشه…",
+  "desktop.click.arguments": "آرگومان‌ها",
+  "desktop.click.showEverything": "نمایش نمادها و ویجت‌ها",
+  "desktop.click.hidden": "در این نمایشگر پنهان شد",
+  "desktop.click.hiddenBody": "برای بازگرداندن همه چیز دوباره روی دسکتاپ دوبار کلیک کنید، یا روی آن راست‌کلیک کنید.",
+  "desktop.click.showAgain": "نمایش دوباره",
+  "desktop.folder.asWidget": "نمایش به‌صورت ویجت",
+  "items.openWith.always": "همیشه با یک کلیک باز شود"
+}

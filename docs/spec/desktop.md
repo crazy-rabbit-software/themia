@@ -454,8 +454,8 @@ the desktop icon, Recent files and the shell, and the shared rules (the SDK's `F
   when the user goes elsewhere ([S-24250]). The widget's own keys via the lease (`IWidgetKeys`): Enter opens,
   Delete, F2, Menu, Ctrl+C/X/V (`WidgetKey.Copy/Cut/Paste`, Ctrl alone) and Explorer's other chords ([S-23743]; any other never
   reaches a widget),
-  Backspace (`WidgetKey.Back`); Escape clears selection and focus. Double-click mode opens on double-click; Single opens
-  on a plain click (Ctrl/Shift only select).
+  Backspace (`WidgetKey.Back`); Escape clears selection and focus. One click or two open by [S-24973]
+  (Ctrl/Shift only select).
 - **[S-1329]** The file clipboard is the real Windows one: the shell's data object (CF_HDROP, shell ID lists) plus
   `Preferred DropEffect` (Move for cut), `OleSetClipboard` + `OleFlushClipboard`. Paste reads CF_HDROP and the effect from any
   source (Explorer, other widgets); a cut-paste moves, then empties the clipboard. Cut items are dimmed while the clipboard
@@ -781,7 +781,7 @@ module's own.
   over a gap. The side is measured from the extra-large image the shell gives (`DesktopIconPixels.ListFor`,
   `HoldsOnlySmallImage`, [S-5563]): up to it the extra-large image is the icon, above it the jumbo one unless that holds
   only the extra-large in its corner. Tests `DesktopEdgeTests.S13016_`.
-- **[S-5530]** **Opening** outside edit mode: a double-click on an item ([S-24770]), or Enter with the keys
+- **[S-5530]** **Opening** outside edit mode: a double-click on an item ([S-24770]; a single one where that is set, [S-24971]), or Enter with the keys
   ([S-5550]), opens the selection (the double-clicked item alone when it is not selected), at most 15
   items at once (the rest logged), through the launcher (a path as it is, a shell item as
   `shell:::{CLSID}`, `DesktopItemKeys.LaunchTarget`); a double-click on an item never toggles edit
@@ -1352,6 +1352,48 @@ a shell item, one own icon, several, a selection of both, each line, Properties�
 options) was exercised on a live
 desktop in that change; nor Delete with its undo notice, F2 and Ctrl+C on own icons, and Narrator over both. The module's `SPEC.md` lists them.
 
+### What the clicks do
+
+(The owner, 2027-01-01, of Stardock's Fences: double-click the desktop to hide it, "implement single click open too".)
+
+- **[S-24967]** **A double-click on the empty desktop** does what General, Desktop says (`AppPreferences.DesktopDoubleClick`): **Hide
+  everything** (the default, [S-24969]), **Hide icons and fences** (the display's own switch, [S-24803], so it is kept over a restart and
+  Show desktop icons brings them back too), **Open something** ([S-24970]) or **Do nothing**. Each is that display's alone: a second
+  display keeps what one works with. Tests `SettingsMenuTests.S24967_`, `--check desk-files --part clicks`.
+- **[S-24968]** **What counts as one**: two plain left presses on empty desktop outside edit mode, within Windows' double-click time and 8
+  DIPs of each other (`DoublePress`, [S-24770]), carried out as the second is let go, unless it drew a band. The first has cleared the
+  selection as any click there. Never on an icon, a widget or a fence, its empty body included, nor with Ctrl or Shift.
+- **[S-24969]** **Everything hidden** (`HiddenDisplays`): no icon, fence or widget of the display is drawn or selected; the view bar, which
+  says that Themia runs, and every place stay. It is never stored: Themia started again shows everything, for nobody remembers a click of
+  last week. Back it comes with the next double-click on that display whatever the setting says by then, with **Show icons and widgets**, the first line of the
+  desktop's own menu while it is hidden, with edit mode, with another view on that display, and with anything the user puts there (a paste,
+  a drop, New ›, a fence, a widget, Move to view, an icon found by Ctrl+F; a file another program puts on the desktop brings nothing back). The first time since Themia started a notice says so and offers
+  Show again. Tests `DesktopClicksTests.S24969_`, `--check desk-files --part clicks`.
+- **[S-24970]** **It opens something**: a program, a file, a folder or any other target of an own icon ([S-9509]), typed or picked, and for
+  a program the **arguments** it is started with (a user misses Directory Opus on this gesture). Opened by the one launcher, away
+  from the UI thread, a notice where it does not open. Arguments are the one exception to [S-6913]'s "never a command line", and a narrow one
+  (`ShellLauncher.OpenProgram`): for a path to an `.exe` alone, which no shell reads (`LaunchTargets.IsProgram`; not for a `.cmd`, a
+  script or a shortcut), handed to Windows beside the file and never in one string with it, no control characters, at most 2048 letters.
+  **An imported file never brings them**: what is opened stays this PC's (`SettingsTransfer.Apply`), or a settings file from elsewhere could
+  name a program for the next double-click. Tests `DesktopClicksTests.S24970_`, `SettingsMenuTests.S24970_`.
+- **[S-24971]** **One click or two open an item** (General, Desktop, Open items with; `AppPreferences.OpenItems`): **Windows (…)**, the
+  default, File Explorer's "Single-click to open an item" as the shell keeps it (`SHGetSetSettings`, read only, read again when Explorer's
+  options change; double where it says nothing), **Single click** or **Double click**. It holds for the desktop's icons, own ones, those in
+  fences, a fence of a search, and the file lists. Tests `SettingsMenuTests.S24971_`.
+- **[S-24972]** **Where one click opens**, it opens as the button is let go, so a press that moves is still a drag and a press on empty desktop still
+  a band; with Ctrl or Shift a click only selects; the second click of a double-click opens nothing more; a slow second click on a name does
+  not rename ([S-23204]), F2 and the menu do. Pointing at an item does not select it, as Explorer's own does after a while: on a desktop the
+  pointer is always over something.
+- **[S-24973]** **A widget or an own icon may always open with one click**: **Always open with one click** on its page;
+  off, it follows the setting above. What was stored as "Double", the only other choice until 2027-01-02, is Default. Tests `DesktopCommandsTests.S24973_`.
+- **[S-24981]** **Show as widget** (owner: a folder as a widget), in the menu of one folder on the desktop or in a fence: a Folder widget
+  of that folder at its kind's own size on the free place nearest to the right of the icon, or of the fence that holds it (`FolderBeside`; with no
+  free place over what is there, inside the screen). The icon stays, and with it the one place that says where the folder is; the folder is not touched;
+  one undo step. It counts as any widget against the free plan's limit. Tests `DesktopClicksTests.S24981_`, `DesktopCommandsTests.S24981_`,
+  `--check desk-files --part clicks`.
+
+Needs a manual pass on the live desktop: the double-click itself (mouse and touch), and one click with Explorer's own option switched while Themia runs.
+
 ## Fences on the desktop (FENCES)
 
 Stardock Fences' feature, not its look (the owner, 2026-11-19: "think about how we could integrate something like fences
@@ -1436,7 +1478,8 @@ module's `FenceTests`.
   whole one fits, one of one row that scrolls; with no free place at all it stands where the icons were and the free icons
   under it step to the nearest free places (`StepAside`). On a display that shows the view scaled it is a cell larger each way, for its
   box may come back a cell smaller there ([S-20900]).
-- **[S-24966]** **For several icons only**: one icon alone is offered no fence of its own; an empty one is drawn with the right button ([S-13007]). Test
+- **[S-24966]** **For several icons only**: one icon alone is offered no fence of its own (a folder offers its contents
+  instead, [S-24981]); an empty one is drawn with the right button ([S-13007]). Test
   `DesktopCommandsTests.S24966_`.
 - **[S-13009]** **Removing a fence never deletes a file**: its Remove fence asks first ("Put the 3 items back on the
   desktop?", Put back the default, [S-10911]); edit mode's Delete removes it with no question, as any widget ([S-881]); both
@@ -1645,7 +1688,7 @@ module's `FenceTests`.
   while it is on, its label says On or Off. One that cannot be switched is faded with why ("Not on this PC", "Docked", "No device"), one Windows did not
   switch says "Not switched", and until Windows has answered nothing is claimed. It reads the one source its widget reads ([S-3907]). Add icon's page
   asks Windows for none of them: it shows a usual PC's. Tests `DeskSwitchTests.S24069_`.
-- **[S-24070]** **What an icon that acts does**: a click selects, a double-click acts (or a click, by Open items with on its page, which only these and
+- **[S-24070]** **What an icon that acts does**: a click selects, a double-click acts (or a click, by Always open with one click on its page, which only these and
   own icons have). Its menu says it in place of Open: "Turn on", "Turn off", "Shut down"; nothing while nothing can be done. A quick setting's menu has
   Open settings, its page of Windows, which a double-click opens too where it cannot be switched. Test `DeskSwitchTests.S24070_`.
 - **[S-24071]** **A power action is an icon** ([S-1910]), under Power on Add icon; hibernation only where this PC can. At rest it says nothing. Shut down,

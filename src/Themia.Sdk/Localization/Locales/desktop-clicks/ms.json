@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "Klik dua kali desktop kosong",
+  "desktop.click.hideEverything": "Sembunyikan semua",
+  "desktop.click.hideIcons": "Sembunyikan ikon dan pagar",
+  "desktop.click.open": "Buka sesuatu",
+  "desktop.click.nothing": "Jangan buat apa-apa",
+  "desktop.click.target": "Program, fail atau folder",
+  "desktop.click.folder": "Pilih folder…",
+  "desktop.click.arguments": "Argumen",
+  "desktop.click.showEverything": "Tunjukkan ikon dan widget",
+  "desktop.click.hidden": "Disembunyikan pada paparan ini",
+  "desktop.click.hiddenBody": "Klik dua kali desktop sekali lagi untuk mengembalikan semuanya, atau klik kanan.",
+  "desktop.click.showAgain": "Tunjukkan semula",
+  "desktop.folder.asWidget": "Tunjukkan sebagai widget",
+  "items.openWith.always": "Sentiasa buka dengan satu klik"
+}

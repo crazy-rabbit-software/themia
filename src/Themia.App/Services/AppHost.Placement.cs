@@ -189,6 +189,7 @@ internal sealed partial class AppHost
     private void Place(AppState state, PastePlan plan, string viewId, DesktopWindow target)
     {
         state.ApplyPlacement(plan, viewId, view => EditArrangement(view, target.Surface));
+        ShowHiddenView(viewId);
         DesktopViews.ShowFor(state, target.Monitor.Id, plan.Added.Select(w => w.Config));
     }
 

@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "ఖాళీ డెస్క్‌టాప్‌పై డబుల్ క్లిక్",
+  "desktop.click.hideEverything": "అన్నీ దాచు",
+  "desktop.click.hideIcons": "చిహ్నాలు, కంచెలను దాచు",
+  "desktop.click.open": "ఏదైనా తెరువు",
+  "desktop.click.nothing": "ఏమీ చేయవద్దు",
+  "desktop.click.target": "ప్రోగ్రామ్, ఫైల్ లేదా ఫోల్డర్",
+  "desktop.click.folder": "ఫోల్డర్ ఎంచుకోండి…",
+  "desktop.click.arguments": "ఆర్గ్యుమెంట్‌లు",
+  "desktop.click.showEverything": "చిహ్నాలు, విడ్జెట్‌లను చూపించు",
+  "desktop.click.hidden": "ఈ డిస్‌ప్లేలో దాచబడింది",
+  "desktop.click.hiddenBody": "అన్నీ తిరిగి తీసుకురావడానికి డెస్క్‌టాప్‌పై మళ్లీ డబుల్ క్లిక్ చేయండి, లేదా కుడి క్లిక్ చేయండి.",
+  "desktop.click.showAgain": "మళ్లీ చూపించు",
+  "desktop.folder.asWidget": "విడ్జెట్‌గా చూపించు",
+  "items.openWith.always": "ఎల్లప్పుడూ ఒక క్లిక్‌తో తెరువు"
+}

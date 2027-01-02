@@ -122,6 +122,7 @@ internal sealed partial class FenceView
 
         root.PointerPressed += (_, e) => OnItemPressed(cell, e);
         root.PointerReleased += (_, e) => OnItemReleased(cell, e);
+        root.Tapped += (_, e) => OnItemTapped(cell, e);
         root.DoubleTapped += (_, e) => OnItemDoubleTapped(cell, e);
         root.RightTapped += (_, e) => OnItemRightTapped(cell, e);
         cell.Hover = tile.Hover(hovered =>
@@ -260,7 +261,9 @@ internal sealed partial class FenceView
         }
 
         var keys = e.KeyModifiers;
-        OnFoundPressed(cell, point, keys.HasFlag(Windows.System.VirtualKeyModifiers.Control), keys.HasFlag(Windows.System.VirtualKeyModifiers.Shift));
+        var (ctrl, shift) = (keys.HasFlag(Windows.System.VirtualKeyModifiers.Control), keys.HasFlag(Windows.System.VirtualKeyModifiers.Shift));
+        _plain = !ctrl && !shift;
+        OnFoundPressed(cell, point, ctrl, shift);
     }
 
     /// <summary>[S-5549] Past the dead zone with the button held, the press is the file's drag.</summary>
@@ -305,6 +308,21 @@ internal sealed partial class FenceView
         PointerMoved -= OnPressMoved;
     }
 
+    /// <summary>[S-24972] The last press had neither Ctrl nor Shift: those only ever select.</summary>
+    private bool _plain;
+
+    /// <summary>[S-24971] One click opens the file where the desktop opens with one; with Ctrl or Shift it only selects.</summary>
+    private void OnItemTapped(Cell cell, TappedRoutedEventArgs e)
+    {
+        if (!Acts || !Searches || !_host.DesktopItems.OpensOnOneClick || !_plain)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        OpenFound(cell.Key);
+    }
+
     /// <summary>[S-5530] A double-click opens the selection (the file alone when it is not selected).</summary>
     private void OnItemDoubleTapped(Cell cell, DoubleTappedRoutedEventArgs e)
     {
@@ -314,7 +332,10 @@ internal sealed partial class FenceView
         }
 
         e.Handled = true;
-        OpenFound(cell.Key);
+        if (!_host.DesktopItems.OpensOnOneClick)
+        {
+            OpenFound(cell.Key);
+        }
     }
 
     /// <summary>[S-5548] A right-click is the shell's menu for the selection.</summary>

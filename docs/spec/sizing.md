@@ -1978,7 +1978,7 @@ widget's individuality, WR-16 retired; this shared design is the device family's
   looks that draw it. Tests `ListLayoutTests.S20370_`.
 - **[S-20371]** **Only a table's columns have an order** (WR-136): Columns is dragged ([S-16950]); Each item shows, whose arrangement
   places the parts itself, stands in the kind's own order with a box a row and no grip. Tests `ListLayoutTests.S20370_S20371_`.
-- **[S-20372]** **Open items with** (`ItemMenuLines.OpenWith`: Double click, Single click) is one line and one wording for every widget
+- **[S-20372]** **Always open with one click** (`ItemMenuLines.OpenWith`, [S-24973]; off it follows the desktop's setting; until 2027-01-02 Open items with, Double click or Single click) is one line and one wording for every widget
   that asks: the file lists ([S-1327]) and a desktop icon ([S-9505]).
 - **[S-20054]** **A Transparent list's items stand apart** (owner, 2026-12-22, WR-126: *"it should replace the block gap setting, when it is
   shown as transparent or however we want to call it it should be the same as when we show it with a 1 block gap today"*): on a

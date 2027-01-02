@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "Nhấp đúp vào màn hình nền trống",
+  "desktop.click.hideEverything": "Ẩn mọi thứ",
+  "desktop.click.hideIcons": "Ẩn biểu tượng và khung",
+  "desktop.click.open": "Mở một mục",
+  "desktop.click.nothing": "Không làm gì",
+  "desktop.click.target": "Chương trình, tệp hoặc thư mục",
+  "desktop.click.folder": "Chọn thư mục…",
+  "desktop.click.arguments": "Đối số",
+  "desktop.click.showEverything": "Hiện biểu tượng và tiện ích",
+  "desktop.click.hidden": "Đã ẩn trên màn hình này",
+  "desktop.click.hiddenBody": "Nhấp đúp vào màn hình nền lần nữa để đưa mọi thứ trở lại, hoặc nhấp chuột phải.",
+  "desktop.click.showAgain": "Hiện lại",
+  "desktop.folder.asWidget": "Hiện dưới dạng tiện ích",
+  "items.openWith.always": "Luôn mở bằng một lần nhấp"
+}

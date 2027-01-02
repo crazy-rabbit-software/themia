@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "双击桌面空白处",
+  "desktop.click.hideEverything": "隐藏所有内容",
+  "desktop.click.hideIcons": "隐藏图标和栅栏",
+  "desktop.click.open": "打开指定项目",
+  "desktop.click.nothing": "不执行任何操作",
+  "desktop.click.target": "程序、文件或文件夹",
+  "desktop.click.folder": "选择文件夹…",
+  "desktop.click.arguments": "参数",
+  "desktop.click.showEverything": "显示图标和小组件",
+  "desktop.click.hidden": "已在此显示器上隐藏",
+  "desktop.click.hiddenBody": "再次双击桌面即可恢复全部内容，也可以右键单击桌面。",
+  "desktop.click.showAgain": "重新显示",
+  "desktop.folder.asWidget": "显示为小组件",
+  "items.openWith.always": "始终单击打开"
+}

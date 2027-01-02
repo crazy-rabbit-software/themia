@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "デスクトップの空いている場所をダブルクリック",
+  "desktop.click.hideEverything": "すべて非表示",
+  "desktop.click.hideIcons": "アイコンとフェンスを非表示",
+  "desktop.click.open": "何かを開く",
+  "desktop.click.nothing": "何もしない",
+  "desktop.click.target": "プログラム、ファイル、またはフォルダー",
+  "desktop.click.folder": "フォルダーを選択…",
+  "desktop.click.arguments": "引数",
+  "desktop.click.showEverything": "アイコンとウィジェットを表示",
+  "desktop.click.hidden": "このディスプレイで非表示にしました",
+  "desktop.click.hiddenBody": "デスクトップをもう一度ダブルクリックするか、右クリックすると元に戻せます。",
+  "desktop.click.showAgain": "再表示",
+  "desktop.folder.asWidget": "ウィジェットとして表示",
+  "items.openWith.always": "常にシングルクリックで開く"
+}

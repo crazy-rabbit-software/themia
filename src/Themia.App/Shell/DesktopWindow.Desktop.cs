@@ -52,6 +52,15 @@ internal sealed partial class DesktopWindow
 
     private RubberBand? _band;
 
+    /// <summary>[S-24968] The plain left presses on empty desktop: the second of two is a double-click.</summary>
+    private DoublePress _emptyPresses = new();
+
+    /// <summary>[S-24968] The press held is a double-click's second, which its release carries out unless it drew a band.</summary>
+    private bool _emptyTwice;
+
+    /// <summary>[S-23204] Windows' own double-click time.</summary>
+    private static readonly Windows.UI.ViewManagement.UISettings DoubleClick = new();
+
     /// <summary>[S-6627] Every band's shape on this surface, in the SDK's one look (<see cref="SelectionChrome.PaintBand"/>).</summary>
     private Border? _bandShape;
 
@@ -79,6 +88,15 @@ internal sealed partial class DesktopWindow
         var ctrl = left && IsDown(Windows.System.VirtualKey.Control);
         var shift = left && IsDown(Windows.System.VirtualKey.Shift);
         _host.DesktopEmptyPressed(this, point.Position, ctrl, shift);
+
+        if (left && !ctrl && !shift)
+        {
+            _emptyTwice = _emptyPresses.Press(point.Timestamp, point.Position.X, point.Position.Y, DoubleClick.DoubleClickTime, point.PointerDeviceType != Microsoft.UI.Input.PointerDeviceType.Mouse);
+        }
+        else
+        {
+            (_emptyPresses, _emptyTwice) = (new DoublePress(), false);
+        }
 
         var at = new BandGesture(point.Position.X, point.Position.Y);
         if (left)
@@ -254,6 +272,12 @@ internal sealed partial class DesktopWindow
         _host.SyncHolds();
         if (!band.Gesture.Drawn)
         {
+            if (band is { Kind: BandKind.Desktop, InFence: false } && e is not null && _emptyTwice)
+            {
+                _emptyTwice = false;
+                _host.DesktopDoubleClicked(this);
+            }
+
             return band.Kind != BandKind.Fence;
         }
 

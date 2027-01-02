@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "Clique duplo na área de trabalho vazia",
+  "desktop.click.hideEverything": "Ocultar tudo",
+  "desktop.click.hideIcons": "Ocultar ícones e cercas",
+  "desktop.click.open": "Abrir algo",
+  "desktop.click.nothing": "Não fazer nada",
+  "desktop.click.target": "Programa, arquivo ou pasta",
+  "desktop.click.folder": "Escolher uma pasta…",
+  "desktop.click.arguments": "Argumentos",
+  "desktop.click.showEverything": "Mostrar ícones e widgets",
+  "desktop.click.hidden": "Oculto nesta tela",
+  "desktop.click.hiddenBody": "Clique duas vezes na área de trabalho de novo para trazer tudo de volta, ou clique nela com o botão direito.",
+  "desktop.click.showAgain": "Mostrar de novo",
+  "desktop.folder.asWidget": "Mostrar como widget",
+  "items.openWith.always": "Sempre abrir com um clique"
+}

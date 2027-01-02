@@ -154,7 +154,7 @@ public abstract class FileListConfig : WidgetConfig, IStyled, IShownSettings<Fol
     [JsonIgnore]
     internal bool IconsAlone => Style == FolderStyle.Grid && IconLayout == DesktopIconLayout.IconOnly;
 
-    public ItemClickMode ClickMode { get; set; } = ItemClickMode.Double;
+    public ItemClickMode ClickMode { get; set; } = ItemClickMode.Default;
 
     /// <summary>The order. Details sorts from its column headers; the others from the settings and the header's reverse button.</summary>
     public FolderSort Sort { get; set; } = FolderSort.Name;

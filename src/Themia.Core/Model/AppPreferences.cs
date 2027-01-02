@@ -32,8 +32,24 @@ public sealed partial class AppPreferences
     /// <summary>[S-935] Launch with Windows, via the per-user Run key: what Windows was last asked, kept for when it cannot be read.</summary>
     public bool RunAtStartup { get; set; }
 
+    /// <summary>[S-24967] What a double-click on the empty desktop does.</summary>
+    public DesktopDoubleClick DesktopDoubleClick { get; set; } = DesktopDoubleClick.HideEverything;
+
+    /// <summary>[S-24970] What it opens where it opens something: a program, a file, a folder or any other target of an icon. A fact about this PC, never taken from an import.</summary>
+    public string DesktopOpens { get; set; } = string.Empty;
+
+    /// <summary>[S-24970] What the program is started with. Only a program takes any (<see cref="Themia.Core.Widgets.LaunchTargets.IsProgram"/>).</summary>
+    public string DesktopOpensWith { get; set; } = string.Empty;
+
+    /// <summary>[S-24971] How many clicks open an item.</summary>
+    public OpenItemsWith OpenItems { get; set; } = OpenItemsWith.Windows;
+
     public AppPreferences Clone() => new()
     {
+        DesktopDoubleClick = DesktopDoubleClick,
+        DesktopOpens = DesktopOpens,
+        DesktopOpensWith = DesktopOpensWith,
+        OpenItems = OpenItems,
         RunAtStartup = RunAtStartup,
         Language = Language,
         GameModeSuspend = GameModeSuspend,

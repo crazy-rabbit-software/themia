@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "Boş masaüstüne çift tıklama",
+  "desktop.click.hideEverything": "Her şeyi gizle",
+  "desktop.click.hideIcons": "Simgeleri ve çerçeveleri gizle",
+  "desktop.click.open": "Bir şey aç",
+  "desktop.click.nothing": "Hiçbir şey yapma",
+  "desktop.click.target": "Program, dosya veya klasör",
+  "desktop.click.folder": "Klasör seç…",
+  "desktop.click.arguments": "Bağımsız değişkenler",
+  "desktop.click.showEverything": "Simgeleri ve pencere öğelerini göster",
+  "desktop.click.hidden": "Bu ekranda gizlendi",
+  "desktop.click.hiddenBody": "Her şeyi geri getirmek için masaüstüne yeniden çift tıklayın veya sağ tıklayın.",
+  "desktop.click.showAgain": "Yeniden göster",
+  "desktop.folder.asWidget": "Pencere öğesi olarak göster",
+  "items.openWith.always": "Her zaman tek tıklamayla aç"
+}

@@ -111,6 +111,10 @@ public sealed class StateCopyGuardTests
             Language = AppLanguage.German,
             GameModeSuspend = true,
             RunAtStartup = true,
+            DesktopDoubleClick = DesktopDoubleClick.HideIcons,
+            DesktopOpens = @"C:\Tools\files.exe",
+            DesktopOpensWith = "/new",
+            OpenItems = OpenItemsWith.SingleClick,
             Region = new RegionPreferences { Clock = ClockHours.Twelve, WeekStart = FirstWeekday.Monday, Temperature = TemperatureScale.Fahrenheit },
             RecentColours = ["#123456"],
         };
@@ -310,8 +314,9 @@ public sealed class StateCopyGuardTests
         var target = new AppState();
         Differs(incoming, target);
 
-        // Start with Windows is kept from this PC ([S-498], its own test); here both say the same.
+        // Start with Windows ([S-498]) and what a double-click on the desktop opens ([S-24970]) are kept from this PC, each its own test; here both say the same.
         target.Preferences.RunAtStartup = incoming.Preferences.RunAtStartup;
+        (target.Preferences.DesktopOpens, target.Preferences.DesktopOpensWith) = (incoming.Preferences.DesktopOpens, incoming.Preferences.DesktopOpensWith);
         SettingsTransfer.Apply(target, incoming);
 
         Same(incoming, target, nameof(SettingsTransfer.Apply));

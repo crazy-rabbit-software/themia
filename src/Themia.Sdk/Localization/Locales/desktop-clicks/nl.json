@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "Dubbelklik op het lege bureaublad",
+  "desktop.click.hideEverything": "Alles verbergen",
+  "desktop.click.hideIcons": "Pictogrammen en kaders verbergen",
+  "desktop.click.open": "Iets openen",
+  "desktop.click.nothing": "Niets doen",
+  "desktop.click.target": "Programma, bestand of map",
+  "desktop.click.folder": "Map kiezen…",
+  "desktop.click.arguments": "Argumenten",
+  "desktop.click.showEverything": "Pictogrammen en widgets tonen",
+  "desktop.click.hidden": "Verborgen op dit beeldscherm",
+  "desktop.click.hiddenBody": "Dubbelklik opnieuw op het bureaublad om alles terug te halen, of klik er met de rechtermuisknop op.",
+  "desktop.click.showAgain": "Weer tonen",
+  "desktop.folder.asWidget": "Als widget tonen",
+  "items.openWith.always": "Altijd met één klik openen"
+}

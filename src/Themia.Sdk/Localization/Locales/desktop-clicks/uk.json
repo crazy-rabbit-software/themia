@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "Подвійне клацання порожнього робочого столу",
+  "desktop.click.hideEverything": "Сховати все",
+  "desktop.click.hideIcons": "Сховати значки й огорожі",
+  "desktop.click.open": "Відкрити щось",
+  "desktop.click.nothing": "Нічого не робити",
+  "desktop.click.target": "Програма, файл або папка",
+  "desktop.click.folder": "Вибрати папку…",
+  "desktop.click.arguments": "Аргументи",
+  "desktop.click.showEverything": "Показати значки й віджети",
+  "desktop.click.hidden": "Сховано на цьому екрані",
+  "desktop.click.hiddenBody": "Двічі клацніть робочий стіл ще раз, щоб усе повернути, або клацніть його правою кнопкою.",
+  "desktop.click.showAgain": "Показати знову",
+  "desktop.folder.asWidget": "Показати як віджет",
+  "items.openWith.always": "Завжди відкривати одним клацанням"
+}

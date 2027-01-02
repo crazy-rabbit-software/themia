@@ -49,6 +49,9 @@ public static partial class SettingsMenu
         {
             Value = host.Suspended ? Str.Shell_Settings_General_PausedNow.Text() : null,
         });
+
+        // [S-24967] [S-24971] What the clicks on the desktop do, under its own heading.
+        lines.AddRange(Desktop(host));
         return lines;
     }
 

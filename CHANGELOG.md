@@ -14,6 +14,9 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Backups: Themia saves your views, widgets and settings by itself once a day, and before an import, a reset or an update changes them. Settings, General lists them under Data: restore one with a click, or back up now.
 - Move to view: right-click one or more desktop icons and send them to another view.
 - Find icon: press Ctrl+F on the desktop, or right-click it, to search the icons of all your views. Choosing one takes you to it. Just typing a name works too.
+- Double-click the empty desktop to hide everything on that display, and again to bring it back. Settings, General can make it hide only the icons and fences, open a program, file or folder of your choice, or do nothing.
+- Open items with a single click: Settings, General follows what Windows is set to, or you choose one click or two. It holds for desktop icons, fences and file lists.
+- A folder on the desktop can show its contents: right-click it and choose Show as widget.
 
 ### Changed
 

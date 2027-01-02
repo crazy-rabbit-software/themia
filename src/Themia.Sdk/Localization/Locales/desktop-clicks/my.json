@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "ဒက်စ်တော့ အလွတ်ကို နှစ်ချက်နှိပ်ခြင်း",
+  "desktop.click.hideEverything": "အားလုံး ဝှက်ရန်",
+  "desktop.click.hideIcons": "အိုင်ကွန်နှင့် ခြံဝင်းများ ဝှက်ရန်",
+  "desktop.click.open": "တစ်ခုခု ဖွင့်ရန်",
+  "desktop.click.nothing": "ဘာမျှ မလုပ်ရန်",
+  "desktop.click.target": "ပရိုဂရမ်၊ ဖိုင် သို့မဟုတ် ဖိုလ်ဒါ",
+  "desktop.click.folder": "ဖိုလ်ဒါ ရွေးရန်…",
+  "desktop.click.arguments": "အာဂူမန့်များ",
+  "desktop.click.showEverything": "အိုင်ကွန်နှင့် ဝစ်ဂျက်များ ပြရန်",
+  "desktop.click.hidden": "ဤမျက်နှာပြင်တွင် ဝှက်ထားသည်",
+  "desktop.click.hiddenBody": "အားလုံး ပြန်ပေါ်စေရန် ဒက်စ်တော့ကို ထပ်မံ နှစ်ချက်နှိပ်ပါ၊ သို့မဟုတ် ညာကလစ် နှိပ်ပါ။",
+  "desktop.click.showAgain": "ပြန်ပြရန်",
+  "desktop.folder.asWidget": "ဝစ်ဂျက်အဖြစ် ပြရန်",
+  "items.openWith.always": "အမြဲ တစ်ချက်နှိပ်၍ ဖွင့်ရန်"
+}

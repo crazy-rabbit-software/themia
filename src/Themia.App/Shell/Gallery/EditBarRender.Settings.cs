@@ -102,6 +102,11 @@ internal static partial class EditBarRender
         advice.State.Preferences.GameModeSuspend = true;
         await SettingsShot(screen, outDir, theme, "general-advice", advice, null).ConfigureAwait(true);
 
+        // [S-24970] The double-click opens a program: what, and what it is started with.
+        var opens = new RenderSettingsHost();
+        (opens.State.Preferences.DesktopDoubleClick, opens.State.Preferences.DesktopOpens, opens.State.Preferences.DesktopOpensWith) = (DesktopDoubleClick.Open, @"C:\Tools\files.exe", "/new D:\\Work");
+        await SettingsShot(screen, outDir, theme, "general-opens", opens, SettingsMenu.Keys.DoubleClick).ConfigureAwait(true);
+
         if (only is null)
         {
             await LookAndAccountsShots(screen, outDir, theme).ConfigureAwait(true);
@@ -195,6 +200,13 @@ internal static partial class EditBarRender
         public void SetStartup(bool on)
         {
             // ignore: a render never reaches Windows' startup apps.
+        }
+
+        public bool WindowsOpensOnOneClick { get; init; }
+
+        public void Browse(bool folder, Action<string> chosen)
+        {
+            // ignore: a render opens no picker of Windows'.
         }
 
         public void ReplayIntro(IntroMode mode)

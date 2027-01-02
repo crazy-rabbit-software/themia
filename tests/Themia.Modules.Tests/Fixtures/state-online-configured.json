@@ -365,7 +365,11 @@
       "accounts": 2
     },
     "recentColours": [],
-    "runAtStartup": false
+    "runAtStartup": false,
+    "desktopDoubleClick": "HideEverything",
+    "desktopOpens": "",
+    "desktopOpensWith": "",
+    "openItems": "Windows"
   },
   "disabledMonitors": [],
   "displaysWithoutIcons": [],

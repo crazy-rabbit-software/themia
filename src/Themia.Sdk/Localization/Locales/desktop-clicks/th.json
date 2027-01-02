@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "ดับเบิลคลิกที่ว่างบนเดสก์ท็อป",
+  "desktop.click.hideEverything": "ซ่อนทั้งหมด",
+  "desktop.click.hideIcons": "ซ่อนไอคอนและกรอบไอคอน",
+  "desktop.click.open": "เปิดบางอย่าง",
+  "desktop.click.nothing": "ไม่ทำอะไร",
+  "desktop.click.target": "โปรแกรม ไฟล์ หรือโฟลเดอร์",
+  "desktop.click.folder": "เลือกโฟลเดอร์…",
+  "desktop.click.arguments": "อาร์กิวเมนต์",
+  "desktop.click.showEverything": "แสดงไอคอนและวิดเจ็ต",
+  "desktop.click.hidden": "ซ่อนไว้บนจอภาพนี้",
+  "desktop.click.hiddenBody": "ดับเบิลคลิกเดสก์ท็อปอีกครั้งเพื่อนำทุกอย่างกลับมา หรือคลิกขวา",
+  "desktop.click.showAgain": "แสดงอีกครั้ง",
+  "desktop.folder.asWidget": "แสดงเป็นวิดเจ็ต",
+  "items.openWith.always": "เปิดด้วยคลิกเดียวเสมอ"
+}

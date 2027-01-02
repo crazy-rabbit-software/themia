@@ -20,9 +20,10 @@ namespace Themia.App.Services;
 /// <list type="bullet">
 /// <item>
 /// <b>Nothing is ever a command line.</b> The target goes into <see cref="ProcessStartInfo.FileName"/>
-/// with <see cref="ProcessStartInfo.UseShellExecute"/> set, and <see cref="ProcessStartInfo.Arguments"/>
-/// is never touched. There is no string being concatenated, so there is nothing for a quote, an
-/// ampersand or a caret in a config file to escape out of.
+/// with <see cref="ProcessStartInfo.UseShellExecute"/> set. There is no string being concatenated, so there is
+/// nothing for a quote, an ampersand or a caret in a config file to escape out of.
+/// <see cref="ProcessStartInfo.Arguments"/> is set by one caller alone, <see cref="OpenProgram"/> ([S-24970]): for an
+/// <c>.exe</c> only, which no shell reads, with what the user typed for it in the settings.
 /// </item>
 /// <item>
 /// <b>Nothing is opened that was not classified.</b> <see cref="LaunchTargets.Classify"/> is a pure
@@ -75,6 +76,33 @@ internal static class ShellLauncher
         }
 
         return Launch(classified.Value, out processId);
+    }
+
+    /// <summary>
+    /// [S-24970] Open what a double-click on the empty desktop opens: <paramref name="target"/> as <see cref="Open(string?)"/> does,
+    /// and a program (<see cref="LaunchTargets.IsProgram"/>) with <paramref name="arguments"/>. For anything else they are left out.
+    /// </summary>
+    public static LaunchOutcome OpenProgram(string? target, string? arguments)
+    {
+        if (string.IsNullOrWhiteSpace(arguments) || !LaunchTargets.IsProgram(target))
+        {
+            return Open(target);
+        }
+
+        if (LaunchTargets.ArgumentsRefusal(arguments) is var refusal and not LaunchRefusal.None)
+        {
+            Log.Warn(Scope, $"refused the arguments of '{Excerpt(target)}': {refusal}");
+            return LaunchOutcome.Refused;
+        }
+
+        var program = LaunchTargets.Classify(target).Value;
+        if (!Exists(program))
+        {
+            Log.Warn(Scope, $"'{program}' is not there any more");
+            return LaunchOutcome.Missing;
+        }
+
+        return Launch(program, out _, arguments.Trim());
     }
 
     /// <summary>
@@ -404,7 +432,7 @@ internal static class ShellLauncher
     private static LaunchOutcome Launch(string value) => Launch(value, out _);
 
     /// <inheritdoc cref="Launch(string)"/>
-    private static LaunchOutcome Launch(string value, out int processId)
+    private static LaunchOutcome Launch(string value, out int processId, string arguments = "")
     {
         processId = 0;
 
@@ -413,12 +441,12 @@ internal static class ShellLauncher
             // using: ShellExecute hands back a process handle even when nothing waits on it, and a
             // surface that lives for weeks leaks one per click without this.
             //
-            // No Arguments, ever. UseShellExecute with a bare FileName is ShellExecuteW's "open"
-            // verb on one string; the moment an argument string exists, so does quoting, and so
-            // does a way out of it.
+            // Arguments for a program of the user's alone (OpenProgram): a string of their own beside the
+            // file's, never one with it. Everything else is ShellExecuteW's "open" verb on one string.
             using var process = Process.Start(new ProcessStartInfo
             {
                 FileName = value,
+                Arguments = arguments,
                 WorkingDirectory = LaunchTargets.StartFolder(value),
                 UseShellExecute = true,
             });

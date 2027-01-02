@@ -66,7 +66,7 @@ public sealed class FilesStateFixtureTests
             (layout.A!.Assignment!.Source, layout.A.Assignment.Target, layout.A.Assignment.Label, layout.A.Assignment.ReuseIfRunning));
         Assert.Equal((LayoutSource.Folder, @"D:\Projects", true), (layout.B!.Assignment!.Source, layout.B.Assignment.Target, layout.B.Assignment.ReuseIfRunning));
         var game = Assert.IsType<DesktopItemConfig>(configs[5]);
-        Assert.Equal(("j1", "News ✓", @"C:\Users\me\Desktop\Game.url", @"C:\Games\game.ico", 2, ItemClickMode.Double),
+        Assert.Equal(("j1", "News ✓", @"C:\Users\me\Desktop\Game.url", @"C:\Games\game.ico", 2, ItemClickMode.Default),
             (game.ItemId, game.Label, game.Target, game.IconPath, game.LabelLines, game.ClickMode));
         Assert.Null(game.Layout);
         Assert.Equal((false, false, string.Empty), (game.IsDesktopItem, game.IsLayout, game.Item));
@@ -78,7 +78,7 @@ public sealed class FilesStateFixtureTests
         Assert.Equal((string.Empty, StreamFit.Contain, false), (fresh.Url, fresh.Fit, fresh.Paused));
 
         var report = Assert.IsType<DesktopItemConfig>(configs[8]);
-        Assert.Equal((@"C:\Users\me\Desktop\Report.docx", "k7", string.Empty, string.Empty, 1, ItemClickMode.Double),
+        Assert.Equal((@"C:\Users\me\Desktop\Report.docx", "k7", string.Empty, string.Empty, 1, ItemClickMode.Default),
             (report.Item, report.ItemId, report.Target, report.Label, report.LabelLines, report.ClickMode));
         Assert.True(report.IsDesktopItem);
         Assert.Null(report.Layout);

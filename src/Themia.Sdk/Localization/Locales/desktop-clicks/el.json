@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "Διπλό κλικ στην κενή επιφάνεια εργασίας",
+  "desktop.click.hideEverything": "Απόκρυψη όλων",
+  "desktop.click.hideIcons": "Απόκρυψη εικονιδίων και πλαισίων",
+  "desktop.click.open": "Άνοιγμα στοιχείου",
+  "desktop.click.nothing": "Καμία ενέργεια",
+  "desktop.click.target": "Πρόγραμμα, αρχείο ή φάκελος",
+  "desktop.click.folder": "Επιλογή φακέλου…",
+  "desktop.click.arguments": "Ορίσματα",
+  "desktop.click.showEverything": "Εμφάνιση εικονιδίων και γραφικών στοιχείων",
+  "desktop.click.hidden": "Κρυμμένα σε αυτήν την οθόνη",
+  "desktop.click.hiddenBody": "Κάντε ξανά διπλό κλικ στην επιφάνεια εργασίας για να επανέλθουν όλα, ή κάντε δεξί κλικ.",
+  "desktop.click.showAgain": "Εμφάνιση ξανά",
+  "desktop.folder.asWidget": "Εμφάνιση ως γραφικό στοιχείο",
+  "items.openWith.always": "Άνοιγμα πάντα με μονό κλικ"
+}

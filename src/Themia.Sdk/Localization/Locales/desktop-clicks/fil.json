@@ -1,0 +1,16 @@
+{
+  "desktop.click.empty": "Dobleng click sa bakanteng desktop",
+  "desktop.click.hideEverything": "Itago ang lahat",
+  "desktop.click.hideIcons": "Itago ang mga icon at fence",
+  "desktop.click.open": "May buksan",
+  "desktop.click.nothing": "Walang gawin",
+  "desktop.click.target": "Programa, file o folder",
+  "desktop.click.folder": "Pumili ng folder…",
+  "desktop.click.arguments": "Mga argument",
+  "desktop.click.showEverything": "Ipakita ang mga icon at widget",
+  "desktop.click.hidden": "Nakatago sa display na ito",
+  "desktop.click.hiddenBody": "Mag-double click ulit sa desktop para ibalik ang lahat, o i-right-click ito.",
+  "desktop.click.showAgain": "Ipakita ulit",
+  "desktop.folder.asWidget": "Ipakita bilang widget",
+  "items.openWith.always": "Palaging buksan sa isang click"
+}

@@ -41,6 +41,13 @@ public sealed partial class SettingOwnershipTests
             // ignore: nothing is asked of Windows here.
         }
 
+        public bool WindowsOpensOnOneClick { get; init; }
+
+        public void Browse(bool folder, Action<string> chosen)
+        {
+            // ignore: nothing is picked here.
+        }
+
         public bool Suspended => false;
 
         public bool AnimationsEnabled => true;

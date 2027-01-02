@@ -191,6 +191,28 @@ public sealed class DesktopHomesTests
     }
 
     [Fact]
+    public void S24965_a_fence_of_icons_selected_on_two_displays_holds_them_all_on_its_view_alone()
+    {
+        Views("a", "b");
+        Read(["x.txt", "y.txt", "z.txt"]);
+        Do(() => View("b").Add(Icon("z.txt", There)));
+        string[] keys = [Desk + "x.txt", Desk + "z.txt"];
+        var made = Fence("made");
+
+        made.Rect = DesktopFences.RoundSelection(View("a").Arrangement, keys, keys[0], (0.5, 0.5), (IHoldsDesktopItems)made.Config, WidgetGround.Card, Screen)!.Value;
+        Do(() =>
+        {
+            View("a").Add(made);
+            DesktopFences.MoveIn(View("a").Arrangement, "made", DesktopFences.AsTheyStand(View("a").Arrangement, keys), 0, Made);
+        });
+
+        Assert.Equal(["x.txt", "z.txt"], Held("made"));
+        Assert.Equal("a", Home("z.txt"));
+        Assert.Equal("a", Home("y.txt"));
+        Assert.DoesNotContain(View("b").Arrangement.Widgets, w => w.Config is DeskIconFake);
+    }
+
+    [Fact]
     public void S24951_a_fence_moved_to_another_view_takes_its_icons_with_it()
     {
         Views("a", "b");

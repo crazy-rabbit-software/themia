@@ -26,6 +26,8 @@ internal sealed class SurfaceDesktopItems(IDesktopItems inner, DesktopWindow sur
 
     public bool Active => inner.Active;
 
+    public bool OpensOnOneClick => inner.OpensOnOneClick;
+
     public string? RenamingWidget => surface.RenamesHere ? inner.RenamingWidget : null;
 
     public string? DropTargetWidget => surface.DropsHere ? inner.DropTargetWidget : null;

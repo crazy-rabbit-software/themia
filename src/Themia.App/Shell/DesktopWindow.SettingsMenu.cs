@@ -1,4 +1,5 @@
 using Themia.App.Services;
+using Themia.App.Shell.Config;
 using Themia.App.Shell.Motion;
 using Themia.App.Widgets;
 using Themia.Core.Model;
@@ -160,6 +161,10 @@ internal sealed partial class DesktopWindow
         }
 
         public void SetStartup(bool on) => Host.SetStartup(on);
+
+        public bool WindowsOpensOnOneClick => Host.WindowsOpensOnOneClick;
+
+        public void Browse(bool folder, Action<string> chosen) => _ = folder ? FolderBrowse.PickAsync(chosen) : FolderBrowse.PickFileAsync(["*"], chosen);
 
         public void ReplayIntro(IntroMode mode) => Host.ReplayIntro(mode);
 

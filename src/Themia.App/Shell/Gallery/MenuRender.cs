@@ -211,9 +211,9 @@ internal static class MenuRender
         var facts = new DeskMenuFacts(CanEmptyBin: true, CanEditLayout: true, ClipboardHasFiles: true, OtherViews: true);
         var folders = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { Desk + "Projects" };
 
-        static DeskIcon Item(string key) => new(key, DesktopItemKeys.IsShellItem(key) ? DeskIconKind.ShellItem : DeskIconKind.Item, key, string.Empty, Opens: true, PathExists: true, ItemClickMode.Double);
+        static DeskIcon Item(string key) => new(key, DesktopItemKeys.IsShellItem(key) ? DeskIconKind.ShellItem : DeskIconKind.Item, key, string.Empty, Opens: true, PathExists: true, ItemClickMode.Default);
         static DeskIcon Own(string id, DeskIconKind kind, string value, bool there = false)
-            => new(DesktopItemKeys.Own(id), kind, value, value, Opens: true, PathExists: there, ItemClickMode.Double);
+            => new(DesktopItemKeys.Own(id), kind, value, value, Opens: true, PathExists: there, ItemClickMode.Default);
 
         List<ItemMenuEntry> openWith =
         [
@@ -260,6 +260,14 @@ internal static class MenuRender
             static _ => { },
             static _ => { });
         await RenderAsync(root, background, System.IO.Path.Combine(outDir, "desk-background.png")).ConfigureAwait(true);
+
+        // [S-24969] While a double-click hides everything: the way back first.
+        var hidden = AppHost.DesktopBackgroundEntries(
+            DesktopBackground.Menu(new DesktopBackgroundFacts(ClipboardHasFiles: true, HasTerminal: true, EverythingHidden: true)),
+            templates,
+            static _ => { },
+            static _ => { });
+        await RenderAsync(root, hidden, System.IO.Path.Combine(outDir, "desk-background-hidden.png")).ConfigureAwait(true);
 
         // [S-13103] With a desktop file step to take back: Explorer's Undo line after Paste shortcut.
         var undoable = AppHost.DesktopBackgroundEntries(

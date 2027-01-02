@@ -81,7 +81,7 @@ public sealed class DesktopItemConfig : WidgetConfig, IDesktopItemConfig, ISetup
     /// [S-9505] Single or double click to open an own icon. Double by default, as Windows' desktop: the
     /// icon sits in the pointer's path across the desktop, and a stray click opening something is a hazard.
     /// </summary>
-    public ItemClickMode ClickMode { get; set; } = ItemClickMode.Double;
+    public ItemClickMode ClickMode { get; set; } = ItemClickMode.Default;
 
     /// <summary>Whether this is a desktop item (it has a key), not an own icon.</summary>
     [JsonIgnore]
@@ -199,7 +199,7 @@ public sealed class DesktopItemConfig : WidgetConfig, IDesktopItemConfig, ISetup
 
         if (!Enum.IsDefined(ClickMode))
         {
-            ClickMode = ItemClickMode.Double;
+            ClickMode = ItemClickMode.Default;
             repairs.Add("desktop icon had an unknown click mode");
         }
 

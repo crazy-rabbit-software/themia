@@ -212,10 +212,8 @@ icon's checks and tooltip), `.Icon.cs`, `.Drop.cs` and `.Links.cs`, `DesktopItem
   classic one at once, [S-5545]; both the icon's own, never the card's: no edit mode, no card menu), the keys and letters with the lease (Escape is the lease's own end, which keeps the
   selection), and drops onto it ([S-9508]). The card still takes the press for its lease ([S-800]). A
   preview acts on nothing. In edit mode every press is the card's.
-- **[S-9505]** Opening an own icon. **Open items with** ([S-20372]) on its page is Double click (the default, as Windows'
-  desktop: the icon sits in the pointer's path and a stray click opening something is a hazard) or
-  Single click. With Single a plain click opens it, never one with Ctrl or Shift held, which only
-  selects, and a double-click opens nothing more; with Double a double-click opens the selection, as a
+- **[S-9505]** Opening an own icon. **Always open with one click** ([S-20372]) on its page; off, one click or two open it by the desktop's own setting ([S-24971]). With one click a plain click opens it, never one with Ctrl or Shift held, which only
+  selects, and a double-click opens nothing more; with two clicks a double-click opens the selection, as a
   desktop item's does. What opening does is the desktop's rule ([S-5581]). *(Retired 2026-11-14: the
   Shortcut's own selection of one, and Escape clearing it. An own icon is in the desktop's one
   selection, [S-5540], and Escape ends the lease and keeps it.)*
@@ -259,7 +257,7 @@ icon's checks and tooltip), `.Icon.cs`, `.Drop.cs` and `.Links.cs`, `DesktopItem
   with Explorer's icon, the current one marked) and App layout… (made, then straight into its editor;
   Edit layout… on one that is a layout, [S-1411]; off while the editor cannot open); **Name** (typed in its box,
   [S-9507]); **Icon** (Picture…, Emoji…, Automatic icon; the line ends with the emoji or the picture's
-  file name, [S-9503]); then **Name lines** and **Open items with** (Double click, Single click, [S-9505]).
+  file name, [S-9503]); then **Name lines** and **Always open with one click** ([S-9505]).
   Setting a target clears a layout and the icon a dropped `.url` named; the name and the user's own
   icon stay.
 - **[S-20388]** **Its target and name are typed in their rows** (WR-128): the address or path in one box whose Browse is Windows' file
@@ -321,7 +319,7 @@ here are its page and its tiles.
 - **[S-24073]** **An icon that acts** ([S-24069]..[S-24071]): opened alone, a quick setting is switched once through the host's one source of it, and where
   Windows lets nobody switch it its page of Windows opens; a power action runs by the button of its widget (`PowerButton`), so shut down, restart, sign
   out and hibernate want a second opening within five seconds, the tail of the first double-click being none. On Add icon's page and under the pointer it
-  asks Windows for nothing and does nothing. Its page has which one, its name and Open items with. Tests `LiveSwitchTests.S24073_`,
+  asks Windows for nothing and does nothing. Its page has which one, its name and Always open with one click. Tests `LiveSwitchTests.S24073_`,
   `ThingMenuTests.S24073_`.
 - **[S-24077]** **A thing off the web** ([S-24074], [S-24075]) follows the shared sync's answer as its widget does (`LiveWeb` over `SkyFeed`); its menu has
   Refresh. Its page has the place's search, the symbol's, or the two currencies, then its name. Add icon has one tile of the weather and one of a
