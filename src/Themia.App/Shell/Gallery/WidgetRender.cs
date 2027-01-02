@@ -512,7 +512,7 @@ internal static class WidgetRender
     /// the size in <paramref name="tiers"/> (and sizes the page). Returns the labels, one per card, for
     /// <see cref="Refit"/>.
     /// </summary>
-    internal static List<TextBlock> Place(Canvas page, IWidgetCardHost host, WidgetId kind, int? style, List<CheckedSize> tiers, List<WidgetCard> cards)
+    internal static List<TextBlock> Place(Canvas page, IWidgetCardHost host, WidgetId kind, int? style, List<CheckedSize> tiers, List<WidgetCard> cards, FillChoice? ground = null)
     {
         var labels = new List<TextBlock>();
         for (var index = 0; index < tiers.Count; index++)
@@ -523,7 +523,7 @@ internal static class WidgetRender
             labels.Add(label);
 
             var model = WidgetInstance.Create(kind, new FracRect(0, 0, 0.1, 0.1));
-            model.Background = _background.Clone();
+            model.Background = (ground ?? _background).Clone();
             model.BackgroundImage = _backgroundImage;
             model.Scale = _scale;
             model.ItemBackground = _ownItems.Clone();
