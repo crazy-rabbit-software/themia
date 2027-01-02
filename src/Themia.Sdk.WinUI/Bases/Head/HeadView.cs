@@ -331,12 +331,14 @@ public sealed partial class HeadView : Grid, IStatusRoom, ITitleBar
             if (_tabs is { } old)
             {
                 Children.Remove(old);
+                old.ListButton.Opacity = 1;
             }
 
             _tabs = value;
             if (value is { } tabs)
             {
                 tabs.AtFoot = AtFoot;
+                tabs.Dress(_dress);
                 Children.Insert(1, tabs);
             }
 
@@ -1813,17 +1815,7 @@ public sealed partial class HeadView : Grid, IStatusRoom, ITitleBar
     internal double TitleRoom => NaturalTitle();
 
     /// <summary>[S-25025] The whole width of <paramref name="name"/> as a title here, in the title's own font where it has one: a frame that picks among names asks it.</summary>
-    internal double Wide(string name)
-    {
-        if (_dress.Font is null)
-        {
-            return ItemRuler.Measure.Wide(name, FamilyType.BodyStrong);
-        }
-
-        var copy = new TextBlock { Text = name, FontSize = FamilyType.BodyStrong.FontSize, FontWeight = _title.FontWeight, FontFamily = _title.FontFamily };
-        copy.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
-        return Math.Ceiling(copy.DesiredSize.Width);
-    }
+    internal double Wide(string name) => Wide(name, FamilyType.BodyStrong, _dress.Font);
 
     /// <summary>[S-21515] The whole width of the title's own name, and of <paramref name="aside"/> after it with its space, whether it stands or not.</summary>
     internal (double Name, double Aside) Rooms(string aside)

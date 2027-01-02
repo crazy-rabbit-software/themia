@@ -42,12 +42,12 @@ internal sealed partial class WidgetCard
         }
     }
 
-    /// <param name="ground">What the card paints under its title, as for the widget's own colours ([S-24917]).</param>
+    /// <param name="ground">What the card paints under its title, as for the widget's own colours ([S-24917]); a list whose items stand on cards of their own ([S-20054]) has the wallpaper there.</param>
     private void DressTitle(CardFill ground)
     {
         var dark = DesignApplier.IsDark;
         var words = Model.TitleColours.IsSet
-            ? CardColours.Words(Model.TitleColours, dark, ground.Painted ? DesignLook.Ground(ground, dark) : null, DesignApplier.Tone)
+            ? CardColours.Words(Model.TitleColours, dark, ground.Painted && DrawsSurface ? DesignLook.Ground(ground, dark) : null, DesignApplier.Tone)
             : null;
         _titleDress = new TitleDress(FontOf(Model.TitleFont), words is { } c ? DesignApplier.UserBrush(HexColor.From(c.R, c.G, c.B)) : null, Model.TitleButtonsOnHover);
         _titleBar?.Dress(_titleDress);

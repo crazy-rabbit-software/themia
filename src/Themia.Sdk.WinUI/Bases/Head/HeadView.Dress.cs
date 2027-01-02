@@ -1,7 +1,11 @@
+using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Themia.App.Widgets;
+using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.Sdk.WinUI.Bases.Head;
@@ -30,6 +34,7 @@ public sealed partial class HeadView
         }
 
         var (was, _) = (_dress, _dress = dress);
+        _tabs?.Dress(dress);
         if (!ReferenceEquals(was.Colour, dress.Colour))
         {
             _title.Foreground = dress.Colour ?? Family.Brush(ColourRole.TextPrimary);
@@ -86,13 +91,27 @@ public sealed partial class HeadView
 
         _buttonsRest = rest;
         var seen = rest ? 0.0 : 1.0;
-        foreach (var button in ToolLine.In(_trail).Append(_search).Append(_chevron))
+        IEnumerable<UIElement> buttons = [.. ToolLine.In(_trail), _search, _chevron];
+        foreach (var button in _tabs is { } tabs ? buttons.Append(tabs.ListButton) : buttons)
         {
             if (!button.Opacity.Equals(seen))
             {
                 button.Opacity = seen;
             }
         }
+    }
+
+    /// <summary>[S-25025] How wide <paramref name="name"/> is on <paramref name="step"/> in <paramref name="font"/>, the title's own; null: in the card's.</summary>
+    internal static double Wide(string name, TypeStep step, FontFamily? font)
+    {
+        if (font is null)
+        {
+            return ItemRuler.Measure.Wide(name, step);
+        }
+
+        var copy = new TextBlock { Text = name, FontSize = step.FontSize, FontWeight = step.SemiBold ? FontWeights.SemiBold : FontWeights.Normal, FontFamily = font };
+        copy.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+        return Math.Ceiling(copy.DesiredSize.Width);
     }
 
     /// <summary>[S-25026] A glyph that stands for the title, in its colour.</summary>

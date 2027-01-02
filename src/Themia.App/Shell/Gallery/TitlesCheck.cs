@@ -149,6 +149,50 @@ internal static class TitlesCheck
             host.SetEditMode(false);
             await RenderSettle.IdleAsync().ConfigureAwait(true);
             report.Expect(cards.All(c => Buttons(c).TrueForAll(b => b.Opacity.Equals(1.0)) && Head(c).Words.ReadLocalValue(TextBlock.FontFamilyProperty) == DependencyProperty.UnsetValue), $"all back to Default: the card's font, every button ({Seen()})");
+            await TabsAsync().ConfigureAwait(true);
+
+            // [S-25066] A fence of several tabs: every name is in the title's font and colour and has its room, and the button that lists the tabs waits with the others.
+            async Task TabsAsync()
+            {
+                var (id, fences) = (ids[0], host.Fences);
+                List<IHoldsDesktopItems> All() => [.. FenceTabs.Of((IHoldsDesktopItems)cards[0].Model.Config)];
+                fences.AddTab(id);
+                host.Mutate(_ => (All()[0].Name, All()[1].Name) = ("Illia", "Work"));
+                await RenderSettle.IdleAsync().ConfigureAwait(true);
+                var bar = Find<HeadTabs>(cards[0]) ?? throw new InvalidOperationException("the fence shows no tabs");
+                List<TextBlock> Names() => [.. Every<TextBlock>(bar).Where(t => All().Exists(a => a.Name == t.Text))];
+                var plain = Names().ConvertAll(t => t.ActualWidth);
+                host.SetTitleFont([id], "Courier New");
+                host.SetTitleColour([id], ColourPair.Of("#FFD060"));
+                host.SetTitleButtonsOnHover([id], onHover: true);
+                await RenderSettle.IdleAsync().ConfigureAwait(true);
+                var names = Names();
+                var shade = ((SolidColorBrush)Head(cards[0]).Words.Foreground).Color;
+                report.Expect(shade is { R: 0xFF, G: 0xD0, B: 0x60 }, $"the fence is transparent, its icons on cards of their own: on the wallpaper the title's colour is the one picked ({shade})");
+                report.Expect(names.Count == 2 && names.TrueForAll(t => t.FontFamily.Source == "Courier New" && ((SolidColorBrush)t.Foreground).Color == shade && !t.IsTextTrimmed)
+                    && names.Sum(t => t.ActualWidth) > plain.Sum() + 10,
+                    $"every tab's name is in the title's font and colour and has its room ({string.Join(", ", names.Select((t, i) => $"{t.Text} {t.FontFamily.Source} {((SolidColorBrush)t.Foreground).Color} {plain[i]:0}>{t.ActualWidth:0}"))}; the title's {shade})");
+                await PictureAsync("tabs").ConfigureAwait(true);
+
+                for (var i = 0; i < 6; i++)
+                {
+                    fences.AddTab(id);
+                }
+
+                host.Mutate(_ => All().ForEach(t => t.Name = t.Name.Length > 0 ? t.Name : "Another long name"));
+                await RenderSettle.IdleAsync().ConfigureAwait(true);
+                surface.TitlePointerForCheck(null);
+                var (listed, hidden) = (bar.ListButton is { Visibility: Visibility.Visible }, bar.ListButton?.Opacity);
+                surface.TitlePointerForCheck(new(cards[0].Body.X + 20, cards[0].Body.Y + 20));
+                report.Expect(listed && hidden is 0 && bar.ListButton?.Opacity is 1, $"the button that lists the tabs stands there ({listed}), waits for the pointer ({hidden}) and comes with it ({bar.ListButton?.Opacity})");
+                await PictureAsync("tabs-many").ConfigureAwait(true);
+                host.SetTitleFont([id], string.Empty);
+                host.SetTitleColour([id], ColourPair.None);
+                host.SetTitleButtonsOnHover([id], onHover: false);
+                surface.TitlePointerForCheck(null);
+                await RenderSettle.IdleAsync().ConfigureAwait(true);
+                report.Expect(bar.ListButton?.Opacity is 1 && Names().TrueForAll(t => t.ReadLocalValue(TextBlock.FontFamilyProperty) == DependencyProperty.UnsetValue), "all back to Default, the tabs too");
+            }
         }
         catch (Exception ex)
         {
@@ -191,6 +235,19 @@ internal static class TitlesCheck
             foreach (var within in Standing(child))
             {
                 yield return within;
+            }
+        }
+    }
+
+    private static IEnumerable<T> Every<T>(DependencyObject root)
+        where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            foreach (var found in child is T one ? [one] : Every<T>(child))
+            {
+                yield return found;
             }
         }
     }

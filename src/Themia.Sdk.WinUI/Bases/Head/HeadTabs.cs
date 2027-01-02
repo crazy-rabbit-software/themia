@@ -78,6 +78,19 @@ public sealed partial class HeadTabs : Panel
 
     private bool _atFoot;
 
+    /// <summary>[S-25066] The names as the title is dressed: its own font and colour, or null for the card's and the theme's.</summary>
+    internal TitleDress Look { get; private set; } = TitleDress.Plain;
+
+    internal void Dress(TitleDress look)
+    {
+        if (Look != look)
+        {
+            Look = look;
+            _items.ForEach(i => i.Dress());
+            InvalidateMeasure();
+        }
+    }
+
     /// <summary>Show <paramref name="tabs"/>. A tab that stays keeps its element, so a click that shows it can become the double-click that renames it.</summary>
     public void Show(IReadOnlyList<HeadTab> tabs)
     {
@@ -95,6 +108,7 @@ public sealed partial class HeadTabs : Panel
             if (!old.Remove(tab.Id, out var item))
             {
                 item = new HeadTabItem(this, tab) { AtFoot = _atFoot };
+                item.Dress();
                 item.Tapped += OnTapped;
                 item.PointerPressed += OnPressed;
                 item.RightTapped += OnRightTapped;
@@ -322,6 +336,7 @@ internal sealed partial class HeadTabItem : Grid
     private readonly TextBlock _name = Family.Text(FamilyType.Body);
     private readonly TextBlock _found = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
     private readonly Border _mark = new() { Height = FamilyShape.Stroke, IsHitTestVisible = false };
+    private ((string Title, bool Shown, string? Font, object? Type) Of, double Width)? _wide;
     private FontIcon? _icon;
     private bool _over;
     private bool _lit;
@@ -380,7 +395,14 @@ internal sealed partial class HeadTabItem : Grid
     {
         get
         {
-            var width = ItemRuler.Measure.Wide(Tab.Title, Tab.Shown ? FamilyType.BodyStrong : FamilyType.Body);
+            // Kept while nothing of it changes: the bar is measured with every change in it.
+            var of = (Tab.Title, Tab.Shown, Line.Look.Font?.Source, FamilyLook.Type);
+            if (_wide is not var (known, width) || known != of)
+            {
+                width = HeadView.Wide(Tab.Title, Tab.Shown ? FamilyType.BodyStrong : FamilyType.Body, Line.Look.Font);
+                _wide = (of, width);
+            }
+
             var found = Tab.Found is { } count ? ItemRuler.Measure.Wide(LocaleFormat.Integer(count), FamilyType.Caption) + FamilySpace.S1 : 0;
             return Math.Ceiling(Padding.Left + Padding.Right + width + found + (Tab.Icon.Length > 0 ? HeadForms.LeadRoom : 0)) + 1;
         }
@@ -419,25 +441,41 @@ internal sealed partial class HeadTabItem : Grid
         }
     }
 
+    /// <summary>[S-25066] The name in the font the title is set to, or the card's again.</summary>
+    public void Dress()
+    {
+        if (Line.Look.Font is { } font)
+        {
+            _name.FontFamily = font;
+        }
+        else
+        {
+            _name.ClearValue(TextBlock.FontFamilyProperty);
+        }
+
+        Paint();
+    }
+
     private void Hover(bool over)
     {
         _over = over && Line.Acts();
         Paint();
     }
 
-    /// <summary>The shown one by its type and a whole mark; another by its own colour's mark alone, if it has one; the fill only under the pointer or for a drop.</summary>
+    /// <summary>The shown one by its type and a whole mark; another by its own colour's mark alone, if it has one; the fill only under the pointer or for a drop. [S-25066] The title's own colour is every name's.</summary>
     private void Paint()
     {
         // While the bar searches, a tab that holds nothing found steps back.
         var none = Tab.Found == 0;
         var ink = none ? ColourRole.TextTertiary : Tab.Shown ? ColourRole.TextPrimary : ColourRole.TextSecondary;
-        _name.Foreground = Family.Brush(ink);
+        var words = none ? null : Line.Look.Colour;
+        _name.Foreground = words ?? Family.Brush(ink);
         if (_icon is { } icon)
         {
-            icon.Foreground = Family.Brush(ink);
+            icon.Foreground = _name.Foreground;
         }
 
-        _mark.Background = Tab.Colour is { Length: > 0 } colour ? Family.Data(colour) : Family.Brush(Tab.Shown ? ColourRole.TextPrimary : ColourRole.Clear);
+        _mark.Background = Tab.Colour is { Length: > 0 } colour ? Family.Data(colour) : Tab.Shown ? Line.Look.Colour ?? Family.Brush(ColourRole.TextPrimary) : Family.Brush(ColourRole.Clear);
         _mark.Opacity = Tab.Shown ? 1 : 0.6;
         Background = Family.Brush(_lit ? ColourRole.SubtlePressed : _over && !Tab.Shown ? ColourRole.Subtle : ColourRole.Clear);
         if (_lit != (_ring is not null))
