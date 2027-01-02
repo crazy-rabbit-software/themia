@@ -141,8 +141,11 @@ public sealed class FamilyTokensTests
         => Assert.Equal("SystemFillColorCriticalBackgroundBrush", ColourRoles.Key(ColourRole.CriticalGround));
 
     [Fact]
-    public void S21126_the_plate_under_a_gain_is_the_themes_success_ground()
-        => Assert.Equal("SystemFillColorSuccessBackgroundBrush", ColourRoles.Key(ColourRole.GainGround));
+    public void S25146_only_what_a_level_or_a_price_colours_has_a_shadow_on_no_card()
+    {
+        Assert.Equal([ColourRole.Caution, ColourRole.Critical, ColourRole.Gain], ColourRoles.All.Where(ColourRoles.IsShaded));
+        Assert.Equal("ThemiaInkShadowBrush", ColourRoles.Key(ColourRole.InkShadow));
+    }
 
     [Fact]
     public void S20954_a_second_series_beside_the_accent_is_opaque()

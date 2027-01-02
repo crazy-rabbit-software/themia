@@ -25,7 +25,7 @@ namespace Themia.App.Widgets;
 /// that and nothing else ([S-21971]). Without a reading the figure is "--" and why the context; a real failure of an online reading is the
 /// message base (<see cref="PresentFault"/>). The whole card is one item that lights and opens its kind's source ([S-14705]..[S-14707]).
 /// </summary>
-public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWidgetContextActions, IWidgetSizeAware, IWidgetKeys, IWidgetCorners, IWidgetInset, IWidgetGroundAware, IWidgetSurfaceAware
+public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWidgetContextActions, IWidgetSizeAware, IWidgetKeys, IWidgetInset, IWidgetGroundAware, IWidgetSurfaceAware
 {
     private const string Scope = "metrics";
 
@@ -132,9 +132,6 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
     }
 
     public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
-
-    /// <summary>[S-20969] The plate under a figure that warns takes the card's corners ([S-11883]).</summary>
-    public void ApplyCorners(CornerRadius corners) => _frame.Corners = corners;
 
     /// <summary>[S-14707] Enter opens the source while the card has the keyboard; nothing else is the metric's.</summary>
     public bool HandleKey(WidgetKey key) => key == WidgetKey.Enter && Open();

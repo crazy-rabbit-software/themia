@@ -38,10 +38,12 @@
                 card's base ground of each theme (SolidBackgroundFillColorBase) at 85 %, so the text over it keeps its contrast
                 on any picture. A colour per theme: the themed widget brush is made from it (DesignApplier).
             -->
+            <!-- [S-25146] The shadow under a coloured word on no card, the opposite of the theme's ink. -->
             <!-- [S-22956] The steps of a scale known by its colours, the sun and the moon: a graph's alone, deeper on a light card. -->
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Default">
                     <Color x:Key="ThemiaScrim">#D9202020</Color>
+                    <Color x:Key="ThemiaInkShadow">#E6000000</Color>
                     <Color x:Key="ThemiaLevelGood">#FF3CC8B4</Color>
                     <Color x:Key="ThemiaLevelFair">#FF6CCB5F</Color>
                     <Color x:Key="ThemiaLevelModerate">#FFF2C811</Color>
@@ -53,6 +55,7 @@
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Light">
                     <Color x:Key="ThemiaScrim">#D9F3F3F3</Color>
+                    <Color x:Key="ThemiaInkShadow">#E6FFFFFF</Color>
                     <Color x:Key="ThemiaLevelGood">#FF1FA896</Color>
                     <Color x:Key="ThemiaLevelFair">#FF4CAF50</Color>
                     <Color x:Key="ThemiaLevelModerate">#FFE3B000</Color>

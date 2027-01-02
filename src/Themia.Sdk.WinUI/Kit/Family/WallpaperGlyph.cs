@@ -21,12 +21,20 @@ public sealed partial class WallpaperGlyph : Grid
     public WallpaperGlyph(string glyph, double size, ColourRole role = ColourRole.OnWallpaper)
     {
         _role = role;
-        _shadow = Family.Glyph(glyph, size, ColourRole.OnWallpaperShadow);
-        _shadow.RenderTransform = new TranslateTransform { X = FamilyShape.TextShadowOffset, Y = FamilyShape.TextShadowOffset };
-        _shadow.IsHitTestVisible = false;
+        _shadow = ShadowOf(glyph, size, ColourRole.OnWallpaperShadow);
         _ink = Family.Glyph(glyph, size, role);
         Children.Add(_shadow);
         Children.Add(_ink);
+    }
+
+    /// <summary>The glyph's shadow alone, in <paramref name="role"/>, to stand in the glyph's own box behind it.</summary>
+    internal static FontIcon ShadowOf(string glyph, double size, ColourRole role)
+    {
+        var shadow = Family.Glyph(glyph, size, role);
+        shadow.RenderTransform = new TranslateTransform { X = FamilyShape.TextShadowOffset, Y = FamilyShape.TextShadowOffset };
+        shadow.IsHitTestVisible = false;
+        Canvas.SetZIndex(shadow, -1);
+        return shadow;
     }
 
     /// <summary>[S-21750] The glyph on another ground than the wallpaper: in the ground's own words' brush, with no shadow; null draws it on the wallpaper again.</summary>

@@ -1384,9 +1384,7 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
 - **[S-3918]** *(Replaced 2026-12-25 by [S-22803], [S-22806].)*
 - **[S-21040]** *(Replaced 2026-12-25 by [S-22806]: an off lamp is a quiet track without a line.)*
 - **[S-21058]** `ColourRole.CriticalGround` (`SystemFillColorCriticalBackground`, opaque in both themes): the plate under a critical state on a
-  card with no ground of its own. Test `FamilyTokensTests.S21058_`.
-- **[S-21126]** `ColourRole.GainGround` (`SystemFillColorSuccessBackground`, opaque in both themes): the plate under a price that is up on a card
-  with no ground of its own, opposite `CriticalGround` ([S-21058]). Test `FamilyTokensTests.S21126_`.
+  card with no ground of its own ([S-21059]), never under a value ([S-25145]). Test `FamilyTokensTests.S21058_`.
 - **[S-21050]** **A power button's card is planned, then drawn** (a quick toggle's is [S-22800]'s since 2026-12-25; owner, 2026-12-23, WR-171: design rules in place of
   the Tile block): `PressLayout` (pure) gives a `PressPlan` for the card's box from the names, the facts and how wide
   each text is drawn; `PressFace` draws it. The glyph is 16 and the steps are the family's at every size: a larger card adds facts and never makes

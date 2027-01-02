@@ -620,8 +620,6 @@ What the alarm, the countdown, the stopwatch, the pomodoro and the focus session
   whole title, it and the time fit (`TimeFrameLayout.Aside`), so it is the first to leave.
 - **[S-21517]** **The frame's words** (`TimeWords`): the time until a moment is `Formatting.Duration`'s in two units ([S-22030]), a begun minute counted whole; "in 20h 3m";
   "Today", "Tomorrow", else the weekday; two letters of a weekday. Tests `TimeWordsTests`.
-- **[S-21518]** **What warns has a ground** (`TimeShown.Plate`): on a Transparent card an alarm that rings lies on the plate of [S-20969], the
-  level's own ground under the whole card at every size, on which everything stands as on a card. Test `TimeFrameTests.S21518_`.
 - **[S-21549]** **The box alone decides what stands, never the phase**: running, paused, past an hour or refused, the bar, its names and the buttons keep their
   boxes. Walked for every kind by `TimerWalk.Moves`.
 - **[S-21550]** **A timer's time in the smallest boxes** (`ShortSpan`): alone in a box 20 wide "5′" (whole minutes begun), "1h" from an hour, "42″" under a
@@ -898,10 +896,20 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
   mark ([S-21186]); the name outlasts the words: without room for both the mark stands alone and says it on hover (`MeterStale.Bar`). Without a bar a line, a row and a narrow card say it in words,
   or by the time alone ("10:42 AM") where those have no room; where neither has, the dimmed figure and the hover do. A reason (a drive gone, no connection, no answer) is said
   instead of it, with a capital. Tests `MeterLayoutTests.S20968_`.
-- **[S-20969]** **A figure that warns has a ground** (`MeterFacts.Plate`): on a Transparent card a Critical or Caution figure brings a plate of its
-  colour's own ground under the whole card (`ColourRole.CriticalGround`, [S-21058], `CautionGround`), with the card's own corners
-  (`IWidgetCorners`, [S-11883]) and sides; never
-  coloured text on a bare wallpaper. Tests `MeterLayoutTests.S20969_`.
+- **[S-25145]** **A level colours the value, never what it stands on** (owner, 2027-01-02, WR-247: "for the system widgets when they are in a section like the
+  orange one for example their background changes. this should not be. also there is a layout shift as well because then it is shown as card. this should not be.
+  keep it subtile. dont change the background completely or at all actually. fix that for all of them"). When a value enters caution or critical, its figure, its
+  mark and its graph's own parts take the colour, on Transparent as on Card. The background stays, the edges stay, and nothing else moves or changes size: a
+  Transparent widget goes on reaching its edges. So it is for every widget: the meters, the single metrics (air, UV, wind, temperatures), a drive, a battery, a
+  device, the recycle bin, an alarm that rings, and a list's phrase and overview ("1 low", "1 late", "Not saved, trying again"). Not a level: what a press did or
+  will do ([S-21059]) and a failure's message ([S-22531]), which bring a ground as they did.
+- **[S-25146]** **A coloured word on no card has a shadow** (`LevelShade`, `ColourRoles.IsShaded`): in caution, critical and a price's gain the words have the same
+  words under them in `ColourRole.InkShadow`, 1 down and to the right, as a desktop icon's name has ([S-6733]): dark under the dark theme's light colours, light under the light
+  theme's dark ones, so they read on a light, a dark and a busy wallpaper. The quiet words beside them have none, and on a card none has. It stands in its
+  text's own box, so it takes no room. Test `FamilyTokensTests.S25146_`.
+- **[S-25147]** Debug: `--check levels <out.txt> [--theme …] [--kinds a,b]` draws every kind in every style and preview state on Card and on
+  Transparent. A state that warns has the grounds, the edges and the places of its parts that the same size has without; and the same words in the plain colour, in caution and in
+  critical stand in the same boxes, part by part. Anything else is a finding.
 - **[S-20965]** **Time span** (`ITimeSpan`, `MeterConfig`, `MeterMenuLines.Span`, `SharedSettings.TimeSpan`): Automatic, or 30 seconds, 1, 2, 3, 5, 10, 15, 20, 30 or 60 minutes: the
   time the graph is of ([S-24221]), and with it the peak and the average on hover. A stored span none of these becomes the nearest, said. Tests `MeterConfigTests.S20965_`.
 - **[S-24221]** **A chosen time is what the graph shows** (`MeterCourse`, `MeterSpan.Covers`; owner, 2026-12-26: "timespan setting in PM10 display does not seem to
@@ -1085,8 +1093,6 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   narrower than itself, so its sweep begins where it fits. Tests `MetricFitTests.S21974_`, each family's.
 - **[S-21977]** **What is still to be read has its place** (`FactCard.AwaitsGraph`): the graph of a sky's fact whose hours are asked for and not yet here keeps
   its place while they come, so the card does not move. *(The figure that took a large card's spare room is retired 2026-12-25 with the plan: the meters' card types its figure.)*
-- **[S-21978]** **A figure that warns has a ground** on a Transparent one-fact card too (`MeterFacts.Plate`, `MetricView`): the plate of [S-20969], the
-  level's own ground under the whole card, on which everything stands as on a card. Tests `FactCardTests.S21978_`.
 - **[S-22440]** **The day's track**, the picture of every card about the sun (`SunTrack` in `Themia.Sdk/Facts/SunTrack.cs`): the day from midnight to midnight, on the clock the card writes, as one line. Sunrise to sunset is the sun's
   yellow, first to last light its fainter step under it; now stands on it. A day whose light ends past midnight, or whose rise is after its set on that clock, is light at both ends of the line; a day
   without a rise and a set is light from end to end or not at all; one end alone reaches midnight. No word stands on it. Tests
@@ -1539,14 +1545,8 @@ every list, one height a size: a larger size buys lines, never size. What stands
 - **[S-22494]** **Rolled up, a timer keeps its time** (`TimeFrameView`): the overview of the pomodoro, the focus session, the stopwatch, the alarm and the countdown
   is the time left, run or due, and stays as every figure does ([S-22490]). What stands after the title ("2 of 4") stands only where the whole
   title, it, the time and the chevron fit; it is the first to leave. Test `HeadPhraseKindsTests.S22494_`.
-- **[S-22495]** **An overview that warns has a ground on no card** (`HeadPhrase.PlateOf`, `HeadView`): rolled up on Transparent an overview in words with a critical or a
-  caution part ("1 almost full") lies on a plate of its colour's own ground, radius 4, in the gaps it keeps, as a phrase does ([S-22491]). A plain overview,
-  icons, and a glyph with its number bring none, and on a card none does. Test `ListItemTests.S22495_`.
 - **[S-22496]** **One baseline for all that is said in a title bar** ([S-22483]): a phrase, a kind's own figure handed over as one text, and rolled up the overview's
   words stand on the title's baseline.
-- **[S-22491]** **A phrase that warns has a ground on no card** (`HeadPhrase.Plate`): on Transparent a phrase with a critical or a caution part ("1 low", "1 late",
-  "Not saved, trying again") lies on a plate of its colour's own ground, 4 wider than its words on either side, as a coloured figure does ([S-20969]). A quiet
-  phrase brings none, and on a card none does. The plate takes no room of a button: it lies in the gaps the phrase keeps. Test `ListItemTests.S22491_`.
 - **[S-22492]** **An open search always has its cross** (`HeadForms.Searches`, `Searching`): the box (36 at least) and the whole of the cross come before all
   else in the bar, whatever its width and whether or not the kind offers a search there; then the status' mark, the chevron and the kind's own parts, each
   where it has room. A bar too narrow for both offers no search button and opens none, and one made that narrow ends its search. Test `ListItemTests.S22492_`.
@@ -2217,8 +2217,8 @@ item base's machinery above draws them; what each base is stands in one place, t
   title bar, and where the sentence names its source ("Work: No network"), it is not said again; the screen reader has it always, before the
   sentence. `HeadFrame` tells its messages (`MessageView.Subject`). Tests `MessageBaseTests.S22530_`.
 - **[S-22531]** **A trouble has a ground**: on a Transparent card the message of a failure stands on a plate of the caution colour's ground
-  under the whole card, as a figure that warns does ([S-20969]), never its amber glyph on the bare wallpaper; the view stands on it as on a
-  card, its padding kept. A quiet message and a set-up have none. `IGroundsMessage`, `WidgetCard.Trouble`.
+  under the whole card, never its amber glyph on the bare wallpaper; the view stands on it as on a card, its padding kept. It stands in the
+  widget's place while there is nothing to show; a value's level has none ([S-25145]). A quiet message and a set-up have none. `IGroundsMessage`, `WidgetCard.Trouble`.
 - **[S-22532]** **What every message says alike**: `MessageWriting.OnCard` writes each wording without a closing full stop or a loading's
   dots, two sentences as one with a comma, and never the log's name (design rule D15); the tooltip has the sentence as it was given. A
   widget that reads says "Loading", whatever it reads (`ItemListState.Loading`); the way to load again is "Retry"

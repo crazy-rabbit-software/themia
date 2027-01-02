@@ -184,9 +184,6 @@ public sealed record MeterFacts(string Title, MeterWord Figure)
     /// <summary>[S-22605] Whether what it reads has no history (a drive): the bars from the start to <see cref="Share"/> are the filled ones.</summary>
     public bool Level { get; init; }
 
-    /// <summary>[S-20969] The plate the card lies on where it has no ground of its own: a figure that warns never stands on a bare wallpaper. Null: none.</summary>
-    public ColourRole? Plate => Bare ? null : Role switch { ColourRole.Critical => ColourRole.CriticalGround, ColourRole.Caution => ColourRole.CautionGround, _ => null };
-
     /// <summary>
     /// [S-20968] Since when it is an old reading ("From 8:12 AM"): the source stopped answering, the figures are the last there were, dimmed. The
     /// title bar says it with the warning mark; without a bar the small words do. Null: a live one.

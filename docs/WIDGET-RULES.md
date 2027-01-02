@@ -1028,6 +1028,9 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
 - **WR-246 Every widget has colours of its own.** 2027-01-01: "let me customize the colors of every individual widget as well. for example the color of the bar chart, or even
   the colors of the segments. it should be customizable on a widget level." A widget that draws a part in a colour that says something lists it ([S-24915]); one of text
   and icons, or of colours that are data, has none. Built: [S-24915]..[S-24921].
+- **WR-247 A level never changes a widget's background or its layout.** 2027-01-02: "for the system widgets when they are in a section like the orange one for example their background
+  changes. this should not be. also there is a layout shift as well because then it is shown as card. this should not be. keep it subtile. dont change the background completely or
+  at all actually. fix that for all of them". Meaning: caution and critical colour the value and its graph, in every widget, on Card and on Transparent. Built: [S-25145]..[S-25147].
 
 ## Content
 

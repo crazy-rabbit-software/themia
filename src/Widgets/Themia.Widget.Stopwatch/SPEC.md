@@ -3,7 +3,7 @@
 The module `stopwatch` ([S-6911]): a stopwatch after Karpo (`karpo-app`, `docs/widgets.md` §84 and
 §92). Its tags, [S-4600]..[S-4605], [S-11302], [S-18701], [S-18702] and [S-21551]..[S-21559], are this file's alone; the root `SPEC.md`
 holds the host's sections (the keyboard lease [S-800], the shared ticker [S-155]) and what the timers share: their one card
-([S-21510]..[S-21518]), a time in the smallest boxes ([S-21550]).
+([S-21510]..[S-21517]), a time in the smallest boxes ([S-21550]).
 
 Owning files: everything in this folder: `StopwatchModule.cs` (descriptor, view factory, JSON
 context, glyph), `StopwatchConfig.cs`, `StopwatchRules.cs` (the record, the state, the text and the

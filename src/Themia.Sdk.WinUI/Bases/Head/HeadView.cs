@@ -39,8 +39,12 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// <summary>[S-21603] The one phrase at the line's end.</summary>
     private readonly TextBlock _phrase = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
 
-    /// <summary>[S-22491] What the phrase stands in: its plate where it warns on no card, else nothing to see.</summary>
-    private readonly Border _phrased = new() { VerticalAlignment = VerticalAlignment.Center, CornerRadius = Family.Round(2 * FamilyShape.Radius, 2 * FamilyShape.Radius), Visibility = Visibility.Collapsed };
+    /// <summary>[S-25146] The phrase and the shadow of its words that warn on no card.</summary>
+    private readonly Grid _phraseLine = new() { VerticalAlignment = VerticalAlignment.Center };
+    private readonly LevelShade _phraseShade = new();
+
+    /// <summary>What the phrase or the answer stands in.</summary>
+    private readonly Border _phrased = new() { VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed };
     private ItemFact? _phraseSaid;
 
     /// <summary>[S-21130] The mark before the title, in the title's own cell.</summary>
@@ -58,6 +62,8 @@ public sealed partial class HeadView : Grid, IStatusRoom
 
     /// <summary>[S-23960] The part of the answer that stands after the title, in the title's own cell; the rest stands at the bar's end.</summary>
     private readonly TextBlock _after = Family.Text(FamilyType.Caption);
+    private readonly Grid _afterLine = new() { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left, Visibility = Visibility.Collapsed };
+    private readonly LevelShade _afterShade = new();
 
     /// <summary>What <see cref="_after"/> says now; null: nothing.</summary>
     private MeterRun? _afterSaid;
@@ -75,15 +81,11 @@ public sealed partial class HeadView : Grid, IStatusRoom
         Spacing = HeadOverview.Gap,
         VerticalAlignment = VerticalAlignment.Center,
         Margin = new Thickness(HeadLayout.PartGap, 0, OverviewEnd, 0),
-        CornerRadius = new CornerRadius(FamilyShape.Radius),
         Visibility = Visibility.Collapsed,
     };
 
     /// <summary>What the overview keeps before the chevron.</summary>
     private const double OverviewEnd = HeadLayout.PartGap - HeadLayout.ButtonOverhang;
-
-    /// <summary>[S-22495] The roles each of the overview's texts stands in; empty: icons, or a glyph and a number, which warn of nothing.</summary>
-    private readonly List<ColourRole[]> _overviewRoles = [];
 
     /// <summary>[S-20792] What a rolled-up head too narrow for its title says in its place, in the row's middle.</summary>
     private readonly StackPanel _mark = new()
@@ -150,18 +152,17 @@ public sealed partial class HeadView : Grid, IStatusRoom
         _more.TextTrimming = TextTrimming.None;
         _more.Visibility = Visibility.Collapsed;
         Children.Add(_more);
-        _after.VerticalAlignment = VerticalAlignment.Center;
-        _after.HorizontalAlignment = HorizontalAlignment.Left;
         _after.TextTrimming = TextTrimming.None;
-        _after.Visibility = Visibility.Collapsed;
         Family.Figures(_after);
-        Children.Add(_after);
+        _afterLine.Children.Add(_after);
+        Children.Add(_afterLine);
 
         _chevron.Width = FamilyShape.LineButton;
         _chevron.VerticalAlignment = VerticalAlignment.Center;
         _chevron.Visibility = Visibility.Collapsed;
         _phrase.VerticalAlignment = VerticalAlignment.Center;
-        _phrased.Child = _phrase;
+        _phraseLine.Children.Add(_phrase);
+        _phrased.Child = _phraseLine;
         Family.Figures(_phrase);
         _tail.Children.Add(_overview);
         _tail.Children.Add(_phrased);
@@ -461,7 +462,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
             (_answered, _phraseDrawn) = (words, null);
 
             // [S-23960] What stands after the title takes its room there, not here.
-            _values.Show(MeterLayout.Placed(words).AtEnd);
+            _values.Show(MeterLayout.Placed(words).AtEnd, OnNone);
             Hold(_values);
         }
     }
@@ -479,7 +480,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// <summary>[S-23960] What stands after the title now, its gap the one of a mark; a wording with one stands only beside a title that is whole.</summary>
     private void DrawAfter(MeterRun? said)
     {
-        Shown(_after, said is not null);
+        Shown(_afterLine, said is not null);
         if (said is not { } run)
         {
             _afterSaid = null;
@@ -491,12 +492,13 @@ public sealed partial class HeadView : Grid, IStatusRoom
             (_afterSaid, _afterType) = (run, FamilyLook.Type);
             _after.Inlines.Clear();
             _after.Inlines.Add(Family.Run(MeterSteps.Of(run.Step), run.Role, run.Text));
+            _afterShade.Stand(_afterLine, _after, [(MeterSteps.Of(run.Step), run.Role, run.Text)], OnNone);
         }
 
         var at = new Thickness(LeadRoom + Math.Ceiling(TitleWidth()) + FamilySpace.GlyphGap, 0, 0, 0);
-        if (_after.Margin != at)
+        if (_afterLine.Margin != at)
         {
-            _after.Margin = at;
+            _afterLine.Margin = at;
         }
     }
 
@@ -522,12 +524,14 @@ public sealed partial class HeadView : Grid, IStatusRoom
         }
 
         (_phraseDrawn, _answered) = (words, null);
-        Hold(_phrase);
+        Hold(_phraseLine);
         _phrase.Inlines.Clear();
         foreach (var run in words.Runs)
         {
             _phrase.Inlines.Add(Family.Run(FamilyType.Caption with { SemiBold = run.Strong }, run.Role, run.Text));
         }
+
+        _phraseShade.Stand(_phraseLine, _phrase, words.Runs.Select(static r => (FamilyType.Caption with { SemiBold = r.Strong }, r.Role, r.Text)), OnNone);
     }
 
     /// <summary>[S-21603] A message stands in the body's place: there is nothing the phrase could be about.</summary>
@@ -654,13 +658,22 @@ public sealed partial class HeadView : Grid, IStatusRoom
     {
         set
         {
-            _ground = value;
+            if (_ground != value)
+            {
+                // [S-25146] What warns has its shadow on no card alone: the texts are written again.
+                _ground = value;
+                (_answered, _phraseDrawn, _afterSaid, _overviewType) = (null, null, null, null);
+                DrawOverview();
+            }
+
             Divide();
             InvalidateMeasure();
         }
     }
 
     private WidgetGround _ground;
+
+    private bool OnNone => _ground == WidgetGround.Transparent;
 
     /// <summary>[S-20290] The head stands on the card's foot: its hairline is on its upper edge, between it and the body over it.</summary>
     internal bool AtFoot
@@ -763,25 +776,6 @@ public sealed partial class HeadView : Grid, IStatusRoom
         DrawOverview();
     }
 
-    /// <summary>[S-20948] The overview as a reading's figure (<paramref name="words"/>: "31%") in its state's colour, no glyph: a title that names it stands before it.</summary>
-    public void Overview(string words, ColourRole role)
-    {
-        ArgumentNullException.ThrowIfNull(words);
-        Told = null;
-        (_iconOf, _marked) = (null, string.Empty);
-        _draw = () =>
-        {
-            if (Fresh($"words\n{words}\n{role}", icons: false) && words.Length > 0)
-            {
-                var text = Family.Text(FamilyType.BodyStrong, role, words);
-                text.VerticalAlignment = VerticalAlignment.Center;
-                _overview.Children.Add(text);
-                _overviewRoles.Add([role]);
-            }
-        };
-        DrawOverview();
-    }
-
     /// <summary>
     /// [S-20960] The overview in words of their own steps and colours ("↓ 3.4 MB/s"), no glyph: the title before it names it.
     /// <paramref name="words"/>: its wordings, longest first; the first that is whole beside the title stands. The last
@@ -803,7 +797,6 @@ public sealed partial class HeadView : Grid, IStatusRoom
             }
 
             (_overviewSaid, _overviewType) = ([.. words], FamilyLook.Type);
-            _overviewRoles.Clear();
             _overviewAfter.Clear();
             for (var i = 0; i < words.Count; i++)
             {
@@ -813,8 +806,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
                 }
 
                 var (after, atEnd) = MeterLayout.Placed(words[i]);
-                ((HeadValues)_overview.Children[i]).Show(atEnd);
-                _overviewRoles.Add([.. atEnd.Select(r => r.Role)]);
+                ((HeadValues)_overview.Children[i]).Show(atEnd, OnNone);
                 _overviewAfter.Add(after);
             }
 
@@ -856,7 +848,6 @@ public sealed partial class HeadView : Grid, IStatusRoom
 
         (_drawn, _icons, _wordings) = (of, icons, 0);
         _overview.Children.Clear();
-        _overviewRoles.Clear();
         _overviewAfter.Clear();
         ToolTipService.SetToolTip(_overview, null);
         InvalidateMeasure();
@@ -921,18 +912,10 @@ public sealed partial class HeadView : Grid, IStatusRoom
         Shown(_overview, shown);
     }
 
-    /// <summary>
-    /// [S-22495] An overview that warns lies on its colour's own ground where the card has none, in the gaps it keeps, so its words stand where they stood.
-    /// Beside a title that is gone it keeps no gap: the figure ends on the inset.
-    /// </summary>
-    private void PlateOverview(bool titled)
+    /// <summary>Beside a title that is gone the overview keeps no gap: the figure ends on the inset.</summary>
+    private void PlaceOverview(bool titled)
     {
-        var said = _overviewRoles.Where((_, i) => i < _overview.Children.Count && _overview.Children[i].Visibility == Visibility.Visible).SelectMany(r => r);
-        var plate = HeadPhrase.PlateOf(said, _ground);
-        var side = plate is null ? 0 : HeadForms.PlateSide;
-        _overview.Background = plate is { } under ? Family.Brush(under) : null;
-        _overview.Padding = new Thickness(side, 0, side, 0);
-        var at = new Thickness(titled ? HeadLayout.PartGap - side : 0, 0, OverviewEnd - side, 0);
+        var at = new Thickness(titled ? HeadLayout.PartGap : 0, 0, OverviewEnd, 0);
         if (_overview.Margin != at)
         {
             _overview.Margin = at;
@@ -1408,7 +1391,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
             else
             {
                 FitOverview(Math.Max(0, free - OverviewEnd), line.Overview, whole: line.Title && _shortened is null && line.Type >= FamilyType.BodyStrong.FontSize);
-                PlateOverview(line.Title);
+                PlaceOverview(line.Title);
             }
         }
 
@@ -1441,12 +1424,8 @@ public sealed partial class HeadView : Grid, IStatusRoom
             : _overview.Visibility == Visibility.Visible && _overviewAfter.Count > 0 && Enumerable.Range(0, _overviewAfter.Count).FirstOrDefault(i => _overview.Children[i].Visibility == Visibility.Visible, -1) is >= 0 and var stands ? _overviewAfter[stands]
             : null);
         Shown(_phrased, phrased);
-        var plate = phrased && _answer.Count == 0 ? HeadPhrase.Plate(_wording[_worded], _ground) : null;
-        var side = plate is null ? 0 : HeadForms.PlateSide;
-        _phrased.Background = plate is { } under ? Family.Brush(under) : null;
-        _phrased.Padding = new Thickness(side, 0, side, 0);
         var follows = PartsStand || chevron > 0 || search > 0 || status > 0;
-        var phraseAt = new Thickness(line.Title ? HeadForms.PhraseGap - side : 0, 0, follows ? HeadForms.PhraseEnd - PartsGap - side : 0, 0);
+        var phraseAt = new Thickness(line.Title ? HeadForms.PhraseGap : 0, 0, follows ? HeadForms.PhraseEnd - PartsGap : 0, 0);
         if (_phrased.Margin != phraseAt)
         {
             _phrased.Margin = phraseAt;
@@ -1496,7 +1475,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
         if (_title.Visibility == Visibility.Visible)
         {
             OntoBaseline(ReferenceEquals(_phrased.Child, _values) ? _values.Line : _phrase, _phrased);
-            OntoBaseline(_after, _after);
+            OntoBaseline(_after, _afterLine);
             if (Trail is Panel { Visibility: Visibility.Visible } parts && _trail.Visibility == Visibility.Visible)
             {
                 foreach (var part in parts.Children)
@@ -1513,8 +1492,8 @@ public sealed partial class HeadView : Grid, IStatusRoom
                 OntoBaseline(said, said);
             }
 
-            // [S-22496] Rolled up the overview's words too, their plate with them; a title that is gone has no baseline to share.
-            var worded = _overviewRoles.Count > 0 && _title.Opacity > 0 ? _overview.Children.FirstOrDefault(c => c.Visibility == Visibility.Visible) switch { HeadValues values => values.Line, var text => text as TextBlock } : null;
+            // [S-22496] Rolled up the overview's words too; a title that is gone has no baseline to share.
+            var worded = _wordings > 0 && _title.Opacity > 0 ? (_overview.Children.FirstOrDefault(c => c.Visibility == Visibility.Visible) as HeadValues)?.Line : null;
             if (worded is not null)
             {
                 OntoBaseline(worded, _overview);
@@ -1560,7 +1539,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
         FollowType();
 
         // [S-22485] The phrase leaves before a button does; the kind's other parts leave before it.
-        double[] phrase = _mute || _box is not null || _rolled == true ? [] : _answer.Count > 0 ? _answerRooms : [.. _wording.Select(w => ItemRuler.Measure.Of(w, FamilyType.Caption) + (Buttons == 0 && !PartsStand && HeadPhrase.Plate(w, _ground) is not null ? HeadForms.PlateSide : 0))];
+        double[] phrase = _mute || _box is not null || _rolled == true ? [] : _answer.Count > 0 ? _answerRooms : [.. _wording.Select(w => ItemRuler.Measure.Of(w, FamilyType.Caption))];
         _phraseRoom = phrase.Length > 0 ? HeadForms.PhraseGap + phrase[0] : 0;
         var stale = _statusRoom > 0 && _box is null && KitStatus.Stale(this);
         var room = double.IsFinite(width) ? HeadForms.Beside(width - Padding.Left - Padding.Right, stale ? _statusRoom : 0) : double.PositiveInfinity;

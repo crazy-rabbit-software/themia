@@ -18,7 +18,7 @@ namespace Themia.App.Widgets;
 /// [S-21454] One drive on the meters' card (<see cref="MeterFrame"/>): what is free and how much of it is used,
 /// mapped by <see cref="DriveFacts"/>. The drives come from the host's one walk (<see cref="IDrives"/>), never read here.
 /// </summary>
-internal sealed partial class DriveView : Grid, IWidgetView, IWidgetOpens, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetContextActions, IWidgetInset, IWidgetCorners, IWidgetGroundAware
+internal sealed partial class DriveView : Grid, IWidgetView, IWidgetOpens, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetContextActions, IWidgetInset, IWidgetGroundAware
 {
     /// <inheritdoc />
     public CardOpen? Opens => _drive is { State: not DriveState.Missing } drive ? DriveModule.Opens(drive.Root, null)
@@ -55,9 +55,6 @@ internal sealed partial class DriveView : Grid, IWidgetView, IWidgetOpens, IWidg
     public void Bind(IWidgetSurface surface) => _surface = surface;
 
     public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
-
-    /// <summary>[S-20969] The plate under a figure that warns takes the card's corners ([S-11883]).</summary>
-    public void ApplyCorners(CornerRadius corners) => _frame.Corners = corners;
 
     public void Attach(Ticker ticker, WidgetConfig config)
     {

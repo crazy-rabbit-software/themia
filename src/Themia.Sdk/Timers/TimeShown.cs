@@ -98,9 +98,6 @@ public sealed record TimeShown
     /// <summary>What the pointer and a screen reader are told.</summary>
     public string Tooltip { get; init; } = string.Empty;
 
-    /// <summary>[S-21518] The plate it lies on where the card has no ground of its own: what warns never stands on a bare wallpaper. Null: none.</summary>
-    public ColourRole? Plate => Role == ColourRole.Caution ? ColourRole.CautionGround : null;
-
     /// <summary>The figure as the title bar and the line say it: digits semibold, their units small.</summary>
     public IReadOnlyList<MeterRun> Runs => Cut(Figure);
 

@@ -27,7 +27,8 @@ internal sealed partial class HeadValues : Panel
     public TextBlock? Line => _values.Count > 0 ? _values.MaxBy(static v => v.Text.BaselineOffset)!.Text : null;
 
     /// <summary>[S-22623] The texts standing are written again: a reading a second makes none, and an open tooltip stays.</summary>
-    public void Show(IReadOnlyList<MeterRun> words)
+    /// <param name="bare">[S-25146] No card is under them: what warns has its shadow.</param>
+    public void Show(IReadOnlyList<MeterRun> words, bool bare)
     {
         var values = MeterLayout.Values(words);
         if (!ReferenceEquals(_type, FamilyLook.Type))
@@ -53,7 +54,7 @@ internal sealed partial class HeadValues : Panel
                 Children.Add(_values[i].Comma);
             }
 
-            _values[i].Show(values[i]);
+            _values[i].Show(values[i], bare);
         }
 
         InvalidateMeasure();
@@ -94,6 +95,8 @@ internal sealed partial class HeadValues : Panel
     private sealed class Value
     {
         private readonly List<(Run Run, MeterRun Said)> _runs = [];
+        private readonly Grid _lines = new();
+        private readonly LevelShade _shade = new();
         private string _tip = string.Empty;
 
         public Value()
@@ -101,7 +104,8 @@ internal sealed partial class HeadValues : Panel
             Family.Figures(Text);
             Family.Figures(Comma);
             AutomationProperties.SetAccessibilityView(Comma, Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
-            Box.Child = Text;
+            Box.Child = _lines;
+            _lines.Children.Add(Text);
         }
 
         public TextBlock Text { get; } = Family.Text(FamilyType.Caption);
@@ -118,7 +122,7 @@ internal sealed partial class HeadValues : Panel
         /// <summary>The blank before the next value.</summary>
         public double Gap { get; private set; }
 
-        public void Show(MeterValue value)
+        public void Show(MeterValue value, bool bare)
         {
             Gap = value.Comma is { } comma ? MeterLayout.Gap(comma, Ruler) : 0;
             Comma.Text = value.Comma is { } ends ? ends.Text.TrimEnd() : string.Empty;
@@ -148,6 +152,7 @@ internal sealed partial class HeadValues : Panel
                 }
             }
 
+            _shade.Stand(_lines, Text, says.Select(static s => (MeterSteps.Of(s.Step), s.Role, s.Text)), bare);
             if (_tip != value.Tip)
             {
                 _tip = value.Tip;

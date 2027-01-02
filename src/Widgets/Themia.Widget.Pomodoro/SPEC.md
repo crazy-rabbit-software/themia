@@ -3,7 +3,7 @@
 The module `pomodoro` ([S-6911]): a focus and break timer that runs through its phases, its ringtone
 sounding on each flip. Its tags are this file's alone; the root `SPEC.md` holds the host's sections and
 what the pomodoro shares with the alarm (the ringtones themselves [S-1461]..[S-1463], the cue's player
-[S-153], reached through the SDK's `SoundCue`; the keyboard lease [S-800]) and with the timers (their one card [S-21510]..[S-21518], a time in the smallest boxes [S-21550]).
+[S-153], reached through the SDK's `SoundCue`; the keyboard lease [S-800]) and with the timers (their one card [S-21510]..[S-21517], a time in the smallest boxes [S-21550]).
 
 Owning files: everything in this folder: `PomodoroModule.cs` (descriptor, view factory, menu
 lines, JSON context, glyph), `PomodoroConfig.cs` (the phases, Repeat, the sound),

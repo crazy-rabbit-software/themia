@@ -9,7 +9,7 @@ namespace Themia.App.Shell;
 
 /// <summary>
 /// [S-22531] The ground of a trouble on a Transparent card: while a message in it says one, a plate of the caution colour's own ground lies under the
-/// whole card with a card's corners, as under a figure that warns ([S-20969]), and the view stands on it as on a card, its padding kept.
+/// whole card with a card's corners, and the view stands on it as on a card, its padding kept.
 /// </summary>
 internal sealed partial class WidgetCard : IGroundsMessage
 {

@@ -22,7 +22,7 @@ namespace Themia.App.Widgets;
 /// beside Empty, one bar under it. A click on the card opens the bin. The figures are the host's one answer
 /// (<see cref="IWidgetHost.RecycleBin"/>); a preview shows what it is handed.
 /// </summary>
-internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware, IWidgetInset, IWidgetCorners, IWidgetGroundAware
+internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware, IWidgetInset, IWidgetGroundAware
 {
     /// <inheritdoc />
     public CardOpen? Opens => RecycleBinModule.Opens;
@@ -92,9 +92,6 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
         // The bin's glyph, not its button's box, ends where the bar's rule does, one gap after the size.
         _empty.Margin = new Thickness(HeadForms.PhraseEnd, -FamilySpace.ButtonOverflow, -HeadLayout.Overhang(ground != WidgetGround.Card), -FamilySpace.ButtonOverflow);
     }
-
-    /// <summary>[S-20969] The plate under a figure that warns takes the card's corners ([S-11883]).</summary>
-    public void ApplyCorners(CornerRadius corners) => _frame.Corners = corners;
 
     /// <summary>[S-4863] Empty while there is something to empty and no empty is out (a click opens the bin, [S-23694]); the title bar's own.</summary>
     public IReadOnlyList<WidgetAction> ContextActions =>

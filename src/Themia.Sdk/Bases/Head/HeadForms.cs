@@ -121,9 +121,6 @@ public static class HeadForms
     /// <summary>[S-21603] The least gap between the title and the phrase, and what the phrase keeps before a button's box or the status mark.</summary>
     public const double PhraseGap = FamilySpace.ColumnGap, PhraseEnd = FamilySpace.S2;
 
-    /// <summary>[S-22491] How far a warning phrase's plate reaches past its words on either side: into the gaps it keeps, past the last of a row into the row.</summary>
-    public const double PlateSide = FamilySpace.S1;
-
     /// <summary>[S-22485] The least of a title beside a figure: two letters of the smallest type and the ellipsis.</summary>
     public const double LeastLetters = FamilySpace.S6;
 

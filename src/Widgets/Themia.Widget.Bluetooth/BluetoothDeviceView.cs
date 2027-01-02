@@ -21,7 +21,7 @@ namespace Themia.App.Widgets;
 /// battery as the whole body. The device is the one the config names, else the first connected. Read-only, as the list ([S-1254]). No device keeps
 /// its name over why ([S-16663], WR-10). A click opens Windows' Bluetooth &amp; devices page.
 /// </summary>
-internal sealed partial class BluetoothDeviceView : Grid, IWidgetView, IWidgetOpens, IWidgetContextActions, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetInset, IWidgetCorners, IWidgetGroundAware
+internal sealed partial class BluetoothDeviceView : Grid, IWidgetView, IWidgetOpens, IWidgetContextActions, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetInset, IWidgetGroundAware
 {
     /// <inheritdoc />
     public CardOpen? Opens => BluetoothModule.Opens;
@@ -64,9 +64,6 @@ internal sealed partial class BluetoothDeviceView : Grid, IWidgetView, IWidgetOp
     ];
 
     public void Bind(IWidgetSurface surface) => _surface = surface;
-
-    /// <summary>[S-20969] The plate under a low battery takes the card's corners ([S-11883]).</summary>
-    public void ApplyCorners(CornerRadius corners) => _frame.Corners = corners;
 
     public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
 

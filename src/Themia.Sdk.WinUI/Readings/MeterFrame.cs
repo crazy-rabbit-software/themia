@@ -32,7 +32,6 @@ public sealed partial class MeterFrame : Grid
     private (string From, bool Words)? _sign;
     private MeterFacts? _facts;
     private WidgetGround _ground;
-    private ColourRole? _plated;
     private readonly MeterBarsView _bars = new();
     private readonly MeterTrendView _trend = new();
     private readonly MeterMarksView _picture = new();
@@ -47,7 +46,6 @@ public sealed partial class MeterFrame : Grid
 
     /// <summary>[S-22608] Whether the body is the graph alone.</summary>
     private bool _alone;
-    private readonly Border _plate = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
 
     /// <param name="host">The widget's host.</param>
     /// <param name="titles">Its name, then its shorter wordings: the title bar says the longest that is whole.</param>
@@ -63,11 +61,8 @@ public sealed partial class MeterFrame : Grid
         _frame.BodySized = Stand;
         _frame.Add(_panel);
 
-        // The plate is the card's ground: up to its top edge, where the bar stands too.
-        ListEdge.Apply(_plate);
         ListEdge.Apply(_bars);
         ListEdge.Apply(_trend);
-        Children.Add(_plate);
         Children.Add(_bars);
         Children.Add(_trend);
         Children.Add(_frame);
@@ -88,7 +83,6 @@ public sealed partial class MeterFrame : Grid
     public void Show(MeterFacts facts)
     {
         ArgumentNullException.ThrowIfNull(facts);
-        Lay(facts.Plate);
         _panel.Show(facts);
         var (words, brief) = MeterLayout.Overview(facts);
         var held = MeterLayout.Overview(MeterLayout.Widest(facts)).Words;
@@ -122,6 +116,11 @@ public sealed partial class MeterFrame : Grid
 
         Sign();
     }
+
+#if DEBUG
+    /// <summary>[S-25147] For the levels check: what it shows now.</summary>
+    internal MeterFacts? Shown => _facts;
+#endif
 
     private FrameworkElement? _button;
 
@@ -180,36 +179,10 @@ public sealed partial class MeterFrame : Grid
         }
     }
 
-    /// <summary>[S-20969] [S-22604] The plate fills the card, so it takes the card's corners ([S-11883]): what the view was told, handed on.</summary>
-    public CornerRadius Corners
-    {
-        set
-        {
-            _plate.CornerRadius = value;
-        }
-    }
-
-    /// <summary>[S-20969] A figure that warns on a transparent card brings its own plate; on it everything stands as on a card.</summary>
-    private void Lay(ColourRole? plate)
-    {
-        if (plate != _plated)
-        {
-            _plated = plate;
-            Grounded();
-        }
-    }
-
     private void Grounded()
     {
-        var bare = _ground == WidgetGround.Transparent;
-        _plate.Visibility = bare && _plated is not null ? Visibility.Visible : Visibility.Collapsed;
-        if (_plated is { } role)
-        {
-            _plate.Background = Family.Brush(role);
-        }
-
-        _edgeless = bare && _plated is null;
-        _frame.Ground = _edgeless ? WidgetGround.Transparent : WidgetGround.Card;
+        _edgeless = _ground == WidgetGround.Transparent;
+        _frame.Ground = _ground;
         _frame.Apart = _edgeless;
         if (_area.IsMeasured)
         {

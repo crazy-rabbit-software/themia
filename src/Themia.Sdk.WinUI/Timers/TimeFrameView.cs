@@ -28,14 +28,18 @@ public sealed partial class TimeFrameView : Grid
 {
     private readonly TimeFace _face = new();
     private readonly TextRuler _ruler = new();
-    private readonly Border _plate = new() { CornerRadius = new CornerRadius(ShellMetrics.OverlayRadius), IsHitTestVisible = false, Visibility = Visibility.Collapsed };
 
     private HeadConfig _head = new();
     private WidgetGround _ground;
-    private ColourRole? _plated;
     private bool _bare;
     private WidgetArea _area;
     private TimeShown? _shown;
+
+#if DEBUG
+    /// <summary>[S-25147] For the levels check: what it shows now.</summary>
+    internal TimeShown? Shown => _shown;
+#endif
+
     private readonly bool _renames;
     private readonly Func<string>? _own;
 
@@ -62,9 +66,6 @@ public sealed partial class TimeFrameView : Grid
         Head.BodySized = Stand;
         Head.Add(_face);
 
-        // The plate is the card's ground: up to its top edge, where the bar stands too.
-        ListEdge.Apply(_plate);
-        Children.Add(_plate);
         Children.Add(Head);
     }
 
@@ -81,18 +82,10 @@ public sealed partial class TimeFrameView : Grid
         }
     }
 
-    /// <summary>[S-21518] What warns on a transparent card brings its own plate; on it everything stands as on a card.</summary>
     private void Grounded()
     {
-        var transparent = _ground == WidgetGround.Transparent;
-        _bare = transparent && _plated is null;
-        _plate.Visibility = transparent && _plated is not null ? Visibility.Visible : Visibility.Collapsed;
-        if (_plated is { } role)
-        {
-            _plate.Background = Family.Brush(role);
-        }
-
-        Head.Ground = _bare ? WidgetGround.Transparent : WidgetGround.Card;
+        _bare = _ground == WidgetGround.Transparent;
+        Head.Ground = _ground;
         Head.Apart = _bare;
         if (_area.IsMeasured)
         {
@@ -141,12 +134,6 @@ public sealed partial class TimeFrameView : Grid
     public void Show(TimeShown shown)
     {
         _shown = shown ?? throw new ArgumentNullException(nameof(shown));
-        if (shown.Plate != _plated)
-        {
-            _plated = shown.Plate;
-            Grounded();
-        }
-
         // The time whole, and where that would cut the name its shorter wording ("6:45").
         IReadOnlyList<IReadOnlyList<MeterRun>> words = [], held = [];
         if (shown.Figure.Length > 0)

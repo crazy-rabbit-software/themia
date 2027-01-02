@@ -86,7 +86,15 @@ internal sealed partial class MeterPanel : PlacedPanel
                     written.Show(text);
 
                     // A letter's side may stand past its width: a text that is whole is never cut by a part of a DIP.
-                    Put(written.Text, text.Cut ? text.Box : text.Box with { X = text.Box.X - (text.AtEnd ? 2 : 0), Width = text.Box.Width + 2 });
+                    var box = text.Cut ? text.Box : text.Box with { X = text.Box.X - (text.AtEnd ? 2 : 0), Width = text.Box.Width + 2 };
+                    Put(written.Text, box);
+
+                    // [S-25146] On no card what warns has its shadow, in the same box.
+                    if (written.Shade(_room.Edgeless) is { } under)
+                    {
+                        Put(under, box);
+                    }
+
                     break;
                 case MeterArch arc:
                     var ring = Next(_arcs, ref arcs, static () => new MeterArchView());
@@ -127,11 +135,14 @@ internal sealed partial class MeterPanel : PlacedPanel
     private sealed class Written
     {
         private IReadOnlyList<MeterRun> _runs = [];
+        private readonly LevelShade _shade = new();
         private object? _type;
 
         public TextBlock Text { get; } = Family.Text(FamilyType.Caption);
 
         public Written() => Family.Figures(Text);
+
+        public TextBlock? Shade(bool bare) => _shade.Of(Text, _runs.Select(static r => (MeterSteps.Of(r.Step), r.Role, r.Text)), bare);
 
         public void Show(MeterText text)
         {

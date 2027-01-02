@@ -120,7 +120,7 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
 - **[S-21672]** **The title bar is the meters'**, with the device's name. A stored `base`, `hiddenParts`, `partOrder`, `hiddenDetails` or `otherDevices` is
   dropped on load and said in the log ([S-1050]).
 - **[S-21675]** **Low** (20 % and under, [S-3254]) colours the figure and the filled part of the bar; nothing else takes a colour, and a device that is not connected is a
-  state, never a warning. On a Transparent card the plate of root [S-20969] comes under it. Tests `DeviceCardTests.S21670_`.
+  state, never a warning. On a Transparent card it has the shadow of root [S-25146], no ground ([S-25145]). Tests `DeviceCardTests.S21670_`.
 - **[S-16664]** **Every paired device can be chosen** (WR-73, owner, 2026-12-11: "in the bluetooth device widget i am not able
   to select what device it should show. it only shows first one connected but i should be able to select my headphones for
   example."): the Device line (and the list's checklist, [S-16661]) offers the host's last pass, and the page follows the

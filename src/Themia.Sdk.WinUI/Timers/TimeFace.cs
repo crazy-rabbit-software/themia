@@ -21,6 +21,8 @@ internal sealed partial class TimeFace : PlacedPanel
     private readonly TimeBarView _bar = new();
     private readonly FontIcon _warning = Family.Glyph(string.Empty);
     private readonly FontIcon _mark = Family.Glyph(string.Empty);
+    private readonly FontIcon _markShade = WallpaperGlyph.ShadowOf(string.Empty, FamilyShape.Icon, ColourRole.InkShadow);
+    private readonly Dictionary<TextBlock, LevelShade> _shades = [];
     private readonly TextRuler _ruler = new();
     private TimeShown? _shown;
     private double _band;
@@ -65,7 +67,19 @@ internal sealed partial class TimeFace : PlacedPanel
 
         foreach (var spot in TimeFrameLayout.Fit(shown, new MeterRoom(width, height + _band, _band, _named, _bare), (text, step) => _ruler.Wide(text, MeterSteps.Of(step))))
         {
-            Put(Part(shown, spot), spot.Box);
+            var part = Part(shown, spot);
+            Put(part, spot.Box);
+
+            // [S-25146] On no card what warns has its shadow, in the same box.
+            if (part is TextBlock text && Shade(text, spot) is { } under)
+            {
+                Put(under, spot.Box);
+            }
+            else if (_bare && spot.Slot == TimeSlot.Mark && ColourRoles.IsShaded(shown.Role))
+            {
+                _markShade.Glyph = _mark.Glyph;
+                Put(_markShade, spot.Box);
+            }
         }
     }
 
@@ -91,6 +105,16 @@ internal sealed partial class TimeFace : PlacedPanel
             default:
                 return Text(spot);
         }
+    }
+
+    private TextBlock? Shade(TextBlock text, TimeSpot spot)
+    {
+        if (!_shades.TryGetValue(text, out var shade))
+        {
+            _shades[text] = shade = new LevelShade();
+        }
+
+        return shade.Of(text, spot.Runs.Select(static r => (MeterSteps.Of(r.Step), r.Role, r.Text)), _bare);
     }
 
     private TextBlock Text(TimeSpot spot)

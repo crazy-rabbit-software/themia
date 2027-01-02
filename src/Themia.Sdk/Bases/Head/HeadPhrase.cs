@@ -101,25 +101,6 @@ public static partial class HeadPhrase
     private static partial Regex Number();
 
     /// <summary>
-    /// [S-22491] The ground <paramref name="words"/> bring with them where a part of them warns and the card has none (<paramref name="ground"/>
-    /// Transparent), as a coloured figure does ([S-20969]); null: they stand as they are, as quiet words always do.
-    /// </summary>
-    public static ColourRole? Plate(ItemFact? words, WidgetGround ground)
-        => PlateOf(words?.Runs.Select(r => r.Role) ?? [], ground);
-
-    /// <summary>[S-22495] The same of a rolled-up bar's overview, by the roles its words stand in.</summary>
-    public static ColourRole? PlateOf(IEnumerable<ColourRole> roles, WidgetGround ground)
-    {
-        if (ground != WidgetGround.Transparent)
-        {
-            return null;
-        }
-
-        var said = roles.ToHashSet();
-        return said.Contains(ColourRole.Critical) ? ColourRole.CriticalGround : said.Contains(ColourRole.Caution) ? ColourRole.CautionGround : null;
-    }
-
-    /// <summary>
     /// The <paramref name="parts"/> that say something, the family's separator between them in the quiet role whatever stands beside it; null
     /// where none does. A part that is nothing (0 late) is given as null.
     /// </summary>

@@ -11,7 +11,7 @@ using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>[S-21510]..[S-21518] What stands where on the card of the alarm and the timers, and their bar, at every size.</summary>
+/// <summary>[S-21510]..[S-21517] What stands where on the card of the alarm and the timers, and their bar, at every size.</summary>
 public sealed class TimeFrameTests
 {
     private static readonly string[] Days = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
@@ -220,13 +220,6 @@ public sealed class TimeFrameTests
         Assert.False(TimeFrameLayout.InBar(400, 400, 60, toggle, chevron: true));
         Assert.True(TimeFrameLayout.InBar(508, 400, 60, toggle, chevron: true));
         Assert.False(TimeFrameLayout.InBar(1000, 40, 0, 0, chevron: false));
-    }
-
-    [Fact]
-    public void S21518_a_ring_brings_its_ground_and_nothing_else_does()
-    {
-        Assert.Equal(ColourRole.CautionGround, Ringing().Plate);
-        Assert.All(new[] { Timer(), Alarm(), Countdown(), Sentence() }, s => Assert.Null(s.Plate));
     }
 
     [Fact]

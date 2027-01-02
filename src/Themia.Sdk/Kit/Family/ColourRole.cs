@@ -104,14 +104,14 @@ public enum ColourRole
     /// </summary>
     Gain,
 
-    /// <summary>[S-21058] The plate under a card's critical state (armed) where the card has no ground of its own: <see cref="Critical"/> and the text levels read on it, on any wallpaper.</summary>
+    /// <summary>[S-25146] The shadow under a coloured word on no card (<see cref="ColourRoles.IsShaded"/>): dark under the dark theme's light colours, light under the light theme's dark ones.</summary>
+    InkShadow,
+
+    /// <summary>[S-21058] The plate under a card's critical state (armed) where the card has no ground of its own: <see cref="Critical"/> and the text levels read on it, on any wallpaper. A value's level has none ([S-25145]).</summary>
     CriticalGround,
 
-    /// <summary>[S-20969] The same under a caution state.</summary>
+    /// <summary>[S-21059] [S-22531] The same under a caution state: an action refused, a failure's message.</summary>
     CautionGround,
-
-    /// <summary>[S-21126] The same under a price that is up: <see cref="Gain"/> reads on it, on any wallpaper.</summary>
-    GainGround,
 
     /// <summary>
     /// [S-22956] The steps of a scale that is known by its colours (the air's index, the UV index, a pollen), the best first. Only a graph's regions and
@@ -182,9 +182,9 @@ public static class ColourRoles
         [ColourRole.OnWallpaperCritical] = OnWallpaperPrefix + "SystemFillColorCriticalBrush",
         [ColourRole.Scrim] = "ThemiaScrimBrush",
         [ColourRole.Gain] = "SystemFillColorSuccessBrush",
+        [ColourRole.InkShadow] = "ThemiaInkShadowBrush",
         [ColourRole.CriticalGround] = "SystemFillColorCriticalBackgroundBrush",
         [ColourRole.CautionGround] = "SystemFillColorCautionBackgroundBrush",
-        [ColourRole.GainGround] = "SystemFillColorSuccessBackgroundBrush",
         [ColourRole.LevelGood] = "ThemiaLevelGoodBrush",
         [ColourRole.LevelFair] = "ThemiaLevelFairBrush",
         [ColourRole.LevelModerate] = "ThemiaLevelModerateBrush",
@@ -232,6 +232,9 @@ public static class ColourRoles
 
     /// <summary>[S-2134] The key a widget's brush of <paramref name="role"/> is asked by: <see cref="FamilyPrefix"/> and the role's resource for a tokened role, the resource alone for the rest.</summary>
     public static string WidgetKey(ColourRole role) => IsTokened(role) ? FamilyPrefix + Key(role) : Key(role);
+
+    /// <summary>[S-25146] Whether a word in <paramref name="role"/> has a shadow where no card is under it: what a level, a warning or a price's way colours.</summary>
+    public static bool IsShaded(ColourRole role) => role is ColourRole.Caution or ColourRole.Critical or ColourRole.Gain;
 
     /// <summary>The resource key of <paramref name="role"/> (a <c>…Brush</c> name).</summary>
     public static string Key(ColourRole role) => Keys.TryGetValue(role, out var key)

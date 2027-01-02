@@ -14,7 +14,7 @@ menu lines, JSON context), `FocusSessionConfig.cs` (length, do not disturb), `Fo
 `--state sample|idle|unchanged|unavailable|windows|long|uneven`), `Localization/Locales/` (its own
 `FocusSessionStr`). Tests: `Tests/FocusSessionPlanTests.cs`, `Tests/FocusSessionCardTests.cs`, `Tests/FocusSessionMenuTests.cs` (run by
 `tests/Themia.Modules.Tests`); its config under the root's length rule is the module host's
-`WindowsPanelsHostTests`. The card is the timers' ([S-21510]..[S-21518]).
+`WindowsPanelsHostTests`. The card is the timers' ([S-21510]..[S-21517]).
 
 - **[S-4420]** Kind `focusSession`, add menu Time ([S-3511]), 300×60 (root [S-24630]), glyph Karpo's focus
   target (F272). Config: `Minutes` (5–240, default 30, Windows' own) and `DoNotDisturb` (default on);

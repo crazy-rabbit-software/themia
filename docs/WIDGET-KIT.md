@@ -1594,7 +1594,7 @@ running line or an event's row, look here: where a part does not fit, the shared
   `diskWrite`, `network`, `networkDownload`, `networkUpload`, `ping`, `battery`, `drive`.
 - **The answer frame** (`AnswerView`, ANSWER [S-21180]..[S-21189]): the forecast's title bar, from 160 x 130, its body and the message in its place. Its
   axis (`AnswerAxis`) and its words are the forecast curve's too.
-- **The timers' frame** (`TimeFrameView`, TIME [S-21510]..[S-21518]): the system widgets' card for what runs or is due. The title bar says the name
+- **The timers' frame** (`TimeFrameView`, TIME [S-21510]..[S-21517]): the system widgets' card for what runs or is due. The title bar says the name
   and the time, one line with the buttons at its right says what that means, and one thick bar fills the rest: a share, sections or columns
   (`TimeBar`). What must be answered now fills the body as two large buttons. A kind fills `TimeShown`. For `alarm`, `countdown`,
   `stopwatch`, `pomodoro`, `focusSession`.

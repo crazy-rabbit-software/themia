@@ -1364,25 +1364,6 @@ public sealed class ListItemTests
     }
 
     [Fact]
-    public void S22491_a_phrase_that_warns_brings_its_ground_where_the_card_has_none()
-    {
-        ColourRole? On(WidgetGround ground, params ItemFact?[] parts) => HeadPhrase.Plate(HeadPhrase.Of(parts), ground);
-        var (low, late, quiet) = (ItemFact.Of("1 low", ColourRole.Critical), ItemFact.Of("Not saved, trying again", ColourRole.Caution), ItemFact.Of("3 unread"));
-        Assert.Equal(ColourRole.CriticalGround, On(WidgetGround.Transparent, low));
-        Assert.Equal(ColourRole.CriticalGround, On(WidgetGround.Transparent, low, quiet));
-        Assert.Equal(ColourRole.CautionGround, On(WidgetGround.Transparent, late));
-        Assert.Null(On(WidgetGround.Transparent, quiet));
-        Assert.Null(On(WidgetGround.Card, low));
-        Assert.Null(HeadPhrase.Plate(null, WidgetGround.Transparent));
-
-        // Each wording by what it says itself: the quiet rest of a phrase that warns has none.
-        Assert.All(HeadPhrase.Wordings(HeadPhrase.Of(low, quiet), HeadPhrase.Count(low)).Words, w => Assert.Equal(ColourRole.CriticalGround, HeadPhrase.Plate(w, WidgetGround.Transparent)));
-
-        // It lies in the gaps the phrase keeps: 8 are left before it, 4 before a button.
-        Assert.True(HeadForms.PlateSide < HeadForms.PhraseEnd && HeadForms.PlateSide < HeadForms.PhraseGap);
-    }
-
-    [Fact]
     public void S22492_an_open_search_keeps_its_whole_cross_at_every_width_it_can_be_opened_at()
     {
         foreach (var (side, cross) in new[] { (HeadLayout.Side, 24.0), (0, 28) })
@@ -1521,15 +1502,6 @@ public sealed class ListItemTests
             Assert.All(before!.Take(parts.Length), Assert.True);
             Assert.Equal((searches, rolls, lead), (before![parts.Length], before[parts.Length + 1], before[parts.Length + 2]));
         }
-    }
-
-    [Fact]
-    public void S22495_only_an_overview_that_warns_has_a_plate_and_only_on_no_card()
-    {
-        ColourRole[] full = [ColourRole.Critical], mixed = [ColourRole.TextSecondary, ColourRole.Caution, ColourRole.Critical], late = [ColourRole.TextPrimary, ColourRole.Caution], plain = [ColourRole.TextPrimary, ColourRole.TextSecondary];
-        ColourRole? On(ColourRole[] roles) => HeadPhrase.PlateOf(roles, WidgetGround.Transparent);
-        Assert.Equal([ColourRole.CriticalGround, ColourRole.CriticalGround, ColourRole.CautionGround, null, null], new[] { On(full), On(mixed), On(late), On(plain), On([]) });
-        Assert.All(new[] { full, mixed, late, plain }, r => Assert.Null(HeadPhrase.PlateOf(r, WidgetGround.Card)));
     }
 
     [Theory]

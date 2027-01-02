@@ -18,7 +18,7 @@ namespace Themia.Sdk.WinUI.Readings;
 /// [S-22957] A widget of the weather group on the system widgets' card (<see cref="MeterFrame"/>): a kind reads its data (<see cref="Start"/>,
 /// <see cref="Apply"/>, <see cref="Stop"/>) and says what the card shows with <see cref="Show"/>, or with <see cref="ShowNothing"/> why it shows nothing.
 /// </summary>
-public abstract partial class MeterFrameView : Grid, IWidgetView, IWidgetSizeAware, IWidgetInset, IWidgetGroundAware, IWidgetCorners,
+public abstract partial class MeterFrameView : Grid, IWidgetView, IWidgetSizeAware, IWidgetInset, IWidgetGroundAware,
     IWidgetSurfaceAware, IWidgetOpens, IWidgetContextActions
 {
     private readonly MeterFrame _frame;
@@ -124,9 +124,6 @@ public abstract partial class MeterFrameView : Grid, IWidgetView, IWidgetSizeAwa
     public void ApplySize(WidgetArea area) => _frame.Size(area);
 
     public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
-
-    /// <inheritdoc />
-    public void ApplyCorners(CornerRadius corners) => _frame.Corners = corners;
 
     private void Use(WidgetConfig config)
     {

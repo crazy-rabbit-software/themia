@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>[S-21960]..[S-21978] What a one-fact card's record says, how large it is by itself and what it may ask for.</summary>
+/// <summary>[S-21960]..[S-21977] What a one-fact card's record says, how large it is by itself and what it may ask for.</summary>
 public sealed class FactCardTests
 {
     private static FactCard Air() => new(["Air quality"], [FactFigure.Of("Fair 25"), FactFigure.Of("25")])
@@ -37,18 +37,6 @@ public sealed class FactCardTests
         var words = new double[] { 20, 80, 130, 180, 250, 400 }.Select(i => FactLevels.Air(Locale.En, AirQualityScale.Us, i)).ToList();
         Assert.Equal(6, words.Select(w => w.Word).Distinct().Count());
         Assert.All(words, level => Assert.Equal(words.Select(w => w.Word), level.Said!.Held.Select(h => h.Ways[0])));
-    }
-
-    /// <summary>[S-21978] A level's colour brings its own ground where the card has none; no reading, no colour, no plate.</summary>
-    [Fact]
-    public void S21978_a_figure_that_warns_has_a_ground()
-    {
-        ColourRole? Plate(ColourRole? role) => FactMeter.Of(Air() with { Level = new FactLevel("Word", role) }).Plate;
-        Assert.Equal(ColourRole.CriticalGround, Plate(ColourRole.Critical));
-        Assert.Equal(ColourRole.CautionGround, Plate(ColourRole.Caution));
-        Assert.Null(Plate(null));
-        Assert.Null(FactMeter.Of(Air() with { Level = null }).Plate);
-        Assert.Null(FactMeter.Of(FactCard.Unread(["CPU temperature"], ["CPU"], new FactWords("Not reported"))).Plate);
     }
 
     [Fact]
