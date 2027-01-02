@@ -40,7 +40,8 @@ public sealed class DrivesModule : IWidgetModule
         Sizing = c => Sizing((DrivesConfig)c),
         TransparentSizing = c => Sizing((DrivesConfig)c, WidgetGround.Transparent),
         Traits = WidgetTraits.HasItems,
-        Colours = static c => ((DrivesConfig)c).Style is ItemStyle.RowList or ItemStyle.Grid ? [new(ColourRole.Critical, Str.Facts_Level_NearlyFull.Local())] : [CommonSlots.Graph, new(ColourRole.Critical, Str.Facts_Level_NearlyFull.Local())],
+        // A row of icons, a grid and a compact list have no bar.
+        Colours = static c => c is DrivesConfig { Style: ItemStyle.RowList or ItemStyle.Grid } or DrivesConfig { Style: ItemStyle.List, Density: ItemDensity.Compact } ? [new(ColourRole.Critical, Str.Facts_Level_NearlyFull.Local())] : [CommonSlots.Graph, new(ColourRole.Critical, Str.Facts_Level_NearlyFull.Local())],
         Links = LinkUse.Of([LinkTopicId.HoveredDrive], [LinkTopicId.HoveredDrive]),
         Add = new(AddFolderId.Devices, 2, DriveListKinds.Drives.Rank),
         Presets = DriveListKinds.Presets,

@@ -42,7 +42,8 @@ public sealed class BluetoothModule : IWidgetModule
         Sizing = c => Sizing((BluetoothConfig)c),
         TransparentSizing = c => Sizing((BluetoothConfig)c, WidgetGround.Transparent),
         Traits = WidgetTraits.HasItems,
-        Colours = static c => ((BluetoothConfig)c).Style is ItemStyle.RowList or ItemStyle.Grid ? [new(ColourRole.Critical, Str.Facts_Level_Low.Local())] : [CommonSlots.Graph, new(ColourRole.Critical, Str.Facts_Level_Low.Local())],
+        // A row of icons, a grid and a compact list have no bar.
+        Colours = static c => c is BluetoothConfig { Style: ItemStyle.RowList or ItemStyle.Grid } or BluetoothConfig { Style: ItemStyle.List, Density: ItemDensity.Compact } ? [new(ColourRole.Critical, Str.Facts_Level_Low.Local())] : [CommonSlots.Graph, new(ColourRole.Critical, Str.Facts_Level_Low.Local())],
         Links = LinkUse.Of([LinkTopicId.HoveredDevice], [LinkTopicId.HoveredDevice]),
         Add = new(AddFolderId.Devices, 1, 2),
     };

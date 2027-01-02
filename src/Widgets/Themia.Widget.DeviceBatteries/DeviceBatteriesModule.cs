@@ -34,7 +34,8 @@ public sealed class DeviceBatteriesModule : IWidgetModule
         Sizing = c => Sizing((DeviceBatteriesConfig)c),
         TransparentSizing = c => Sizing((DeviceBatteriesConfig)c, WidgetGround.Transparent),
         Traits = WidgetTraits.HasItems,
-        Colours = static c => ((DeviceBatteriesConfig)c).Style is ItemStyle.RowList or ItemStyle.Grid ? [new(ColourRole.Critical, Str.Facts_Level_Low.Local())] : [CommonSlots.Graph, new(ColourRole.Critical, Str.Facts_Level_Low.Local())],
+        // A row of icons, a grid and a compact list have no bar.
+        Colours = static c => c is DeviceBatteriesConfig { Style: ItemStyle.RowList or ItemStyle.Grid } or DeviceBatteriesConfig { Style: ItemStyle.List, Density: ItemDensity.Compact } ? [new(ColourRole.Critical, Str.Facts_Level_Low.Local())] : [CommonSlots.Graph, new(ColourRole.Critical, Str.Facts_Level_Low.Local())],
         Links = LinkUse.Of([LinkTopicId.HoveredDevice], [LinkTopicId.HoveredDevice]),
         Add = new(AddFolderId.Devices, 1, 3),
     };

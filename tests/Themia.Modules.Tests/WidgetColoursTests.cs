@@ -5,6 +5,7 @@ using Themia.Core.Shell;
 using Themia.Core.Storage;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Xunit;
 
@@ -74,6 +75,22 @@ public sealed class WidgetColoursTests
 
         WidgetStyles.Set(cpu.Config, (int)MeterStyle.Values);
         Assert.Equal([ColourRole.Caution, ColourRole.Critical], Slots(cpu).Select(s => s.Role));
+    }
+
+    /// <summary>[S-25137] Found by --check colours: a compact list has no bars, so a colour for them did nothing.</summary>
+    [Theory]
+    [InlineData("bluetooth")]
+    [InlineData("deviceBatteries")]
+    [InlineData("drives")]
+    public void S24915_a_compact_list_has_no_graphs_colour(string kind)
+    {
+        var list = Widget(kind, "a");
+        WidgetStyles.Set(list.Config, (int)ItemStyle.List);
+        ((IListDensity)list.Config).Density = ItemDensity.Dense;
+        Assert.Contains(ColourRole.Accent, Slots(list).Select(s => s.Role));
+
+        ((IListDensity)list.Config).Density = ItemDensity.Compact;
+        Assert.Equal([ColourRole.Critical], Slots(list).Select(s => s.Role));
     }
 
     [Fact]
