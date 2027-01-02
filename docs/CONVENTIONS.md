@@ -32,7 +32,7 @@ src/Themia.Core/   pure logic, no UI types, no Windows dependency. The host's ru
   Settings/ (the settings as lines: SettingsMenu*.cs, one builder per section, ViewsMenu, DisplayMenu, AccountsMenu,
   AccountForm, UninstallPlan; SettingsPages: the edit bar's five pages over them)
   Shell/ (EditBarLayout, SelectionPage, PageNavigation: where a settings page stands, its view only drawing it) Motion/ Licensing/ Net/ Sync/   Accounts/HostProviders.cs (the five account providers as modules)
-  Desktop/ (the desktop layer's rules: DesktopReconcile, DesktopViews (which items each view shows, and what becomes of new ones there), DesktopGrid (icons on the widget grid: their box, arrivals,
+  Desktop/ (the desktop layer's rules: DesktopReconcile, DesktopViews (which items a view has, where new ones appear), DesktopHomes (one view per icon), DesktopGrid (icons on the widget grid: their box, arrivals,
   auto arrange, a drop back), DesktopSelection with DesktopPicks (the locked desktop's one selection,
   of icons), DesktopDragOut, DesktopSort, DesktopBackground, DesktopFences (which items stand in a fence: membership,
   routing by rules, making and removing one, laying its icons on the icon grid, the one drop cell; FenceCells, its rect on the grid), DesktopDeleteUndo and DesktopFileUndo (Explorer's undo of the desktop's file steps))
@@ -482,7 +482,7 @@ paste, new folder) is asked of `IDesktopItems.Fences`, carried out by Core's `De
 `AppHost.PlaceInFence` puts items into one from elsewhere. Membership is the arrangement: the undo snapshot copies it
 (`WidgetShape.Held`). Removing a fence never deletes a file (its icons stay where it showed them). Made by a right-drag rectangle on empty
 desktop ("Create fence here"), "Create fence from selection" in the icon menu, or Add widget. Rules route new items
-(`FenceRules`; first matching fence of each view).
+(`FenceRules`; first matching fence, its own view's before the others').
 
 ## Item selection and desktop icons
 
@@ -495,9 +495,9 @@ a Bluetooth or battery device, a saved Wi-Fi network, a network adapter; [S-2176
 ([S-5540], keys by `DesktopItemKeys.Of`), drawn in the SDK's one cell (`DesktopCell`, at its view's icon size and layout, [S-24430]: `ViewState.IconLook`,
 which the host writes on every icon as `IDesktopItemConfig.ViewLook`; never an icon's own, and nothing in force app-wide) with the highlight
 behind the whole cell in its own palette (`SelectionLook.DesktopIcon`); what a command does to a selection
-of both is the SDK's `DesktopCommands` ([S-5580]..[S-5587]). **Every view shows every desktop item**, each at
-a place of its own, an own icon only where it was placed; a display shows its view's icons or none (**Show desktop icons**), and Delete deletes the file,
-in edit mode too (Core's `DesktopViews`, `DesktopDelete`, [S-24800]..[S-24804]; owner, 2026-12-29). A new view is added in **add-view mode** ([S-24390]..[S-24399]): the edit bar away, the bar of views at the foot (`AddViewBar`, its rules Core's `AddViewMode`, its pictures `ViewPictures`, [S-23465]), the chosen one's widgets shown for real on a preview's host (`DesktopWindow.ViewPreview`; its icons and fence only once it is added, [S-24440]); it is made by Core's `NewViews` (a prefilled `ViewTemplates` one, data only, [S-22971], every widget in the size it reads best at and one gap between all, never larger on a larger desktop, [S-24450]..[S-24455], or the empty one, with every item of the desktop folder on it) and Add stores that very view. A view may stand on a **picture of its own**
+of both is the SDK's `DesktopCommands` ([S-5580]..[S-5587]). **A desktop item has one icon, on one view**
+(`DesktopHomes`, kept after every change; [S-24950]..[S-24957]), an own icon on the view it was placed on; a display shows its view's icons or none (**Show desktop icons**), and Delete deletes the file,
+in edit mode too (Core's `DesktopViews`, `DesktopDelete`, [S-24801]..[S-24804]). A new view is added in **add-view mode** ([S-24390]..[S-24399]): the edit bar away, the bar of views at the foot (`AddViewBar`, its rules Core's `AddViewMode`, its pictures `ViewPictures`, [S-23465]), the chosen one's widgets shown for real on a preview's host (`DesktopWindow.ViewPreview`); it is made by Core's `NewViews` (a prefilled `ViewTemplates` one, data only, [S-22971], every widget in the size it reads best at and one gap between all, never larger on a larger desktop, [S-24450]..[S-24455], or the empty one; no desktop icon) and Add stores that very view. A view may stand on a **picture of its own**
 ([S-24433]..[S-24436], `ViewState.BackgroundImage`): content at the foot of the surface (`DesktopWindow.Background`), never its backdrop, and
 whatever pictures or frosts the desktop asks the surface's `Backdrop`, which is that picture's while it is drawn. The kind states
 `WidgetTraits.StartsTransparent` to start on no card.

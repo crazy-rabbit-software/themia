@@ -1,0 +1,9 @@
+{
+  "desktop.oneView.title": "Chaque icône du Bureau se trouve désormais dans une seule vue",
+  "desktop.oneView.body": "Pour déplacer des icônes, faites-les glisser vers un autre écran ou faites un clic droit et choisissez Déplacer vers la vue. Votre disposition précédente a été enregistrée.",
+  "desktop.moveToView": "Déplacer vers la vue",
+  "desktop.movedToView": "Déplacé vers {view}",
+  "desktop.find": "Rechercher une icône",
+  "desktop.find.prompt": "Rechercher une icône dans toutes les vues",
+  "desktop.find.none": "Aucune icône trouvée"
+}

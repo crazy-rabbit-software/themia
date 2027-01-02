@@ -72,6 +72,13 @@ public static class FenceGrid
         /// <summary>This layout with its scroll kept between none and <see cref="MaxScroll"/> for <paramref name="count"/> items.</summary>
         public Layout Clamped(int count) => this with { Scroll = Math.Clamp(Scroll, 0, MaxScroll(count)) };
 
+        /// <summary>[S-24959] The scroll that shows item <paramref name="index"/>, by the least way from this one; this one for no item.</summary>
+        public int Reveal(int index)
+        {
+            var step = Line ? index : index / Columns;
+            return index < 0 || Page <= 0 ? Scroll : step < Scroll ? step : Math.Max(Scroll, step - Page + 1);
+        }
+
         /// <summary>Whether item <paramref name="index"/> stands in a row the body shows now.</summary>
         public bool Shows(int index)
         {

@@ -105,7 +105,7 @@ internal static class StateUpgrade
     }
 
     /// <summary>
-    /// [S-24805] Until 2.2.0 a view showed the desktop icons chosen for it; every view shows them all now ([S-24800]). A display that
+    /// [S-24805] Until 2.2.0 a view showed the desktop icons chosen for it; each has one view now ([S-24950]). A display that
     /// shows a view with no icon at all starts with its icons switched off ([S-24803]), so what the user left empty stays empty. The
     /// file says it is of that time by not naming the displays without icons, which every file since does. The keys that went with it
     /// (a view's new icons, the stand-ins of an unplugged display) are taken out. Works on a file of any schema this build reads;

@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>[S-5520]..[S-5521] [S-24800] [S-24801] The reconcile across views, the next free cell, what a view lacks.</summary>
+/// <summary>[S-5520]..[S-5521] [S-24950] [S-24801] The reconcile across views and the next free cell.</summary>
 public sealed partial class DesktopLayerTests
 {
     private const string Desk = @"C:\Users\a\Desktop\";
@@ -49,7 +49,7 @@ public sealed partial class DesktopLayerTests
         var plan = DesktopReconcile.Plan(state, [File("kept.txt")], []);
         DesktopReconcile.Apply(state, plan, Screen, _ => new SizeDip(90, 100), Create);
 
-        Assert.Equal([Desk + "kept.txt"], Keys(home));
+        Assert.Empty(home.Widgets);
         Assert.Equal(["kept.txt", null], work.Widgets.Select(w => (w.Config as IDesktopItemConfig)?.Item.Replace(Desk, string.Empty, StringComparison.Ordinal)));
         Assert.Equal([Desk + "kept.txt"], state.Desktop.Known);
     }
@@ -120,8 +120,7 @@ public sealed partial class DesktopLayerTests
 
         DesktopReconcile.Apply(state, plan, Screen, _ => new SizeDip(90, 100), Create);
 
-        Assert.Equal([own, waiting], home.Design.Widgets.Take(2));
-        Assert.Equal([Desk + "new.txt"], Keys(home).Where(key => key.Length > 0));
+        Assert.Equal([own, waiting], home.Design.Widgets);
         Assert.Equal(2, work.Widgets.Count);
         Assert.Same(layout, work.Design.Widgets[0]);
         Assert.Equal([Desk + "new.txt"], Keys(work).Where(key => key.Length > 0));
@@ -170,7 +169,7 @@ public sealed partial class DesktopLayerTests
     }
 
     [Fact]
-    public void S5520_a_new_file_lands_on_every_view_at_its_first_free_cell()
+    public void S5520_a_new_file_lands_on_the_view_open_at_its_first_free_cell()
     {
         var state = TwoViews(out var home, out var work);
         var listing = new[] { File("b.txt"), File("a.txt") };
@@ -178,13 +177,11 @@ public sealed partial class DesktopLayerTests
         DesktopReconcile.Apply(state, DesktopReconcile.Plan(state, listing, []), Screen, _ => new SizeDip(90, 100), Create);
 
         // [S-11876] In reading order from the top-left on the widget grid, one cell in ([S-11888]): a.txt first, b.txt beside it.
-        foreach (var view in new[] { home, work })
-        {
-            Assert.Equal([Desk + "a.txt", Desk + "b.txt"], Keys(view));
-            NearRect(new FracRect(0.01, 0.0125, 0.09, 0.125), view.Design.Widgets[0].Rect);
-            Assert.Equal(0.0125, view.Design.Widgets[1].Y, 6);
-            Assert.Equal(0.10, view.Design.Widgets[1].X, 6);
-        }
+        Assert.Equal([Desk + "a.txt", Desk + "b.txt"], Keys(home));
+        NearRect(new FracRect(0.01, 0.0125, 0.09, 0.125), home.Design.Widgets[0].Rect);
+        Assert.Equal(0.0125, home.Design.Widgets[1].Y, 6);
+        Assert.Equal(0.10, home.Design.Widgets[1].X, 6);
+        Assert.Empty(work.Widgets);
 
         Assert.Equal([Desk + "a.txt", Desk + "b.txt"], state.Desktop.Known.Order());
 
@@ -194,29 +191,29 @@ public sealed partial class DesktopLayerTests
     }
 
     [Fact]
-    public void S24800_what_a_view_lacks_is_put_on_it_and_nothing_that_stands_moves()
+    public void S24950_what_no_view_has_is_put_on_one_and_nothing_that_stands_moves()
     {
-        // The owner, 2026-12-29: "the desktop icons should always be shown on all layouts".
         var state = TwoViews(out var home, out var work);
         var where = new FracRect(0.3, 0.4, 0.09, 0.125);
-        home.AddRange([Widget(Desk + "a.txt", where), OwnIcon(Desk + "b.txt", new FracRect(0.6, 0.4, 0.09, 0.125))]);
+        work.AddRange([Widget(Desk + "a.txt", where), OwnIcon(Desk + "b.txt", new FracRect(0.6, 0.4, 0.09, 0.125))]);
         state.Desktop.Known = [Desk + "a.txt", Desk + "b.txt"];
         var listing = new[] { File("a.txt"), File("b.txt") };
 
         var plan = DesktopReconcile.Plan(state, listing, []);
         Assert.True(plan.Changes(state));
-        Assert.Equal(plan.Missing.Select(i => i.Key), DesktopReconcile.Fill(state, listing)!.Missing.Select(i => i.Key));
+        Assert.Equal([Desk + "b.txt"], plan.Missing.Select(i => i.Key));
+        Assert.Equal([Desk + "b.txt"], DesktopReconcile.Fill(state, listing)!.Missing.Select(i => i.Key));
         DesktopReconcile.Apply(state, plan, Screen, _ => new SizeDip(90, 100), Create);
 
-        // An own icon that opens b.txt is not b.txt's; it stays on the one view it was placed on.
-        Assert.Equal([Desk + "a.txt", string.Empty, Desk + "b.txt"], Keys(home));
-        Assert.Equal(where, home.Design.Widgets[0].Rect);
-        Assert.Equal([Desk + "a.txt", Desk + "b.txt"], Keys(work).Order());
+        // An own icon that opens b.txt is not b.txt's.
+        Assert.Equal([Desk + "b.txt"], Keys(home));
+        Assert.Equal([Desk + "a.txt", string.Empty], Keys(work));
+        Assert.Equal(where, work.Design.Widgets[0].Rect);
         Assert.Null(DesktopReconcile.Fill(state, listing));
     }
 
     [Fact]
-    public void S24800_an_item_the_desktop_does_not_list_is_put_on_no_view()
+    public void S24954_an_item_the_desktop_does_not_list_is_put_on_no_view()
     {
         var state = TwoViews(out _, out _);
         state.Desktop.Known = [Desk + "gone.txt"];

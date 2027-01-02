@@ -70,6 +70,14 @@ public sealed class DesktopEdgeTests
     }
 
     [Fact]
+    public void S24959_find_icon_stands_before_refresh_while_there_are_several_views()
+    {
+        var menu = Flat(DesktopBackground.Menu(new DesktopBackgroundFacts(ClipboardHasFiles: false, HasTerminal: false, ManyViews: true)));
+
+        Assert.Equal([DesktopMenuGroup.View, DesktopMenuGroup.SortBy, DesktopMenuCommand.FindIcon, DesktopMenuCommand.Refresh, null], menu[..5]);
+    }
+
+    [Fact]
     public void S5548_paste_is_there_only_with_files_on_the_clipboard_and_the_terminal_only_where_it_is_installed()
     {
         var menu = DesktopBackground.Menu(new DesktopBackgroundFacts(ClipboardHasFiles: false, HasTerminal: false));

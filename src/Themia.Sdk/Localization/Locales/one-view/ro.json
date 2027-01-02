@@ -1,0 +1,9 @@
+{
+  "desktop.oneView.title": "Fiecare pictogramă de pe desktop este acum într-o singură vizualizare",
+  "desktop.oneView.body": "Pentru a muta pictograme, trage-le pe alt afișaj sau dă clic dreapta și alege Mută în vizualizare. Aspectul anterior a fost salvat.",
+  "desktop.moveToView": "Mută în vizualizare",
+  "desktop.movedToView": "Mutat în {view}",
+  "desktop.find": "Caută pictogramă",
+  "desktop.find.prompt": "Caută o pictogramă în orice vizualizare",
+  "desktop.find.none": "Nicio pictogramă găsită"
+}

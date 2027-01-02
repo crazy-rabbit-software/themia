@@ -53,8 +53,8 @@ public static class WidgetTransfer
 
         var removed = new List<WidgetInstance>();
         var stays = new HashSet<string>(StringComparer.Ordinal);
-        var kept = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var id in plan.RemoveIds)
+        // [S-24951] Fences first: an icon moved along with the fence that holds it stays in it.
+        foreach (var id in plan.RemoveIds.OrderByDescending(id => state.Views.Exists(v => v.Find(id)?.Config is IHoldsDesktopItems)))
         {
             // A move inside the target view: the widget stays in it, moved below.
             if (target.Find(id) is not null)
@@ -72,13 +72,8 @@ public static class WidgetTransfer
                     continue;
                 }
 
-                // [S-24800] A desktop item is on every view: its icon keeps its place on the one it was taken from.
-                if (widget.Config is IDesktopItemConfig { Item.Length: > 0 })
-                {
-                    kept.Add(id);
-                    break;
-                }
-
+                // [S-24951] A fence takes the icons it holds with it; an icon moved alone leaves its fence.
+                removed.AddRange(Desktop.DesktopFences.Carried(view, widget));
                 view.Remove(widget.Id);
                 removed.Add(new WidgetInstance(widget));
                 break;
@@ -108,19 +103,14 @@ public static class WidgetTransfer
             var landing = original ?? planned;
             if (!OneIconPerItem(target, landing))
             {
-                joining.Add(kept.Contains(landing.Id) ? landing.Clone() : landing);
+                joining.Add(landing);
             }
         }
 
+        // What else left its view with them, a fence's icons: asked before the fence that holds their items is on the view.
+        var carried = removed.FindAll(widget => !OneIconPerItem(target, widget));
         into.AddRange(joining);
-
-        foreach (var widget in removed)
-        {
-            if (!OneIconPerItem(target, widget))
-            {
-                into.Add(widget);
-            }
-        }
+        into.AddRange(carried);
     }
 
     /// <summary>

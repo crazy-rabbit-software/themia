@@ -21,7 +21,7 @@ namespace Themia.App.Shell.Gallery;
 /// <summary>
 /// [S-24390]..[S-24399] Debug only: <c>Themia.exe --check add-view &lt;outDir&gt;</c>. Add-view mode through a real host and surfaces
 /// off-screen, over a desktop folder of the check's own (<see cref="DesktopFolders.StandIn"/>, never the user's): entered from the Views
-/// page's button, every view previewed (its widgets alone, [S-24440], every icon on it and clear of everything, how long it took), cancelled (the state byte for byte
+/// page's button, every view previewed (its widgets, clear of each other, and no desktop icon, [S-24955]; how long it took), cancelled (the state byte for byte
 /// as before), added (one view, one undo step, where the preview had it), and what may come between. A picture each and
 /// <c>add-view.txt</c> (PASS or FAIL).
 /// </summary>
@@ -187,13 +187,13 @@ internal static class AddViewCheck
             await Task.Delay(35).ConfigureAwait(true);
             surface.AddShownViewForCheck();
             await Ready("added in the middle").ConfigureAwait(true);
-            Icons(report, "added while it was built", host.State.FindView(surface.CurrentViewId)!, [.. surface.ShownCards], surface);
+            Preview(report, "added while it was built", host.State.FindView(surface.CurrentViewId)!, [.. surface.ShownCards], surface);
             host.Undo();
             await Ready("undone").ConfigureAwait(true);
             undo = host.UndoStepsForCheck;
             before = Saved(host.State);
 
-            // An item comes and goes meanwhile; the preview follows. By the way in from outside (a deep link).
+            // An item comes and goes meanwhile; the preview stays. By the way in from outside (a deep link).
             report.Expect(surface.RequestSettings(ViewsMenu.Keys.Add), "a way in from outside begins it too");
             await Ready("again").ConfigureAwait(true);
             await File.WriteAllTextAsync(Path.Combine(folder, "Just arrived.txt"), "x").ConfigureAwait(true);
@@ -231,8 +231,8 @@ internal static class AddViewCheck
             report.Expect(surface.ChromeForCheck.Look == EditChromeLook.Whole, "with its bar");
             var moved = places.Where(p => surface.CardFor(p.Key)?.LiveRect != p.Value).Select(p => p.Key).ToList();
             report.Expect(moved.Count == 0, $"every widget where the preview had it, at its size ({moved.Count} are not)");
-            Icons(report, "the view added", made, [.. surface.ShownCards], surface);
-            report.Expect(count == 0 || surface.ShownCards.Any(c => c.Model.Config is IDesktopItemConfig), "[S-24440] and the desktop's icons are there now");
+            Preview(report, "the view added", made, [.. surface.ShownCards], surface);
+            report.Expect(host.State.Views.Sum(v => Themia.Core.Desktop.DesktopViews.Shown(v).Count) == count, "[S-24955] every desktop icon is where it was, on its one view");
             report.Expect(host.UndoStepsForCheck == undo + 1, $"one undo step ({host.UndoStepsForCheck - undo})");
             host.Undo();
             await Ready("undone").ConfigureAwait(true);
@@ -267,39 +267,18 @@ internal static class AddViewCheck
         return await report.FinishAsync().ConfigureAwait(true);
     }
 
-    /// <summary>[S-24440] The widgets alone are shown, no icon and no fence; the view holds every item once all the same.</summary>
+    /// <summary>[S-24394] [S-24955] The view's widgets are shown, in the visible desktop with no two on one place, and it has no desktop icon.</summary>
     private static void Preview(CheckReport report, string what, ViewState view, IReadOnlyList<WidgetCard> cards, DesktopWindow surface)
     {
-        var widgets = view.Arrangement.Widgets.Where(w => w.Config is not (IDesktopItemConfig or IHoldsDesktopItems)).Select(w => w.Id).Order(StringComparer.Ordinal);
-        report.Expect(widgets.SequenceEqual(cards.Select(c => c.Model.Id).Order(StringComparer.Ordinal)), $"{what}: its {cards.Count} widgets are shown and nothing else");
-        Icons(report, what, view, cards, surface);
-    }
-
-    /// <summary>Every item once on the view, and every icon and widget drawn in the visible desktop with no two on one place.</summary>
-    private static void Icons(CheckReport report, string what, ViewState view, IReadOnlyList<WidgetCard> cards, DesktopWindow surface)
-    {
-        var wanted = HostDesktopItems.Instance.Items.Select(i => i.Key).Order(StringComparer.OrdinalIgnoreCase).ToList();
-        var placed = view.Arrangement.Widgets.Select(w => (w.Config as IDesktopItemConfig)?.Item).OfType<string>().Order(StringComparer.OrdinalIgnoreCase).ToList();
-        report.Expect(wanted.SequenceEqual(placed, StringComparer.OrdinalIgnoreCase), $"{what}: every one of {wanted.Count} items is on it once ({placed.Count})");
-        var fences = view.Arrangement.Widgets.Where(w => w.Config is IHoldsDesktopItems).ToDictionary(w => w.Id, w => (IHoldsDesktopItems)w.Config);
+        report.Expect(view.Widgets.Select(w => w.Id).Order(StringComparer.Ordinal).SequenceEqual(cards.Select(c => c.Model.Id).Order(StringComparer.Ordinal)), $"{what}: its {cards.Count} widgets are shown and nothing else");
+        report.Expect(!view.Widgets.Any(w => w.Config is IDesktopItemConfig), $"{what}: no desktop icon on it");
         var metrics = surface.OwnMetrics;
         var grid = ScaleScreen.Of(metrics).Grid;
-        var boxes = cards.Select(c => (Card: c, GridBoxes.Cells(c.LiveRect, grid).Box)).ToList();
-        var clash = 0;
-        for (var i = 0; i < boxes.Count; i++)
-        {
-            for (var j = i + 1; j < boxes.Count; j++)
-            {
-                bool Holds(WidgetCard fence, WidgetCard icon) => fences.TryGetValue(fence.Model.Id, out var held)
-                    && icon.Model.Config is IDesktopItemConfig { Item: { } key } && held.Items.Contains(key, StringComparer.OrdinalIgnoreCase);
-                clash += boxes[i].Box.Overlaps(boxes[j].Box) && !Holds(boxes[i].Card, boxes[j].Card) && !Holds(boxes[j].Card, boxes[i].Card) ? 1 : 0;
-            }
-        }
-
         var area = ScaleScreen.Of(metrics).Area;
-        var off = boxes.Count(b => b.Box.X < 0 || b.Box.Y < 0 || b.Box.Right > area.Cols || b.Box.Bottom > area.Rows);
-        var free = cards.Count(c => c.Model.Config is IDesktopItemConfig);
-        report.Expect(clash == 0 && off == 0 && (free == 0 || free == wanted.Count || fences.Count > 0), $"{what}: {free} icons drawn, clear of every widget and of each other ({clash} on another, {off} off the desktop)");
+        var boxes = cards.Select(c => GridBoxes.Cells(c.LiveRect, grid).Box).ToList();
+        var clash = boxes.Where((box, i) => boxes.Skip(i + 1).Any(box.Overlaps)).Count();
+        var off = boxes.Count(b => b.X < 0 || b.Y < 0 || b.Right > area.Cols || b.Bottom > area.Rows);
+        report.Expect(clash == 0 && off == 0, $"{what}: clear of each other ({clash} on another, {off} off the desktop)");
     }
 
     private static string Saved(AppState state) => JsonSerializer.Serialize(state, StateJson.AppState);

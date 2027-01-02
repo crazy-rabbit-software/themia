@@ -1,0 +1,9 @@
+{
+  "desktop.oneView.title": "እያንዳንዱ የዴስክቶፕ አዶ አሁን በአንድ እይታ ውስጥ ነው",
+  "desktop.oneView.body": "አዶዎችን ለማንቀሳቀስ ወደ ሌላ ማሳያ ይጎትቷቸው ወይም በቀኝ ጠቅ አድርገው «ወደ እይታ አንቀሳቅስ» ይምረጡ። የቀድሞው አቀማመጥዎ ተቀምጧል።",
+  "desktop.moveToView": "ወደ እይታ አንቀሳቅስ",
+  "desktop.movedToView": "ወደ {view} ተንቀሳቅሷል",
+  "desktop.find": "አዶ ፈልግ",
+  "desktop.find.prompt": "በማንኛውም እይታ ውስጥ አዶ ፈልግ",
+  "desktop.find.none": "ምንም አዶ አልተገኘም"
+}

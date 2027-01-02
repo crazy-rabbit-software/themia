@@ -1,0 +1,9 @@
+{
+  "desktop.oneView.title": "이제 각 바탕 화면 아이콘은 하나의 보기에만 있습니다",
+  "desktop.oneView.body": "아이콘을 옮기려면 다른 디스플레이로 끌거나 마우스 오른쪽 단추를 클릭하고 보기로 이동을 선택하세요. 이전 레이아웃은 저장되었습니다.",
+  "desktop.moveToView": "보기로 이동",
+  "desktop.movedToView": "{view}(으)로 이동됨",
+  "desktop.find": "아이콘 찾기",
+  "desktop.find.prompt": "모든 보기에서 아이콘 찾기",
+  "desktop.find.none": "아이콘을 찾을 수 없음"
+}

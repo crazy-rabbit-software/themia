@@ -1,0 +1,9 @@
+{
+  "desktop.oneView.title": "Kila aikoni ya eneo-kazi sasa iko kwenye mwonekano mmoja",
+  "desktop.oneView.body": "Ili kuhamisha aikoni, ziburute hadi onyesho jingine, au bofya kulia na uchague Hamishia mwonekano. Mpangilio wako wa awali umehifadhiwa.",
+  "desktop.moveToView": "Hamishia mwonekano",
+  "desktop.movedToView": "Imehamishiwa {view}",
+  "desktop.find": "Tafuta aikoni",
+  "desktop.find.prompt": "Tafuta aikoni katika mwonekano wowote",
+  "desktop.find.none": "Hakuna aikoni iliyopatikana"
+}

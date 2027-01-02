@@ -53,7 +53,7 @@ public static class FileMenuEntries
         }
 
         var (glyph, text) = command == FileCommand.Act && target.Act is { } act ? act : Look(command, target.OpensFolder);
-        var submenu = command is FileCommand.OpenWith or FileCommand.New;
+        var submenu = command is FileCommand.OpenWith or FileCommand.New or FileCommand.MoveToView;
         return new ItemMenuEntry(
             glyph,
             text,
@@ -106,11 +106,20 @@ public static class FileMenuEntries
         FileCommand.RemoveFromDesktop => (Glyphs.Delete, Str.Desktop_Thing_Remove.Text()),
         FileCommand.EditMode => (Glyphs.Edit, Str.Shell_Menu_EditMode.Text()),
         FileCommand.CreateFence => (Glyphs.Group, Str.Desktop_Fence_FromSelection.Text()),
+        FileCommand.MoveToView => (Glyphs.View, Str.Desktop_MoveToView.Text()),
         FileCommand.ShowMoreOptions => (Glyphs.OpenExternal, Str.WidgetsB_Folder_MoreOptions.Text()),
         FileCommand.New => (Glyphs.Add, Str.WidgetsB_Folder_New.Text()),
         FileCommand.Refresh => (Glyphs.Refresh, Str.Common_Refresh.Text()),
         _ => throw new ArgumentOutOfRangeException(nameof(command), command, "this command is worded by the menu that offers it"),
     };
+
+    /// <summary>[S-24958] "Move to view ›": the views by their names and icons, in their order.</summary>
+    public static List<ItemMenuEntry> Views(IEnumerable<ViewBarItem> views, Action<string> move)
+    {
+        ArgumentNullException.ThrowIfNull(views);
+        ArgumentNullException.ThrowIfNull(move);
+        return [.. views.Select(view => new ItemMenuEntry(view.Icon ?? Glyphs.View, view.Name, () => move(view.Id)))];
+    }
 
     /// <summary>
     /// [S-6416] "Open with": the apps Windows recommends for the file, with their icons, then

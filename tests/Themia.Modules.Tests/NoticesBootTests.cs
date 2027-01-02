@@ -389,7 +389,7 @@ public sealed class NoticesBootTests : IDisposable
     }
 
     [Fact]
-    public void S24808_the_desktops_icons_arrive_in_homes_fence_and_free_on_work()
+    public void S24808_the_desktops_icons_arrive_in_homes_fence_and_not_on_work()
     {
         const string desk = @"C:\Users\a\Desktop\";
         var state = AppState.CreateDefault();
@@ -405,7 +405,7 @@ public sealed class NoticesBootTests : IDisposable
         var fence = state.Views[0].Widgets.Select(w => w.Config).OfType<IHoldsDesktopItems>().Single();
         Assert.Equal(first.Select(i => i.Key).Order(), fence.Items.Order());
         Assert.Empty(Themia.Core.Desktop.DesktopViews.Free(state.Views[0]));
-        Assert.Equal(4, Themia.Core.Desktop.DesktopViews.Free(state.Views[1]).Count());
+        Assert.Empty(Themia.Core.Desktop.DesktopViews.Shown(state.Views[1]));
 
         // One that comes later joins them.
         Read([.. first, new(desk + "later.txt", "later.txt", DesktopItemKind.File)]);

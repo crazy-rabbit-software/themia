@@ -1,0 +1,9 @@
+{
+  "desktop.oneView.title": "Ogni icona del desktop è ora in una sola vista",
+  "desktop.oneView.body": "Per spostare le icone, trascinale su un altro schermo oppure fai clic con il pulsante destro e scegli Sposta in vista. Il layout precedente è stato salvato.",
+  "desktop.moveToView": "Sposta in vista",
+  "desktop.movedToView": "Spostato in {view}",
+  "desktop.find": "Cerca icona",
+  "desktop.find.prompt": "Cerca un'icona in tutte le viste",
+  "desktop.find.none": "Nessuna icona trovata"
+}

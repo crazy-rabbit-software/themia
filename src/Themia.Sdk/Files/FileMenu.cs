@@ -96,6 +96,9 @@ public enum FileCommand
     /// <summary>[S-13008] "Create fence from selection": a fence round the selected desktop items, which move into it.</summary>
     CreateFence,
 
+    /// <summary>[S-24958] "Move to view ›": the selected desktop icons to another view.</summary>
+    MoveToView,
+
     /// <summary>The shell's full classic menu (<c>IContextMenu</c>).</summary>
     ShowMoreOptions,
 

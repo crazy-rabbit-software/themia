@@ -359,6 +359,9 @@ public sealed class DesktopSelection
         return true;
     }
 
+    /// <summary>[S-24959] The letters typed so far without a pause, whether or not an item in sight starts with them.</summary>
+    public string Typed => _typeAhead.Prefix;
+
     /// <summary>[S-6623] Ctrl+A: every item shown on every display.</summary>
     public bool SelectAll()
     {

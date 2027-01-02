@@ -86,7 +86,7 @@ public sealed class HeadPicker
         FrameworkElement at = _full ?? (Stands ? _button : _card);
         if (HeadChoices.Searches(lines))
         {
-            ItemMenu.OpenSearched(at, entries, query => HeadChoices.Kept(lines, query), query => HeadChoices.First(lines, query), _keys, typed);
+            ItemMenu.OpenSearched(at, entries, query => HeadChoices.Kept(lines, query), query => HeadChoices.First(lines, query), _keys, () => typed);
         }
         else
         {

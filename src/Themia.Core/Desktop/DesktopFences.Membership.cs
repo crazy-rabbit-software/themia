@@ -200,13 +200,44 @@ public static partial class DesktopFences
             .Select(m => m.Key);
 
     /// <summary>
+    /// [S-24951] What leaves <paramref name="view"/> with <paramref name="widget"/> as it moves to another view: a fence's desktop items,
+    /// each as its icon (its own icons are widgets the move names, [S-21751]). An icon that moves leaves the fence that held it.
+    /// </summary>
+    public static IReadOnlyList<WidgetInstance> Carried(ViewState view, ViewWidget widget)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(widget);
+        if (widget.Config is IDesktopItemConfig { Item: { Length: > 0 } key })
+        {
+            _ = TakeOut(view, [key]); // ignore: a free icon is in none
+        }
+
+        if (widget.Config is not IHoldsDesktopItems fence)
+        {
+            return [];
+        }
+
+        var held = new HashSet<string>(fence.Items.Where(k => !DesktopItemKeys.IsOwn(k)), DesktopItemKeys.Comparer);
+        var icons = view.Arrangement.Widgets.Where(w => w.Config is IDesktopItemConfig { Item: { Length: > 0 } item } && held.Contains(item)).ToList();
+        foreach (var icon in icons)
+        {
+            _ = view.Remove(icon.Id); // ignore: it was found just now
+        }
+
+        return [.. icons.Select(icon => new WidgetInstance(icon.Widget) { Rect = icon.Rect })];
+    }
+
+    /// <summary>
     /// [S-21751] Widgets copied together (<paramref name="copies"/>: each config and its copy): a copied own icon has an id of
     /// its own, so a copied fence holds its icons by the copies' keys, in its order, and lets go of an own icon that was not
-    /// copied with it (that one stays the first fence's). The desktop items' keys are the same on every copy.
+    /// copied with it (that one stays the first fence's). [S-24955] A desktop item has one icon, so it stays in the fence it is in and the
+    /// copy lets go of it too, unless its icon is among <paramref name="copies"/>; <paramref name="moved"/>: the fence itself moves, or is
+    /// only pictured, and holds what it held.
     /// </summary>
-    public static void Rekey(IReadOnlyList<(WidgetConfig Was, WidgetConfig Made)> copies)
+    public static void Rekey(IReadOnlyList<(WidgetConfig Was, WidgetConfig Made)> copies, bool moved = false)
     {
         ArgumentNullException.ThrowIfNull(copies);
+        var items = new HashSet<string>(copies.Select(c => c.Made).OfType<IDesktopItemConfig>().Select(c => c.Item), DesktopItemKeys.Comparer);
         var keys = new Dictionary<string, string>(DesktopItemKeys.Comparer);
         foreach (var (was, made) in copies)
         {
@@ -218,7 +249,7 @@ public static partial class DesktopFences
 
         foreach (var fence in copies.Select(c => c.Made).OfType<IHoldsDesktopItems>())
         {
-            fence.Items = [.. fence.Items.Select(key => !DesktopItemKeys.IsOwn(key) ? key : keys.GetValueOrDefault(key)).OfType<string>()];
+            fence.Items = [.. fence.Items.Select(key => DesktopItemKeys.IsOwn(key) ? keys.GetValueOrDefault(key) : moved || items.Contains(key) ? key : null).OfType<string>()];
         }
     }
 

@@ -1,0 +1,9 @@
+{
+  "desktop.oneView.title": "Each desktop icon is now in one view",
+  "desktop.oneView.body": "To move icons, drag them to another display, or right-click and choose Move to view. Your previous layout was saved.",
+  "desktop.moveToView": "Move to view",
+  "desktop.movedToView": "Moved to {view}",
+  "desktop.find": "Find icon",
+  "desktop.find.prompt": "Find an icon in any view",
+  "desktop.find.none": "No icon found"
+}

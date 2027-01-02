@@ -21,13 +21,13 @@ internal sealed partial class AppHost
     internal string? TakenBack(Arrangement layout, IEnumerable<string> keys)
     {
         var fences = FencesOf(layout);
-        if (!fences.HasFences || DesktopFences.TakesBack(fences, keys, HostDesktopItems.Instance.Find) is not { } back)
+        if (DesktopFences.TakesBack(fences, DesktopFences.Elsewhere(State, layout.View), keys, HostDesktopItems.Instance.Find) is not { } back)
         {
             return null;
         }
 
         var (on, what) = (back.Fence, back.Fence.Fence.Takes);
-        return string.Equals(fences.Holding(back.Item.Key)?.Widget.Id, on.Widget.Id, StringComparison.Ordinal)
+        return on.Fence.Items.Contains(back.Item.Key, DesktopItemKeys.Comparer)
             ? Str.Desktop_Fence_CollectsThis.Format(("what", what))
             : Str.Desktop_Fence_Collects.Format(("name", on.Fence.Title), ("what", what));
     }

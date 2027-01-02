@@ -560,7 +560,7 @@ a right-button drag's menu; Escape mid-drag; multi-monitor and mixed DPI hit-tes
 
 Themia draws the whole desktop while it runs: Explorer's icons hidden for the session, and each of
 the desktop's files, folders, shortcuts and shell items a widget on the grid, placed, moved and
-removed like any widget and different in every view (the user's decisions of 2026-10-29, and of
+removed like any widget, each on one view ([S-24950]; the user's decisions of 2026-10-29, and of
 2026-11-14: Themia always owns the desktop, so the Windows' icons and Nothing modes and the
 widget-tracing window mask went). Phase
 D1 built the setting, the full-display surface, the session-only hide with its restore, the items
@@ -682,11 +682,10 @@ module's own.
   known set ([S-5522]) and every view's widgets of desktop items (a config with a key; **an own icon,
   which has none, is never created, rewritten or removed by it**) give the changes, applied as one mutation that
   is not an undo step (the history is rebased: the disk changed, not the arrangement). In order:
-  (1) a rename heard from the notifications rewrites the key of every widget of the old item in
-  every view, keeping its place; (2) an item no longer listed (deleted, moved or renamed away) has
-  its widgets removed from every view; (3) an item not in the known set is new and gets one widget
-  on every view, at its next free cell ([S-5521]), and on a drop's own view at the drop
-  point ([S-5591]); (4) a known item a view does not show gets its widget there ([S-24800]); (5) the known set becomes the listing. It runs after
+  (1) a rename heard from the notifications rewrites the item's key where its icon is, keeping its place (a save that renames files
+  about: [S-24956]); (2) an item no longer listed (deleted, moved or renamed away) loses its icon; (3) an item not in the known set is
+  new and gets one icon, on one view ([S-24952]), at its next free cell ([S-5521]) or at the drop
+  point ([S-5591]); (4) a known item no view has gets its icon back ([S-24954]); (5) the known set becomes the listing. It runs after
   each read and after an undo or redo (which may bring back a widget whose item has gone), only
   while a listing is held. A rename made while Themia was not running reads as a removal and an
   arrival. Nothing in the reconcile touches a file.
@@ -699,17 +698,55 @@ module's own.
 - **[S-5522]** The known set is `desktop.known` in the state document: the keys of every item the
   reconcile has seen. Load keeps it a list of distinct (case-insensitive), non-empty keys of at
   most `DesktopItemKeys.MaxLength` characters, dropping the rest loudly. In a new state
-  it is empty, so every item arrives on every view.
+  it is empty, so every item arrives.
 - **[S-5523]** **An icon of one's own** is offered in Add icon: the **Shortcut**, which waits for its target ([S-9511]), and the things of this PC
-  ([S-23460]). The desktop's files are not: every view shows them ([S-24800]).
-- **[S-24800]** **Every view shows every item of the desktop** (owner, 2026-12-29: "the desktop icons should always be shown on all layouts";
-  until then each view showed those placed on it and had a switch for new ones). Each view keeps places and fences of its own for them. A new
-  item arrives on every view ([S-5520]); what a view lacks (a view just made or imported, an icon that went with an undone step) is put on it
-  inside the very change that left it out, at its first free spot (`DesktopReconcile.Fill`, `AppHost.FillViews`), nothing that stands moving.
-  Nothing before the desktop was read, or while a display's metrics have not settled ([S-854]). An icon moved to a display with another view
-  moves on that view and stays where it was on its own (`WidgetTransfer.ApplyPlacement`, `AppHost.MoveDeskDrag`). An own icon ([S-5600]) is on
-  the one view it was placed on ("Only on its layout") and moves as any widget. Tests `DesktopLayerTests.S24800_`, `WidgetTransferTests.S24800_`; `--check
-  desk-files --part files`.
+  ([S-23460]). The desktop's files are not: each has its icon already, on one view ([S-24950]), and Find icon goes to it ([S-24959]).
+- **[S-24950]** **An icon is on one view** (owner, 2027-01-02: "right now we show every icon on every view and then you can only hide all icons from
+  the view or none. i think it would be better if we add as rule that an icon can only appear in one view"; until then, from 2026-12-29,
+  every view showed every item). Every item of the desktop has one icon, on one view, free or in a fence of that view; a view that two
+  displays show has it on both, for it is the same view. Where an item is at home is where its icon is: nothing else is stored.
+  `DesktopHomes` compares the icons before and after every change, as `EveryView` does ([S-24620]), so no command has to keep the rule. A display that goes,
+  comes back or becomes the main one moves no icon. An own icon ([S-5600]) is a widget of the view it was placed on, as ever. Tests `DesktopHomesTests.S24950_`,
+  `DesktopLayerTests.S24950_`; `--check editmode` (a display gone twice and back).
+- **[S-24951]** **Moving**: an icon that joins a view in a change, however, leaves the one it was on and its fence there, in the same undo step
+  (`DesktopHomes.Follow`): dragged to another display, several at once, moved or pasted in edit mode, dropped from Explorer's desktop folder, put into a fence. It
+  moves as itself, with what was set on it (`DesktopViews.Take`). Copied and pasted on another view it moves too, for it cannot be on both. **A fence moved to
+  another view takes its icons with it** (`DesktopFences.Carried`). An undo that brings an icon back to a view takes it off the one it went to since. Tests `DesktopHomesTests.S24951_`, `WidgetTransferTests.S24951_`,
+  `OneViewTests.S24951_`.
+- **[S-24952]** **Where a new file appears**: on the view open on the main display (the owner's rule), whether it came while Themia ran or while it was closed. With
+  Themia off there, or its icons switched off ([S-24803]), on the next display that shows icons, so a new file is never put where nobody sees it; where none shows them, on the main display's view after all
+  (`DesktopViews.ForArrivals`). A drop, a paste and New › say their own place ([S-5591]). Tests `DesktopHomesTests.S24952_`.
+- **[S-24953]** **A fence takes by its rules from every view**: a new file goes to the first fence whose rules match it ([S-13004]), those of the view it appears on first, then those of
+  the other views in their order (`DesktopFences.Route`). A collecting fence ([S-13022]) takes the free icons its rules name from other views too, never one that
+  a fence there holds: **fences own their icons**, so where two views have a fence that wants the same file, the one that has it keeps it, and only what none
+  has goes to the first in the views' order. A fence of all items ([S-24808]) takes from its own view alone: it would empty every other. Tests `DesktopHomesTests.S24953_`.
+- **[S-24954]** **Deleting a view never hides an icon**: in the change that deletes it, its icons, free ones and its fences', go to the view that takes its place on the display
+  that showed it (the main one first; shown on none: the view new files appear on), into a fence there that takes them by its rules, else where
+  they stood or at the free spot nearest. They are the same icons, and Ctrl+Z gives the view back with them. The view's other widgets go with it, own icons too. The same for any item no view has any more: back where it was while its view
+  is there. In the very change that left it out (`DesktopReconcile.Fill`, `AppHost.FillViews`); nothing before the desktop was read, or while a display's metrics have not
+  settled ([S-854]). Tests `DesktopHomesTests.S24954_`, `OneViewTests.S24954_`.
+- **[S-24955]** **A copy has no file**: a duplicated view ([S-900]) and a fence pasted as a copy come with their widgets, own icons, looks and rules, and none of the desktop's files, whose one
+  icon stays where it is (`ViewOps.Duplicate`, `DesktopFences.Rekey`). A view just added starts without them ([S-24394]). Tests `DesktopHomesTests.S24955_`, `NewViewsTests.S24394_`.
+- **[S-24956]** **A file that is saved keeps its icon's place.** Many programs save by writing another file and renaming it into the old one's place, and the desktop may be read at any moment of it. A file gone in one read and back in a later one gets its icon back
+  on its view, at its place, in its fence at the same point of the order, with what was set on it (`DesktopReturns`); a rename of a file that is still there under
+  its name, or onto one whose icon is there or waited for, renames no icon. What waits ends at the user's next press on the desktop, never by a clock, and a file deleted here is not waited for. Tests `DesktopHomesTests.S24956_`.
+- **[S-24957]** **A layout of before** (every icon on every view) is brought over once, when the displays have settled and the desktop was read: an icon stays in its fence, the
+  one on the main display's view before others in the views' order; one in no fence stays on the main display's view. **The layout is kept first**, as
+  a backup "Before an update" ([S-24985]) that General, Data restores; where that cannot be written nothing is changed and it is tried again at the next read of the desktop. No undo step; a
+  notice says it. Nothing marks it done: it is done when no item is on two views, so one cut short is done again. An imported layout is brought over in the
+  import, a restored backup in the restore, which keep the one of before themselves ([S-497], [S-24988]). Tests `DesktopHomesTests.S24957_`, `OneViewTests.S24957_`, against a file 2.5.0 wrote.
+- **[S-24958]** **Move to view ›** in the icon menu ([S-5582]), before Edit mode, for one icon or several, files and own icons, while there is another view: the views by name and
+  icon, without the one that has all of them already. Each leaves its fence and goes to where it stood, or the free spot nearest it; one a fence held to
+  the first free spot; into a fence there that collects it ([S-13022]). One undo step, with a notice that takes it back ("Moved to Work"). A display that shows that view with its icons switched off, and no other does,
+  shows them again ([S-24804]). In edit mode an icon is moved as every widget is: dragged, or cut and pasted. Tests `DesktopCommandsTests.S24958_`, `OneViewTests.S24958_`; `--check desk-files --part views`.
+- **[S-24959]** **Find icon**: the search over every view's icons, own ones too, that goes to the one chosen. In the desktop's background menu, before Refresh, while there are several views; by **Ctrl+F** on the
+  desktop; and by typing ([S-5542]): letters no icon in sight starts with open it with them where an icon of a view out of sight does. It is the menu with a search box
+  ([S-24561]), one component: the icons by name, each with its picture and its view; every word typed is in the name ([S-18804]); Enter takes the first, and a line says when there is none. Chosen, a display
+  that shows the view is used, this one first, else the view comes up on this one; icons switched off there are on again, a rolled-up fence opens, a fence scrolls to it, and the icon is
+  selected with the keys on the desktop. Rules `DesktopFind`. Tests `DesktopFindTests`, `DesktopEdgeTests.S24959_`; `--check desk-files --part views`.
+- **[S-24960]** **A fence that takes from every view keeps its own from every view**: an icon such a fence would take straight back ([S-24953]) can't be let go on the free desktop of another view either, and that is said with
+  the same words as on its own ([S-25127]..[S-25130]; `DesktopFences.TakesBack` asks the fences of the other views too). Move to view changes nothing then and says it in a notice, for
+  none of several; into a fence there that collects it, it moves. A fence of all items holds on to nothing on another view. Tests `FenceSourceTests.S24960_`; `--check desk-files --part views`.
 - **[S-24801]** **No room left**: an icon with no free spot stands at the last one, at the work area's bottom right, over what is there
   (`DesktopGrid.LastSpot`); several stand over one another. The settle ([S-5562], [S-11887]) lays them free once there is room. Test
   `DesktopLayerTests.S24801_`.
@@ -732,9 +769,9 @@ module's own.
   duplicated and move together"): a view never holds two icons of one desktop item, free or in a fence. Two item widgets of
   one key are one item to the one selection, the drag and every command (they share the key, [S-5540]), so a second icon
   is a copy that moves with the first. A copy pasted or Duplicated onto a view that shows the item moves its icon to where
-  the copy was put and adds none; a move from another view does the same, its icon there staying ([S-24800]); one in a fence stays in its fence
+  the copy was put and adds none; one in a fence stays in its fence
   (`WidgetTransfer.ApplyPlacement`). Items laid free (`DesktopFences.LayFree`), and arrivals
-  ([S-5520]) skip an item the view shows; a rename onto a key a view shows leaves it one. Load keeps the first icon of an
+  ([S-5520]) skip an item that has its icon; a rename onto a key that is shown leaves that one. Load keeps the first icon of an
   item shown twice (the view's order: the one that stood there first) and says so (`DesktopViews.Dedupe`, in
   `DesktopViews.Repair`). Tests `DesktopLayerTests.S13015_`.
 - **[S-13016]** **Every icon at the desktop's icon size** (the same report: "some other items show only a very small
@@ -767,7 +804,7 @@ module's own.
   an icon selects it alone, Ctrl toggles it, Shift selects the range from the anchor, a press on a selected item
   narrows only on release (a move cancels that, so the selection moves whole), a right press keeps a selection it
   lands in. The order a range, the arrows and Home/End run in is the desktop's (`DesktopNav.Order`): display by display
-  from the left, down each column, then the next; an item shown on two displays (two views) holds one place: its place
+  from the left, down each column, then the next; an item shown on two displays (the same view on both, [S-24950]) holds one place: its place
   on the display the last gesture was on (a press, the band, the keys, a menu: `AppHost` tells `DesktopNav.Order` that
   display) when that display shows it, else its first, so a Shift range and the arrows run where the user is, and it is
   drawn selected on every display that shows it (the owner, 2026-11-20: "there are two quartus desktop icons and i cannot
@@ -776,8 +813,7 @@ module's own.
   "its" widget (`DesktopSelection.PlaceOf`, each box naming the widget that shows it; `AppHost.DeskPlace`, the one
   lookup): F2's box, Properties, the menu from the keys and its anchor, Hide from this view, a layout opened on its
   display and a drag's source act on the copy where the user is, and every command acts on the key once (the
-  selection holds it once). Tests `DeskTwinSelectionTests`; `--check desk-select --twice` (F2 after a press on either
-  copy). An item
+  selection holds it once). Tests `DeskTwinSelectionTests`; `--check desk-files --part rename` (one view on two displays). An item
   no longer shown (a card that draws nothing, [S-873]) leaves the selection; an icon's look is the SDK's one
   ([S-6627]), inactive while another window has the keyboard ([S-6626]); a card's is its corners ([S-11877]).
 - **[S-5541]** **Arrows by place** (`DesktopNav.Step`): the nearest item that way in the same column
@@ -788,7 +824,7 @@ module's own.
   End go to the first and last in the order, Ctrl+A selects every item shown on every display.
 - **[S-5542]** **Type to find**: letters typed with the keys select the next item whose name starts
   with them ([S-1980]'s `TypeAhead`, the desktop's order, a pause starting over); an own icon's name
-  is the one drawn under it (`IDesktopItemConfig.OwnName`).
+  is the one drawn under it (`IDesktopItemConfig.OwnName`). Where none in sight does, Find icon ([S-24959]).
 - **[S-5543]** **F2 renames in place** (`DesktopRename`, SDK): the focused item's name becomes a box on
   its widget (the one the keys came from, else the one holding the keyboard, else its widget on the display of the
   last gesture, [S-5540]), holding
@@ -819,8 +855,7 @@ module's own.
   button comes up; the band ends on every display with the button, the capture or the surface that
   held it. A display Themia is switched off on ([S-845]) has no surface: the band does not go there.
   *(Until 2026-11-14 the band was clamped to the surface it started on and selected that display's
-  icons only.)* Tests `DesktopBandTests.S5544_`, `DeskTwinSelectionTests` (one item on two displays' views, the owner's
-  two Quartus icons), `--check desk-select --twice` (host-level). Live pass still needed: two displays, mixed scale,
+  icons only.)* Tests `DesktopBandTests.S5544_`, `DeskTwinSelectionTests` (one item on two displays), `--check desk-select --twice` (host-level). Live pass still needed: two displays, mixed scale,
   a display left of and above the primary.
 - **[S-5545]** **Commands** with the keys: Delete is the shell's own "delete" verb on the selected
   files (`IContextMenu`, as Explorer invokes it), with the shell's own prompt as the user set it up
@@ -829,7 +864,7 @@ module's own.
   the clipboard as Explorer does ([S-1329]; a cut item is faded while the cut is pending); Ctrl+V
   pastes the clipboard's files (or virtual files) into the user's desktop folder through the shell's
   copy or move, landing per [S-5591]. Alt+Enter opens the shell's Properties of the selected desktop
-  items (with an own icon focused, that icon's page instead, [S-5582]; with a widget card focused, its settings, [S-15832]), F5 reads the desktop
+  items (with an own icon focused, that icon's page instead, [S-5582]; with a widget card focused, its settings, [S-15832]), Ctrl+F finds an icon on any view ([S-24959]), F5 reads the desktop
   again. **The Menu key opens the Windows 11 menu** for the selection ([S-5548], [S-5582]) at the focused item
   (else the background menu); **Shift+F10 opens the shell's classic menu directly**, as Explorer, and so does a
   right-click with Shift held (where the selection has no classic menu, an own icon on no path or a selection
@@ -1050,7 +1085,7 @@ module's own.
   [S-5582]; a widget card's outside edit mode is the widget's lines and then this whole menu ([S-14321]). **Empty
   desktop's menu** (`DesktopBackground.Menu`, tested; worded by `AppHost.DesktopMenuLines`, the one builder for it and a
   card's): **View ›** ([S-5557]), **Sort by ›**
-  and **Refresh** ([S-5554]); then **Paste** and **Paste shortcut** while the clipboard holds files (Paste is
+  and, while there are several views, **Find icon** ([S-24959]), **Refresh** ([S-5554]); then **Paste** and **Paste shortcut** while the clipboard holds files (Paste is
   Ctrl+V's own paste, [S-5545]; Paste shortcut [S-23883]) and
   **New ›**: Folder, Shortcut (Windows' Create Shortcut wizard, the shell's `NewLink`), then the shell's New
   file types (`ShellNewTemplates`, the folder widget's, [S-1331]; made through `IShellFileOps`); then
@@ -1210,7 +1245,7 @@ module's own.
   icon focused does. **Several own icons**: Open (off when none opens), Copy path where every one has a path to
   say, Delete in the bar. **A selection of both sources**: Open
   and, where every one has a path to say, Copy path; Rename and Delete greyed. **Every menu** then holds, after a separator,
-  for several icons **Create fence from selection** ([S-13008], [S-21750], [S-24966]), then
+  for several icons **Create fence from selection** ([S-13008], [S-21750], [S-24966]), while there is another view **Move to view ›** ([S-24958]), then
   **Edit mode** ([S-65]), and last, after another, **Show more options** where the shell
   has a classic menu for the selection: for desktop items theirs, for one own icon whose path is there that
   path's (the shell's own lines for the target, its Rename and Delete the target's), for any other own icon
@@ -1346,8 +1381,7 @@ module's `FenceTests`.
   that view (its one item widget, [S-13015]) that the fence lays on a cell of its body ([S-13040]), and **never a free icon**
   besides; an item in a fence is always shown with its fence
   (`DesktopViews.Free` is the item widgets no fence holds; `Shown` = `Free` and the fences' items, `DesktopFences.Held`).
-  Another view may show the same item free or in a fence of its own. Add icon ([S-5523]) offers no item a
-  fence of that view holds. Tests `DesktopFencesTests.S13001_`.
+  No other view has it ([S-24950]). Tests `DesktopFencesTests.S13001_`.
 - **[S-13002]** **Load** (`DesktopFences.Repair`, after every config's own repair): in each fence an invalid key and a
   repeat go; an item in two fences of one view stays in the first (the view's order) and leaves the others; an unusable
   negative scroll or an unknown sort is dropped; its rules are made whole (`FenceRules.Repair`: unknown
@@ -1360,11 +1394,10 @@ module's `FenceTests`.
   disk changed. Tests `DesktopFencesTests.S13003_`.
 - **[S-13004]** **Rules** (Fences' own, kept small; `FenceRuleSet`, `FenceRules.Matches`): **New items of type…** (Images,
   Documents, Installers, Archives, Videos, Music by their extensions, Shortcuts and Folders by the item's kind, and the
-  user's own extensions) and **Name contains…** (case aside). A new desktop item with no landing spot arrives, on each view,
-  in the first fence of that view (its widgets' order) whose rules it matches; a view with no
-  matching fence takes it by the normal rules ([S-5521]). A drop, a paste or New › at a point of the free desktop lands
+  user's own extensions) and **Name contains…** (case aside). A new desktop item with no landing spot arrives in the first fence (its view's widgets' order) whose rules it
+  matches, of its own view and then of the others ([S-24953]); with none it lands free ([S-5521]). A drop, a paste or New › at a point of the free desktop lands
   there, never routed. A shell item matches nothing but a fence of all items ([S-24808]). Tests `DesktopFencesTests.S13004_`, `FenceRulesTests.S13004_`.
-- **[S-24808]** **All items** (`FenceRuleSet.Everything`; owner, 2026-12-30: "the desktop icons should get placed into a fence as well in the
+- **[S-24808]** **All items** (`FenceRuleSet.Everything`; its own view's alone, [S-24953]; owner, 2026-12-30: "the desktop icons should get placed into a fence as well in the
   default view"): the first line of a fence's rules. On, the fence takes every new desktop item, This PC and the Recycle Bin too,
   whatever the other rules say, and their lines are not there. Not for a search, which has no such line. The first-run Home has
   one, named "Desktop", so the first read of the desktop puts every icon in it. Tests `FenceRulesTests.S24808_`, `NoticesBootTests.S24808_`.
@@ -1372,8 +1405,8 @@ module's `FenceTests`.
   fence's at the place that cell stands for ([S-13041]: the desktop's one move and drop computation; several all of them,
   by where the pointer drops, [S-16461]); `DesktopFences.MoveIn`
   puts items in by their keys for everything else (a fence made round a selection, a collecting fence, `AppHost.PlaceInFence`
-  for a command or Add icon's page): each leaves the free desktop and every other fence of that view, its icon kept
-  (one with none on the view gets one, [S-13042]); one already in the fence moves to the new place; cards stay
+  for a command or Add icon's page): each leaves the free desktop and every other fence, its icon kept
+  (one on another view comes from there, [S-24951]); one already in the fence moves to the new place; cards stay
   where they were ([S-21750]: an own icon goes in as a desktop item does). One undo step. Files from outside dropped on it go into the user's desktop folder through the shell's own
   drop target, as a drop on empty desktop ([S-5549]: copy, move, link, the right-drag menu, virtual files), and arrive in the
   fence (`DesktopLandingHint.Fence`, whatever its rules say; their icons are made at its corner and laid on its cells); so do
@@ -1436,9 +1469,8 @@ module's `FenceTests`.
   desktop's own Sort by order (`DesktopSort.Order`: shell items, folders, files; name, item type, date modified or size)
   while one is set, put in that order in every change (`AppHost.LayFences`); As placed keeps the order they were put in.
   Sort by on the desktop's menu sorts the free icons, never a fence's.
-- **[S-13014]** **Per view**: a fence's items show only where the fence is; a fence copied or cut to another view takes
-  its items with it, and the views' own rules then hold (an item both free and fenced on the new view keeps its fence at
-  the next load, [S-13002]).
+- **[S-13014]** **Per view**: a fence's items show only where the fence is; a fence cut and pasted on another view takes its items with it ([S-24951]),
+  a copied one comes without them ([S-24955]).
 - **[S-21750]** **A fence holds own icons too** (owner, 2026-12-23, of icons that stand for a drive or a device: "placeable in
   fences as well"): `Items` holds an own icon under its selection key (`DesktopItemKeys.Of`, `*icon:<id>`) beside the desktop
   items' keys, and every rule of a fence asks that one key (`FenceIndex`, `Land`, `DropCell`, `Preview`, `Lay`, `Dress`,
@@ -1696,7 +1728,7 @@ module's `FenceTests`.
   (Fences' own, as before), **Desktop items that match**, or **Files that match, from a folder or drive** ([S-13023]). A
   collecting fence holds every listed desktop item its rules match ([S-13004]'s kinds, extensions and name text: its
   "Which items" page), now and later: after every change of the state (`AppHost.Mutate` → `DesktopFences.Collect`, in the
-  same undo step) it takes in each match that no fence of that view holds ([S-25126]) and lets go of each item its rules no longer match, which lands on the view's free desktop at the first free
+  same undo step) it takes in each match that no fence holds ([S-25126]; from other views, [S-24953]) and lets go of each item its rules no longer match, which lands on the view's free desktop at the first free
   spots. An item it collects can't be let go on the free desktop ([S-25127]). Tests `FenceSourceTests.S13022_`.
 - **[S-25126]** **Another fence is the way out of a fence that collects**: an item the user puts into another fence stays there, whichever
   of the two comes first on the view; a collecting fence takes free items alone. That is how one icon is kept out of it: it is seen (it stands in
@@ -1707,7 +1739,7 @@ module's `FenceTests`.
   dont let the user even move it out"). The one question is `DesktopFences.TakesBack`, on the rule the collecting itself reads
   (`DesktopFences.Collects`): a collecting fence whose rules match the item, the one that holds it first. A fence whose rules are for new items
   only ([S-13004]) holds on to nothing, nor does one that lets go of it. Own icons and files Windows does not list are never collected, so never
-  refused. Of several icons dragged at once one such is enough to refuse them all: one pointer has one answer, and a drag that left some behind would be the
+  refused. A fence of another view counts where it takes from every view ([S-24960]). Of several icons dragged at once one such is enough to refuse them all: one pointer has one answer, and a drag that left some behind would be the
   same surprise again. Tests `FenceSourceTests.S25127_`.
 - **[S-25128]** **Said while it is held**: over the empty desktop, and over anything else where the icons would end up free, they stand at home as the
   drop leaves them, no cell lit; the pointer is Windows' "not allowed", the held icon's picture hangs on it, and beside it stands the reason:

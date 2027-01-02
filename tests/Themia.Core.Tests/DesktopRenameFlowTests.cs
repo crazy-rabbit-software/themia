@@ -220,6 +220,7 @@ public sealed class DesktopParityRulesTests
     [Theory]
     [InlineData(0x44, false, true, WidgetKey.DeleteFile)]
     [InlineData(0x52, false, true, WidgetKey.Refresh)]
+    [InlineData(0x46, false, true, WidgetKey.Find)]
     [InlineData(0x2D, false, true, WidgetKey.Copy)]
     [InlineData(0x2D, true, false, WidgetKey.Paste)]
     public void S23743_explorers_other_chords_are_the_desktops(int key, bool shift, bool ctrl, WidgetKey expected)

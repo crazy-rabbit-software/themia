@@ -2,6 +2,7 @@ using Microsoft.UI.Dispatching;
 using Themia.App.Interop;
 using Themia.App.Shell;
 using Themia.App.Widgets;
+using Themia.Core.Desktop;
 using Themia.Core.Diagnostics;
 using Themia.Core.Model;
 using Themia.Core.Storage;
@@ -66,6 +67,8 @@ internal sealed partial class AppHost : IDisposable
         _writer = new StateWriter(state, store, ArmSave);
         _scaled = new ScaledArrangements(() => FenceShows);
         _everyView = EveryView.Of(state);
+        _iconsDoubled = DesktopHomes.Doubled(state);
+        NoteHomes(state);
         Ticker = new Ticker(dispatcher);
 
         // [S-2500] One hub for every system widget, for the app's lifetime, on the shared ticker.

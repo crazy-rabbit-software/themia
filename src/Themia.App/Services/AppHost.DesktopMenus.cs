@@ -54,12 +54,16 @@ internal sealed partial class AppHost
         var bin = HostRecycleBin.Instance;
         var thing = icons is [{ Thing: true } one] ? DeskThingAt(one.Key) : null;
         return new DeskMenuFacts(RecycleBinState.CanEmpty(bin.Current, bin.Emptying), HostAppLayouts.Instance.CanEdit, HostFileClipboard.Instance.HasFiles,
-            Thing: thing?.Commands, Acts: thing?.Act is not null, OpensNothing: thing?.OpensNothing == true);
+            Thing: thing?.Commands, Acts: thing?.Act is not null, OpensNothing: thing?.OpensNothing == true, OtherViews: ViewsFor(icons).Count > 0);
     }
 
     /// <summary>[S-24060] What the icon under <paramref name="key"/> can do with its live thing; null where no card shows it, or it is none.</summary>
     private IDeskThingActs? DeskThingAt(string key)
         => DeskPlace(key) is { } at && at.Surface.CardFor(at.Widget.Id)?.View is IDesktopIconView icon ? icon.Thing : null;
+
+    /// <summary>[S-24958] The views <paramref name="icons"/> can move to: all but the one that has every one of them already.</summary>
+    private List<ViewState> ViewsFor(IReadOnlyList<DeskIcon> icons)
+        => [.. State.Views.Where(view => !icons.All(icon => view.Widgets.Any(w => w.Config is IDesktopItemConfig c && DesktopItemKeys.Comparer.Equals(DesktopItemKeys.Of(c), icon.Key))))];
 
     /// <summary>Whether the desktop item <paramref name="key"/> is a folder, as the listing has it.</summary>
     private static bool IsDeskFolder(string key) => HostDesktopItems.Instance.Find(key)?.Kind == DesktopItemKind.Folder;
@@ -97,7 +101,10 @@ internal sealed partial class AppHost
                 () => single is { Kind: DeskIconKind.Item }
                     ? FileMenuEntries.OpenWith(HostExplorerMenus.Instance, HostFileOps.Instance, single.Value)
                     : [],
-                single is { Thing: true } ? DeskThingAt(single.Key)?.Act : null);
+                single is { Thing: true } ? DeskThingAt(single.Key)?.Act : null,
+                FileMenuEntries.Views(
+                    ViewsFor(icons).Select(view => new ViewBarItem(view.Id, view.Name, string.IsNullOrEmpty(view.Icon) ? null : view.Icon, false, false, view.Color)),
+                    id => MoveToView(id, [.. icons.Select(icon => icon.Key)])));
             if (surface is null || !surface.OpenMenuAtScreen(screenX, screenY, entries))
             {
                 Log.Warn(Scope, "the desktop icon menu did not open");
@@ -115,11 +122,16 @@ internal sealed partial class AppHost
     /// [S-5582] A desktop icon menu's lines for <see cref="ItemMenu"/>: the rule's lines through the one
     /// file menu builder, on the desktop. Static: the menu render draws them too.
     /// </summary>
-    internal static List<ItemMenuEntry> DeskMenuEntries(DeskMenu menu, bool opensFolder, Action<FileCommand> run, Func<IReadOnlyList<ItemMenuEntry>> openWith, (string Glyph, string Text)? act = null)
+    internal static List<ItemMenuEntry> DeskMenuEntries(DeskMenu menu, bool opensFolder, Action<FileCommand> run, Func<IReadOnlyList<ItemMenuEntry>> openWith, (string Glyph, string Text)? act = null, IReadOnlyList<ItemMenuEntry>? views = null)
         => FileMenuEntries.Of(menu.Lines, new FileMenuTarget(
             FileMenuPlace.Desktop,
             run,
-            command => command == FileCommand.OpenWith ? openWith() : [],
+            command => command switch
+            {
+                FileCommand.OpenWith => openWith(),
+                FileCommand.MoveToView => views ?? [],
+                _ => [],
+            },
             opensFolder,
             act));
 
@@ -402,7 +414,7 @@ internal sealed partial class AppHost
 
         // [S-23884] Known now: once the menu is open it covers the place.
         var landing = LandingAt(surface, dip, []);
-        var facts = DesktopBackgroundFacts.Of(State, State.FindView(surface.CurrentViewId) ?? State.ActiveView(), surface.Monitor.Id, HostFileClipboard.Instance.HasFiles, ShellFileOps.TerminalPath() is not null, DeskUndo.Offered()) with { MoreOptions = ItemMenu.Explorer().MoreOptions };
+        var facts = DesktopBackgroundFacts.Of(State, State.FindView(surface.CurrentViewId) ?? State.ActiveView(), surface.Monitor.Id, HostFileClipboard.Instance.HasFiles, ShellFileOps.TerminalPath() is not null, DeskUndo.Offered()) with { MoreOptions = ItemMenu.Explorer().MoreOptions, ManyViews = State.Views.Count > 1 };
         var templates = ShellNewTemplates.GetAsync() is { IsCompletedSuccessfully: true } read ? read.Result : [];
         return DesktopBackgroundEntries(
             onWidget ? DesktopBackground.OnWidget(facts) : DesktopBackground.Menu(facts),
@@ -423,6 +435,7 @@ internal sealed partial class AppHost
     {
         _renaming?.Finish();
         _landings.ClearOpen();
+        _returns.Clear();
         GestureOn(surface);
         LayoutDesk();
         DesktopTakeKeys(surface);
@@ -493,6 +506,7 @@ internal sealed partial class AppHost
                 DesktopMenuCommand.SortByItemType => new(null, Str.Desktop_Menu_Sort_Type.Text(), Run, Checked: line.Chosen, Group: SortGroup),
                 DesktopMenuCommand.SortByDateModified => new(null, Str.Desktop_Menu_Sort_Date.Text(), Run, Checked: line.Chosen, Group: SortGroup),
                 DesktopMenuCommand.Refresh => new(Glyphs.Refresh, Str.Desktop_Menu_Refresh.Text(), Run),
+                DesktopMenuCommand.FindIcon => new(Glyphs.Search, Str.Desktop_Find.Text(), Run, Shortcut: KeyChord.Ctrl(ChordKey.F)),
                 DesktopMenuCommand.Paste => new(Glyphs.Paste, Str.CtxMenu_Paste.Text(), Run, Shortcut: KeyChord.Ctrl(ChordKey.V)),
                 DesktopMenuCommand.PasteShortcut => new(Glyphs.PasteShortcut, Str.Desktop_Menu_PasteShortcut.Text(), Run),
                 DesktopMenuCommand.NewFolder => new(Glyphs.NewFolder, Str.CtxMenu_Folder.Text(), Run),
@@ -574,6 +588,10 @@ internal sealed partial class AppHost
             case DesktopMenuCommand.Refresh:
                 // [S-5554] Reads the desktop again, as F5.
                 HostDesktopItems.Instance.Refresh();
+                break;
+            case DesktopMenuCommand.FindIcon:
+                // [S-24959] Where the click was.
+                FindIcon(surface, dip);
                 break;
             case DesktopMenuCommand.Undo:
                 // [S-13103] Ctrl+Z's own step.

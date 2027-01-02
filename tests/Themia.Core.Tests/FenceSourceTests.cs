@@ -163,7 +163,7 @@ public sealed class FenceSourceTests
                     var (widget, fence) = Fence("fence", source, types);
                     view.AddRange([widget, new WidgetInstance { Id = "icon", Config = new DeskIconFake { Item = item.Key }, Rect = new FracRect(0, 0, 0.05, 0.05) }]);
 
-                    var said = DesktopFences.TakesBack(FenceIndex.Of(view.Design), [item.Key], key => listing.FirstOrDefault(i => i.Key == key));
+                    var said = DesktopFences.TakesBack(FenceIndex.Of(view.Design), [], [item.Key], key => listing.FirstOrDefault(i => i.Key == key));
                     DesktopFences.Collect(state, listing);
 
                     Assert.True(fence.Items.Contains(item.Key) == said is not null, $"{source} [{string.Join(",", types)}] {item.Name}: said {said is not null}");
@@ -184,9 +184,50 @@ public sealed class FenceSourceTests
         DesktopItem? Listed(string key) => listing.FirstOrDefault(i => i.Key == key);
         var fences = FenceIndex.Of(view.Design);
 
-        Assert.Equal("own", DesktopFences.TakesBack(fences, [Desk + "b.txt", Desk + "a.png"], Listed)?.Fence.Widget.Id);
-        Assert.Equal("first", DesktopFences.TakesBack(fences, [Desk + "c.png"], Listed)?.Fence.Widget.Id);
-        Assert.Null(DesktopFences.TakesBack(fences, [Desk + "b.txt"], Listed));
+        Assert.Equal("own", DesktopFences.TakesBack(fences, [], [Desk + "b.txt", Desk + "a.png"], Listed)?.Fence.Widget.Id);
+        Assert.Equal("first", DesktopFences.TakesBack(fences, [], [Desk + "c.png"], Listed)?.Fence.Widget.Id);
+        Assert.Null(DesktopFences.TakesBack(fences, [], [Desk + "b.txt"], Listed));
+    }
+
+    [Fact]
+    public void S24960_an_item_is_taken_back_from_another_view_exactly_where_the_next_collect_would_take_it()
+    {
+        IReadOnlyList<DesktopItem> listing = [File("a.png"), File("b.txt")];
+        foreach (var source in Enum.GetValues<FenceSource>())
+        {
+            foreach (var rules in new FenceRuleSet[] { new(), new() { Types = [FenceFileType.Images] }, new() { Everything = true } })
+            {
+                foreach (var item in listing)
+                {
+                    // The fence had it; it stands free on the other view now.
+                    var (home, work) = (ViewState.Create("Home"), ViewState.Create("Work"));
+                    var state = new AppState { Views = [home, work], ActiveViewId = home.Id };
+                    var (widget, fence) = Fence("fence", source);
+                    fence.Rules = rules;
+                    home.Add(widget);
+                    work.Add(new WidgetInstance { Id = "icon", Config = new DeskIconFake { Item = item.Key }, Rect = new FracRect(0, 0, 0.05, 0.05) });
+
+                    var said = DesktopFences.TakesBack(FenceIndex.Of(work.Design), DesktopFences.Elsewhere(state, work), [item.Key], key => listing.FirstOrDefault(i => i.Key == key));
+                    DesktopFences.Collect(state, listing, key => new WidgetInstance { Id = "taken", Config = new DeskIconFake { Item = key } });
+
+                    Assert.True(fence.Items.Contains(item.Key) == said is not null, $"{source} everything {rules.Everything} {item.Name}: said {said is not null}");
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S24960_of_two_fences_elsewhere_the_one_that_has_it_is_named()
+    {
+        var (home, work) = (ViewState.Create("Home"), ViewState.Create("Work"));
+        var state = new AppState { Views = [home, work], ActiveViewId = home.Id };
+        var (first, _) = Fence("first", FenceSource.Desktop, FenceFileType.Images);
+        var (second, has) = Fence("second", FenceSource.Desktop, FenceFileType.Images);
+        has.Items.Add(Desk + "a.png");
+        home.AddRange([first, second]);
+
+        Assert.Equal("second", DesktopFences.TakesBack(FenceIndex.Of(work.Design), DesktopFences.Elsewhere(state, work), [Desk + "a.png"], _ => File("a.png"))?.Fence.Widget.Id);
+        Assert.Empty(DesktopFences.Elsewhere(new AppState { Views = [work] }, work));
     }
 
     [Fact]
@@ -197,7 +238,7 @@ public sealed class FenceSourceTests
         fence.Rules = new FenceRuleSet { Everything = true };
         view.Add(widget);
 
-        Assert.Null(DesktopFences.TakesBack(FenceIndex.Of(view.Design), [DesktopItemKeys.Of(new DeskIconFake { ItemId = "anna" }), Desk + "hidden.png"], _ => null));
+        Assert.Null(DesktopFences.TakesBack(FenceIndex.Of(view.Design), [], [DesktopItemKeys.Of(new DeskIconFake { ItemId = "anna" }), Desk + "hidden.png"], _ => null));
     }
 
     [Fact]

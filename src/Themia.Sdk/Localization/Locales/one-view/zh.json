@@ -1,0 +1,9 @@
+{
+  "desktop.oneView.title": "每个桌面图标现在只在一个视图中",
+  "desktop.oneView.body": "要移动图标，请将其拖到其他显示器，或右键单击并选择“移动到视图”。您之前的布局已保存。",
+  "desktop.moveToView": "移动到视图",
+  "desktop.movedToView": "已移动到 {view}",
+  "desktop.find": "查找图标",
+  "desktop.find.prompt": "在任意视图中查找图标",
+  "desktop.find.none": "未找到图标"
+}

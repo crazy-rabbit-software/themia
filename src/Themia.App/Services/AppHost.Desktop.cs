@@ -12,7 +12,7 @@ namespace Themia.App.Services;
 /// <summary>
 /// [S-5500]..[S-5506] The desktop layer: Explorer's icons held hidden while Themia runs, across Explorer
 /// restarts, and given back on quit; Themia's items read and watched; [S-5520] the
-/// reconcile of every view's item widgets against the desktop as the shell lists it.
+/// reconcile of the views' item widgets against the desktop as the shell lists it.
 /// </summary>
 internal sealed partial class AppHost
 {
@@ -124,8 +124,11 @@ internal sealed partial class AppHost
             return;
         }
 
+        // [S-24957] A layout of before an icon had one view, before anything new lands on it.
+        BringIconsHome();
+
         // [S-5597] Items an undo is putting back stay where they stood till they are listed; a delete's items seen gone are its undo step.
-        var plan = DesktopReconcile.Plan(State, listing, renames, DeskUndo.Restoring(listing));
+        var plan = DesktopReconcile.Plan(State, listing, renames, DeskUndo.Restoring(listing), _returns);
         if (plan.Changes(State))
         {
             // [S-5591] Where the arrivals land, worked out once: [S-13102] the command that brought them may be a step of the undo log.
@@ -134,7 +137,9 @@ internal sealed partial class AppHost
             var files = deleted is null ? DeskUndo.FileStepOf(plan, spots) : null;
             IUndoEffect? effect = deleted is not null ? deleted : files;
             UndoAction? step = deleted is not null ? UndoAction.DeleteDesktopItems : files is not null ? UndoAction.DesktopFiles : null;
+            _returns.Note(State, plan, deleted?.Items.Select(i => i.Key).ToHashSet(DesktopItemKeys.Comparer));
             Mutate(state => ReconcileDesktop(state, plan, spots, drops: true), undo: step, effect: effect);
+            _returns.Done(plan);
         }
 
         // [S-5552] What New › made is on the desktop now: its rename box opens, the item selected.
@@ -153,16 +158,16 @@ internal sealed partial class AppHost
     }
 
     /// <summary>
-    /// [S-24800] Inside a change, once it is made: every view shows every item of the desktop. What a view lacks (a view just
-    /// made, an icon that went with something else) is put on it in the same step. Nothing before the first read, or on a
-    /// display whose metrics have not settled ([S-854]: the read that waits puts them).
+    /// [S-24954] Inside a change, once it is made: every item of the desktop is on a view. One whose view was deleted goes to the
+    /// view that took its place, in the same step (<see cref="DesktopHomes.Of(AppState, string, IReadOnlyList{string})"/>). Nothing
+    /// before the first read, or on a display whose metrics have not settled ([S-854]: the read that waits puts them).
     /// </summary>
     private void FillViews()
     {
         if (ItemKind is not null && HostDesktopItems.Instance.HasListing && SurfaceMetrics.AllSettled(SurfacesNow())
             && DesktopReconcile.Fill(State, HostDesktopItems.Instance.Items) is { } plan)
         {
-            Log.Info(Scope, $"{plan.Missing.Count} desktop item(s) put on the views that did not show them");
+            Log.Info(Scope, $"{plan.Missing.Count} desktop item(s) no view had put on one");
             ReconcileDesktop(State, plan, []);
         }
     }
@@ -197,7 +202,8 @@ internal sealed partial class AppHost
     }
 
     /// <summary>
-    /// [S-5520] [S-5521] [S-24800] Apply a plan: new items, and those a view lacks, land in every view at its next free cells.
+    /// [S-5520] [S-5521] [S-24950] [S-24952] Apply a plan: a new item, and one no view has, lands on one view: where it was dropped, where it
+    /// was before, in the fence that takes it, else at the next free cell of the view open on the main display.
     /// With <paramref name="drops"/> (a read of the desktop, not an undo's reconcile) the views are worked on as the
     /// displays dropped on show them ([S-20895]), so an arrival lands at the drop.
     /// </summary>
@@ -224,12 +230,15 @@ internal sealed partial class AppHost
         DesktopReconcile.Apply(
             state, plan, screen, DeskCellOf,
             (item, rect) => NewItemWidget(kind.Id, item, rect),
-            spots, MetricsOf);
+            spots, MetricsOf,
+            ArrivalView(state).Id,
+            key => _homes?.Of(state, key, DeskDisplays),
+            _returns);
 
         // [S-5552] New ›'s arrival, if it landed, is renamed once this change is applied.
         for (var i = 0; i < spots.Count && i < plan.Arrivals.Count; i++)
         {
-            // [S-23207] Every view got one of its own: the one renamed is the view's the command was given on.
+            // [S-23207] On the view the command was given on.
             if (spots[i] is { Renames: true } spot
                 && state.FindView(spot.ViewId)?.Widgets.FirstOrDefault(w => w.Config is IDesktopItemConfig c && DesktopItemKeys.Comparer.Equals(c.Item, plan.Arrivals[i].Key)) is { } landed)
             {

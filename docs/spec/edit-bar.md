@@ -1101,7 +1101,7 @@ after closing; a screen reader on the rail, the family heads and the tiles.
 ### The icons of Add icon's page ([S-13702]..[S-13714], [S-23751])
 
 How the icons of Add icon's page ([S-23460]) are drawn, selected and dragged off it. Until 2026-12-30 it also listed the desktop's icons "not
-on" the view; every view shows them all now ([S-24800]).
+on" the view; each has its one icon on a view now ([S-24950]).
 
 The owner (2026-11-19): *"it should show the icons exactly how they would look like on the desktop."*
 And (2026-11-20): *"make sure that the icons look the same as they do on the desktop, right now the corners are not shown"*; *"when dragging a
@@ -1518,7 +1518,7 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   `EditBarLayoutTests.S16728_`.
 - **[S-23460]** **Add icon** (owner, 2026-12-25: *"there should be a new add entry in the menu topbar, right now there are just the
   widgets, but newly we also have the deskopt icons that we can add, so create a separate top menu entry for those, same gallery
-  style though."*; *"not on home should also go into the new add icons menu"*, gone 2026-12-30 with [S-24800]): the bar's entry beside Add widget opens the same
+  style though."*; *"not on home should also go into the new add icons menu"*, gone 2026-12-30): the bar's entry beside Add widget opens the same
   window, its beak under Add icon, over the same wallpaper with the same search. One page, no tabs, its hint at the head's
   start: a new shortcut, then every thing of this PC a desktop icon can stand for ([S-21760], [S-23220]): its drives, its Bluetooth devices, its readings
   ([S-24065]), its saved Wi-Fi networks and its network adapters, each in a group under a heading (a group with none has no heading), each drawn by the
@@ -2846,7 +2846,7 @@ toolbar's snap switch. Rules in Core `ViewOps` and `ViewBarRules` (tests `ViewsT
   `--render editbar --only display` draws the Display page's shots alone, `page-<theme>-display-type.png` with the Type
   (the styles) open.
 - **[S-24620]** **A widget can stand on every view as one** (`IOnEveryView`; the View switcher's Show on every view). Views hold
-  widgets of their own, so each view has one of it, as each has its own of a desktop icon, and they share an id
+  widgets of their own, so each view has one of it, and they share an id
   (`EveryViewId`). After every change and every undo step `EveryView.Follow` makes them one again by what differs from before the
   change, so no command knows of it: moved, sized, coloured or set on one view, all follow; deleted or cut on one, or switched
   off there, it goes from the others; a view made later gets it, last in the drawing order; a copy pasted beside it is another.
@@ -3062,7 +3062,7 @@ What needs a manual pass is BAR-MENUS' ([S-3548]).
   filters, Night light, Airplane mode, Bluetooth, Wi-Fi. Top left the fence of the desktop's icons ([S-24808]) (1, 1, 60×64),
   under it the introduction ([S-24807]) (1, 66, 60×58). Work: Clock (digital, transparent, aligned right) top right (232, 1,
   23×12); Calendar (month, as a wall calendar) (1, 1, 80×71), Tasks (list) (81, 1, 51×71) and Notes (132, 1,
-  51×71), each with its header on top and the default background; the desktop's icons stand free there ([S-24800]). Nothing in it is anyone's data:
+  51×71), each with its header on top and the default background; no desktop icon stands there until one is moved there ([S-24950]). Nothing in it is anyone's data:
   the weather is the device's place's ([S-24809]), Calendar and Tasks show Set up until an
   account exists ([S-1860]), the notes are made on first show ([S-1346]), every id is new on each
   call. Every widget is inside the screen, none overlaps another, and load validation changes

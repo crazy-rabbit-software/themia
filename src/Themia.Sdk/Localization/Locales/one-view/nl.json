@@ -1,0 +1,9 @@
+{
+  "desktop.oneView.title": "Elk bureaubladpictogram staat nu in één weergave",
+  "desktop.oneView.body": "Sleep pictogrammen naar een ander beeldscherm om ze te verplaatsen, of klik er met de rechtermuisknop op en kies Verplaatsen naar weergave. Je vorige indeling is bewaard.",
+  "desktop.moveToView": "Verplaatsen naar weergave",
+  "desktop.movedToView": "Verplaatst naar {view}",
+  "desktop.find": "Pictogram zoeken",
+  "desktop.find.prompt": "Een pictogram zoeken in alle weergaven",
+  "desktop.find.none": "Geen pictogram gevonden"
+}

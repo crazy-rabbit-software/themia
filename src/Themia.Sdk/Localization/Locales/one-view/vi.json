@@ -1,0 +1,9 @@
+{
+  "desktop.oneView.title": "Mỗi biểu tượng màn hình nền giờ chỉ nằm trong một dạng xem",
+  "desktop.oneView.body": "Để di chuyển biểu tượng, hãy kéo sang màn hình khác hoặc bấm chuột phải và chọn Di chuyển đến dạng xem. Bố cục trước đây của bạn đã được lưu.",
+  "desktop.moveToView": "Di chuyển đến dạng xem",
+  "desktop.movedToView": "Đã di chuyển đến {view}",
+  "desktop.find": "Tìm biểu tượng",
+  "desktop.find.prompt": "Tìm biểu tượng trong mọi dạng xem",
+  "desktop.find.none": "Không tìm thấy biểu tượng nào"
+}

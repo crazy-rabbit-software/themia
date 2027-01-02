@@ -1,0 +1,9 @@
+{
+  "desktop.oneView.title": "هر نماد دسکتاپ اکنون در یک نما است",
+  "desktop.oneView.body": "برای جابه‌جایی نمادها، آن‌ها را به نمایشگر دیگری بکشید یا راست‌کلیک کنید و «انتقال به نما» را انتخاب کنید. چیدمان قبلی شما ذخیره شد.",
+  "desktop.moveToView": "انتقال به نما",
+  "desktop.movedToView": "به {view} منتقل شد",
+  "desktop.find": "یافتن نماد",
+  "desktop.find.prompt": "یافتن نماد در هر نما",
+  "desktop.find.none": "نمادی یافت نشد"
+}

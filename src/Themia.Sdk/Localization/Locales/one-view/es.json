@@ -1,0 +1,9 @@
+{
+  "desktop.oneView.title": "Cada icono del escritorio está ahora en una sola vista",
+  "desktop.oneView.body": "Para mover iconos, arrástrelos a otra pantalla o haga clic con el botón derecho y elija Mover a vista. Se ha guardado su diseño anterior.",
+  "desktop.moveToView": "Mover a vista",
+  "desktop.movedToView": "Movido a {view}",
+  "desktop.find": "Buscar icono",
+  "desktop.find.prompt": "Buscar un icono en cualquier vista",
+  "desktop.find.none": "No se encontró ningún icono"
+}

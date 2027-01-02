@@ -17,7 +17,7 @@ public sealed partial class DesktopLayerTests
     }
 
     [Fact]
-    public void S5591_the_reconcile_lands_a_spotted_arrival_in_its_view_at_its_point_and_on_every_other_view()
+    public void S5591_the_reconcile_lands_a_spotted_arrival_in_its_view_at_its_point()
     {
         var state = TwoViews(out var home, out var work);
         var screen = new ScreenMetrics(1000, 1000) { Allowed = new FracRect(0, 0, 1, 1) };
@@ -29,11 +29,10 @@ public sealed partial class DesktopLayerTests
             [null, new DesktopLandingSpot(work.Id, 0.55, 0.3)],
             _ => screen);
 
-        // [S-24800] Each view gets both, photo.jpg at its point on Work only.
-        Assert.Equal([Desk + "other.txt", Desk + "photo.jpg"], Keys(home));
-        Assert.Equal([Desk + "other.txt", Desk + "photo.jpg"], Keys(work));
+        // [S-24952] Each on one view: the one that was not dropped on the main display's.
+        Assert.Equal([Desk + "other.txt"], Keys(home));
+        Assert.Equal([Desk + "photo.jpg"], Keys(work));
         // [S-11876] Centred on the point (its corner at 0.5, 0.175), on the widget grid's lines.
-        NearRect(new FracRect(0.5, 0.18, 0.1, 0.25), work.Design.Widgets[1].Rect);
-        Assert.Equal(home.Design.Widgets[0].Rect.Y, home.Design.Widgets[1].Rect.Y, 9); // beside other.txt on Home, at its first free spot
+        NearRect(new FracRect(0.5, 0.18, 0.1, 0.25), work.Design.Widgets[0].Rect);
     }
 }

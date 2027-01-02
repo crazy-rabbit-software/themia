@@ -7,11 +7,11 @@ using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>[S-24800] [S-24803] [S-24804] The desktop's items on every view, and the displays that show none.</summary>
+/// <summary>[S-24950] [S-24803] [S-24804] The desktop's items on the views, and the displays that show none.</summary>
 public sealed partial class DesktopLayerTests
 {
     [Fact]
-    public void S5591_a_drop_lands_where_it_was_let_go_and_on_the_other_view_at_its_first_free_spot()
+    public void S5591_a_drop_lands_where_it_was_let_go_and_on_no_other_view()
     {
         var state = TwoViews(out var placing, out var leaving);
         var screen = new ScreenMetrics(1000, 1000) { Allowed = new FracRect(0, 0, 1, 1) };
@@ -20,13 +20,11 @@ public sealed partial class DesktopLayerTests
         DesktopReconcile.Apply(state, plan, screen, _ => new SizeDip(100, 250), Create, [new DesktopLandingSpot(leaving.Id, 0.55, 0.3)], _ => screen);
 
         NearRect(new FracRect(0.5, 0.18, 0.1, 0.25), Assert.Single(leaving.Design.Widgets).Rect);
-        var first = Assert.Single(placing.Design.Widgets);
-        Assert.Equal([Desk + "photo.jpg"], Keys(placing));
-        Assert.True(first.Rect.X < 0.2 && first.Rect.Y < 0.2, $"the other view's copy is at its first free spot, not at the drop: {first.Rect}");
+        Assert.Empty(placing.Widgets);
     }
 
     [Fact]
-    public void S24800_a_deleted_file_leaves_every_view_and_a_rename_keeps_every_place()
+    public void S24950_a_deleted_file_leaves_every_view_and_a_rename_keeps_every_place()
     {
         var state = TwoViews(out var all, out var chosen);
         var here = new FracRect(0.3, 0.4, 0.09, 0.125);
@@ -45,7 +43,7 @@ public sealed partial class DesktopLayerTests
     }
 
     [Fact]
-    public void S24800_a_view_that_already_shows_an_arrival_gets_no_second()
+    public void S24950_a_view_that_already_shows_an_arrival_gets_no_second()
     {
         // An undo brought a widget back before its item counted as known.
         var state = TwoViews(out var all, out _);

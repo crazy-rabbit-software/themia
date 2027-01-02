@@ -1,0 +1,9 @@
+{
+  "desktop.oneView.title": "每個桌面圖示現在只在一個檢視中",
+  "desktop.oneView.body": "若要移動圖示，請將其拖曳到其他顯示器，或按一下滑鼠右鍵並選擇「移至檢視」。您先前的版面配置已儲存。",
+  "desktop.moveToView": "移至檢視",
+  "desktop.movedToView": "已移至 {view}",
+  "desktop.find": "尋找圖示",
+  "desktop.find.prompt": "在任何檢視中尋找圖示",
+  "desktop.find.none": "找不到圖示"
+}

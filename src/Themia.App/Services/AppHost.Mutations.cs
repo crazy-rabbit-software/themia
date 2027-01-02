@@ -68,6 +68,8 @@ internal sealed partial class AppHost
                     ForgetMetrics();
                     OpenShown();
 
+                    OneViewPerIcon(state);
+
                     // [S-13022] [S-13023] Fences that show by a rule show it after every change, in the same step.
                     CollectFences(state);
                 },
@@ -195,7 +197,7 @@ internal sealed partial class AppHost
     /// </summary>
     private void SettleChange()
     {
-        // [S-24800] Every view shows every item of the desktop.
+        // [S-24954] An icon whose view is gone goes to the view that took its place.
         FillViews();
 
         // [S-24431] A view whose icon size or layout changed has its icons in their new boxes before they are laid below.
@@ -222,6 +224,7 @@ internal sealed partial class AppHost
         {
             CloseShown();
             FollowEveryView();
+            NoteHomes(State);
         }
     }
 
@@ -643,6 +646,10 @@ internal sealed partial class AppHost
 
             // [S-24620] Another profile's: nothing of the one before was let go or deleted.
             _everyView = EveryView.Of(state);
+
+            // [S-24957] Nor was an icon anywhere before: a layout that has one on several views is resolved in this step, the settings of before kept above.
+            (_homes, _iconsDoubled) = (null, false);
+            _returns.Clear();
 
             // Displays named in the file that are not connected keep their assignment ([S-18]);
             // the ones that are connected and unnamed get an existing view, as at startup ([S-1705]).

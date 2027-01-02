@@ -1,0 +1,9 @@
+{
+  "desktop.oneView.title": "Setiap ikon desktop kini berada dalam satu paparan",
+  "desktop.oneView.body": "Untuk mengalihkan ikon, seret ke skrin lain, atau klik kanan dan pilih Alihkan ke paparan. Susun atur anda sebelum ini telah disimpan.",
+  "desktop.moveToView": "Alihkan ke paparan",
+  "desktop.movedToView": "Dialihkan ke {view}",
+  "desktop.find": "Cari ikon",
+  "desktop.find.prompt": "Cari ikon dalam mana-mana paparan",
+  "desktop.find.none": "Tiada ikon ditemui"
+}

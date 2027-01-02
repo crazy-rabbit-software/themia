@@ -24,6 +24,7 @@ public static class WidgetKeys
     private const int VkF2 = 0x71;
     private const int VkF10 = 0x79;
     private const int VkM = 0x4D;
+    private const int VkF = 0x46;
     private const int VkN = 0x4E;
     private const int VkA = 0x41;
     private const int VkC = 0x43;
@@ -61,6 +62,7 @@ public static class WidgetKeys
             {
                 VkC or VkInsert => WidgetKey.Copy,
                 VkD => WidgetKey.DeleteFile,
+                VkF => WidgetKey.Find,
                 VkR => WidgetKey.Refresh,
                 VkX => WidgetKey.Cut,
                 VkV => WidgetKey.Paste,

@@ -290,7 +290,8 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
 Owner, 2026-12-26: "there should just be an add a view button, not the previews yet, then it should go into add view mode where the topmenu is hidden and on the bottom there
 comes up a selector of the different premade views and also hte empy one. a horizontal selector, when you click it previews it on your screen, then there is also an add button to
 add them." And: "the icons / desktop folder contents should also always be placed on the previews / final added view as well, all of them." Later that day: "the add view
-previews should not show the desktop icons anyways. but after placement they should be there" ([S-24440]).
+previews should not show the desktop icons anyways. but after placement they should be there". Since 2027-01-02 an icon is on one view only
+([S-24950]), so a new view starts with its widgets alone.
 
 - **[S-24390]** **One button leads into a mode.** The Views page ends with **Add a view**, a button and nothing more; a way in from outside (`RequestSettings("views/add")`) does
   the same and turns edit mode on. The page closes, the edit bar slides away as it does while a widget is moved ([S-23581]) with the grid, the marks and the view bar, and the bar
@@ -303,15 +304,9 @@ previews should not show the desktop icons anyways. but after placement they sho
 - **[S-24392]** Where the views do not fit, the row scrolls sideways: by the wheel, a view a notch, by its scroll bar, and by itself so the view chosen is in sight.
 - **[S-24393]** **Keys**: Left and Right to the next view and Home and End to the first and the last, each shown at once (mirrored in a language written from the right), Enter
   adds, Escape cancels, Tab goes on to Add and Cancel. Every other key does nothing: no edit key reaches the widgets behind.
-- **[S-24394]** **The view shown is the view added**, made once and whole (`NewViews`): the widgets as [S-22971] lays them and **every item of the desktop folder**, each once, clear
-  of every widget and of each other, inside the visible desktop. An item another view keeps in a fence stands here too (a fence is its view's own); a fence the new view brings
-  holds what its rules say and the rest stands free. The view's **Place new desktop icons** is on, and its icons are drawn as those of the view the user is on ([S-24430]). Tests `NewViewsTests.S24394_` (every view, 0 to 400 items, three displays and a
-  small one, the taskbar at the foot and at a side, the three icon layouts).
-- **[S-24395]** The icons fill the free cells as Windows fills a desktop: down the first column, then the next, at the view's icon size and layout, in line with each other round
-  the widgets; only where that leaves some out does each take the first cells it fits.
-- **[S-24396]** Where they do not all find room, the widgets give way first: made smaller together (85, 70, then 60 %) while each keeps its least size.
-- **[S-24397]** Where that is not enough, all of them stand in one fence, **Desktop**, in the largest free room beside the widgets, and it scrolls. Nothing is left out and nothing
-  waits unplaced.
+- **[S-24394]** **The view shown is the view added**, made once and whole (`NewViews`): the widgets as [S-22971] lays them, and no desktop icon, for each has its one place on the view it is on
+  ([S-24955]); icons are moved there as anywhere ([S-24951]). Its icons are drawn as those of the view the user is on ([S-24430]). Tests `NewViewsTests.S24394_` (every view, three
+  displays and a small one, the taskbar at the foot and at a side).
 - **[S-24398]** **Shown for real.** The view stands on the whole display over the user's own wallpaper and in their own look, their own widgets out of sight: real cards on their
   samples on a preview's host. Nothing of it is stored, synced, asked of a service or undoable, no file is touched, and a click on it does nothing. A
   click on a tile takes the last one down and builds this one a few cards a frame, in the user's own view-change animation from the click ([S-23502], [S-23510]; none where Windows'
@@ -319,9 +314,7 @@ previews should not show the desktop icons anyways. but after placement they sho
 - **[S-24399]** **Add** puts the very view shown at the end of the views and shows it there, one undo step; edit mode goes on with its bar back. The real cards are built behind the
   preview and take its place when they stand. Past the free limit nothing happens but the notice that says why ([S-1065]), over the bar, and the mode stays. **Cancel**, Escape,
   leaving edit mode, opening a page or a gallery, a widget carried on any display, a full-screen app and a display that goes all end it: the view and the state from before, byte for
-  byte. An item that comes or goes, another size, look, icon size or language meanwhile: the preview is made again in place.
-- **[S-24440]** **The preview shows the widgets alone**: no desktop icon, and no fence, which would hold them. They are on the view all the same ([S-24394]) and there once it is
-  added. The widgets stand from the start in the size and at the place they have beside the icons, made smaller where the icons need the room ([S-24396]): on Add not one moves.
+  byte. Another size, look, icon size or language meanwhile: the preview is made again in place.
 
 ## Version notes (VERSIONS)
 

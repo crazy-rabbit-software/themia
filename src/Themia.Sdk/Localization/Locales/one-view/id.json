@@ -1,0 +1,9 @@
+{
+  "desktop.oneView.title": "Setiap ikon desktop kini berada di satu tampilan",
+  "desktop.oneView.body": "Untuk memindahkan ikon, seret ke layar lain, atau klik kanan lalu pilih Pindahkan ke tampilan. Tata letak Anda sebelumnya telah disimpan.",
+  "desktop.moveToView": "Pindahkan ke tampilan",
+  "desktop.movedToView": "Dipindahkan ke {view}",
+  "desktop.find": "Cari ikon",
+  "desktop.find.prompt": "Cari ikon di tampilan mana pun",
+  "desktop.find.none": "Ikon tidak ditemukan"
+}

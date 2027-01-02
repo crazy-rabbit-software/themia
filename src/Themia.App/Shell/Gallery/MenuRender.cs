@@ -208,7 +208,7 @@ internal static class MenuRender
         const string Desk = @"C:\Users\Sample\Desktop\";
         const string ThisPc = "::{20D04FE0-3AEA-1069-A2D8-08002B30309D}";
         var noop = static (FileCommand _) => { };
-        var facts = new DeskMenuFacts(CanEmptyBin: true, CanEditLayout: true, ClipboardHasFiles: true);
+        var facts = new DeskMenuFacts(CanEmptyBin: true, CanEditLayout: true, ClipboardHasFiles: true, OtherViews: true);
         var folders = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { Desk + "Projects" };
 
         static DeskIcon Item(string key) => new(key, DesktopItemKeys.IsShellItem(key) ? DeskIconKind.ShellItem : DeskIconKind.Item, key, string.Empty, Opens: true, PathExists: true, ItemClickMode.Double);
@@ -222,10 +222,13 @@ internal static class MenuRender
             new(Glyphs.OpenWith, Str.FolderMenu_ChooseAnotherApp.Text(), static () => { }),
         ];
 
+        // [S-24958] Move to view ›.
+        var views = FileMenuEntries.Views([new("work", "Work", Glyphs.Calendar, false, false), new("play", "Play", null, false, false)], static _ => { });
+
         List<ItemMenuEntry> Entries(params DeskIcon[] icons)
         {
             var menu = DesktopCommands.Menu(icons, facts, folders.Contains);
-            return AppHost.DeskMenuEntries(menu, icons.Length == 1 && folders.Contains(icons[0].Value), noop, () => openWith);
+            return AppHost.DeskMenuEntries(menu, icons.Length == 1 && folders.Contains(icons[0].Value), noop, () => openWith, views: views);
         }
 
         (string Name, List<ItemMenuEntry> Entries)[] menus =
@@ -248,9 +251,11 @@ internal static class MenuRender
             await RenderAsync(root, entries, System.IO.Path.Combine(outDir, $"desk-{name}.png")).ConfigureAwait(true);
         }
 
+        await RenderAsync(root, views, System.IO.Path.Combine(outDir, "desk-move-to-view.png")).ConfigureAwait(true);
+
         var templates = await Themia.App.Services.Files.ShellNewTemplates.GetAsync().ConfigureAwait(true);
         var background = AppHost.DesktopBackgroundEntries(
-            DesktopBackground.Menu(new DesktopBackgroundFacts(ClipboardHasFiles: true, HasTerminal: true)),
+            DesktopBackground.Menu(new DesktopBackgroundFacts(ClipboardHasFiles: true, HasTerminal: true, ManyViews: true)),
             templates,
             static _ => { },
             static _ => { });

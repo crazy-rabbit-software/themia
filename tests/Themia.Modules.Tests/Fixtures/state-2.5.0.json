@@ -1,0 +1,1228 @@
+{
+  "schemaVersion": 4,
+  "views": [
+    {
+      "id": "home",
+      "name": "Home",
+      "widgets": [
+        {
+          "id": "office",
+          "background": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "backgroundImageOpacity": 1,
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "fence",
+            "name": "Office",
+            "items": [
+              "C:\\Users\\sam\\Desktop\\Budget.xlsx",
+              "C:\\Users\\sam\\Desktop\\Plan.docx"
+            ],
+            "rules": {
+              "types": [],
+              "extensions": [],
+              "nameContains": "",
+              "everything": false
+            },
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "title": "",
+              "icon": ""
+            },
+            "scroll": 0,
+            "source": "Held",
+            "query": {
+              "folder": "",
+              "modified": "Any",
+              "max": 60
+            },
+            "style": "grid",
+            "density": "Compact",
+            "iconLayout": "Below",
+            "iconSize": "Medium"
+          }
+        },
+        {
+          "id": "2bfd290e6c9d49feba0692b6ef9b62d8",
+          "background": {
+            "kind": "Transparent",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "backgroundImageOpacity": 1,
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "desktopItem",
+            "item": "::{645FF040-5081-101B-9F08-00AA002F954E}",
+            "itemId": "0253cb1feecf4bb386e125da209f4834",
+            "label": "",
+            "target": "",
+            "labelLines": 2,
+            "clickMode": "Double"
+          }
+        },
+        {
+          "id": "caee7301b65149559f14322f209f4b49",
+          "background": {
+            "kind": "Transparent",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "backgroundImageOpacity": 1,
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "desktopItem",
+            "item": "C:\\Users\\sam\\Desktop\\Budget.xlsx",
+            "itemId": "29335fa610924070b851e0d18dfcab8c",
+            "label": "",
+            "target": "",
+            "labelLines": 2,
+            "clickMode": "Double"
+          }
+        },
+        {
+          "id": "c98120b7c8564f10805b75ee7b6a7079",
+          "background": {
+            "kind": "Transparent",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "backgroundImageOpacity": 1,
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "desktopItem",
+            "item": "C:\\Users\\sam\\Desktop\\Holiday.jpg",
+            "itemId": "95711a090bf448c9b6c10b5834d14e93",
+            "label": "",
+            "target": "",
+            "labelLines": 2,
+            "clickMode": "Double"
+          }
+        },
+        {
+          "id": "22d4a5663fa44b5b9f298096716f10c3",
+          "background": {
+            "kind": "Transparent",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "backgroundImageOpacity": 1,
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "desktopItem",
+            "item": "C:\\Users\\sam\\Desktop\\Invoice.pdf",
+            "itemId": "828964067b0b4dc799f1030b89644461",
+            "label": "",
+            "target": "",
+            "labelLines": 2,
+            "clickMode": "Double"
+          }
+        },
+        {
+          "id": "47aea2100a964cdfbcdda3f89c2cbc87",
+          "background": {
+            "kind": "Transparent",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "backgroundImageOpacity": 1,
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "desktopItem",
+            "item": "C:\\Users\\sam\\Desktop\\Notes.txt",
+            "itemId": "55be43c1bd344571a96967a4e301f09e",
+            "label": "",
+            "target": "",
+            "labelLines": 2,
+            "clickMode": "Double"
+          }
+        },
+        {
+          "id": "1e3b7ff9c0bf4b9992c11582434b56e7",
+          "background": {
+            "kind": "Transparent",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "backgroundImageOpacity": 1,
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "desktopItem",
+            "item": "C:\\Users\\sam\\Desktop\\Plan.docx",
+            "itemId": "81b0c3d21f064cedb37927ba0ec29d24",
+            "label": "",
+            "target": "",
+            "labelLines": 2,
+            "clickMode": "Double"
+          }
+        },
+        {
+          "id": "cf1042c419a645bda28abc863b72f040",
+          "background": {
+            "kind": "Transparent",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "backgroundImageOpacity": 1,
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "desktopItem",
+            "item": "C:\\Users\\sam\\Desktop\\Song.mp3",
+            "itemId": "3566d03e10e544998390862cd3566f83",
+            "label": "",
+            "target": "",
+            "labelLines": 2,
+            "clickMode": "Double"
+          }
+        }
+      ],
+      "arrangement": {
+        "grid": {
+          "columns": 192,
+          "rows": 108
+        },
+        "boxes": [
+          {
+            "id": "office",
+            "column": 96,
+            "row": 11,
+            "columns": 48,
+            "rows": 43
+          },
+          {
+            "id": "2bfd290e6c9d49feba0692b6ef9b62d8",
+            "column": 1,
+            "row": 1,
+            "columns": 9,
+            "rows": 10
+          },
+          {
+            "id": "caee7301b65149559f14322f209f4b49",
+            "column": 96,
+            "row": 14,
+            "columns": 8,
+            "rows": 10
+          },
+          {
+            "id": "c98120b7c8564f10805b75ee7b6a7079",
+            "column": 19,
+            "row": 1,
+            "columns": 9,
+            "rows": 10
+          },
+          {
+            "id": "22d4a5663fa44b5b9f298096716f10c3",
+            "column": 28,
+            "row": 1,
+            "columns": 9,
+            "rows": 10
+          },
+          {
+            "id": "47aea2100a964cdfbcdda3f89c2cbc87",
+            "column": 37,
+            "row": 1,
+            "columns": 9,
+            "rows": 10
+          },
+          {
+            "id": "1e3b7ff9c0bf4b9992c11582434b56e7",
+            "column": 104,
+            "row": 14,
+            "columns": 8,
+            "rows": 10
+          },
+          {
+            "id": "cf1042c419a645bda28abc863b72f040",
+            "column": 55,
+            "row": 1,
+            "columns": 9,
+            "rows": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "work",
+      "name": "Work",
+      "widgets": [
+        {
+          "id": "own",
+          "background": {
+            "kind": "Transparent",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "backgroundImageOpacity": 1,
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "desktopItem",
+            "item": "",
+            "itemId": "a28c6479217d4dcc820ba35c6d6dd8b7",
+            "label": "",
+            "target": "",
+            "labelLines": 2,
+            "clickMode": "Double"
+          }
+        },
+        {
+          "id": "8465e922b11b47179ce3c296df83d6aa",
+          "background": {
+            "kind": "Transparent",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "backgroundImageOpacity": 1,
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "desktopItem",
+            "item": "::{645FF040-5081-101B-9F08-00AA002F954E}",
+            "itemId": "f6ea7555c1b44c16969940efede3decd",
+            "label": "",
+            "target": "",
+            "labelLines": 2,
+            "clickMode": "Double"
+          }
+        },
+        {
+          "id": "b0fec557486a46e48abb33e254cc5f64",
+          "background": {
+            "kind": "Transparent",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "backgroundImageOpacity": 1,
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "desktopItem",
+            "item": "C:\\Users\\sam\\Desktop\\Budget.xlsx",
+            "itemId": "22d1a26ca29344248682513484a55684",
+            "label": "",
+            "target": "",
+            "labelLines": 2,
+            "clickMode": "Double"
+          }
+        },
+        {
+          "id": "30b089593c884a3cac3f111557433dba",
+          "background": {
+            "kind": "Transparent",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "backgroundImageOpacity": 1,
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "desktopItem",
+            "item": "C:\\Users\\sam\\Desktop\\Holiday.jpg",
+            "itemId": "5e7f112945bc48e1be52053dbd76dd7c",
+            "label": "",
+            "target": "",
+            "labelLines": 2,
+            "clickMode": "Double"
+          }
+        },
+        {
+          "id": "6a632c1b1120444992d48f43e3fa196e",
+          "background": {
+            "kind": "Transparent",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "backgroundImageOpacity": 1,
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "desktopItem",
+            "item": "C:\\Users\\sam\\Desktop\\Invoice.pdf",
+            "itemId": "e7b00e97a4a04e36b158a3c5aea536e3",
+            "label": "",
+            "target": "",
+            "labelLines": 2,
+            "clickMode": "Double"
+          }
+        },
+        {
+          "id": "be9778bf838046e09cad810a3e3e905b",
+          "background": {
+            "kind": "Transparent",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "backgroundImageOpacity": 1,
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "desktopItem",
+            "item": "C:\\Users\\sam\\Desktop\\Notes.txt",
+            "itemId": "7183c115452b45b287bdef7063e2051d",
+            "label": "",
+            "target": "",
+            "labelLines": 2,
+            "clickMode": "Double"
+          }
+        },
+        {
+          "id": "98e46954fc214743b5f7986858287ecd",
+          "background": {
+            "kind": "Transparent",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "backgroundImageOpacity": 1,
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "desktopItem",
+            "item": "C:\\Users\\sam\\Desktop\\Plan.docx",
+            "itemId": "641d72a00c124f1ea052e0f4059c0c34",
+            "label": "",
+            "target": "",
+            "labelLines": 2,
+            "clickMode": "Double"
+          }
+        },
+        {
+          "id": "68004505d6904e52a46f4e9c4ae2deaf",
+          "background": {
+            "kind": "Transparent",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "backgroundImageOpacity": 1,
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "desktopItem",
+            "item": "C:\\Users\\sam\\Desktop\\Song.mp3",
+            "itemId": "9537c88ae136494c96db73cd5f3bb115",
+            "label": "",
+            "target": "",
+            "labelLines": 2,
+            "clickMode": "Double"
+          }
+        }
+      ],
+      "arrangement": {
+        "grid": {
+          "columns": 192,
+          "rows": 108
+        },
+        "boxes": [
+          {
+            "id": "own",
+            "column": 154,
+            "row": 86,
+            "columns": 9,
+            "rows": 11
+          },
+          {
+            "id": "8465e922b11b47179ce3c296df83d6aa",
+            "column": 1,
+            "row": 1,
+            "columns": 9,
+            "rows": 10
+          },
+          {
+            "id": "b0fec557486a46e48abb33e254cc5f64",
+            "column": 10,
+            "row": 1,
+            "columns": 9,
+            "rows": 10
+          },
+          {
+            "id": "30b089593c884a3cac3f111557433dba",
+            "column": 19,
+            "row": 1,
+            "columns": 9,
+            "rows": 10
+          },
+          {
+            "id": "6a632c1b1120444992d48f43e3fa196e",
+            "column": 28,
+            "row": 1,
+            "columns": 9,
+            "rows": 10
+          },
+          {
+            "id": "be9778bf838046e09cad810a3e3e905b",
+            "column": 37,
+            "row": 1,
+            "columns": 9,
+            "rows": 10
+          },
+          {
+            "id": "98e46954fc214743b5f7986858287ecd",
+            "column": 46,
+            "row": 1,
+            "columns": 9,
+            "rows": 10
+          },
+          {
+            "id": "68004505d6904e52a46f4e9c4ae2deaf",
+            "column": 55,
+            "row": 1,
+            "columns": 9,
+            "rows": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "play",
+      "name": "Play",
+      "widgets": [
+        {
+          "id": "media",
+          "background": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "backgroundImageOpacity": 1,
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "fence",
+            "name": "Media",
+            "items": [
+              "C:\\Users\\sam\\Desktop\\Holiday.jpg",
+              "C:\\Users\\sam\\Desktop\\Song.mp3"
+            ],
+            "rules": {
+              "types": [],
+              "extensions": [],
+              "nameContains": "",
+              "everything": false
+            },
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "title": "",
+              "icon": ""
+            },
+            "scroll": 0,
+            "source": "Held",
+            "query": {
+              "folder": "",
+              "modified": "Any",
+              "max": 60
+            },
+            "style": "grid",
+            "density": "Compact",
+            "iconLayout": "Below",
+            "iconSize": "Medium"
+          }
+        },
+        {
+          "id": "papers",
+          "background": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "backgroundImageOpacity": 1,
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "fence",
+            "name": "Papers",
+            "items": [
+              "C:\\Users\\sam\\Desktop\\Plan.docx",
+              "C:\\Users\\sam\\Desktop\\Invoice.pdf"
+            ],
+            "rules": {
+              "types": [],
+              "extensions": [],
+              "nameContains": "",
+              "everything": false
+            },
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "title": "",
+              "icon": ""
+            },
+            "scroll": 0,
+            "source": "Held",
+            "query": {
+              "folder": "",
+              "modified": "Any",
+              "max": 60
+            },
+            "style": "grid",
+            "density": "Compact",
+            "iconLayout": "Below",
+            "iconSize": "Medium"
+          }
+        },
+        {
+          "id": "27d93b9bd79b4b6d8d2160c3034f5199",
+          "background": {
+            "kind": "Transparent",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "backgroundImageOpacity": 1,
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "desktopItem",
+            "item": "::{645FF040-5081-101B-9F08-00AA002F954E}",
+            "itemId": "6d7d3d5468d14eb28a89084a675bc616",
+            "label": "",
+            "target": "",
+            "labelLines": 2,
+            "clickMode": "Double"
+          }
+        },
+        {
+          "id": "eec24658be1e4bc790e557e7eb556da8",
+          "background": {
+            "kind": "Transparent",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "backgroundImageOpacity": 1,
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "desktopItem",
+            "item": "C:\\Users\\sam\\Desktop\\Budget.xlsx",
+            "itemId": "0114417722024b5890137e05f8e3a744",
+            "label": "",
+            "target": "",
+            "labelLines": 2,
+            "clickMode": "Double"
+          }
+        },
+        {
+          "id": "ce9edd1e8a27499dad5737edc7337dc4",
+          "background": {
+            "kind": "Transparent",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "backgroundImageOpacity": 1,
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "desktopItem",
+            "item": "C:\\Users\\sam\\Desktop\\Holiday.jpg",
+            "itemId": "0637f14f97a1450db1de87003dda92a1",
+            "label": "",
+            "target": "",
+            "labelLines": 2,
+            "clickMode": "Double"
+          }
+        },
+        {
+          "id": "ee9abe85a4794fe290b8337dc0ed225b",
+          "background": {
+            "kind": "Transparent",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "backgroundImageOpacity": 1,
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "desktopItem",
+            "item": "C:\\Users\\sam\\Desktop\\Invoice.pdf",
+            "itemId": "7e87123e00dd41e3815939cce89bf6c6",
+            "label": "",
+            "target": "",
+            "labelLines": 2,
+            "clickMode": "Double"
+          }
+        },
+        {
+          "id": "c03d0ebd2a844363bf43acb0d5da6837",
+          "background": {
+            "kind": "Transparent",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "backgroundImageOpacity": 1,
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "desktopItem",
+            "item": "C:\\Users\\sam\\Desktop\\Notes.txt",
+            "itemId": "6db91838fcd5432ba1f9c250d130ba7c",
+            "label": "",
+            "target": "",
+            "labelLines": 2,
+            "clickMode": "Double"
+          }
+        },
+        {
+          "id": "9f7948f5302f47a6933129581cb0b476",
+          "background": {
+            "kind": "Transparent",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "backgroundImageOpacity": 1,
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "desktopItem",
+            "item": "C:\\Users\\sam\\Desktop\\Plan.docx",
+            "itemId": "f0cd8485e08c4d53a019b2f50f7def91",
+            "label": "",
+            "target": "",
+            "labelLines": 2,
+            "clickMode": "Double"
+          }
+        },
+        {
+          "id": "972034cefb074e258ffb159f3e0b1be7",
+          "background": {
+            "kind": "Transparent",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "backgroundImageOpacity": 1,
+          "itemBackground": {
+            "kind": "Default",
+            "colours": {
+              "light": "",
+              "dark": ""
+            },
+            "opacity": 1
+          },
+          "itemTextColours": {
+            "light": "",
+            "dark": ""
+          },
+          "scale": 1,
+          "config": {
+            "kind": "desktopItem",
+            "item": "C:\\Users\\sam\\Desktop\\Song.mp3",
+            "itemId": "a7876353e99146d19e31c3e66fb5233c",
+            "label": "",
+            "target": "",
+            "labelLines": 2,
+            "clickMode": "Double"
+          }
+        }
+      ],
+      "arrangement": {
+        "grid": {
+          "columns": 192,
+          "rows": 108
+        },
+        "boxes": [
+          {
+            "id": "media",
+            "column": 96,
+            "row": 11,
+            "columns": 48,
+            "rows": 43
+          },
+          {
+            "id": "papers",
+            "column": 19,
+            "row": 54,
+            "columns": 48,
+            "rows": 43
+          },
+          {
+            "id": "27d93b9bd79b4b6d8d2160c3034f5199",
+            "column": 1,
+            "row": 1,
+            "columns": 9,
+            "rows": 10
+          },
+          {
+            "id": "eec24658be1e4bc790e557e7eb556da8",
+            "column": 10,
+            "row": 1,
+            "columns": 9,
+            "rows": 10
+          },
+          {
+            "id": "ce9edd1e8a27499dad5737edc7337dc4",
+            "column": 96,
+            "row": 14,
+            "columns": 8,
+            "rows": 10
+          },
+          {
+            "id": "ee9abe85a4794fe290b8337dc0ed225b",
+            "column": 27,
+            "row": 57,
+            "columns": 8,
+            "rows": 10
+          },
+          {
+            "id": "c03d0ebd2a844363bf43acb0d5da6837",
+            "column": 37,
+            "row": 1,
+            "columns": 9,
+            "rows": 10
+          },
+          {
+            "id": "9f7948f5302f47a6933129581cb0b476",
+            "column": 19,
+            "row": 57,
+            "columns": 8,
+            "rows": 10
+          },
+          {
+            "id": "972034cefb074e258ffb159f3e0b1be7",
+            "column": 104,
+            "row": 14,
+            "columns": 8,
+            "rows": 10
+          }
+        ]
+      }
+    }
+  ],
+  "activeViewId": "home",
+  "monitorViews": {
+    "DISPLAY-A": "home",
+    "DISPLAY-B": "work"
+  },
+  "design": {
+    "theme": "System",
+    "fontFamily": "system",
+    "fontScale": 1,
+    "cornerRadiusPx": 8,
+    "background": {
+      "kind": "Default",
+      "colours": {
+        "light": "",
+        "dark": ""
+      },
+      "opacity": 1
+    },
+    "blurBehind": true,
+    "itemBackground": {
+      "kind": "Default",
+      "colours": {
+        "light": "",
+        "dark": ""
+      },
+      "opacity": 1
+    },
+    "itemTextColours": {
+      "light": "",
+      "dark": ""
+    },
+    "accentColours": {
+      "light": "",
+      "dark": ""
+    },
+    "borderStyle": "Solid",
+    "borderWidthPx": 1,
+    "borderColours": {
+      "light": "",
+      "dark": ""
+    },
+    "borderOpacity": 1,
+    "introAnimation": "Scale",
+    "introAnimationMs": 500,
+    "transitionAnimation": "Scale",
+    "transitionAnimationMs": 500,
+    "unlockAnimation": "Scale",
+    "unlockAnimationMs": 500,
+    "smoothGraphs": false,
+    "animations": true
+  },
+  "preferences": {
+    "language": "System",
+    "gameModeSuspend": false,
+    "region": {
+      "clock": "System",
+      "weekStart": "System",
+      "temperature": "System"
+    },
+    "refresh": {
+      "weather": 30,
+      "markets": 5,
+      "feeds": 30,
+      "accounts": 2,
+      "system": 1
+    },
+    "recentColours": [],
+    "runAtStartup": false
+  },
+  "disabledMonitors": [],
+  "displaysWithoutIcons": [
+    "DISPLAY-B"
+  ],
+  "monitorScales": {},
+  "viewBars": {},
+  "desktop": {
+    "known": [
+      "C:\\Users\\sam\\Desktop\\Budget.xlsx",
+      "C:\\Users\\sam\\Desktop\\Holiday.jpg",
+      "C:\\Users\\sam\\Desktop\\Invoice.pdf",
+      "C:\\Users\\sam\\Desktop\\Notes.txt",
+      "C:\\Users\\sam\\Desktop\\Plan.docx",
+      "C:\\Users\\sam\\Desktop\\Song.mp3",
+      "::{645FF040-5081-101B-9F08-00AA002F954E}"
+    ],
+    "sort": "Name"
+  }
+}

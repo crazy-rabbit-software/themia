@@ -402,6 +402,21 @@ public sealed class DesktopCommandsTests
         Assert.Equal(there ? new[] { App } : [], menu.Classic);
     }
 
+    [Fact]
+    public void S24958_every_icons_menu_has_move_to_view_before_edit_mode_while_there_is_another_view()
+    {
+        DeskIcon[][] selections = [[Item("a.txt")], [Item("a.txt"), Item("b.txt")], [Shell(DesktopCommands.RecycleBinItem)], [Own(App)], [Item("a.txt"), Own(App)]];
+        foreach (var selection in selections)
+        {
+            var one = List(Menu(selection, new DeskMenuFacts(false, false, false)));
+            var many = List(Menu(selection, new DeskMenuFacts(false, false, false, OtherViews: true)));
+
+            Assert.DoesNotContain(FileCommand.MoveToView, one);
+            Assert.Equal(FileCommand.EditMode, many[Array.IndexOf([.. many], FileCommand.MoveToView) + 1]);
+            Assert.Equal(one, many.Where(c => c != FileCommand.MoveToView));
+        }
+    }
+
     [Theory]
     [InlineData("https://example.com/page")]
     [InlineData("ms-settings:display")]

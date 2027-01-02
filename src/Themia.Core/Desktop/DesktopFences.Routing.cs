@@ -32,6 +32,36 @@ public static partial class DesktopFences
     }
 
     /// <summary>
+    /// [S-24953] The fence a new <paramref name="item"/> arrives in by its rules, on whichever view: one of the view it appears in
+    /// (<paramref name="first"/>), else the first of another view, in the views' order, whose rules name it. A fence of all items
+    /// ([S-24808]) is its own view's alone: it would take every file from the view the user has open.
+    /// </summary>
+    public static (ViewState View, string Fence)? Route(AppState state, ViewState first, DesktopItem item)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        if (Route(first, item) is { } here)
+        {
+            return (first, here);
+        }
+
+        foreach (var view in state.Views.Where(view => !ReferenceEquals(view, first)))
+        {
+            foreach (var (id, fence) in Holders(view))
+            {
+                if (fence.Source != FenceSource.Search && Names(fence, item))
+                {
+                    return (view, id);
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>[S-24953] Whether <paramref name="fence"/>'s rules take <paramref name="item"/> from another view: by what it is, never because they take all.</summary>
+    private static bool Names(IHoldsDesktopItems fence, DesktopItem item) => !fence.Rules.Everything && FenceRules.Matches(fence.Rules, item);
+
+    /// <summary>
     /// [S-15666] What <see cref="Collect"/> reads of the state besides the listing, as one text: every fence of each view that
     /// has a collecting or a search fence (its id, source, rules and items, in the view's order). <see cref="Collect"/> run
     /// once leaves nothing for a second run to do: while the stamp and the listing are the ones it ran on, it is not run
@@ -41,16 +71,15 @@ public static partial class DesktopFences
     public static string? CollectStamp(AppState state)
     {
         ArgumentNullException.ThrowIfNull(state);
-        System.Text.StringBuilder? stamp = null;
+        if (!state.Views.SelectMany(Holders).Any(on => on.Fence.Source != FenceSource.Held))
+        {
+            return null;
+        }
+
+        var stamp = new System.Text.StringBuilder();
         foreach (var view in state.Views)
         {
             var fences = Holders(view).ToList();
-            if (!fences.Exists(on => on.Fence.Source != FenceSource.Held))
-            {
-                continue;
-            }
-
-            stamp ??= new System.Text.StringBuilder();
             stamp.Append(view.Id).Append('\u001e');
             foreach (var on in fences)
             {
@@ -62,9 +91,15 @@ public static partial class DesktopFences
                     .Append(rules?.Everything).Append('\u001f')
                     .AppendJoin('\u001f', on.Fence.Items).Append('\u001e');
             }
+
+            // [S-24953] A fence of all items takes what joins its view.
+            if (fences.Exists(on => on.Fence is { Source: FenceSource.Desktop, Rules.Everything: true }))
+            {
+                stamp.AppendJoin('\u001f', DesktopViews.Shown(view).Order(StringComparer.Ordinal)).Append('\u001e');
+            }
         }
 
-        return stamp?.ToString();
+        return stamp.ToString();
     }
 
     /// <summary>
@@ -72,8 +107,10 @@ public static partial class DesktopFences
     /// collecting fence (<see cref="FenceSource.Desktop"/>) takes in every listed item its rules match that no other fence of
     /// that view holds (<see cref="MoveIn"/>, at its end; [S-25126] one the user put into another fence stays there), and lets go of
     /// a listed item its rules no longer match; a search fence (<see cref="FenceSource.Search"/>) holds no desktop item and
-    /// lets go of any it held. What was let go is returned by layout, for the free desktop (the caller lays it at free spots,
-    /// <see cref="LetGo"/>); an item another fence of that view holds now is not in it. Nothing listed is never taken: an
+    /// lets go of any it held. [S-24953] From another view it takes the free icons its rules name (<see cref="Names"/>), never one a fence
+    /// there holds: an icon is its fence's, so of two collecting fences on two views the one that has it keeps it, and of two that
+    /// both want a free one the first takes it, in the views' order. What was let go is returned by layout, for the free desktop (the caller lays it at free spots,
+    /// <see cref="LetGo"/>); an item another fence holds now is not in it. Nothing listed is never taken: an
     /// item not in the listing stays for the reconcile ([S-13003]). [S-24898] An own icon (a contact, a drive) is on no listing: <paramref name="own"/>
     /// says what it is to the rules, and a collecting fence lets go of it too where they do not match it.
     /// </summary>
@@ -92,11 +129,12 @@ public static partial class DesktopFences
         }
 
         DesktopItem? Known(string key) => listed.TryGetValue(key, out var item) ? item : DesktopItemKeys.IsOwn(key) ? own?.Invoke(key) : null;
-        var released = new List<(Arrangement, IReadOnlyList<string>)>();
+
+        // Let go first, on every view: what one fence has no more another may take.
+        var letGo = new List<(Arrangement Layout, List<string> Keys)>();
         foreach (var layout in state.Views.Select(v => v.Arrangement))
         {
-            // Let go first: what one fence has no more another may take.
-            var letGo = new List<string>();
+            var gone = new List<string>();
             foreach (var (_, fence) in On(layout))
             {
                 var stale = fence.Source switch
@@ -106,28 +144,30 @@ public static partial class DesktopFences
                     _ => [],
                 };
                 fence.Items.RemoveAll(stale.Contains);
-                letGo.AddRange(stale);
+                gone.AddRange(stale);
             }
 
+            letGo.Add((layout, gone));
+        }
+
+        foreach (var layout in state.Views.Select(v => v.Arrangement))
+        {
+            var here = DesktopViews.Shown(layout.View);
             foreach (var on in On(layout).Where(on => on.Fence.Source == FenceSource.Desktop).ToList())
             {
-                var taken = Held(layout.View);
-                var wanted = DesktopItemOrder.Sort(listed.Values.Where(item => !taken.Contains(item.Key) && Collects(on.Fence, item)));
+                // [S-25126] [S-24953] Free items alone: what a fence holds, on this view or another, is that fence's.
+                var taken = new HashSet<string>(AllHeld(state), DesktopItemKeys.Comparer);
+                var wanted = DesktopItemOrder.Sort(listed.Values.Where(item => !taken.Contains(item.Key)
+                    && (here.Contains(item.Key) ? Collects(on.Fence, item) : Names(on.Fence, item))));
                 if (wanted.Count > 0)
                 {
                     MoveIn(layout, on.Widget.Id, [.. wanted.Select(item => item.Key)], on.Fence.Items.Count, icon);
                 }
             }
-
-            var held = Held(layout.View);
-            var free = letGo.Where(key => !held.Contains(key)).Distinct(DesktopItemKeys.Comparer).ToList();
-            if (free.Count > 0)
-            {
-                released.Add((layout, free));
-            }
         }
 
-        return released;
+        var held = new HashSet<string>(AllHeld(state), DesktopItemKeys.Comparer);
+        return [.. letGo.Select(l => (l.Layout, (IReadOnlyList<string>)[.. l.Keys.Where(key => !held.Contains(key)).Distinct(DesktopItemKeys.Comparer)])).Where(l => l.Item2.Count > 0)];
     }
 
     /// <summary>

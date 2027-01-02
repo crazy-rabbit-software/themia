@@ -93,9 +93,9 @@ internal static class ViewBackgroundCheck
             Task<bool> Drawn(DesktopWindow on, bool picture) => UntilAsync(() => on.GroundForCheck is var (layers, held) && (picture ? layers == 1 && held is not null : layers == 0 && held is null));
             var backdrops = AppServices.Backdrops!;
 
-            // Widgets of a premade view on the view with the picture, and the desktop's icons.
+            // Widgets of a premade view on the view with the picture.
             var template = ViewTemplates.Offered()[0];
-            var made = NewViews.Make(template, new NewViewDesk(ScaleScreen.Of(first.OwnMetrics), 1, HostDesktopItems.Instance.Items, DesktopLook.Default));
+            var made = NewViews.Make(template, new NewViewDesk(ScaleScreen.Of(first.OwnMetrics), 1, DesktopLook.Default));
             host.Mutate(s =>
             {
                 var at = s.Views.FindIndex(v => v.Id == own.Id);

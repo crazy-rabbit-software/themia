@@ -341,7 +341,7 @@ public sealed class DesktopFencesTests
     // ---- rules ([S-13004]) ------------------------------------------------------------------------------------------
 
     [Fact]
-    public void S13004_a_new_item_goes_to_the_first_fence_whose_rules_take_it_on_each_view()
+    public void S13004_a_new_item_goes_to_the_first_fence_whose_rules_take_it()
     {
         var home = ViewState.Create("Home");
         var work = ViewState.Create("Work");
@@ -360,8 +360,7 @@ public sealed class DesktopFencesTests
         Assert.Equal(["photo list.txt"], Names(anything));
         Assert.Equal(["plain.txt"], FreeKeys(home));
 
-        // Work has no fence: every item arrives free, as new icons are placed.
-        Assert.Equal(["holiday photo.jpg", "photo list.txt", "plain.txt"], FreeKeys(work).Order());
+        Assert.Empty(work.Widgets);
     }
 
     [Fact]

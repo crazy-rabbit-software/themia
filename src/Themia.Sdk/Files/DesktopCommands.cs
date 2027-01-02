@@ -143,7 +143,8 @@ public readonly record struct DeskOpen(string Key, string? Launch, bool Layout);
 /// <param name="CanEditLayout">The app layout editor can open.</param>
 /// <param name="ClipboardHasFiles">Files are on the clipboard (Paste into a folder icon).</param>
 /// <param name="Thing">[S-24060] What the live thing of the one icon selected can do now, in its order; null where it says nothing.</param>
-public readonly record struct DeskMenuFacts(bool CanEmptyBin, bool CanEditLayout, bool ClipboardHasFiles, IReadOnlyList<FileCommand>? Thing = null, bool Acts = false, bool OpensNothing = false);
+/// <param name="OtherViews">[S-24958] There is a view the icons can move to.</param>
+public readonly record struct DeskMenuFacts(bool CanEmptyBin, bool CanEditLayout, bool ClipboardHasFiles, IReadOnlyList<FileCommand>? Thing = null, bool Acts = false, bool OpensNothing = false, bool OtherViews = false);
 
 /// <summary>
 /// [S-5582] The menu for a selection of desktop icons: its lines (the icon row's commands among them,
@@ -241,7 +242,7 @@ public static class DesktopCommands
     /// <item>Several own icons: Open, Copy path where every one has a path, Delete.</item>
     /// <item>Both sources: Open and, where every one has a path, Copy path.</item>
     /// </list>
-    /// Every menu then holds, for several icons, Create fence ([S-13008], [S-24966]), and Edit mode ([S-65]) and, where the shell has a classic menu for it
+    /// Every menu then holds, for several icons, Create fence ([S-13008], [S-24966]), and for any Move to view while there is another ([S-24958]), Edit mode ([S-65]) and, where the shell has a classic menu for it
     /// (desktop items; one own icon whose path is there), Show more options last.
     /// </summary>
     public static DeskMenu Menu(IReadOnlyList<DeskIcon> selection, DeskMenuFacts facts, Func<string, bool> isFolder)
@@ -346,6 +347,12 @@ public static class DesktopCommands
         if (selection.Count > 1)
         {
             lines.Add(new(FileCommand.CreateFence));
+        }
+
+        // [S-24958] To another view, where there is one: every icon too.
+        if (facts.OtherViews)
+        {
+            lines.Add(new(FileCommand.MoveToView));
         }
 
         lines.Add(new(FileCommand.EditMode));

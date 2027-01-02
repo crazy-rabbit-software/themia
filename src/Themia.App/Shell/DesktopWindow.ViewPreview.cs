@@ -18,8 +18,7 @@ internal sealed partial class DesktopWindow
     /// [S-24398] One view of add-view mode on the display: every widget a real card on its sample
     /// where the view has it, in the user's own look over the wallpaper. Its cards stand on a preview's host, so nothing of it
     /// is stored, synced or clickable. Built as a view switch is: a few cards a frame in the order the wave reaches them
-    /// ([S-23502]), the wave from the press that chose it ([S-23510]). [S-24440] The desktop's icons and a fence, which holds them, are
-    /// on the view and not shown: they come with Add. Everything it built goes with <see cref="Dispose"/>.
+    /// ([S-23502]), the wave from the press that chose it ([S-23510]). Everything it built goes with <see cref="Dispose"/>.
     /// </summary>
     private sealed class ViewPreview : IDisposable
     {
@@ -49,16 +48,15 @@ internal sealed partial class DesktopWindow
             _screen = on.OwnMetrics;
             _host = new Host(ticker, on.WindowsBackdrop, _screen) { Design = on.Design, Samples = samples };
             var layout = view.Arrangement;
-            var hidden = layout.Widgets.Where(w => IsDesk(w.Config)).Select(w => w.Id).ToHashSet(StringComparer.Ordinal);
             _order = Order(on, layout);
-            _plan = on.PlanIntro(layout, from ?? IntroWave.Fixed, _screen, hidden);
+            _plan = on.PlanIntro(layout, from ?? IntroWave.Fixed, _screen, []);
             _build = new FrameBuild<WidgetInstance>(BuildOne, OnSlice);
             if (from is not null)
             {
                 Play();
             }
 
-            var shown = layout.Widgets.Where(w => !hidden.Contains(w.Id)).OrderBy(_plan.StartOf).ToList();
+            var shown = layout.Widgets.OrderBy(_plan.StartOf).ToList();
             if (shown.Count == 0)
             {
                 Stands = true;
@@ -67,9 +65,6 @@ internal sealed partial class DesktopWindow
 
             _build.Start(shown);
         }
-
-        /// <summary>[S-24440] What stands for the desktop's own items: an icon, or a fence of them.</summary>
-        private static bool IsDesk(WidgetConfig config) => config is IDesktopItemConfig or IHoldsDesktopItems;
 
         public ViewState View { get; }
 

@@ -19,7 +19,7 @@ namespace Themia.App.Shell;
 internal sealed partial class IconPageView
 {
     /// <summary>
-    /// [S-13707] The desktop as the page's icons read it: none of the desktop's items, for the page offers none of them ([S-24800]), and the page's selection painted in the desktop icon's look. No gesture reaches
+    /// [S-13707] The desktop as the page's icons read it: none of the desktop's items, for the page offers none of them ([S-24950]), and the page's selection painted in the desktop icon's look. No gesture reaches
     /// it (the icons' host is a preview's); each says so.
     /// </summary>
     private sealed class IconDesk(IconPageView page, IDesktopItems desk) : IDesktopItems

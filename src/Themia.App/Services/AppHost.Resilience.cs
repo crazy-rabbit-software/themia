@@ -198,6 +198,9 @@ internal sealed partial class AppHost
 
             // [S-5520] A widget the step brought back whose item has gone from the desktop goes again ([S-5597]: one being put back stays).
             DeskUndo.ForgetSurvivors();
+
+            // [S-24951] An icon the step brought back to its view leaves the one it went to since.
+            OneViewPerIcon(State);
             ReconcileDesktopAfterStep();
 
             // [S-855] What the step brought back is clear of the taskbars of the displays showing it now.
@@ -207,6 +210,7 @@ internal sealed partial class AppHost
             DressIcons();
             CloseShown();
             FollowEveryView();
+            NoteHomes(State);
         }
         finally
         {

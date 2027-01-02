@@ -446,7 +446,9 @@ public sealed class FenceGridTests
         {
             var made = widgets.Single(w => w.Config is DeskIconFake { Item.Length: 0 });
             Assert.NotEqual(KeyOf(own), KeyOf(made));
-            Assert.Equal([Desk + "a", KeyOf(made)], widgets.Select(w => w.Config).OfType<FenceFake>().Single().Items);
+
+            // [S-24955] The file's one icon stays in the fence it is in.
+            Assert.Equal([KeyOf(made)], widgets.Select(w => w.Config).OfType<FenceFake>().Single().Items);
             Assert.NotNull(source.Find(own.Id));
         }
     }

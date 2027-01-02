@@ -271,7 +271,7 @@ internal static partial class DeskFilesCheck
         }
     }
 
-    /// <summary>[S-24800] [S-24803] [S-5593] What a view shows, and the icons' size and layout: nothing on disk changes, no icon is lost.</summary>
+    /// <summary>[S-24950] [S-24803] [S-5593] What a view shows, and the icons' size and layout: nothing on disk changes, no icon is lost.</summary>
     private static async Task ViewsAsync(Desk desk)
     {
         var report = desk.Report;
@@ -292,6 +292,13 @@ internal static partial class DeskFilesCheck
         desk.Host.DuplicateView(first, monitor);
         await Desk.TurnsAsync().ConfigureAwait(true);
         var second = desk.Surfaces[0].CurrentViewId;
+        report.Expect(DesktopViews.Shown(desk.Host.State.FindView(second)!).Count == 0 && desk.WidgetOf("Zebra") is not null, "[S-24955] the copy has none of the desktop's files, the view it was made of has them all");
+
+        // [S-24958] Two icons go to the copy; one of them a fence held.
+        var were = desk.Free().Count;
+        desk.Host.MoveToView(second, [desk.Key("Notes.txt"), desk.Key("Zebra")]);
+        await Desk.TurnsAsync().ConfigureAwait(true);
+        report.Expect(DesktopViews.Free(desk.Host.State.FindView(second)!).Count == 2 && desk.WidgetOf("Notes.txt") is null && !desk.Held().Contains("Zebra") && desk.Free().Count == were - 1, "[S-24958] two icons moved to the copy are there and no longer here, one of them out of its fence");
         desk.Host.SetDesktopIconLayout(second, DesktopIconLayout.Below);
         desk.Host.SetDesktopIconSize(second, DesktopIconSize.Large);
         await Desk.TurnsAsync().ConfigureAwait(true);
@@ -315,8 +322,8 @@ internal static partial class DeskFilesCheck
         report.Expect(Drawn(second, large), "[S-24430] and the copy its large ones");
         desk.Host.DeleteView(second);
         await Desk.TurnsAsync().ConfigureAwait(true);
-        desk.Host.ShowView(monitor, first);
-        await Desk.TurnsAsync().ConfigureAwait(true);
+        report.Expect(desk.Surfaces[0].CurrentViewId == first && desk.WidgetOf("Notes.txt") is not null && desk.WidgetOf("Zebra") is not null, "[S-24954] the copy deleted, its two icons are on the view that took its place");
+        report.Expect(desk.Host.PlaceInFence(desk.Fence, [desk.Key("Zebra")]), "and one goes back into its fence");
 
         desk.Host.SetDesktopIconSize(desk.View.Id, DesktopIconSize.Medium);
         desk.Host.SetDesktopIconLayout(desk.View.Id, default);
@@ -327,16 +334,15 @@ internal static partial class DeskFilesCheck
         await desk.UntilAsync(() => desk.WidgetOf("Arrives.txt") is null).ConfigureAwait(true);
         report.Expect(desk.WidgetOf("Arrives.txt") is null, "a file deleted elsewhere loses its icon");
 
-        // [S-24800] A view just made has every file, and one taken in while it is not shown.
+        // [S-24952] A view just made has no file; a new one goes to the view on the display.
         desk.Host.Mutate(state => state.Views.Add(new ViewState { Id = "blank", Name = "Blank" }));
-        await File.WriteAllTextAsync(desk.Key("Everywhere.txt"), "x").ConfigureAwait(true);
-        await desk.UntilAsync(() => desk.WidgetOf("Everywhere.txt") is not null).ConfigureAwait(true);
-        var blank = desk.Host.State.FindView("blank")!;
-        var missing = HostDesktopItems.Instance.Items.Where(i => !DesktopViews.Shown(blank).Contains(i.Key)).Select(i => i.Name).ToList();
-        report.Expect(missing.Count == 0, $"[S-24800] a new view shows every file of the desktop (missing [{string.Join(", ", missing)}])");
+        await File.WriteAllTextAsync(desk.Key("New.txt"), "x").ConfigureAwait(true);
+        await desk.UntilAsync(() => desk.WidgetOf("New.txt") is not null).ConfigureAwait(true);
+        var twice = HostDesktopItems.Instance.Items.Where(i => desk.Host.State.Views.Count(v => DesktopViews.Shown(v).Contains(i.Key)) != 1).Select(i => i.Name).ToList();
+        report.Expect(twice.Count == 0 && DesktopViews.Shown(desk.Host.State.FindView("blank")!).Count == 0, $"[S-24950] with a second view every file is on one view, a new one on the view in sight (not so: [{string.Join(", ", twice)}])");
         desk.Host.DeleteView("blank");
-        File.Delete(desk.Key("Everywhere.txt"));
-        await desk.UntilAsync(() => desk.WidgetOf("Everywhere.txt") is null).ConfigureAwait(true);
+        File.Delete(desk.Key("New.txt"));
+        await desk.UntilAsync(() => desk.WidgetOf("New.txt") is null).ConfigureAwait(true);
 
         // [S-24803] The display's switch: none drawn, every place kept.
         var places = desk.Surfaces[0].Layout.Widgets.Select(w => (w.Id, w.Rect)).ToList();

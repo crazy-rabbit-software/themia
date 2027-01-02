@@ -40,6 +40,15 @@ public readonly record struct DesktopLandingSpot(string ViewId, double? X, doubl
 
     /// <summary>[S-19610] The grid of the layout the point is on (<see cref="DesktopLandingHint.Grid"/>).</summary>
     public Geometry.GridSpace? Grid { get; init; }
+
+    /// <summary>[S-24956] The place in <see cref="Fence"/>'s order it goes back to; null: its end.</summary>
+    public int? Index { get; init; }
+
+    /// <summary>[S-24954] The widget its icon was: it lands as itself, with what the user set on it. Null: a new one is made.</summary>
+    public Model.ViewWidget? Widget { get; init; }
+
+    /// <summary>[S-24954] A fence of the view that takes it by its rules comes before the point.</summary>
+    public bool Routed { get; init; }
 }
 
 /// <summary>

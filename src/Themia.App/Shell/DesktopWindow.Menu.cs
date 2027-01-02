@@ -87,6 +87,36 @@ internal sealed partial class DesktopWindow
     }
 
     /// <summary>
+    /// [S-24959] A menu with a search box that has the keys as it opens (<see cref="ItemMenu.OpenSearched"/>), at a point of the surface;
+    /// without one, in the middle of its upper part, where what was typed on the desktop is looked at.
+    /// </summary>
+    internal bool OpenSearchedMenu(Point? at, IReadOnlyList<ItemMenuEntry> entries, Func<string, IReadOnlyList<bool>> kept, Func<string, int> first, string prompt, Func<string>? typed)
+    {
+        if (_closed || !Metrics.IsUsable)
+        {
+            return false;
+        }
+
+        var point = at ?? new Point(Metrics.Width * 0.4, Metrics.Height * 0.2);
+        if (!ItemMenu.OpenSearched(_menuAnchor, entries, kept, first, Closed, typed, OnMenuAnchor(point), prompt))
+        {
+            return false;
+        }
+
+        _menus++;
+        return true;
+
+        void Closed(bool open)
+        {
+            if (!open)
+            {
+                _menus--;
+                _host.MenuClosed(this);
+            }
+        }
+    }
+
+    /// <summary>
     /// [S-23209] Whether one of this surface's menus is open or on its way out: closing, it hands the focus back to where it was,
     /// so a rename box a line of it opened would lose the caret, and with it the box.
     /// </summary>

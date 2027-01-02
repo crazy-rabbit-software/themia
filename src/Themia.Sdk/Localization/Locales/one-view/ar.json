@@ -1,0 +1,9 @@
+{
+  "desktop.oneView.title": "أصبحت كل أيقونة على سطح المكتب في مشهد واحد",
+  "desktop.oneView.body": "لنقل الأيقونات، اسحبها إلى شاشة أخرى أو انقر بزر الفأرة الأيمن واختر \"نقل إلى مشهد\". تم حفظ تخطيطك السابق.",
+  "desktop.moveToView": "نقل إلى مشهد",
+  "desktop.movedToView": "تم النقل إلى {view}",
+  "desktop.find": "البحث عن أيقونة",
+  "desktop.find.prompt": "ابحث عن أيقونة في أي مشهد",
+  "desktop.find.none": "لم يتم العثور على أيقونة"
+}

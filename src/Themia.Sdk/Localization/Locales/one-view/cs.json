@@ -1,0 +1,9 @@
+{
+  "desktop.oneView.title": "Každá ikona na ploše je teď v jednom pohledu",
+  "desktop.oneView.body": "Ikony přesunete přetažením na jiný displej nebo pravým tlačítkem a volbou Přesunout do pohledu. Předchozí rozložení je uložené.",
+  "desktop.moveToView": "Přesunout do pohledu",
+  "desktop.movedToView": "Přesunuto do pohledu {view}",
+  "desktop.find": "Najít ikonu",
+  "desktop.find.prompt": "Najít ikonu v kterémkoli pohledu",
+  "desktop.find.none": "Žádná ikona nenalezena"
+}

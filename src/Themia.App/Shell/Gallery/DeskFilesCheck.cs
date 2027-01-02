@@ -37,11 +37,12 @@ internal static partial class DeskFilesCheck
     public static RenderCommand Command { get; } = new(
         RenderVerb.Check,
         "desk-files",
-        "<out.txt> [--part rename|files|parity|drags|clicks] [--displays 1|2]",
+        "<out.txt> [--part rename|files|parity|drags|clicks|views] [--displays 1|2] [--theme light|dark]",
         """
         the desktop's file work through the real host and the shell, on a folder and a clipboard of the check's own, PASS or
         FAIL [S-23200]: every way into a rename and out of it, new, delete, copy, cut, paste and their undo, the keys
         --part           the renames alone, or everything else alone (default: both)
+        --part views     [S-24950] two displays with a view each, pictures of them beside out.txt
         --displays 1|2   one display, or (the default) two that show the same view
         """,
         RunAsync);
@@ -56,9 +57,9 @@ internal static partial class DeskFilesCheck
             var other => throw run.Usage($"--displays {other}: 1 or 2"),
         };
         var part = run.Option("--part");
-        if (part is not (null or "rename" or "files" or "parity" or "drags" or "clicks"))
+        if (part is not (null or "rename" or "files" or "parity" or "drags" or "clicks" or "views"))
         {
-            throw run.Usage($"--part {part}: rename, files, parity, drags or clicks");
+            throw run.Usage($"--part {part}: rename, files, parity, drags, clicks or views");
         }
 
         var report = new CheckReport(Scope, outPath);
@@ -110,6 +111,17 @@ internal static partial class DeskFilesCheck
                     desk = null;
                 }
             }
+
+            if (part is null or "views")
+            {
+                var light = run.Option("--theme") is "light";
+                desk = await Desk.OpenAsync(Path.Combine(folder, "views"), twice: true, report, prepare: (state, at) =>
+                {
+                    state.Design.Theme = light ? AppTheme.Light : AppTheme.Dark;
+                    Before(state, at);
+                }).ConfigureAwait(true);
+                await ViewsPartAsync(desk, Path.GetDirectoryName(outPath)!).ConfigureAwait(true);
+            }
         }
         catch (Exception ex)
         {
@@ -151,7 +163,7 @@ internal static partial class DeskFilesCheck
         public ViewState View => Host.State.Views[0];
 
         /// <param name="unscaled">The view is made on the displays' own screen, both at 100 %; otherwise on a finer one, shown scaled.</param>
-        public static async Task<Desk> OpenAsync(string root, bool twice, CheckReport report, bool unscaled = false)
+        public static async Task<Desk> OpenAsync(string root, bool twice, CheckReport report, bool unscaled = false, Action<AppState, string>? prepare = null)
         {
             var folder = Path.Combine(root, "Desktop");
             Directory.CreateDirectory(folder);
@@ -189,6 +201,7 @@ internal static partial class DeskFilesCheck
 
             state.ShowViewOn(Scope + "-1", view.Id);
             state.ShowViewOn(Scope + "-2", view.Id);
+            prepare?.Invoke(state, folder);
             var stand = StandInDesktop.Create(Scope + Environment.ProcessId, state);
             stand.UseCheckButton(static () => false);
             for (var i = 0; i < (twice ? 2 : 1); i++)
@@ -208,6 +221,9 @@ internal static partial class DeskFilesCheck
             report.Expect(desk.Host.PlaceInFence(desk.Fence, [desk.Key("Zebra")]) && desk.Held().Contains("Zebra"), $"an icon put into the fence is held by it ([{string.Join(", ", desk.Held())}])");
             return desk;
         }
+
+        /// <summary>Every icon drawn, and its picture for a drag kept: none is at work when the desktop goes.</summary>
+        public Task ReadyAsync() => _stand.ReadyAsync("the icons", looks: true);
 
         public string Key(string name) => Path.Combine(Folder, name);
 

@@ -1,0 +1,9 @@
+{
+  "desktop.oneView.title": "各デスクトップ アイコンは 1 つのビューにだけ表示されるようになりました",
+  "desktop.oneView.body": "アイコンを移動するには、別のディスプレイにドラッグするか、右クリックして [ビューへ移動] を選びます。以前のレイアウトは保存されています。",
+  "desktop.moveToView": "ビューへ移動",
+  "desktop.movedToView": "{view} へ移動しました",
+  "desktop.find": "アイコンを検索",
+  "desktop.find.prompt": "すべてのビューからアイコンを検索",
+  "desktop.find.none": "アイコンが見つかりません"
+}

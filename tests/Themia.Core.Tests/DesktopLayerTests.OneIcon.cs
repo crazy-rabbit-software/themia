@@ -44,26 +44,25 @@ public sealed partial class DesktopLayerTests
         Assert.Equal(new FracRect(0.4, 0.5, 0.03, 0.07), icon.Rect);
         Assert.Contains(cardCopy, home.Design.Widgets);
 
-        // On another view the copy is that view's one icon of it.
+        // On another view the copy is that view's one icon of it; the change takes the one here away ([S-24951]).
         state.ApplyPlacement(new PastePlan([Widget(Desk + "a.lnk", new FracRect(0.1, 0.1, 0.03, 0.07))], [], []), work.Id, v => v.Design);
         Assert.Equal([Desk + "a.lnk"], Keys(work));
     }
 
     [Fact]
-    public void S13015_an_icon_moved_onto_a_view_that_shows_its_item_leaves_that_view_one_icon()
+    public void S24951_an_icon_moved_onto_another_view_leaves_its_own()
     {
         var state = TwoViews(out var home, out var work);
-        var there = Widget(Desk + "a.lnk", new FracRect(0, 0, 0.03, 0.07));
         var moving = Widget(Desk + "a.lnk", new FracRect(0.5, 0.5, 0.03, 0.07));
-        work.Add(there);
-        home.Add(moving);
+        home.AddRange([moving, new WidgetInstance { Id = "fence", Config = new FenceFake { Items = [Desk + "a.lnk"] }, Rect = new FracRect(0.5, 0.1, 0.3, 0.3) }]);
 
         var snapshot = new WidgetInstance { Id = moving.Id, Config = moving.Config.Clone(), Rect = new FracRect(0.2, 0.2, 0.03, 0.07) };
         state.ApplyPlacement(new PastePlan([snapshot], [moving.Id], [moving.Id]), work.Id, v => v.Design);
 
-        Assert.Equal([moving], home.Design.Widgets);
-        Assert.Equal([there], work.Design.Widgets);
-        Assert.Equal(new FracRect(0.2, 0.2, 0.03, 0.07), there.Rect);
+        Assert.Empty(Keys(home));
+        Assert.Empty(((FenceFake)Assert.Single(home.Widgets).Config).Items);
+        Assert.Equal(moving.Id, Assert.Single(work.Design.Widgets).Id);
+        Assert.Equal(new FracRect(0.2, 0.2, 0.03, 0.07), work.Design.Widgets[0].Rect);
     }
 
     [Fact]

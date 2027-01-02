@@ -1,0 +1,9 @@
+{
+  "desktop.oneView.title": "Nasa iisang view na ang bawat icon sa desktop",
+  "desktop.oneView.body": "Para ilipat ang mga icon, i-drag ang mga ito sa ibang display, o mag-right-click at piliin ang Ilipat sa view. Na-save ang dati mong layout.",
+  "desktop.moveToView": "Ilipat sa view",
+  "desktop.movedToView": "Inilipat sa {view}",
+  "desktop.find": "Maghanap ng icon",
+  "desktop.find.prompt": "Maghanap ng icon sa anumang view",
+  "desktop.find.none": "Walang nakitang icon"
+}

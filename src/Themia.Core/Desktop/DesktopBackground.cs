@@ -30,6 +30,8 @@ public enum DesktopMenuCommand
     /// <summary>[S-5554] Refresh: read the desktop again, as F5 does ([S-5545]).</summary>
     Refresh,
 
+    /// <summary>[S-24959] Find icon: a search over the icons of every view.</summary>
+    FindIcon,
 
     /// <summary>[S-5593] View › Large icons.</summary>
     LargeIcons,
@@ -132,6 +134,7 @@ public sealed record DesktopMenuEntry(DesktopMenuCommand? Command, DesktopMenuGr
 /// <param name="IconLayout">[S-13970] The view's icon layout.</param>
 /// <param name="IconsShown">[S-24803] The display shows the desktop's icons.</param>
 /// <param name="MoreOptions">[S-24806] Windows' menus offer Show more options.</param>
+/// <param name="ManyViews">[S-24959] There is a view besides the one in sight.</param>
 public readonly record struct DesktopBackgroundFacts(
     bool ClipboardHasFiles,
     bool HasTerminal,
@@ -140,7 +143,8 @@ public readonly record struct DesktopBackgroundFacts(
     DesktopUndoName? Undo = null,
     DesktopIconLayout IconLayout = DesktopIconLayout.Below,
     bool IconsShown = true,
-    bool MoreOptions = true)
+    bool MoreOptions = true,
+    bool ManyViews = false)
 {
     /// <summary>The facts of <paramref name="state"/> on the display <paramref name="displayId"/> the menu opens on, which shows <paramref name="view"/>: how its icons are drawn ([S-24430]) and the last sort.</summary>
     public static DesktopBackgroundFacts Of(AppState state, ViewState view, string displayId, bool clipboardHasFiles, bool hasTerminal, DesktopUndoName? undo = null)
@@ -167,7 +171,7 @@ public static class DesktopBackground
     /// lists its layouts after its sizes; Auto arrange icons, which packs the icons once, now: no setting, no check mark; [S-24803] Show desktop icons,
     /// checked while this display shows them; the icons always stand on the icon grid, [S-5595]), **Sort by ›** (Name, Size, Item type, Date
     /// modified, the last sort carrying the dot, [S-5596]) and
-    /// **Refresh**; **Paste** and **Paste shortcut** while the clipboard holds files, and **New ›**
+    /// **Refresh**, before it [S-24959] **Find icon** while there are several views; **Paste** and **Paste shortcut** while the clipboard holds files, and **New ›**
     /// (Folder, Shortcut; the host appends the shell's file types); **Display settings**,
     /// **Personalise** and, where Windows Terminal is installed, **Open in Terminal**; Themia's own
     /// **Edit mode** and **Add widget**, where an app's lines go; **Show more options** last. One
@@ -198,6 +202,11 @@ public static class DesktopBackground
                 DesktopMenuEntry.Radio(DesktopMenuCommand.SortByItemType, facts.Sort == DesktopSortBy.ItemType),
                 DesktopMenuEntry.Radio(DesktopMenuCommand.SortByDateModified, facts.Sort == DesktopSortBy.DateModified)),
         };
+
+        if (facts.ManyViews)
+        {
+            lines.Add(DesktopMenuEntry.Of(DesktopMenuCommand.FindIcon));
+        }
 
         lines.Add(DesktopMenuEntry.Of(DesktopMenuCommand.Refresh));
         lines.Add(DesktopMenuEntry.Separator);

@@ -404,9 +404,10 @@ public static partial class ItemMenu
     /// <summary>
     /// [S-24561] The menu against <paramref name="anchor"/> with a search box in its bar, which has the keys as it opens: the lines
     /// follow the words as typed (<paramref name="kept"/>, one answer an entry), Down goes to them, Enter runs the first
-    /// (<paramref name="first"/>, its index or -1). <paramref name="keys"/> asks the surface for the keys while the menu is open; <paramref name="typed"/> are the words it opens with (a render's).
+    /// (<paramref name="first"/>, its index or -1). <paramref name="keys"/> asks the surface for the keys while the menu is open; <paramref name="typed"/> gives the words it opens with (a render's, or what was typed on the desktop up to then).
+    /// [S-24959] <paramref name="at"/>: a point of the anchor it opens at; <paramref name="prompt"/>: what the empty box says.
     /// </summary>
-    public static bool OpenSearched(FrameworkElement anchor, IReadOnlyList<ItemMenuEntry> entries, Func<string, IReadOnlyList<bool>> kept, Func<string, int> first, Action<bool> keys, string typed = "")
+    public static bool OpenSearched(FrameworkElement anchor, IReadOnlyList<ItemMenuEntry> entries, Func<string, IReadOnlyList<bool>> kept, Func<string, int> first, Action<bool> keys, Func<string>? typed = null, Windows.Foundation.Point? at = null, string? prompt = null)
     {
         ArgumentNullException.ThrowIfNull(anchor);
         ArgumentNullException.ThrowIfNull(entries);
@@ -436,8 +437,8 @@ public static partial class ItemMenu
 
         var words = Family.Text(FamilyType.Body);
         words.VerticalAlignment = VerticalAlignment.Center;
-        var box = new InlineBox(words, string.Empty) { IsSpellCheckEnabled = false, PlaceholderText = Str.Kit_HeadSearch.Text() };
-        AutomationProperties.SetName(box, Str.Kit_HeadSearch.Text());
+        var box = new InlineBox(words, string.Empty) { IsSpellCheckEnabled = false, PlaceholderText = prompt ?? Str.Kit_HeadSearch.Text() };
+        AutomationProperties.SetName(box, prompt ?? Str.Kit_HeadSearch.Text());
         var icon = Family.Glyph(Glyphs.Search);
         icon.VerticalAlignment = VerticalAlignment.Center;
         var room = new Grid
@@ -455,14 +456,17 @@ public static partial class ItemMenu
         menu.PrimaryCommands.Insert(0, new AppBarElementContainer { Content = room, VerticalContentAlignment = VerticalAlignment.Center, IsTabStop = false });
 
         // TextChanging: the lines follow in the very frame the letter is drawn in.
-        box.TextChanging += (_, _) =>
+        void Follow()
         {
             var stand = kept(box.Text);
             foreach (var (element, entry) in lines)
             {
                 element.Visibility = entry < 0 || entry >= stand.Count || stand[entry] ? Visibility.Visible : Visibility.Collapsed;
             }
-        };
+        }
+
+        box.TextChanging += (_, _) => Follow();
+        Follow();
         box.KeyDown += (_, args) =>
         {
             switch (args.Key)
@@ -484,12 +488,12 @@ public static partial class ItemMenu
         };
         menu.Opened += (_, _) => Run(() =>
         {
-            box.Text = typed;
+            box.Text = typed?.Invoke() ?? string.Empty;
             keys(true);
             box.TakeKeys();
         });
         menu.Closed += (_, _) => Run(() => keys(false));
-        menu.ShowAt(anchor, new FlyoutShowOptions { ShowMode = FlyoutShowMode.Standard, Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft });
+        menu.ShowAt(anchor, new FlyoutShowOptions { ShowMode = FlyoutShowMode.Standard, Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft, Position = at });
         return true;
     }
 

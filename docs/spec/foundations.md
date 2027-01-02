@@ -880,9 +880,9 @@ step, pure, on the parsed JSON), `Storage/StateDocument.cs`, `Storage/AppStateSt
   ([S-19100], [S-20890]): each edge on its nearest line, so within half a cell of where it was, and shared edges stay shared. The
   view's visible part becomes the arrangement's area. The desktop icons follow [S-24805].
 - **[S-24805]** **A display that showed no desktop icon starts with them off** (`StateUpgrade.HideIconsWhereNoneWere`): until 2.2.0 a view showed the icons
-  chosen for it, now every view shows them all ([S-24800]). In a file that does not name `displaysWithoutIcons` (every one since does), each
+  chosen for it, then every view showed them all, now each icon is on one view ([S-24950]). In a file that does not name `displaysWithoutIcons` (every one since does), each
   display whose view has no icon at all is named there ([S-24803]), unless nothing was known on the desktop; `newIcons` and the stand-ins'
-  `fallbacks` are taken out. Icons taken off a view that kept others come back. Tests `StateUpgradeTests.S24805_`, against a file 2.2.0 wrote.
+  `fallbacks` are taken out. An icon that was on no view gets one. Tests `StateUpgradeTests.S24805_`, against a file 2.2.0 wrote.
 - **[S-24053]** 1.0.1 did not write how large the screen was; the grid is found from the boxes, which stand on its lines
   (`StateUpgrade.GridFinder`): of the common screens at every scale, the one where the most desktop icons have an icon's size,
   then where the most edges are on a line, then where what the visible part leaves is a taskbar (48 or 40 DIPs), then the one most of the file's views may have
@@ -1233,7 +1233,7 @@ a screen it should be tried so that the grid still aligns with all the widgets."
 - **[S-19605]** **The arrangement changes by the user's gestures and commands, a widget added and a widget deleted, and by nothing else**; no config
   change writes a rect ([S-20068]). What writes geometry takes the metrics by one rule (`ArrangementScreens.Of`): the display's that shows it, with its widget
   scale, waiting while they have not settled ([S-854]); with no display showing it, its own grid's screen at scale 1. Every result is whole cells. Tests `SettledMetricsTests.S19605_`.
-- **[S-19610]** **Desktop icons and fences**: an icon's cell and a fence's box are the arrangement's; every view has every item ([S-24800]),
+- **[S-19610]** **Desktop icons and fences**: an icon's cell and a fence's box are the arrangement's; an item is on one view ([S-24950]),
   what a fence holds ([S-13000]) is the view's. An item that arrives gets a cell by the arrival rule ([S-5520]) on the screen the view is worked
   on ([S-20895]), at the drop on the display it was dropped on; with no free spot it stands at the last ([S-24801]). An icon that joins into a fence stands at the fence's corner and
   the fence lays it (`AppHost.LayFences`). Moved out of its fence it is free. A fence rolled up keeps its open box in the arrangement, never a height

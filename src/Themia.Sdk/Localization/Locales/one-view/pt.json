@@ -1,0 +1,9 @@
+{
+  "desktop.oneView.title": "Cada ícone da área de trabalho agora está em uma única visualização",
+  "desktop.oneView.body": "Para mover ícones, arraste-os para outra tela ou clique com o botão direito e escolha Mover para visualização. Seu layout anterior foi salvo.",
+  "desktop.moveToView": "Mover para visualização",
+  "desktop.movedToView": "Movido para {view}",
+  "desktop.find": "Procurar ícone",
+  "desktop.find.prompt": "Procurar um ícone em qualquer visualização",
+  "desktop.find.none": "Nenhum ícone encontrado"
+}

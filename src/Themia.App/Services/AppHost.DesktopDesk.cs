@@ -345,6 +345,7 @@ internal sealed partial class AppHost : IDesktopDesk
         GestureOn(SurfaceShowing(widgetId));
         _renaming?.Finish(key);
         _landings.ClearOpen();
+        _returns.Clear();
         LayoutDesk();
         _desk.Press(key, ctrl, shift, active: _deskActive);
         _deskActive = true;
@@ -367,6 +368,7 @@ internal sealed partial class AppHost : IDesktopDesk
     {
         _renaming?.Finish();
         _landings.ClearOpen();
+        _returns.Clear();
         GestureOn(surface);
         var metrics = surface.Metrics;
         if (!inFence)
@@ -523,6 +525,10 @@ internal sealed partial class AppHost : IDesktopDesk
             case WidgetKey.Refresh:
                 HostDesktopItems.Instance.Refresh();
                 return true;
+            case WidgetKey.Find:
+                // [S-24959] Ctrl+F: the search over every view's icons.
+                FindIconFromKeys();
+                return true;
             case WidgetKey.Menu:
                 // [S-5545] The Menu key opens the Windows 11 menu; Shift+F10 the shell's classic one, as Explorer.
                 MenuFromKeys(classic: shift);
@@ -544,7 +550,8 @@ internal sealed partial class AppHost : IDesktopDesk
         LayoutDesk();
         if (!_desk.Type(character, Environment.TickCount64))
         {
-            return false;
+            // [S-24959] None in sight: one of another view.
+            return FindTypedElsewhere();
         }
 
         _deskActive = true;
@@ -1022,8 +1029,7 @@ internal sealed partial class AppHost : IDesktopDesk
     /// back on empty desktop of <paramref name="target"/> at <paramref name="dip"/>: the dragged widgets of
     /// the display it started on (icons of both sources, and any card selected with them) move there as one
     /// block, the held icon where its picture is, snapped to the widget grid as a move is
-    /// (<see cref="DesktopGrid.Drop"/>), to another display's view too ([S-24800] a desktop item's icon there, the one it was
-    /// taken from staying where it is). [S-13041] The held icon lands by the one drop computation: over a fence's body on
+    /// (<see cref="DesktopGrid.Drop"/>), to another display's view too ([S-24951] which it is on from then). [S-13041] The held icon lands by the one drop computation: over a fence's body on
     /// its cell, and the icons land in a fence or out of one by where they stand (<see cref="DesktopFences.Land"/>), as a
     /// move on the desktop does. One undo step, never a file operation.
     /// </summary>
@@ -1065,20 +1071,8 @@ internal sealed partial class AppHost : IDesktopDesk
                     continue;
                 }
 
-                // [S-24800] A desktop item is on both views: its icon there moves, the one here stays.
-                if (widget.Config is IDesktopItemConfig { Item: { Length: > 0 } key })
-                {
-                    if (layout.Widgets.FirstOrDefault(w => w.Config is IDesktopItemConfig c && DesktopItemKeys.Comparer.Equals(c.Item, key)) is not { } there)
-                    {
-                        there = widget.Clone();
-                        targetView.Add(there);
-                    }
-
-                    there.Rect = spots[i];
-                    landed[i] = there.Id;
-                    continue;
-                }
-
+                // [S-24951] It leaves its view, and its fence there.
+                _ = DesktopFences.Carried(sourceView, widget.Widget); // ignore: a fence is not dragged here
                 sourceView.Remove(widget.Id);
                 targetView.Add(new WidgetInstance(widget.Widget) { Rect = spots[i] });
             }

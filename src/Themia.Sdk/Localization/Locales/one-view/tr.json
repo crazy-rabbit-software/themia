@@ -1,0 +1,9 @@
+{
+  "desktop.oneView.title": "Her masaüstü simgesi artık tek bir görünümde",
+  "desktop.oneView.body": "Simgeleri taşımak için başka bir ekrana sürükleyin ya da sağ tıklayıp Görünüme taşı seçeneğini kullanın. Önceki düzeniniz kaydedildi.",
+  "desktop.moveToView": "Görünüme taşı",
+  "desktop.movedToView": "{view} görünümüne taşındı",
+  "desktop.find": "Simge bul",
+  "desktop.find.prompt": "Tüm görünümlerde simge bul",
+  "desktop.find.none": "Simge bulunamadı"
+}

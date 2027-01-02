@@ -158,7 +158,7 @@ internal sealed partial class DesktopWindow
     /// <summary>What a view is made for here and now.</summary>
     private NewViewDesk? Desk()
         => OwnMetrics is { IsUsable: true } metrics
-            ? new NewViewDesk(ScaleScreen.Of(metrics), SizesNow.Scale, HostDesktopItems.Instance.Items, ViewForThisMonitor(_host.State).IconLook)
+            ? new NewViewDesk(ScaleScreen.Of(metrics), SizesNow.Scale, ViewForThisMonitor(_host.State).IconLook)
             {
                 Name = Str.App_ViewN.Format(("n", _host.State.Views.Count + 1)),
             }
@@ -260,7 +260,7 @@ internal sealed partial class DesktopWindow
     }
 
     /// <summary>
-    /// [S-24399] What the view shown was made for changed under it (an item came or went on the desktop, the display's size, the icons' or
+    /// [S-24399] What the view shown was made for changed under it (the display's size, the icons' or
     /// the design's look, the language): it is made again for what is there now, in place.
     /// </summary>
     private void SyncAddView()
@@ -275,7 +275,7 @@ internal sealed partial class DesktopWindow
         {
             FillAddViewBar(session);
         }
-        else if (desk with { Items = was.Items } == was && desk.Items.SequenceEqual(was.Items))
+        else if (desk == was)
         {
             return;
         }

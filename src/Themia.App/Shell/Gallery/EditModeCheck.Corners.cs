@@ -1,4 +1,5 @@
 #if DEBUG
+using Themia.App.Interop;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
@@ -20,13 +21,27 @@ internal static partial class EditModeCheck
     /// <summary>How far a corner's bar may be from its ink, a channel's mean: what a picture's edges and rounding do.</summary>
     private const double InkOff = 24;
 
-    /// <summary>The same for an icon, whose corners are as faint as its ghost ([S-13046]): drawn they are about 43 off, not drawn 100 and more.</summary>
+    /// <summary>The same for an icon, whose corners are as faint as its ghost ([S-13046]): drawn they are 43 to 53 off, not drawn 100 and more.</summary>
     private const double GhostInkOff = 60;
 
     private static async Task Corners(StandInDesktop stand, DesktopWindow first, DesktopWindow second, CheckReport report, Func<string, Task> shot)
     {
         var host = stand.Host;
         var (surface, other) = (first, second);
+
+        // What is as faint as an icon's ghost is measured over what it stands on: the second display has the first one's wallpaper, each
+        // time it comes, or its corners are read over nothing (in dark 69 off where the same corners are 53 over the wallpaper).
+        ((Microsoft.UI.Xaml.Controls.Panel)other.DebugRoot).Background = ((Microsoft.UI.Xaml.Controls.Panel)surface.DebugRoot).Background;
+        DesktopWindow Back(MonitorTarget display)
+        {
+            var back = stand.Add(display);
+            stand.Show(back);
+            ((Microsoft.UI.Xaml.Controls.Panel)back.DebugRoot).Background = ((Microsoft.UI.Xaml.Controls.Panel)surface.DebugRoot).Background;
+            return back;
+        }
+
+        // [S-24950] Every icon's view and place.
+        string Icons() => string.Join("; ", host.State.Views.SelectMany(v => v.Design.Widgets.Where(w => w.Config is IDesktopItemConfig).Select(w => $"{v.Id} {((IDesktopItemConfig)w.Config).Item} {w.Rect}")));
         WidgetInstance Clock(double x, double y) => WidgetInstance.Create(new WidgetId("clock"), new FracRect(x, y, 0.14, 0.16));
         WidgetInstance Icon(double x, int n)
         {
@@ -155,12 +170,12 @@ internal static partial class EditModeCheck
 
         // A display gone while one of its widgets is held; then back, in edit mode.
         var display = other.Monitor;
+        var icons = Icons();
         other.HoldForCheck(Card(there), 40, 40);
         report.Expect(host.HoldsWidgets, "[S-24581] held on the display that goes");
         stand.Remove(other);
         report.Expect(!host.HoldsWidgets, "[S-24581] the display gone: nothing is held any more");
-        other = stand.Add(display);
-        stand.Show(other);
+        other = Back(display);
         await Drag("a drag first thing on a display that came back", there).ConfigureAwait(true);
         await Stands("a display gone while a widget was held there, and back").ConfigureAwait(true);
         await Drag("a drag here after it", a).ConfigureAwait(true);
@@ -170,9 +185,9 @@ internal static partial class EditModeCheck
         other.HoldGripForCheck(Card(there), ResizeHandle.BottomRight, 90, 60);
         stand.Remove(other);
         report.Expect(!host.HoldsWidgets, "[S-24581] the display gone with a grip held: nothing is held any more");
-        other = stand.Add(display);
-        stand.Show(other);
+        other = Back(display);
         await Stands("a display back in edit mode").ConfigureAwait(true);
+        report.Expect(Icons() == icons, $"[S-24950] a display gone twice and back: every icon on its view, where it was ({Icons()})");
 
         // Edit mode left there: the locked desktop's icons.
         host.SetEditMode(false);

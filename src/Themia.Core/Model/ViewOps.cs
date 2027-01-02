@@ -10,7 +10,8 @@ public static class ViewOps
     /// <summary>
     /// [S-900] A copy of a view, inserted right after it: the same name with " (Copy)", the same
     /// icon, and a deep copy of every widget under a fresh id. Shared data a widget only refers to —
-    /// a note, an account, a habit list — stays shared, as in the original.
+    /// a note, an account, a habit list — stays shared, as in the original. [S-24955] The desktop's own items have one icon and it
+    /// stays where it is: the copy has the fences, with their looks and rules, and none of the files.
     /// </summary>
     /// <returns>The new view, or null when <paramref name="viewId"/> names no view.</returns>
     public static ViewState? Duplicate(AppState state, string viewId)
@@ -32,9 +33,10 @@ public static class ViewOps
 
         // [S-19612] Every widget under a fresh id, then the arrangement copied whole through the old ids' new ones: its grid,
         // each box and the drawing order.
-        var widgets = source.Widgets.Select(w => w.Clone()).ToList();
+        var originals = source.Widgets.Where(w => w.Config is not IDesktopItemConfig { Item.Length: > 0 }).ToList();
+        var widgets = originals.ConvertAll(w => w.Clone());
         var copies = new Dictionary<ViewWidget, ViewWidget>(ReferenceEqualityComparer.Instance);
-        foreach (var (was, made) in source.Widgets.Zip(widgets))
+        foreach (var (was, made) in originals.Zip(widgets))
         {
             copies[was] = made;
         }
@@ -44,7 +46,7 @@ public static class ViewOps
 
         copy.Arrange(widgets);
         copy.Design.MadeOn(source.Design.Grid, source.Design.KnownArea);
-        copy.Design.Hold(source.Design.Widgets.Select(placed => new WidgetInstance(copies[placed.Widget]) { Rect = placed.Rect }));
+        copy.Design.Hold(source.Design.Widgets.Where(placed => copies.ContainsKey(placed.Widget)).Select(placed => new WidgetInstance(copies[placed.Widget]) { Rect = placed.Rect }));
 
         state.Views.Insert(index + 1, copy);
         return copy;

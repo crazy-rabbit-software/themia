@@ -1,0 +1,9 @@
+{
+  "desktop.oneView.title": "Każda ikona pulpitu jest teraz w jednym widoku",
+  "desktop.oneView.body": "Aby przenieść ikony, przeciągnij je na inny ekran albo kliknij prawym przyciskiem i wybierz Przenieś do widoku. Poprzedni układ został zapisany.",
+  "desktop.moveToView": "Przenieś do widoku",
+  "desktop.movedToView": "Przeniesiono do: {view}",
+  "desktop.find": "Znajdź ikonę",
+  "desktop.find.prompt": "Znajdź ikonę w dowolnym widoku",
+  "desktop.find.none": "Nie znaleziono ikony"
+}

@@ -117,6 +117,9 @@ public enum WidgetKey
     /// <summary>[S-13101] Ctrl+Shift+N: a new folder where the keys are, as Explorer's.</summary>
     NewFolder,
 
+    /// <summary>[S-24959] Ctrl+F: find, as in Explorer (on the desktop, an icon of any view).</summary>
+    Find,
+
     /// <summary>
     /// [S-24250] Not a key: the user went from the widget to another one, the desktop or another app, and did not press Escape. Sent
     /// right before the <see cref="Escape"/> that ends the selection (<see cref="SessionInput.Leaving"/>), so what was typed is kept

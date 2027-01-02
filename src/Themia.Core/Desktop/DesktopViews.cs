@@ -5,8 +5,8 @@ using Themia.Sdk;
 namespace Themia.Core.Desktop;
 
 /// <summary>
-/// [S-24800]..[S-24804] The desktop items on each view, as pure rules. Every view shows every one of them, each at a place of its
-/// own: the item widgets it holds (a widget with a key), its fences' among them. Own icons ([S-5600]) are widgets of the one view
+/// [S-24803] [S-24804] [S-24950] The desktop items on each view, as pure rules. Each is on one view (<see cref="DesktopHomes"/>): an
+/// item widget (a widget with a key), free or in a fence of that view. Own icons ([S-5600]) are widgets of the one view
 /// they were placed on. A display shows the icons of its view or none of them.
 /// </summary>
 public static class DesktopViews
@@ -47,7 +47,88 @@ public static class DesktopViews
     }
 
     /// <summary>
-    /// [S-24800] [S-13001] The keys of the desktop items this view shows: its free icons (<see cref="Free"/>) and the items its fences hold (<see cref="DesktopFences.Held"/>), which are shown with their
+    /// [S-24952] The view new desktop items appear in: the one open on the main display, which is the first of <paramref name="displays"/>
+    /// (those Themia is on, the main one first). [S-24803] A display that shows no icons is passed over for the next that does, so a
+    /// new file is not put where nobody sees it; where none shows them, it is the first after all.
+    /// </summary>
+    public static ViewState ForArrivals(AppState state, IReadOnlyList<string> displays)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(displays);
+        return (displays.FirstOrDefault(id => IconsOn(state, id)) ?? displays.FirstOrDefault()) is { } display ? state.ViewForMonitor(display) : state.ActiveView();
+    }
+
+    /// <summary>
+    /// [S-24951] The icon of the desktop item <paramref name="key"/> taken off whichever view has it, out of its fence there: to be
+    /// placed on another as itself. Null where no view has one.
+    /// </summary>
+    public static WidgetInstance? Take(AppState state, string key)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        foreach (var view in state.Views)
+        {
+            if (view.Arrangement.Widgets.FirstOrDefault(w => w.Config is IDesktopItemConfig c && DesktopItemKeys.Comparer.Equals(c.Item, key)) is { } icon)
+            {
+                var rect = icon.Rect;
+                Leave(view, key);
+                return new WidgetInstance(icon.Widget) { Rect = rect };
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// [S-24958] The icons of <paramref name="keys"/> (desktop items and own icons) move to the view <paramref name="to"/> from wherever
+    /// they are, each the same widget, out of its fence: a free one to where it stood, or the free spot nearest it, and then those a fence held,
+    /// which had no place of their own, to the first free ones. <paramref name="screen"/>: what <paramref name="to"/> is laid out on.
+    /// One that is there already stays. Returns how many moved.
+    /// </summary>
+    public static int MoveTo(AppState state, ViewState to, IReadOnlyCollection<string> keys, ScreenMetrics screen)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(to);
+        ArgumentNullException.ThrowIfNull(keys);
+        var set = new HashSet<string>(keys, DesktopItemKeys.Comparer);
+        var moving = new List<(WidgetInstance Icon, bool Held)>();
+        foreach (var view in state.Views.Where(v => !ReferenceEquals(v, to)))
+        {
+            var fences = FenceIndex.Of(view.Arrangement);
+            var here = view.Arrangement.Widgets
+                .Where(w => w.Config is IDesktopItemConfig c && set.Contains(DesktopItemKeys.Of(c)))
+                .Select(w => (Icon: w, Held: fences.Holding(DesktopItemKeys.Of((IDesktopItemConfig)w.Config)) is not null, w.Rect))
+                .OrderBy(w => w.Rect.X).ThenBy(w => w.Rect.Y)
+                .ToList();
+            foreach (var (icon, held, rect) in here)
+            {
+                _ = DesktopFences.TakeOut(view, [DesktopItemKeys.Of((IDesktopItemConfig)icon.Config)]); // ignore: whether a fence held it
+                view.Remove(icon.Id);
+                moving.Add((new WidgetInstance(icon.Widget) { Rect = rect }, held));
+            }
+        }
+
+        var occupied = DesktopGrid.Occupied(to.Arrangement);
+        var size = DesktopGrid.IconSize(to.IconLook.Cell, screen);
+        foreach (var (icon, held) in moving.OrderBy(m => m.Held))
+        {
+            var (cx, cy) = held ? ((double?)null, (double?)null) : (icon.Rect.X + (icon.Rect.W / 2), icon.Rect.Y + (icon.Rect.H / 2));
+            icon.Rect = DesktopGrid.Arrive(occupied, size, cx, cy, screen) ?? DesktopGrid.LastSpot(size, screen);
+            to.Add(icon);
+        }
+
+        return moving.Count;
+    }
+
+    /// <summary>[S-24951] The desktop item <paramref name="key"/> leaves <paramref name="view"/>: its icon, and its place in a fence there.</summary>
+    public static void Leave(ViewState view, string key)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        _ = DesktopFences.TakeOut(view, [key]); // ignore: whether a fence held it
+        _ = view.RemoveAll(w => w.Config is IDesktopItemConfig c && DesktopItemKeys.Comparer.Equals(c.Item, key)); // ignore: how many there were
+    }
+
+    /// <summary>
+    /// [S-24950] [S-13001] The keys of the desktop items this view shows: its free icons (<see cref="Free"/>) and the items its fences hold (<see cref="DesktopFences.Held"/>), which are shown with their
     /// fence; an item shown either way gets no second icon.
     /// </summary>
     public static IReadOnlySet<string> Shown(ViewState view)
@@ -59,7 +140,7 @@ public static class DesktopViews
     }
 
     /// <summary>
-    /// [S-24800] The keys of the free desktop icons this view holds (an item widget each).
+    /// [S-24950] The keys of the free desktop icons this view holds (an item widget each).
     /// [S-13042] An item a fence of the view holds is not free: its icon is the fence's.
     /// </summary>
     public static IReadOnlySet<string> Free(ViewState view)

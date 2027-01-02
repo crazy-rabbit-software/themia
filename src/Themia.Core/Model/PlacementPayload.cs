@@ -209,7 +209,7 @@ public sealed class PlacementPayload
             .ToList();
 
         // [S-21751] A fence's snapshot holds the snapshots of its own icons.
-        Desktop.DesktopFences.Rekey([.. roots.Select((id, i) => (layout.Find(id)!.Config, widgets[i].Config))]);
+        Desktop.DesktopFences.Rekey([.. roots.Select((id, i) => (layout.Find(id)!.Config, widgets[i].Config))], moved: true);
 
         return new PlacementPayload(mode, null, widgets, roots, 0, 0)
         {
@@ -349,7 +349,7 @@ public sealed class PlacementPayload
             copy.Rect = BlockGeometry.Land(carried[i], at, screen);
             return copy;
         }).ToList();
-        Desktop.DesktopFences.Rekey([.. _widgets.Select((w, i) => (w.Config, added[i].Config))]);
+        Desktop.DesktopFences.Rekey([.. _widgets.Select((w, i) => (w.Config, added[i].Config))], move);
 
         return new PastePlan(added, [.. _roots.Select(r => ids[r])], move ? [.. _roots] : [])
         {

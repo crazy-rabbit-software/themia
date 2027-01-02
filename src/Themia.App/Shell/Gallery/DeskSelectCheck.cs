@@ -21,8 +21,8 @@ namespace Themia.App.Shell.Gallery;
 /// [--glass]</c>. The locked desktop's one selection through the app's own wiring: a real <see cref="AppHost"/> over a detached
 /// store with its desk started as at the app's start, and a real <see cref="DesktopWindow"/> on a stand-in display whose view
 /// holds cards of several sorts (a clock, a calendar, a list, a text widget, the weather, a fence), two own icons and two
-/// desktop items of one name, the user's and the Public desktop's (a listing of them handed to the host; [S-5540]: with
-/// <c>--twice</c> the user's is on the other display's view too, as the owner's Quartus on Home and Today).
+/// desktop items of one name, the user's and the Public desktop's (a listing of them handed to the host; [S-5540]);
+/// <c>--twice</c> adds a second display with a view of its own.
 /// Without <c>--live</c> the host's gestures are called as the presses call them (a band over everything; every card pressed and dragged first, which neither
 /// selects nor moves it ([S-12950]); a click, Ctrl+click, Shift+click and a band on the two of one name). With <c>--live</c> the stand-in display is put on the primary screen over every window and driven with real
 /// input (SendInput: the pointer, Ctrl, Shift, the arrows, Ctrl+A), so every press goes through XAML's routing as the user's:
@@ -70,7 +70,7 @@ internal static partial class DeskSelectCheck
         .reorder-... / .style-...) [S-20220] [S-20222] [S-20223]; Escape's answer to a held move [S-20221]; one let go in the
         empty room under the items [S-20460]; one held on the title bar of the fence rolled up
         at the top and at the bottom (<out>.rolled-... / -bottom.png) [S-20461] [S-20463]
-        --twice      a second display left of it, the user's twin on its view too [S-5540]
+        --twice      a second display left of it, with a view of its own
         --glass      Liquid glass
         --icon-layout below|beside|icononly   the desktop's icon layout the icons and ghosts are drawn in [S-13970]
         --fence grid|list|horizontal   the fence's kind of list [S-19957] [S-19958]
@@ -166,19 +166,12 @@ internal static partial class DeskSelectCheck
             var surface = desk.Add(StandInDesktop.Display(DisplayId, bounds));
             StandInDesktop stand = desk;
             DesktopWindow? second = null;
-            string? homeTwin = null;
             if (twice)
             {
                 var other = state.Views[1];
                 other.RemoveAll(_ => true);
                 ScratchViews.Place(other, WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.05, 0.05, 0.2, 0.15)));
                 ScratchViews.Place(other, WidgetInstance.Create(new WidgetId("fence"), new FracRect(0.3, 0.2, 0.25, 0.3)));
-
-                // [S-5540] The user's twin on this view too (the owner's Home beside Today): one key on two displays.
-                var home = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(0.7, 0.4, 0.07, 0.11));
-                ((IDesktopItemConfig)home.Config).Item = twins[0];
-                ScratchViews.Place(other, home);
-                homeTwin = home.Id;
                 state.ShowViewOn(DisplayId + "-2", other.Id);
                 var left = live
                     ? new Win32.Rect { Left = 60, Top = 60, Right = 60 + 1200, Bottom = 60 + 800 }
@@ -255,8 +248,6 @@ internal static partial class DeskSelectCheck
                 Expect("band ended", Allowed(names));
 
                 // [S-5510] [S-5540] The two items of one name, one per desktop folder: each its own key, selected together.
-                // With --twice the user's twin is on the other display's view too (Home beside Today): a band and a range here
-                // still take it where this display shows it.
                 string KeyOf(string name) => DesktopItemKeys.Of((IDesktopItemConfig)Model(Index(name)).Config);
                 void Click(string name, bool ctrl = false, bool shift = false)
                 {
@@ -264,8 +255,7 @@ internal static partial class DeskSelectCheck
                     host.Release(KeyOf(name));
                 }
 
-                Say($"     twins: keys distinct {!DesktopItemKeys.Comparer.Equals(KeyOf("twinU"), KeyOf("twinP"))}"
-                    + (homeTwin is { } homeId ? $", twinU on the other display (left) too: drawn there {second?.CardFor(homeId) is not null && second.Draws(homeId)}" : string.Empty));
+                Say($"     twins: keys distinct {!DesktopItemKeys.Comparer.Equals(KeyOf("twinU"), KeyOf("twinP"))}");
                 host.DesktopEmptyPressed(surface, empty, ctrl: false, shift: false);
                 Say($"     twins' places in the desktop's order: twinU {host.PositionOf(KeyOf("twinU"))}, twinP {host.PositionOf(KeyOf("twinP"))}");
                 Click("twinU");
@@ -284,30 +274,6 @@ internal static partial class DeskSelectCheck
                 host.DesktopBand(surface, new Point(metrics.Width * bandX0, metrics.Height * bandY0), new Point(metrics.Width * bandX1, metrics.Height * bandY1));
                 host.DesktopBandEnd();
                 Expect("band over the twins", ["twinU", "twinP"]);
-
-                // [S-5540] A key two displays show finds its widget where the user pressed it: F2 (the keys, no widget named)
-                // opens the rename box on that display's icon.
-                if (homeTwin is { } homeOf)
-                {
-                    string? RenamesAfterPressOn(string pressed)
-                    {
-                        host.Press(KeyOf("twinU"), ctrl: false, shift: false, pressed);
-                        host.Release(KeyOf("twinU"));
-
-                        // A press on a card ends the empty desktop's hold on the keys, as the real press does ([S-5550]).
-                        host.DesktopKeysEnd(giveBack: false, keepActive: true);
-                        var began = host.Key(WidgetKey.Rename, shift: false, widgetId: null);
-                        var on = host.RenamingWidget;
-                        host.CancelRename();
-                        return began ? on : null;
-                    }
-
-                    var here = items[Index("twinU")].Widget.Id;
-                    var onHome = RenamesAfterPressOn(homeOf);
-                    var onHere = RenamesAfterPressOn(here);
-                    var renameOk = onHome == homeOf && onHere == here;
-                    report.Expect(renameOk, $"F2 on twinU after a press on the other display's copy: box on {(onHome == homeOf ? "that copy" : onHome ?? "none")}; after a press on this one's: {(onHere == here ? "this copy" : onHere ?? "none")}");
-                }
 
                 host.DesktopEmptyPressed(surface, empty, ctrl: false, shift: false);
                 host.Key(WidgetKey.SelectAll, shift: false, items[Index("iconA")].Widget.Id);

@@ -193,7 +193,7 @@ internal sealed partial class AppHost
 
     /// <summary>
     /// [S-24490] [S-24495] The desktop items <paramref name="keys"/> placed on the view <paramref name="surface"/> shows
-    /// (<see cref="DesktopPlacing.Place"/>), one undo step; other views keep what they show. False when nothing was placed.
+    /// (<see cref="DesktopPlacing.Place"/>), one undo step; [S-24951] one another view had leaves it. False when nothing was placed.
     /// </summary>
     private bool PlaceDeskItems(DesktopWindow surface, IReadOnlyList<string> keys, (double X, double Y)? at, string? fence)
     {

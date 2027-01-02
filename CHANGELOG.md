@@ -12,9 +12,12 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 ### Added
 
 - Backups: Themia saves your views, widgets and settings by itself once a day, and before an import, a reset or an update changes them. Settings, General lists them under Data: restore one with a click, or back up now.
+- Move to view: right-click one or more desktop icons and send them to another view.
+- Find icon: press Ctrl+F on the desktop, or right-click it, to search the icons of all your views. Choosing one takes you to it. Just typing a name works too.
 
 ### Changed
 
+- A desktop icon is now in one view instead of all of them. Drag it to another display to move it; a fence takes its icons along. New files appear in the view open on your main display. When you update, every icon stays in its fence, or goes to the view on your main display, and your layout from before is saved.
 - Weather summary shows the weather now and nothing else: a large icon, the temperature, the sky in words and your place, with what it feels like, the wind and the humidity where there is room. Its graph and its title bar are gone.
 - System widgets: the title bar shows only the values, with a comma between them. Point at one to see what it is.
 - System widgets: a value in the title bar takes only the room it needs.
@@ -30,6 +33,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 ### Fixed
 
 - Create fence from selection: the fence stands where the icons were, shows all of them and covers nothing else. Icons far apart no longer make a fence over most of the screen. One icon alone no longer offers it.
+- An icon on the desktop keeps its place when a program saves its file.
 
 ## [2.5.0] - 2027-01-01
 

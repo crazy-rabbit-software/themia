@@ -1,0 +1,9 @@
+{
+  "desktop.oneView.title": "Jedes Desktopsymbol ist jetzt in einer Ansicht",
+  "desktop.oneView.body": "Verschieben Sie Symbole, indem Sie sie auf einen anderen Bildschirm ziehen oder nach einem Rechtsklick „In Ansicht verschieben“ wählen. Ihr bisheriges Layout wurde gesichert.",
+  "desktop.moveToView": "In Ansicht verschieben",
+  "desktop.movedToView": "Nach {view} verschoben",
+  "desktop.find": "Symbol suchen",
+  "desktop.find.prompt": "Ein Symbol in allen Ansichten suchen",
+  "desktop.find.none": "Kein Symbol gefunden"
+}

@@ -39,9 +39,13 @@ internal sealed partial class AppHost : IDesktopFences
     /// <summary>[S-11875] The box a free desktop icon of what <paramref name="surface"/> shows has on its widget grid, as fractions.</summary>
     internal static (double W, double H) DeskIconBox(DesktopWindow surface) => DeskIconSize(surface.Layout.View, surface.Metrics);
 
-    /// <summary>[S-13042] A new icon for the desktop item <paramref name="key"/>, at the corner of nothing yet: the fence lays it.</summary>
+    /// <summary>
+    /// [S-13042] [S-24951] The icon of the desktop item <paramref name="key"/> for a view that does not have it: taken off the view that
+    /// does, as itself, or a new one where none has; the fence or the landing lays it. Inside a change.
+    /// </summary>
     private WidgetInstance? FenceIcon(string key)
-        => ItemKind is { } kind
+        => DesktopViews.Take(State, key) is { } there ? there
+            : ItemKind is { } kind
             ? NewItemWidget(kind.Id, ItemOf(key), new FracRect(0, 0, 0, 0))
             : null;
 
