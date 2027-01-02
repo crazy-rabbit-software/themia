@@ -16,6 +16,8 @@ param(
     [string] $Configuration = 'Release',
     # The owner's own copy: with the editor of the widget gallery, which writes into this checkout ([S-24000]).
     [switch] $GalleryEditor,
+    # The processor it is for; an arm64 one starts on an ARM PC alone.
+    [ValidateSet('x64', 'arm64')] [string] $Architecture = 'x64',
     [switch] $Run
 )
 
@@ -24,16 +26,10 @@ $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $project = Join-Path $repoRoot 'src\Themia.App\Themia.App.csproj'
 
-$vswhereDir = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer'
-if (-not (Test-Path (Join-Path $vswhereDir 'vswhere.exe'))) {
-    throw "vswhere.exe not found under '$vswhereDir'. Visual Studio Build Tools with the C++ workload are required for Native AOT."
-}
+. (Join-Path $PSScriptRoot 'native-tools.ps1')
+Use-NativeTools $Architecture
 
-if ($env:PATH -notlike "*$vswhereDir*") {
-    $env:PATH = "$vswhereDir;$env:PATH"
-}
-
-$publishDir = Join-Path $repoRoot "src\Themia.App\bin\$Configuration\net10.0-windows10.0.19041.0\win-x64\publish"
+$publishDir = Join-Path $repoRoot "src\Themia.App\bin\$Configuration\net10.0-windows10.0.19041.0\win-$Architecture\publish"
 
 # Before PublishCompiledXaml excluded the publish folder from its glob, every publish copied the
 # previous one's .xbf files into publish\publish\ (one level deeper each time). Clear what an older
@@ -44,7 +40,8 @@ if (Test-Path $nested) {
 }
 
 Write-Host 'Publishing Themia (Native AOT)...' -ForegroundColor Cyan
-dotnet publish $project -c $Configuration "-p:GalleryEditor=$($GalleryEditor.IsPresent.ToString().ToLowerInvariant())"
+$target = if ($Architecture -eq 'x64') { @() } else { @('-r', "win-$Architecture") }
+dotnet publish $project -c $Configuration @target "-p:GalleryEditor=$($GalleryEditor.IsPresent.ToString().ToLowerInvariant())"
 if ($LASTEXITCODE -ne 0) {
     throw "dotnet publish failed with exit code $LASTEXITCODE."
 }

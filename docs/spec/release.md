@@ -22,6 +22,16 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
   Health report can name a crash or a hang; until 2026-12-31 it had none and said "Uncategorized". `package.ps1` packs them itself: the MSIX
   tooling takes the managed `Themia.pdb`, which names nothing in a native build. It checks that they are of the packed exe, and that the
   package people get holds none.
+- **[S-25045]** **Native on ARM** (owner, 2027-01-02, number 11 of the Fences list; issue 61). One code base for x64 and arm64, both Native AOT:
+  `publish.ps1 -Architecture arm64`, `package.ps1 -Architecture x64,arm64`. The one upload then holds a package and the symbols of each, same
+  version, and the Store gives every PC its own. Two packages, no `.msixbundle`: a product that shipped a bundle can never go back to plain
+  packages. The x64 package is built as if it were alone.
+- **[S-25046]** A package holds files of its own processor alone: `package.ps1` reads the machine type of every executable file in it and refuses
+  another's (an ARM64 process loads no x64 file). Test `scripts/tests/test_native_tools.py`.
+- **[S-25047]** `package-check.ps1` refuses to judge an arm64 package on an x64 PC, where it neither starts nor registers, instead of passing it.
+- **[S-25048]** What depends on other makers' files says nothing more on ARM than on a PC that lacks them: no NVIDIA library of this processor
+  ([S-435]) leaves the counters, no temperature tool ([S-2434]) leaves the thermal zone or no temperature. The Windows menu of a file holds the
+  entries whose extension is there for ARM64, as Explorer's own does. About's runtime line ([S-3580]) ends in "ARM64" in the ARM build.
 - **[S-1061]** Capabilities: `runFullTrust`, plus `radios` and `bluetooth` for the Bluetooth widget,
   and `location` for a place widget's Use my location ([S-2851]; the Wi-Fi name is still never read,
   [S-1762]). Not declared: `internetClient` (not enforced for full trust), and every broad capability.

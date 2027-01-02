@@ -34,6 +34,12 @@ internal static class AppInfo
     {
         var runtime = $".NET {Environment.Version.ToString(3)}";
 
+        // [S-25048] Only the ARM build says its processor: an ARM PC can run the x64 one too, and support has to tell them apart.
+        if (RuntimeInformation.ProcessArchitecture == Architecture.Arm64)
+        {
+            runtime += " · ARM64";
+        }
+
         try
         {
             var sdk = Microsoft.Windows.ApplicationModel.WindowsAppRuntime.ReleaseInfo.AsString;

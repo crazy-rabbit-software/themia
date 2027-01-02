@@ -16,8 +16,10 @@
     data, registers the loose files (this needs Developer Mode; no certificate is made or trusted),
     and removes the test package and the folder again whatever happened.
 
+    An arm64 package starts and registers on an ARM PC alone: run this there for it ([S-25047]).
+
 .PARAMETER Package
-    The .msix to check. Default: the newest Themia_*_x64.msix in artifacts\store.
+    The .msix to check. Default: the newest one for this PC's processor in artifacts\store.
 #>
 [CmdletBinding()]
 param(
@@ -27,10 +29,11 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
+$here = if ('ARM64' -in $env:PROCESSOR_ARCHITECTURE, $env:PROCESSOR_ARCHITEW6432) { 'arm64' } else { 'x64' }
 if (-not $Package) {
-    $newest = Get-ChildItem (Join-Path $repoRoot 'artifacts\store') -Filter 'Themia_*_x64.msix' -ErrorAction SilentlyContinue |
+    $newest = Get-ChildItem (Join-Path $repoRoot 'artifacts\store') -Filter "Themia_*_$here.msix" -ErrorAction SilentlyContinue |
         Sort-Object LastWriteTime -Descending | Select-Object -First 1
-    if (-not $newest) { throw 'No Themia_*_x64.msix in artifacts\store. Run scripts\package.ps1 first, or pass -Package.' }
+    if (-not $newest) { throw "No Themia_*_$here.msix in artifacts\store. Run scripts\package.ps1 first, or pass -Package." }
     $Package = $newest.FullName
 }
 $Package = (Resolve-Path -LiteralPath $Package).Path
@@ -42,6 +45,9 @@ $failure = $null
 try {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     [System.IO.Compression.ZipFile]::ExtractToDirectory($Package, $layout)
+
+    $for = [string] ([xml] [System.IO.File]::ReadAllText((Join-Path $layout 'AppxManifest.xml'))).Package.Identity.ProcessorArchitecture
+    if ($for -eq 'arm64' -and $here -ne 'arm64') { throw 'An arm64 package starts and registers on an ARM PC alone: it is NOT checked.' }
 
     # The packed executable starts: `--render list` is the one command a Release build knows; it
     # prints its usage and exits without a window (a build without its compiled XAML or with an
