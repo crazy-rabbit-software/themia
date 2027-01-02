@@ -166,6 +166,23 @@ public sealed class EveryView
         every.EveryViewId = null;
     }
 
+    /// <summary>
+    /// [S-24620] [S-25062] An undo put the views' own ones of a widget that stands on every view back, each as it was when it went. The ones
+    /// beside one that never went (<paramref name="stayed"/>) have its settings, and a fence's icons theirs: what the user set since is no part of the undo.
+    /// </summary>
+    internal static void CameBack(AppState state, IReadOnlySet<ViewWidget> stayed)
+    {
+        foreach (var group in Holders(state).GroupBy(h => h.Id, StringComparer.Ordinal).ToList())
+        {
+            var was = group.Where(h => stayed.Contains(h.Widget)).GroupBy(h => h.View.Id, StringComparer.Ordinal).ToDictionary(h => h.Key, h => MarkOf(h.First(), null), StringComparer.Ordinal);
+            if (was.Count > 0 && group.Any(h => !stayed.Contains(h.Widget)))
+            {
+                _ = ShareConfig([.. group], was); // ignore: whether there was anything to tell
+                _ = ShareIcons([.. group], was);
+            }
+        }
+    }
+
     /// <summary>The widget leaves the view, a fence with the icons it holds there.</summary>
     private static void TakeAway(ViewState view, ViewWidget widget)
     {

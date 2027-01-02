@@ -155,6 +155,19 @@ public sealed class EveryViewTests
         Assert.Equal(Config(state, "a").EveryViewId, Config(state, "b").EveryViewId);
     }
 
+    /// <summary>A setting is no undo step: what the one that stayed was told since is every one's, not what the others were as they went.</summary>
+    [Fact]
+    public void S24620_undone_it_is_back_as_it_is_set_now()
+    {
+        var (state, marks) = Placed("a", "b");
+        var before = LayoutShape.Capture(state);
+        marks = Do(state, marks, () => Config(state, "b").EveryView = false);
+        marks = Do(state, marks, () => Config(state, "b").Style = ViewBarType.Dots);
+
+        Do(state, marks, () => before.RestoreInto(state));
+        Assert.All(state.Views, v => Assert.Equal(ViewBarType.Dots, Config(state, v.Id).Style));
+    }
+
     [Fact]
     public void S24620_it_counts_as_one_widget()
     {

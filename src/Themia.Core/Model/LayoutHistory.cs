@@ -326,6 +326,7 @@ public sealed class LayoutShape
         var returning = new HashSet<string>(StringComparer.Ordinal);
         var plans = new List<PlacementPlan>();
         var fences = FenceTabsNow.Of(state);
+        var stayed = new HashSet<ViewWidget>(ReferenceEqualityComparer.Instance);
 
         foreach (var shape in Views)
         {
@@ -352,6 +353,10 @@ public sealed class LayoutShape
                     ? found
                     : new ViewWidget { Id = w.Id, Config = w.Look.Config };
                 widget.CopyLookFrom(w.Look);
+                if (ReferenceEquals(widget, found))
+                {
+                    stayed.Add(widget);
+                }
 
                 // [S-13010] A fence's tabs and their items come back with the arrangement.
                 if (w.Tabs is not null)
@@ -384,6 +389,9 @@ public sealed class LayoutShape
 
         reuse.Place(plans);
         state.Views = restored;
+
+        // [S-24620] What was told since to the one that stayed is told to those that came back beside it.
+        EveryView.CameBack(state, stayed);
 
         var exists = new HashSet<string>(restored.Select(v => v.Id), StringComparer.Ordinal);
 

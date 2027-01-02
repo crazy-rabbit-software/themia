@@ -326,6 +326,19 @@ public sealed class EveryViewFenceTests
     }
 
     [Fact]
+    public void S25078_undone_it_is_back_on_the_others_as_it_is_set_now_not_as_it_was_when_it_went()
+    {
+        Shared();
+        Do(() => Fence("c").EveryView = false);
+
+        // Settings are content, no undo step: what was told to the one that stayed is not taken back.
+        Do(() => (Fence("c").Head.Title, Fence("c").Rules.Extensions) = ("New", [".log"]), undo: false);
+        Undo();
+        Assert.All(_state.Views, v => Assert.Equal(("New", ".log"), (Fence(v.Id).Head.Title, Assert.Single(Fence(v.Id).Rules.Extensions))));
+        Assert.All(_state.Views, v => Assert.Equal(["1", "2", "3"], Names(v.Id)));
+    }
+
+    [Fact]
     public void S25078_removed_on_one_view_its_icons_stay_there_and_undo_brings_all_back()
     {
         Shared();

@@ -801,7 +801,8 @@ module's own.
   one of before, never one taken for the other (`EveryView.ShareItems`). An icon's own name, picture and look are the same on each. Tests `EveryViewFenceTests.S25077_`.
 - **[S-25078]** **Switched off, it stays where that was done**, with its icons; the other views' own of it go with theirs. **Removed** ([S-13009]) on a view, its icons stay free on that
   view. Both are one undo step that brings it back on every view with them. What is no longer on every view goes first in a change, before anything asks where an icon is (`EveryView.LetGo`).
-  Tests `EveryViewFenceTests.S25078_`.
+  Undone, it is back as it is set now: settings are no undo step, so what the one that stayed was told since is every one's, the View switcher's too
+  (`EveryView.CameBack`). Tests `EveryViewFenceTests.S25078_`, `EveryViewTests.S24620_`.
 - **[S-25079]** **Its rules are one fence's**: a collecting one of all items ([S-24808]) takes what is free on every view, for it stands on each; what it lets go
   is free on one view, one that a display shows. The fences agree on rules and items before any collects (`EveryView.Agree`). Test `EveryViewFenceTests.S25079_`.
 - **[S-25080]** **Views**: a new view, a duplicate ([S-900]) and one arranged for another screen size have it with its icons, at the same part of the room ([S-24620]); a deleted view takes nothing of it
@@ -824,6 +825,8 @@ module's own.
 - **[S-25055]** **Out of the frame**: in edit mode a tab dragged off the bar is a fence on its own where it is let go (its outline shows where), or a tab of the frame whose bar it is let go on; Escape gives it up. **Separate tab** puts it beside the
   frame, at the nearest free place of its size, a step off it where there is none. It keeps icons, rules and sorting.
 - **[S-25056]** **Remove tab** never deletes a file: with icons it asks as Remove fence does, and they go to the free desktop round the frame. A frame removed puts back the icons of all its tabs.
+- **[S-25066]** **The title's own look is the tabs'**: every name is in the title font ([S-25025]) and measured in it, and in the title colour ([S-25026]), as are a tab's own icon and the shown one's
+  line where it has no colour; one the search finds nothing in stays stepped back. Show buttons on hover ([S-25027]) hides the button that lists the tabs with the others. `--check titles`.
 - **[S-25057]** **The bar** (`HeadTabs`, `HeadTabFit`): tabs in the title's place, the shown one in the title's type with a line under it, a tab's own colour as its line (**Tab color** on its page). Short of room long names give way first; then the ones round the shown one
   stand beside a button that lists them all. Tests `HeadTabFitTests.S25057_`.
 - **[S-25058]** **Icons and files on a tab** go into that fence, at its end or into its standing order; the tab lights. Held there for 0.6 s it is shown, so a place in it can be chosen; a rolled-up frame takes the drop and stays rolled up. A tab of found files takes nothing.
@@ -832,7 +835,7 @@ module's own.
 - **[S-25061]** **To a screen reader** the bar is a tab list with its tabs, the shown one selected; one without room is still on it. A copied frame holds copies of every tab.
 - **[S-25062]** **Undo** takes each of these back whole in one step; the tab shown is no part of it.
 - **[S-25063]** **Loading**: a fence from before tabs is a frame of one and is written as it was. Tabs within a tab, two with one id or a wrong place among them are put right and said in the log.
-- **[S-25064]** **With [S-25075]**: a fence on every view that joins a frame stands on this view alone first, and follows the frame from then on; a tab taken out of a frame on every view stands on this view alone.
+- **[S-25064]** **With [S-25075]**: a fence on every view that joins a frame stands on this view alone first, and follows the frame from then on; a tab taken out of a frame on every view stands on this view alone. Held at the display's edge ([S-25039]) a frame goes on to the next view with its tabs, and one on every view is there once as before: `--check switch 1 <out.txt> --hold`.
 - **[S-25065]** **To the licence** ([S-1065]) a tab is the fence it was: combining and separating change nothing, Add tab counts as adding a widget.
 - **[S-24801]** **No room left**: an icon with no free spot stands at the last one, at the work area's bottom right, over what is there
   (`DesktopGrid.LastSpot`); several stand over one another. The settle ([S-5562], [S-11887]) lays them free once there is room. Test
