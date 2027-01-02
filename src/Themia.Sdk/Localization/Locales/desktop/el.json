@@ -29,6 +29,8 @@
   "desktop.restore.skippedBody": "Δεν βρίσκεται πια στον Κάδο Ανακύκλωσης ή κάτι άλλο έχει τώρα το όνομά του.",
   "desktop.fence.createHere": "Δημιουργία πλαισίου εδώ",
   "desktop.fence.fromSelection": "Δημιουργία πλαισίου από την επιλογή",
+  "desktop.fence.collectsThis": "Αυτό το πλαίσιο συλλέγει: {what}",
+  "desktop.fence.collects": "Το «{name}» συλλέγει: {what}",
   "desktop.fence.removed": {
     "one": "Το πλαίσιο καταργήθηκε, το {count} στοιχείο του επέστρεψε στη θέση του",
     "other": "Το πλαίσιο καταργήθηκε, τα {count} στοιχεία του επέστρεψαν στη θέση τους"

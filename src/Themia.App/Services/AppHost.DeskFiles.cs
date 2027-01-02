@@ -125,7 +125,7 @@ internal sealed partial class AppHost
 
             IReadOnlyList<string> all = [.. drop.Here, .. drop.Others];
             var landing = LandingAt(surface, dip, Names(all), fence);
-            if (!surface.OpenMenuAt(dip, RightDropEntries(new ItemDragOffer(all, allowed), Chosen)))
+            if (!surface.OpenMenuAt(dip, RightDropEntries(new ItemDragOffer(all, allowed), Chosen, moves: fence is not null || TakenBack(surface.Layout, Listed(drop.Here)) is null)))
             {
                 Log.Warn(Scope, "the menu of a right-button drop did not open");
             }
@@ -170,6 +170,12 @@ internal sealed partial class AppHost
             return;
         }
 
+        if (hint?.Fence is null && TakenBack(on.Layout, Listed(keys)) is { } refused)
+        {
+            SayTakenBack(refused);
+            return;
+        }
+
         if (hint?.Fence is null && at is null && hint is { X: { } x, Y: { } y } && State.FindView(on.CurrentViewId) is { } view)
         {
             // Ctrl+V at the last press: an icon the view lacks goes there; none it shows jumps to a press of long ago.
@@ -196,6 +202,13 @@ internal sealed partial class AppHost
         if (listed.Count == 0 || !screen.IsUsable || !surface.Surface.Writable || ItemKind is null || State.FindView(surface.CurrentViewId) is not { } view)
         {
             Log.Info(Scope, $"none of {keys.Count} desktop item(s) placed: {(listed.Count == 0 ? "Windows lists none of them" : "the display has not settled")}");
+            return false;
+        }
+
+        // [S-25130] On the empty desktop none a fence takes back.
+        if (fence is null && TakenBack(surface.Layout, listed) is { } refused)
+        {
+            SayTakenBack(refused);
             return false;
         }
 

@@ -29,6 +29,8 @@
   "desktop.restore.skippedBody": "Il n’est plus dans la Corbeille, ou un autre élément porte maintenant son nom.",
   "desktop.fence.createHere": "Créer un cadre ici",
   "desktop.fence.fromSelection": "Créer un cadre à partir de la sélection",
+  "desktop.fence.collectsThis": "Ce cadre rassemble : {what}",
+  "desktop.fence.collects": "« {name} » rassemble : {what}",
   "desktop.fence.removed": {
     "one": "Cadre supprimé, son {count} élément est remis en place",
     "other": "Cadre supprimé, ses {count} éléments sont remis en place"

@@ -20,6 +20,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - System widgets: a value in the title bar takes only the room it needs.
 - The edit bar and everything that opens from it have no outline any more: a soft shadow all round sets them apart from the desktop.
 - Draw an area on the empty desktop and move the pointer away from its menu: menu and area fade out together.
+- Fences that show matching desktop items: their items can't be dragged onto the empty desktop any more, where they only jumped back. The pointer says so while you drag, with the reason.
+- Fences: an item you drag into another fence stays there, even if a fence with matching rules would take it.
 
 ### Removed
 

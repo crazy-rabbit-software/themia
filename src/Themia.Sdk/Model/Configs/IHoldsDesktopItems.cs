@@ -32,6 +32,12 @@ public interface IHoldsDesktopItems : IHeaded
     /// <summary>[S-10910] Its title.</summary>
     string Name { get; set; }
 
+    /// <summary>[S-25128] Its title as it is read: its name, or what its kind is called.</summary>
+    string Title => Name;
+
+    /// <summary>[S-25128] What its rules take, in the words of its title bar; empty for a fence that holds what is put in it or that has no rule.</summary>
+    string Takes => string.Empty;
+
     /// <summary>[S-13022] What it shows: what was put in, every desktop item its rules match, or files a search finds.</summary>
     FenceSource Source { get; set; }
 

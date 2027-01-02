@@ -143,7 +143,7 @@ internal sealed partial class AppHost
             // The fence under it keeps showing where the icons would land while the menu is open.
             var at = surface.ToContent(drag.At.X, drag.At.Y);
             var landing = LandingAt(surface, at, Names(drag.Offer.Paths));
-            if (!surface.OpenMenuAt(at, RightDropEntries(drag.Offer, Chosen), Closed))
+            if (!surface.OpenMenuAt(at, RightDropEntries(drag.Offer, Chosen, moves: !surface.RefusesDrag), Closed))
             {
                 Log.Warn(Scope, "the menu of a right-button drag did not open");
                 Finish(null);
@@ -218,10 +218,10 @@ internal sealed partial class AppHost
         }
     }
 
-    /// <summary>[S-23881] The menu's lines, as Windows words them. Static: a check reads them too.</summary>
-    internal static List<ItemMenuEntry> RightDropEntries(ItemDragOffer offer, Action<DropEffect> run)
+    /// <summary>[S-23881] The menu's lines, as Windows words them; [S-25130] no Move here where a fence takes them back (<paramref name="moves"/> false). Static: a check reads them too.</summary>
+    internal static List<ItemMenuEntry> RightDropEntries(ItemDragOffer offer, Action<DropEffect> run, bool moves = true)
     {
-        List<ItemMenuEntry> lines = [.. DesktopCommands.DropChoices(offer).Select(effect => effect switch
+        List<ItemMenuEntry> lines = [.. DesktopCommands.DropChoices(offer).Where(effect => moves || effect != DropEffect.Move).Select(effect => effect switch
         {
             DropEffect.Copy => new ItemMenuEntry(Glyphs.Copy, Str.Desktop_Drop_Copy.Text(), () => run(effect)),
             DropEffect.Move => new ItemMenuEntry(null, Str.Desktop_Drop_Move.Text(), () => run(effect)),

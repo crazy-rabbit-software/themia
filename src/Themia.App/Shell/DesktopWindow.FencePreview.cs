@@ -35,6 +35,10 @@ internal sealed partial class DesktopWindow
     private bool PreviewFences(IReadOnlyList<WidgetCard> moving, IReadOnlyDictionary<string, FracRect>? landed, string? held, (double X, double Y)? pointer = null)
     {
         var next = landed is null ? null : _host.FencePreview(this, landed, held, pointer);
+
+        // [S-25127] Where it can't be let go the fences show what they hold: that is what the drop leaves.
+        _refused = next?.Refused;
+        next = _refused is null ? next : null;
         ShowFencing(next, moving.Select(c => c.Model.Id).ToHashSet(StringComparer.Ordinal));
         if (next is null)
         {
@@ -252,7 +256,8 @@ internal sealed partial class DesktopWindow
             return;
         }
 
-        if (landing is { Here: true } over && _host.FencePreview(this, over.Landed, over.Held, pointer)?.Target is not null)
+        var preview = landing is { Here: true } here ? _host.FencePreview(this, here.Landed, here.Held, pointer) : null;
+        if (landing is { Here: true } over && preview is { Target: not null, Refused: null })
         {
             var cards = _cards.Where(c => over.Landed.ContainsKey(c.Model.Id)).ToList();
             _draggedAt = over.Landed[over.Held];
@@ -278,8 +283,10 @@ internal sealed partial class DesktopWindow
             StandDragged();
         }
 
+        // [S-25127] Over the empty desktop; from another display the icons land by the fence under the pointer.
+        _refused = landing is null ? null : landing is { Here: true } ? preview?.Refused : FenceUnder(at!.Value) is null ? _host.DeskDragTakenBack(this) : null;
         ShowDeskLanding(
-            landing is { } free ? BlockGeometry.Bounds([.. free.Landed.Values]) : null,
+            landing is { } free && _refused is null ? BlockGeometry.Bounds([.. free.Landed.Values]) : null,
             landing is { Here: true } own ? [.. _cards.Where(c => own.Landed.ContainsKey(c.Model.Id))] : [],
             atHome: true);
     }

@@ -827,6 +827,10 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         }
     }
 
+    /// <summary>[S-25128] While what this card holds can't be let go the pointer says so.</summary>
+    public void ShowRefused(bool refused)
+        => ProtectedCursor = InputSystemCursor.Create(refused ? InputSystemCursorShape.UniversalNo : _cursorEditing == true ? InputSystemCursorShape.SizeAll : InputSystemCursorShape.Arrow);
+
     /// <summary>[S-2363] The edit mode the card's cursor was made for; null before the first.</summary>
     private bool? _cursorEditing;
 

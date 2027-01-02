@@ -29,6 +29,8 @@
   "desktop.restore.skippedBody": "Ia tiada lagi dalam Tong Kitar Semula, atau namanya kini digunakan oleh item lain.",
   "desktop.fence.createHere": "Cipta pagar di sini",
   "desktop.fence.fromSelection": "Cipta pagar daripada pilihan",
+  "desktop.fence.collectsThis": "Pagar ini mengumpulkan: {what}",
+  "desktop.fence.collects": "“{name}” mengumpulkan: {what}",
   "desktop.fence.removed": {
     "other": "Pagar dialih keluar, {count} itemnya dikembalikan"
   },

@@ -1696,9 +1696,30 @@ module's `FenceTests`.
   (Fences' own, as before), **Desktop items that match**, or **Files that match, from a folder or drive** ([S-13023]). A
   collecting fence holds every listed desktop item its rules match ([S-13004]'s kinds, extensions and name text: its
   "Which items" page), now and later: after every change of the state (`AppHost.Mutate` → `DesktopFences.Collect`, in the
-  same undo step) it takes in each match that no fence before it on that view holds (from the free desktop and from later
-  fences) and lets go of each item its rules no longer match, which lands on the view's free desktop at the first free
-  spots. An item taken out by hand comes back while it matches: the rules decide. Tests `FenceSourceTests.S13022_`.
+  same undo step) it takes in each match that no fence of that view holds ([S-25126]) and lets go of each item its rules no longer match, which lands on the view's free desktop at the first free
+  spots. An item it collects can't be let go on the free desktop ([S-25127]). Tests `FenceSourceTests.S13022_`.
+- **[S-25126]** **Another fence is the way out of a fence that collects**: an item the user puts into another fence stays there, whichever
+  of the two comes first on the view; a collecting fence takes free items alone. That is how one icon is kept out of it: it is seen (it stands in
+  the other fence) and taken back by dragging it in again, and nothing is stored beside the fences' own items. Before, the first fence of the view
+  took it back. Tests `FenceSourceTests.S25126_`.
+- **[S-25127]** **What a fence would take straight back can't be let go on the free desktop** (owner, 2027-01-02: "when a fence is configured
+  to show shortcuts and folders for example i can still move the items out of the fence and then they just get put back, but this is just confusing.
+  dont let the user even move it out"). The one question is `DesktopFences.TakesBack`, on the rule the collecting itself reads
+  (`DesktopFences.Collects`): a collecting fence whose rules match the item, the one that holds it first. A fence whose rules are for new items
+  only ([S-13004]) holds on to nothing, nor does one that lets go of it. Own icons and files Windows does not list are never collected, so never
+  refused. Of several icons dragged at once one such is enough to refuse them all: one pointer has one answer, and a drag that left some behind would be the
+  same surprise again. Tests `FenceSourceTests.S25127_`.
+- **[S-25128]** **Said while it is held**: over the empty desktop, and over anything else where the icons would end up free, they stand at home as the
+  drop leaves them, no cell lit; the pointer is Windows' "not allowed", the held icon's picture hangs on it, and beside it stands the reason:
+  "This fence collects: Folders", or with its name the fence that would take it (`DragHintView`, the words of the fence's title bar, [S-24899],
+  through `IHoldsDesktopItems.Takes`). Back over a fence that takes them it is a move as any. Drawn by `--check desk-select` (`<out>.held-back.png`).
+- **[S-25129]** **Let go there nothing happens**: no jump, no change, no step of undo.
+- **[S-25130]** **The same answer everywhere**: the shell's drag back from a window or a folder's icon, files of the desktop folder dragged from Explorer
+  (`AppHost.DeskFilesTakenBack`); a move over another display, where a fence
+  of that display's view collects the icon; the right button's menu leaves out Move here and keeps Copy here and Create shortcuts here; a cut pasted on the empty desktop and
+  the arrow keys in edit mode change nothing and say the reason in a notice. What stays as it was: another order inside the fence, another fence,
+  a window of Explorer, another program, a folder's icon and the Recycle Bin.
+  Needs a live check: the pointer's shape, and a drag from Explorer.
 - **[S-13023]** **A search fence**: shows the files its rules match in a folder or drive (empty: the user's own folder) and
   every folder under it, changed within Any time, the last day, week, month or year, at most a count (10..500, 60 new),
   the newest first; its page has Look in (a folder picker), Changed and At most under the source. The search is Windows

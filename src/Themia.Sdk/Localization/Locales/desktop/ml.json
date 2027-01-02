@@ -29,6 +29,8 @@
   "desktop.restore.skippedBody": "അത് ഇനി റീസൈക്കിൾ ബിന്നിലില്ല, അല്ലെങ്കിൽ അതിന്റെ പേര് ഇപ്പോൾ മറ്റൊന്നിനാണ്.",
   "desktop.fence.createHere": "ഇവിടെ ഫെൻസ് ഉണ്ടാക്കുക",
   "desktop.fence.fromSelection": "തിരഞ്ഞെടുത്തവയിൽ നിന്ന് ഫെൻസ് ഉണ്ടാക്കുക",
+  "desktop.fence.collectsThis": "ഈ ഫെൻസ് ശേഖരിക്കുന്നത്: {what}",
+  "desktop.fence.collects": "“{name}” ശേഖരിക്കുന്നത്: {what}",
   "desktop.fence.removed": {
     "one": "ഫെൻസ് നീക്കം ചെയ്തു, അതിലെ {count} ഇനം തിരികെ വച്ചു",
     "other": "ഫെൻസ് നീക്കം ചെയ്തു, അതിലെ {count} ഇനങ്ങൾ തിരികെ വച്ചു"

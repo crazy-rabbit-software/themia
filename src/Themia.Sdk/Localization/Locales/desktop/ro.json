@@ -30,6 +30,8 @@
   "desktop.restore.skippedBody": "Nu mai este în Coșul de reciclare sau altceva îi poartă acum numele.",
   "desktop.fence.createHere": "Creează un chenar aici",
   "desktop.fence.fromSelection": "Creează un chenar din selecție",
+  "desktop.fence.collectsThis": "Acest chenar adună: {what}",
+  "desktop.fence.collects": "„{name}” adună: {what}",
   "desktop.fence.removed": {
     "one": "Chenar eliminat, {count} element pus înapoi",
     "few": "Chenar eliminat, {count} elemente puse înapoi",

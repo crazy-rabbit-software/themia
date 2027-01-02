@@ -527,10 +527,13 @@ internal sealed partial class AppHost
         ArgumentNullException.ThrowIfNull(payload);
 
         var target = HandOffTarget(source, out var cursor);
+        var refused = target is null ? null : HandOffTakenBack(target, target.ToContent(cursor.X, cursor.Y), payload);
+        HandOffRefused = refused is not null;
 
         foreach (var window in _windows)
         {
-            if (ReferenceEquals(window, target))
+            window.ShowHandOffRefused(ReferenceEquals(window, target) ? refused : null, cursor);
+            if (ReferenceEquals(window, target) && refused is null)
             {
                 window.AimAt(cursor, payload);
             }
@@ -564,8 +567,10 @@ internal sealed partial class AppHost
     /// <summary>Take down every drag ghost. Called when a drag ends, however it ends.</summary>
     public void EndHandOffPreview()
     {
+        HandOffRefused = false;
         foreach (var window in _windows)
         {
+            window.ShowHandOffRefused(null, default);
             window.HideGhost();
         }
     }

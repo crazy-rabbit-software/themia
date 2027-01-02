@@ -118,7 +118,7 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
 
             // [S-5546] Icons that only move on the desktop show their picture and nothing else, as Explorer's.
             // [S-24497] The same for files that lie on the desktop already, with the words for an icon that is new on the view.
-            var moves = OwnDragMoves || _drag is { Lands: not DeskLanding.None };
+            var moves = (OwnDragMoves && !RefusesDrag) || _drag is { Lands: not DeskLanding.None };
             var adds = _drag is { Lands: DeskLanding.Adds };
             e.DragUIOverride.IsContentVisible = !pictured;
             e.DragUIOverride.IsGlyphVisible = !moves;
@@ -328,6 +328,13 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
         ShowDeskDrag(moves ? local : null);
         if (moves)
         {
+            // [S-25130] The right button's drag asks at its drop, and a copy or a shortcut may still be wanted here.
+            if (_refused is not null && !drag.RightButton)
+            {
+                return Refuse(drag);
+            }
+
+            ShowReason(null, default);
             var move = DesktopCommands.MoveEffect(drag.Allowed);
             Describe(drag, DropFeedback.Plain(move));
             return move;
@@ -340,10 +347,27 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
             _ => DropEffect.None,
         };
 
+        // [S-25130] The desktop's own files, dragged from a window of Explorer: the same answer.
+        if (route == DropRoute.Desktop && drag is { Lands: not DeskLanding.None, RightButton: false } && _host.DeskFilesTakenBack(this, drag) is { } words)
+        {
+            _refused = words;
+            return Refuse(drag);
+        }
+
+        ShowReason(null, default);
         Describe(drag, drag.Lands == DeskLanding.Adds ? DropFeedback.AddsIcon(effect)
             : drag.Lands == DeskLanding.Moves ? DropFeedback.Plain(effect)
             : drag.Place is { } place ? SurfaceDrops.Feedback(effect, place) : DropFeedback.Refused);
         return effect;
+    }
+
+    /// <summary>[S-25128] <paramref name="drag"/> can't be let go here: Windows' own pointer for it, and the reason beside it.</summary>
+    private DropEffect Refuse(WidgetDrag drag)
+    {
+        drag.Lands = DeskLanding.None;
+        ShowReason(_refused, ToContent(drag.ScreenX, drag.ScreenY));
+        Describe(drag, DropFeedback.Refused);
+        return DropEffect.None;
     }
 
     /// <summary>[S-1022] Carry the drop out where the pointer is.</summary>
@@ -352,7 +376,7 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
         var (route, view, local, moves) = Resolve(drag);
         Switch(drag, route, view);
 
-        var effect = moves ? MoveDeskItems(drag, local) : route switch
+        var effect = moves ? _refused is null ? MoveDeskItems(drag, local) : DropEffect.None : route switch
         {
             DropRoute.Widget when view is not null => view.Drop(drag, local),
             DropRoute.Desktop => _host.DropDeskFiles(this, drag, local, fence: null),
@@ -459,6 +483,11 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
     {
         _dragPicture.Hide();
         ShowDeskDrag(null);
+        if (_move is null)
+        {
+            EndRefusal();
+        }
+
         if (_drag is not { } drag)
         {
             return;

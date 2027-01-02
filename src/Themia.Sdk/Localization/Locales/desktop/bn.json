@@ -29,6 +29,8 @@
   "desktop.restore.skippedBody": "এটি আর রিসাইকেল বিনে নেই, বা এখন অন্য কিছুর এই নাম আছে।",
   "desktop.fence.createHere": "এখানে ফেন্স তৈরি করুন",
   "desktop.fence.fromSelection": "নির্বাচন থেকে ফেন্স তৈরি করুন",
+  "desktop.fence.collectsThis": "এই ফেন্স সংগ্রহ করে: {what}",
+  "desktop.fence.collects": "“{name}” সংগ্রহ করে: {what}",
   "desktop.fence.removed": {
     "one": "ফেন্স সরানো হয়েছে, এর {count}টি আইটেম ফেরানো হয়েছে",
     "other": "ফেন্স সরানো হয়েছে, এর {count}টি আইটেম ফেরানো হয়েছে"

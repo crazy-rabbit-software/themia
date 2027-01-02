@@ -29,6 +29,8 @@
   "desktop.restore.skippedBody": "அது இப்போது மறுசுழற்சி தொட்டியில் இல்லை, அல்லது அதன் பெயர் வேறொன்றுக்கு உள்ளது.",
   "desktop.fence.createHere": "இங்கே வேலியை உருவாக்கு",
   "desktop.fence.fromSelection": "தேர்ந்தெடுத்தவற்றிலிருந்து வேலியை உருவாக்கு",
+  "desktop.fence.collectsThis": "இந்த வேலி சேகரிப்பவை: {what}",
+  "desktop.fence.collects": "“{name}” சேகரிப்பவை: {what}",
   "desktop.fence.removed": {
     "one": "வேலி அகற்றப்பட்டது, அதன் {count} உருப்படி மீண்டும் வைக்கப்பட்டது",
     "other": "வேலி அகற்றப்பட்டது, அதன் {count} உருப்படிகள் மீண்டும் வைக்கப்பட்டன"

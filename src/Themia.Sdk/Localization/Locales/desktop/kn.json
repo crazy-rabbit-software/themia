@@ -29,6 +29,8 @@
   "desktop.restore.skippedBody": "ಅದು ಈಗ ಮರುಬಳಕೆ ಬುಟ್ಟಿಯಲ್ಲಿ ಇಲ್ಲ, ಅಥವಾ ಅದರ ಹೆಸರು ಈಗ ಬೇರೊಂದಕ್ಕೆ ಇದೆ.",
   "desktop.fence.createHere": "ಇಲ್ಲಿ ಬೇಲಿ ರಚಿಸು",
   "desktop.fence.fromSelection": "ಆಯ್ಕೆಯಿಂದ ಬೇಲಿ ರಚಿಸು",
+  "desktop.fence.collectsThis": "ಈ ಬೇಲಿ ಸಂಗ್ರಹಿಸುತ್ತದೆ: {what}",
+  "desktop.fence.collects": "“{name}” ಸಂಗ್ರಹಿಸುತ್ತದೆ: {what}",
   "desktop.fence.removed": {
     "one": "ಬೇಲಿ ತೆಗೆದುಹಾಕಲಾಗಿದೆ, ಅದರ {count} ಐಟಂ ಮರಳಿ ಇರಿಸಲಾಗಿದೆ",
     "other": "ಬೇಲಿ ತೆಗೆದುಹಾಕಲಾಗಿದೆ, ಅದರ {count} ಐಟಂಗಳನ್ನು ಮರಳಿ ಇರಿಸಲಾಗಿದೆ"

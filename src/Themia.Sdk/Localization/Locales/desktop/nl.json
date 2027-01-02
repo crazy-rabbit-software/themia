@@ -29,6 +29,8 @@
   "desktop.restore.skippedBody": "Het staat niet meer in de Prullenbak, of iets anders heeft nu die naam.",
   "desktop.fence.createHere": "Hier een kader maken",
   "desktop.fence.fromSelection": "Kader maken van selectie",
+  "desktop.fence.collectsThis": "Dit kader verzamelt: {what}",
+  "desktop.fence.collects": "‘{name}’ verzamelt: {what}",
   "desktop.fence.removed": {
     "one": "Kader verwijderd, het {count} item erin is teruggezet",
     "other": "Kader verwijderd, de {count} items erin zijn teruggezet"

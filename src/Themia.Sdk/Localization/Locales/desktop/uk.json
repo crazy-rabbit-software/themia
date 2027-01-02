@@ -31,6 +31,8 @@
   "desktop.restore.skippedBody": "Його вже немає в кошику або його назву тепер має щось інше.",
   "desktop.fence.createHere": "Створити огорожу тут",
   "desktop.fence.fromSelection": "Створити огорожу з вибраного",
+  "desktop.fence.collectsThis": "Ця огорожа збирає: {what}",
+  "desktop.fence.collects": "«{name}» збирає: {what}",
   "desktop.fence.removed": {
     "one": "Огорожу прибрано, {count} елемент повернуто",
     "few": "Огорожу прибрано, {count} елементи повернуто",

@@ -24,6 +24,10 @@ public sealed class FenceConfig : WidgetConfig, IHoldsDesktopItems, IStyled, ILi
     /// <inheritdoc />
     public string Name { get; set; } = string.Empty;
 
+    string IHoldsDesktopItems.Title => Themia.Sdk.Bases.Head.HeadLayout.Title(Name, FenceStr.Fence_Label.Text());
+
+    string IHoldsDesktopItems.Takes => FenceFilter.Words(Source, Rules).Whole?.Text ?? string.Empty;
+
     /// <inheritdoc />
     public List<string> Items { get; set; } = [];
 

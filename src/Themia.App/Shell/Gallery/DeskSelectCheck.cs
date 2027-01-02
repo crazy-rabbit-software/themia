@@ -51,7 +51,7 @@ internal static partial class DeskSelectCheck
     public static RenderCommand Command { get; } = new(
         RenderVerb.Check,
         "desk-select",
-        "<out.txt> [--twice] [--glass] [--icon-layout below|beside|icononly] [--fence grid|list|horizontal] [--live]",
+        "<out.txt> [--theme light|dark] [--twice] [--glass] [--icon-layout below|beside|icononly] [--fence grid|list|horizontal] [--live]",
         """
         the locked desktop's one selection through a real host and surface, PASS or FAIL [S-12954]: an icon begun in every look a
         fence gives one and changed to every other, none an error card [S-19951]; the host's gestures
@@ -61,6 +61,7 @@ internal static partial class DeskSelectCheck
         [S-13046] [S-13047], two icons moved on the free desktop, out of the fence and into it, nothing under the pointer
         (<out>.move-several-free.png / .move-several-out.png / .move-several-fence.png) [S-13048] [S-16460], two into the fence
         with one icon's box entering first (<out>.move-several-first.png / -first-via.png / -first-in.png) [S-16461] [S-16463],
+        an icon taken out of a fence that collects it, refused with its reason (<out>.held-back.png) [S-25127] [S-25128],
         an area drawn on empty desktop: its menu and its band fading as one as the pointer leaves (<out>.offer-near.png / -leaving.png) [S-25125],
         an icon placed from Add icon's page
         (<out>.place-icon.png) [S-13708]; <out>.png the surface at the end;
@@ -108,6 +109,11 @@ internal static partial class DeskSelectCheck
         try
         {
             var state = AppState.CreateDefault();
+            if (run.Option("--theme") is "light")
+            {
+                state.Design.Theme = AppTheme.Light;
+            }
+
             if (glass)
             {
                 DesignPresets.Apply(state.Design, DesignPresetId.LiquidGlass);
@@ -518,6 +524,7 @@ internal static partial class DeskSelectCheck
                     () => !Fenced("twinU") && !Fenced("twinP")).ConfigureAwait(true);
                 await MoveSeveralAsync("twinP", ["twinU"], held => fenceCard.TransformToVisual((UIElement)held.Parent).TransformPoint(new Point(fenceCard.ActualWidth * 0.3, fenceCard.ActualHeight * 0.5)), "fence",
                     () => Fenced("twinP") && Fenced("twinU")).ConfigureAwait(true);
+                await CheckHeldBackAsync(host, surface, stand, Model(Index("fence")), Card("twinP"), report, outPath).ConfigureAwait(true);
 
                 // [S-16461] [S-16463] Two icons into the fence, one's box entering it before the pointer (owner, 2026-11-23: "when moving
                 // multiple desktop icons into a fence it does not always work, sometimes when one desktop icon enters first before the

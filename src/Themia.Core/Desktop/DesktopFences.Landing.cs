@@ -21,7 +21,11 @@ public sealed record FencePreview(
     IReadOnlySet<string> Landed,
     IReadOnlyDictionary<string, int> Counts,
     IReadOnlyDictionary<string, FracRect> Free,
-    bool AtHead = false);
+    bool AtHead = false)
+{
+    /// <summary>[S-25127] Why it can't be let go here, in words: a fence would take a free one of them back at once. Null: it can.</summary>
+    public string? Refused { get; init; }
+}
 
 /// <summary>[S-13041] [S-16461] [S-20220] Where a move of icons lands, decided and not written: the one rule of the drop and of what is shown before it.</summary>
 public static partial class DesktopFences

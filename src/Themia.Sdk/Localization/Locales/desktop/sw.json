@@ -29,6 +29,8 @@
   "desktop.restore.skippedBody": "Hakipo tena kwenye Pipa la Kuchakata, au kitu kingine sasa kina jina lake.",
   "desktop.fence.createHere": "Unda uzio hapa",
   "desktop.fence.fromSelection": "Unda uzio kutoka kwa ulivyochagua",
+  "desktop.fence.collectsThis": "Uzio huu hukusanya: {what}",
+  "desktop.fence.collects": "“{name}” hukusanya: {what}",
   "desktop.fence.removed": {
     "one": "Uzio umeondolewa, kipengee chake {count} kimerudishwa",
     "other": "Uzio umeondolewa, vipengee vyake {count} vimerudishwa"

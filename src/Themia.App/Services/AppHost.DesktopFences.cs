@@ -99,9 +99,17 @@ internal sealed partial class AppHost : IDesktopFences
     /// (<see cref="DesktopFences.Preview"/>), read and never written. Null with no fence there or no icon moving.
     /// </summary>
     internal FencePreview? FencePreview(DesktopWindow surface, IReadOnlyDictionary<string, FracRect> landed, string? held, (double X, double Y)? pointer)
-        => FencesOf(surface.Layout) is { HasFences: true } fences && surface.Metrics is { IsUsable: true } screen
-            ? DesktopFences.Preview(fences, landed, held, screen, DeskIconSize(surface.Layout.View, screen), ClosedFences(fences, landed.Keys), FenceShows, Sorted, pointer)
-            : null;
+    {
+        if (FencesOf(surface.Layout) is not { HasFences: true } fences || surface.Metrics is not { IsUsable: true } screen
+            || DesktopFences.Preview(fences, landed, held, screen, DeskIconSize(surface.Layout.View, screen), ClosedFences(fences, landed.Keys), FenceShows, Sorted, pointer) is not { } preview)
+        {
+            return null;
+        }
+
+        // [S-25127] What no fence takes here would be free: refused where one takes it back.
+        var free = preview.Free.Keys.Select(id => surface.Layout.Find(id)?.Config).OfType<IDesktopItemConfig>().Select(DesktopItemKeys.Of);
+        return preview with { Refused = TakenBack(surface.Layout, free) };
+    }
 
     /// <summary>[S-24268] Where the icons of <paramref name="surface"/>'s fences stand in the boxes <paramref name="sized"/> a resize still held shows them in (<see cref="DesktopFences.Resized"/>); null with no fence among them.</summary>
     internal FencePreview? FenceResized(DesktopWindow surface, IReadOnlyDictionary<string, FracRect> sized)

@@ -104,6 +104,102 @@ public sealed class FenceSourceTests
         Assert.Equal(["d.png"], Names(collect.Items));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void S25126_an_item_put_into_another_fence_stays_there_whichever_fence_comes_first(bool collectsFirst)
+    {
+        var view = ViewState.Create("Home");
+        var state = new AppState { Views = [view], ActiveViewId = view.Id };
+        var (collectWidget, collect) = Fence("collect", FenceSource.Desktop, FenceFileType.Images);
+        var (otherWidget, other) = Fence("other", FenceSource.Held);
+        view.AddRange(collectsFirst ? [collectWidget, otherWidget] : [otherWidget, collectWidget]);
+        view.AddRange([Icon("a.png"), Icon("b.png")]);
+        IReadOnlyList<DesktopItem> listing = [File("a.png"), File("b.png")];
+        DesktopFences.Collect(state, listing);
+
+        DesktopFences.MoveIn(view.Design, "other", [Desk + "a.png"], 0);
+        DesktopFences.Collect(state, listing);
+
+        Assert.Equal(["a.png"], Names(other.Items));
+        Assert.Equal(["b.png"], Names(collect.Items));
+
+        // Taken back: put into the collecting fence again, or free (its fence gone), it is that one's.
+        other.Items.Clear();
+        DesktopFences.Collect(state, listing);
+        Assert.Equal(["a.png", "b.png"], Names(collect.Items).Order());
+    }
+
+    [Fact]
+    public void S13022_what_a_later_fence_lets_go_an_earlier_one_takes_in_the_same_pass()
+    {
+        var view = ViewState.Create("Home");
+        var state = new AppState { Views = [view], ActiveViewId = view.Id };
+        var (firstWidget, first) = Fence("first", FenceSource.Desktop, FenceFileType.Images);
+        var (laterWidget, later) = Fence("later", FenceSource.Desktop, FenceFileType.Documents);
+        later.Items.Add(Desk + "a.png");
+        view.AddRange([firstWidget, laterWidget, Icon("a.png")]);
+
+        Assert.Empty(DesktopFences.Collect(state, [File("a.png")]));
+        Assert.Equal(["a.png"], Names(first.Items));
+        Assert.Empty(later.Items);
+    }
+
+    // ---- what can't be free ([S-25127]) ----------------------------------------------------------------------------
+
+    [Fact]
+    public void S25127_an_item_is_taken_back_exactly_where_the_next_collect_would_take_it()
+    {
+        // Every kind of fence against every kind of item: the answer before the drop is what collecting does after it.
+        IReadOnlyList<DesktopItem> listing = [File("a.png"), File("b.txt"), new(Desk + "Folder", "Folder", DesktopItemKind.Folder), new(Desk + "App.lnk", "App", DesktopItemKind.Shortcut)];
+        foreach (var source in Enum.GetValues<FenceSource>())
+        {
+            foreach (var types in new FenceFileType[][] { [], [FenceFileType.Images], [FenceFileType.Folders, FenceFileType.Shortcuts] })
+            {
+                foreach (var item in listing)
+                {
+                    var view = ViewState.Create("Home");
+                    var state = new AppState { Views = [view], ActiveViewId = view.Id };
+                    var (widget, fence) = Fence("fence", source, types);
+                    view.AddRange([widget, new WidgetInstance { Id = "icon", Config = new DeskIconFake { Item = item.Key }, Rect = new FracRect(0, 0, 0.05, 0.05) }]);
+
+                    var said = DesktopFences.TakesBack(FenceIndex.Of(view.Design), [item.Key], key => listing.FirstOrDefault(i => i.Key == key));
+                    DesktopFences.Collect(state, listing);
+
+                    Assert.True(fence.Items.Contains(item.Key) == said is not null, $"{source} [{string.Join(",", types)}] {item.Name}: said {said is not null}");
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S25127_one_held_item_among_several_is_enough_and_its_own_fence_is_named()
+    {
+        var view = ViewState.Create("Home");
+        var (firstWidget, _) = Fence("first", FenceSource.Desktop, FenceFileType.Images);
+        var (ownWidget, own) = Fence("own", FenceSource.Desktop, FenceFileType.Images);
+        own.Items.Add(Desk + "a.png");
+        view.AddRange([firstWidget, ownWidget, Icon("a.png"), Icon("b.txt")]);
+        IReadOnlyList<DesktopItem> listing = [File("a.png"), File("b.txt"), File("c.png")];
+        DesktopItem? Listed(string key) => listing.FirstOrDefault(i => i.Key == key);
+        var fences = FenceIndex.Of(view.Design);
+
+        Assert.Equal("own", DesktopFences.TakesBack(fences, [Desk + "b.txt", Desk + "a.png"], Listed)?.Fence.Widget.Id);
+        Assert.Equal("first", DesktopFences.TakesBack(fences, [Desk + "c.png"], Listed)?.Fence.Widget.Id);
+        Assert.Null(DesktopFences.TakesBack(fences, [Desk + "b.txt"], Listed));
+    }
+
+    [Fact]
+    public void S25127_an_own_icon_and_a_file_windows_does_not_list_may_go_free()
+    {
+        var view = ViewState.Create("Home");
+        var (widget, fence) = Fence("all", FenceSource.Desktop);
+        fence.Rules = new FenceRuleSet { Everything = true };
+        view.Add(widget);
+
+        Assert.Null(DesktopFences.TakesBack(FenceIndex.Of(view.Design), [DesktopItemKeys.Of(new DeskIconFake { ItemId = "anna" }), Desk + "hidden.png"], _ => null));
+    }
+
     [Fact]
     public void S13023_a_search_fence_holds_no_desktop_item_and_new_items_never_route_to_it()
     {

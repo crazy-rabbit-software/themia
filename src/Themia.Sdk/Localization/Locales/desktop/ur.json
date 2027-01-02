@@ -29,6 +29,8 @@
   "desktop.restore.skippedBody": "یہ اب ری سائیکل بن میں نہیں ہے، یا اس کا نام اب کسی اور چیز کا ہے۔",
   "desktop.fence.createHere": "یہاں باڑ بنائیں",
   "desktop.fence.fromSelection": "انتخاب سے باڑ بنائیں",
+  "desktop.fence.collectsThis": "یہ باڑ جمع کرتی ہے: {what}",
+  "desktop.fence.collects": "“{name}” جمع کرتی ہے: {what}",
   "desktop.fence.removed": {
     "one": "باڑ ہٹا دی گئی، اس کا {count} آئٹم واپس رکھ دیا گیا",
     "other": "باڑ ہٹا دی گئی، اس کے {count} آئٹمز واپس رکھ دیے گئے"

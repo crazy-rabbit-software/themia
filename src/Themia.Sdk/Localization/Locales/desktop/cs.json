@@ -31,6 +31,8 @@
   "desktop.restore.skippedBody": "Už není v koši, nebo její název teď má něco jiného.",
   "desktop.fence.createHere": "Vytvořit tu ohrádku",
   "desktop.fence.fromSelection": "Vytvořit ohrádku z výběru",
+  "desktop.fence.collectsThis": "Tato ohrádka shromažďuje: {what}",
+  "desktop.fence.collects": "„{name}“ shromažďuje: {what}",
   "desktop.fence.removed": {
     "one": "Ohrádka odebrána, {count} položka vrácena zpět",
     "few": "Ohrádka odebrána, {count} položky vráceny zpět",

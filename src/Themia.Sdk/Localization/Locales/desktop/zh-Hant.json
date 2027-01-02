@@ -28,6 +28,8 @@
   "desktop.restore.skippedBody": "項目已不在資源回收筒中，或其名稱現在已由其他項目使用。",
   "desktop.fence.createHere": "在這裡建立柵欄",
   "desktop.fence.fromSelection": "從選取項目建立柵欄",
+  "desktop.fence.collectsThis": "此柵欄收集：{what}",
+  "desktop.fence.collects": "「{name}」收集：{what}",
   "desktop.fence.removed": {
     "other": "已移除柵欄，並放回其中的 {count} 個項目"
   },

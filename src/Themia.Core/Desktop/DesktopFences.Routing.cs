@@ -35,7 +35,7 @@ public static partial class DesktopFences
     /// [S-15666] What <see cref="Collect"/> reads of the state besides the listing, as one text: every fence of each view that
     /// has a collecting or a search fence (its id, source, rules and items, in the view's order). <see cref="Collect"/> run
     /// once leaves nothing for a second run to do: while the stamp and the listing are the ones it ran on, it is not run
-    /// again (an item taken out by hand changes the items, so it comes back while it matches). Null when no view has such a
+    /// again. Null when no view has such a
     /// fence (nothing to collect).
     /// </summary>
     public static string? CollectStamp(AppState state)
@@ -69,8 +69,8 @@ public static partial class DesktopFences
 
     /// <summary>
     /// [S-13022] [S-13023] Every fence made to show what its source says, against the desktop's <paramref name="listing"/>: a
-    /// collecting fence (<see cref="FenceSource.Desktop"/>) takes in every listed item its rules match that no fence before
-    /// it on that view holds (from the free desktop and from other fences, <see cref="MoveIn"/>, at its end), and lets go of
+    /// collecting fence (<see cref="FenceSource.Desktop"/>) takes in every listed item its rules match that no other fence of
+    /// that view holds (<see cref="MoveIn"/>, at its end; [S-25126] one the user put into another fence stays there), and lets go of
     /// a listed item its rules no longer match; a search fence (<see cref="FenceSource.Search"/>) holds no desktop item and
     /// lets go of any it held. What was let go is returned by layout, for the free desktop (the caller lays it at free spots,
     /// <see cref="LetGo"/>); an item another fence of that view holds now is not in it. Nothing listed is never taken: an
@@ -95,39 +95,27 @@ public static partial class DesktopFences
         var released = new List<(Arrangement, IReadOnlyList<string>)>();
         foreach (var layout in state.Views.Select(v => v.Arrangement))
         {
+            // Let go first: what one fence has no more another may take.
             var letGo = new List<string>();
-            foreach (var on in On(layout).ToList())
+            foreach (var (_, fence) in On(layout))
             {
-                switch (on.Fence.Source)
+                var stale = fence.Source switch
                 {
-                    case FenceSource.Search when on.Fence.Items.Count > 0:
-                        letGo.AddRange(on.Fence.Items);
-                        on.Fence.Items.Clear();
-                        break;
+                    FenceSource.Search => [.. fence.Items],
+                    FenceSource.Desktop => fence.Items.Where(key => Known(key) is { } item && !Collects(fence, item)).ToList(),
+                    _ => [],
+                };
+                fence.Items.RemoveAll(stale.Contains);
+                letGo.AddRange(stale);
+            }
 
-                    case FenceSource.Desktop:
-                        var stale = on.Fence.Items.Where(key => Known(key) is { } item && !FenceRules.Matches(on.Fence.Rules, item)).ToList();
-                        if (stale.Count > 0)
-                        {
-                            on.Fence.Items.RemoveAll(stale.Contains);
-                            letGo.AddRange(stale);
-                        }
-
-                        // Held before this one on the view: by an earlier fence (the first in the view's order keeps it).
-                        var earlier = new HashSet<string>(DesktopItemKeys.Comparer);
-                        foreach (var before in On(layout).TakeWhile(other => !ReferenceEquals(other.Widget, on.Widget)))
-                        {
-                            earlier.UnionWith(before.Fence.Items);
-                        }
-
-                        var wanted = DesktopItemOrder.Sort(listed.Values.Where(item => FenceRules.Matches(on.Fence.Rules, item)
-                            && !earlier.Contains(item.Key) && !on.Fence.Items.Contains(item.Key, DesktopItemKeys.Comparer)));
-                        if (wanted.Count > 0)
-                        {
-                            MoveIn(layout, on.Widget.Id, [.. wanted.Select(item => item.Key)], on.Fence.Items.Count, icon);
-                        }
-
-                        break;
+            foreach (var on in On(layout).Where(on => on.Fence.Source == FenceSource.Desktop).ToList())
+            {
+                var taken = Held(layout.View);
+                var wanted = DesktopItemOrder.Sort(listed.Values.Where(item => !taken.Contains(item.Key) && Collects(on.Fence, item)));
+                if (wanted.Count > 0)
+                {
+                    MoveIn(layout, on.Widget.Id, [.. wanted.Select(item => item.Key)], on.Fence.Items.Count, icon);
                 }
             }
 

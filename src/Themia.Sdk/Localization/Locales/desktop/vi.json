@@ -28,6 +28,8 @@
   "desktop.restore.skippedBody": "Mục không còn trong Thùng rác, hoặc tên của nó đã được mục khác dùng.",
   "desktop.fence.createHere": "Tạo khung ở đây",
   "desktop.fence.fromSelection": "Tạo khung từ các mục đã chọn",
+  "desktop.fence.collectsThis": "Khung này gom: {what}",
+  "desktop.fence.collects": "“{name}” gom: {what}",
   "desktop.fence.removed": {
     "other": "Đã gỡ khung, đưa {count} mục trở lại màn hình nền"
   },

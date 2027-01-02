@@ -31,6 +31,8 @@
   "desktop.restore.skippedBody": "It's no longer in the Recycle Bin, or something else has its name now.",
   "desktop.fence.createHere": "Create fence here",
   "desktop.fence.fromSelection": "Create fence from selection",
+  "desktop.fence.collectsThis": "This fence collects: {what}",
+  "desktop.fence.collects": "“{name}” collects: {what}",
   "desktop.fence.removed": {
     "one": "Fence removed, its {count} item put back",
     "other": "Fence removed, its {count} items put back"

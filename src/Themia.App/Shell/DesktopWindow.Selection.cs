@@ -65,6 +65,9 @@ internal sealed partial class DesktopWindow
 
         /// <summary>[S-20461] Where the pointer is now, a fraction of the display, while a desktop icon holds the move; null before its first step.</summary>
         public (double X, double Y)? Pointer { get; set; }
+
+        /// <summary>[S-25127] Whether it can't be let go where it is: its cards stand at home.</summary>
+        public bool Refused { get; set; }
     }
 
     private MoveSession? _move;
@@ -346,8 +349,10 @@ internal sealed partial class DesktopWindow
 
         if (first || leavingChanged || landed)
         {
-            ShowLanding(move, leaving);
+            ShowLanding(move, leaving || _refused is not null);
         }
+
+        ShowRefusal(move, dxFrac, dyFrac);
     }
 
     /// <summary>
@@ -379,6 +384,17 @@ internal sealed partial class DesktopWindow
 
         if (PreviewFences([.. move.Cards.Select(c => c.Card)], away ? null : at, move.Anchor.Model.Id, move.Pointer))
         {
+            return;
+        }
+
+        // [S-25127] It can't be let go here: every card of the drag is where it was, as after the drop.
+        if (_refused is not null)
+        {
+            foreach (var (moving, _) in move.Cards)
+            {
+                PositionCard(moving, Standing(moving));
+            }
+
             return;
         }
 
@@ -519,6 +535,7 @@ internal sealed partial class DesktopWindow
         _host.EndHandOffPreview();
         ShowLocalGrid(null);
         HoldOver(null);
+        EndRefusal(move);
         PreviewFences([.. move.Cards.Select(c => c.Card)], null, null);
         foreach (var (moving, _) in move.Cards)
         {
@@ -565,6 +582,15 @@ internal sealed partial class DesktopWindow
 
         // [S-11890] The pointer's last place counts: a step still waiting for its frame is taken first.
         FlushMove();
+
+        // [S-25127] Let go where it can't be: nothing happened, and no step of undo.
+        if (_move is { Refused: true } refused && ReferenceEquals(refused.Anchor, card))
+        {
+            CancelMove(card);
+            HandedMove = null;
+            return;
+        }
+
         var move = _move is { } session && ReferenceEquals(session.Anchor, card)
             ? session
             : new MoveSession(card, [(card, card.LiveRect)], null, Block([(card, card.LiveRect)]));

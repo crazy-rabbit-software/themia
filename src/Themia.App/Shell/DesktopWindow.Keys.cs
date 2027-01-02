@@ -265,8 +265,22 @@ internal sealed partial class DesktopWindow
 
         _nudging = null;
         var landings = _nudged.Select(n => new Landing(n.Key, n.Value)).ToList();
+        var refused = action == UndoAction.Move ? _host.NudgeRefused(this, new Dictionary<string, FracRect>(_nudged, StringComparer.Ordinal)) : null;
         _nudged.Clear();
         LetGoFences();
+
+        // [S-25130] The keys took an icon out of a fence that takes it back: it stands where it was, and the reason is said.
+        if (refused is not null)
+        {
+            foreach (var card in landings.Select(l => CardFor(l.Id)).OfType<WidgetCard>())
+            {
+                PositionCard(card, Standing(card));
+            }
+
+            JoinCards();
+            _host.SayTakenBack(refused);
+            return;
+        }
 
         // [S-15662] The run lands as one step; [S-13041] nudged icons land in a fence or out of one as a move's do.
         _host.Land(this, landings, action);

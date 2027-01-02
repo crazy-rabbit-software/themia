@@ -29,6 +29,8 @@
   "desktop.restore.skippedBody": "Ya no está en la Papelera de reciclaje, o ahora otro elemento tiene su nombre.",
   "desktop.fence.createHere": "Crear marco aquí",
   "desktop.fence.fromSelection": "Crear marco con la selección",
+  "desktop.fence.collectsThis": "Este marco reúne: {what}",
+  "desktop.fence.collects": "“{name}” reúne: {what}",
   "desktop.fence.removed": {
     "one": "Marco quitado; su {count} elemento ha vuelto al escritorio",
     "other": "Marco quitado; sus {count} elementos han vuelto al escritorio"

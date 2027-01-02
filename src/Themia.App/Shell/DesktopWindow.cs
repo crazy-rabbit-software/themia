@@ -156,7 +156,7 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
             RunForegroundAfterPress();
 
             // [S-13026] A drag that ended where no leave reached this surface (cancelled away from it) leaves no picture.
-            if (_dragPicture.Shows && _host.RunningOffer is null)
+            if (_dragPicture.Shows && _host.RunningOffer is null && _move is null)
             {
                 _dragPicture.Hide();
             }
