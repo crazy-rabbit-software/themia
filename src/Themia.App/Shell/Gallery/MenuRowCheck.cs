@@ -1,4 +1,5 @@
 #if DEBUG
+using System.Runtime.InteropServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -6,6 +7,7 @@ using Microsoft.UI.Xaml.Media;
 using Themia.App.Services;
 using Themia.App.Widgets;
 using Themia.Core.Desktop;
+using Themia.Core.Diagnostics;
 using Themia.Core.Geometry;
 using Themia.Core.Localization;
 using Themia.Core.Model;
@@ -77,9 +79,6 @@ internal static class MenuRowCheck
                     }
                 }
 
-                // Every menu holds a window of its own until it is collected, and there are hundreds.
-                GC.Collect();
-                GC.WaitForPendingFinalizers();
                 report.Expect(wrong.Count == 0, $"{locale}: {bars} bars{(cut.Count > 0 ? $", cut at the largest size: {string.Join(", ", cut)}" : string.Empty)}{string.Concat(wrong.Select(w => Environment.NewLine + "       " + w))}");
             }
         }
@@ -101,7 +100,7 @@ internal static class MenuRowCheck
     {
         var noop = static () => { };
         var facts = new DeskMenuFacts(CanEmptyBin: true, CanEditLayout: true, ClipboardHasFiles: true);
-        static DeskIcon Item(string name) => new(@"C:\Desk\" + name, DeskIconKind.Item, @"C:\Desk\" + name, string.Empty, Opens: true, PathExists: true, ItemClickMode.Double);
+        static DeskIcon Item(string name) => new(@"C:\Desk\" + name, DeskIconKind.Item, @"C:\Desk\" + name, string.Empty, Opens: true, PathExists: true, ItemClickMode.Default);
         List<ItemMenuEntry> Desk(bool folder, params DeskIcon[] icons)
             => AppHost.DeskMenuEntries(DesktopCommands.Menu(icons, facts, _ => folder), folder, static _ => { }, static () => []);
 
@@ -132,7 +131,21 @@ internal static class MenuRowCheck
         }
 
         menu.ShouldConstrainToRootBounds = true;
-        menu.ShowAt(root, new FlyoutShowOptions { Position = new Point(16, 16), ShowMode = FlyoutShowMode.Standard });
+        for (var tries = 1; ; tries++)
+        {
+            try
+            {
+                menu.ShowAt(root, new FlyoutShowOptions { Position = new Point(16, 16), ShowMode = FlyoutShowMode.Standard });
+                break;
+            }
+            catch (COMException ex) when (tries < 5)
+            {
+                // Among hundreds opened one after another Windows refuses one now and then (E_FAIL), its own buttons alone in it too.
+                Log.Warn(Scope, $"{what}: Windows did not open the menu, try {tries}: {ex.HResult:X8}");
+                await RenderSettle.IdleAsync().ConfigureAwait(true);
+            }
+        }
+
         _ = await RenderSettle.PopupsAsync(root.XamlRoot, 1, what).ConfigureAwait(true);
         var buttons = menu.PrimaryCommands.OfType<AppBarButton>().ToList();
         if (buttons.Count is 0 or > ContextMenuLayout.MostInRow)

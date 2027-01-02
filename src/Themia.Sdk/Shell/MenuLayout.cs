@@ -218,8 +218,8 @@ public static class MenuRowWidths
     /// <summary>Between two words, half of it on each side.</summary>
     public const double Gap = 8;
 
-    /// <summary>What the buttons of a bar share, at Windows' normal text size: five of the longest words of most languages.</summary>
-    public const double Room = 428;
+    /// <summary>What the buttons of a bar share, at Windows' normal text size: five of the longest words of any language Themia has (Malayalam).</summary>
+    public const double Room = 460;
 
     /// <summary>The room at Windows' text size <paramref name="textScale"/> (1 to 2.25): it grows with the words, to half as much again.</summary>
     public static double RoomAt(double textScale) => Room * Math.Clamp(double.IsFinite(textScale) ? textScale : 1, 1, 1.5);

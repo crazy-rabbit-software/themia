@@ -1072,7 +1072,7 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
   Tests `ContextMenuTests.S25161_`.
 - **[S-25162]** **One line of words** (owner, 2027-01-02: "the top row in the context menu should not show two lines, only one line"): Windows' own
   button is 60 wide whatever its word, so "Cut 3 widgets" stood on two lines and German broke words apart ("Ausschnei-den"). A button is as wide as
-  its word, 60 at least (`MenuRowWidths`); the bar has 428 for them, and with Windows' text size up to half as much again. Where that is not enough the
+  its word, 60 at least (`MenuRowWidths`); the bar has 460 for them, and with Windows' text size up to half as much again. Where that is not enough the
   longest words give way first and end in an ellipsis. With several widgets selected the bar says Cut, Copy and Delete by the one word (`ItemMenuEntry.Word`).
   The whole words are the tooltip, as ever. Tests `ContextMenuTests.S25162_`; `--check menu-row` opens every menu of the shell in all forty languages at
   the normal and the largest text size: one line of buttons, one line a word, none cut at the normal size.
