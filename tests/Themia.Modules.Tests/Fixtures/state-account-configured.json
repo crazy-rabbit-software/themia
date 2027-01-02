@@ -955,7 +955,8 @@
     "desktopDoubleClick": "HideEverything",
     "desktopOpens": "",
     "desktopOpensWith": "",
-    "openItems": "Windows"
+    "openItems": "Windows",
+    "peekKey": "WinShiftW"
   },
   "disabledMonitors": [],
   "displaysWithoutIcons": [],

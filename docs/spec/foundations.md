@@ -1176,7 +1176,8 @@ a screen it should be tried so that the grid still aligns with all the widgets."
   another widget in the design alone weighs against it), and settles there: the drop itself or a cell beside it, except on a desk full of icons,
   where it may be a few (past sixty widgets fewer boxes are tried, [S-20902]). Moved whole it keeps its design size, so one that had been squeezed there takes its own size again where there is room. Another widget may shift there by a cell, for the lines between are
   shared. (Until 2026-12-23 the design took the coarser screen's grid where no design box showed the drop exactly: a nudge on a laptop
-  rearranged the main display.) Test `ScaledArrangementsTests.S20900_` (random desks, up to 33 icons).
+  rearranged the main display.) **An icon left beside a widget comes to stand over none there**: a clear place among those tried is taken before the
+  nearest (until 2027-01-02 the icons of a removed tab could pull its frame under themselves). Tests `ScaledArrangementsTests.S20900_` (random desks, up to 33 icons), `ScaledArrangementsDropTests.S20900_`, `.S25056_`.
 - **[S-20896]** **A scaled arrangement is held and never stored** (`ScaledArrangements`): one a view and grid, so displays of one size share it; it follows its
   design in place after every change (a card keeps its placement, `WidgetLiveness.Reconcile`, `WidgetCard.Rebind`) and goes when no display
   shows it. **A display that changes size, scale or resolution, comes or goes writes nothing, a taskbar that comes, goes, moves or grows neither, on a display of the design's own grid as on any**. A taskbar or dock that hides and comes back moves

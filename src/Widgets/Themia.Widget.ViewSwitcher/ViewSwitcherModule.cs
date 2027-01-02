@@ -71,7 +71,7 @@ public sealed class ViewSwitcherModule : IWidgetModule
             menu.StyleLines.Add(menu.Choice(Glyphs.Tag, Str.BarMenus_ViewBar_Labels.Text(), labels, switcher.Labels, value => switcher.Labels = value));
         }
 
-        menu.Lines.Add(menu.Toggle(Glyphs.View, ViewSwitcherStr.ViewSwitcher_EveryView.Text(), switcher.EveryView, on => switcher.EveryView = on));
+        menu.Lines.Add(menu.Toggle(Glyphs.Pin, ViewSwitcherStr.ViewSwitcher_EveryView.Text(), switcher.EveryView, on => switcher.EveryView = on));
     }
 }
 

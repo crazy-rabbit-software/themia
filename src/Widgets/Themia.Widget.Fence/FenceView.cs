@@ -380,7 +380,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     /// <summary>[S-25075] Show on every view, or back on this one alone: where there are several. Its page has the switch too, by the owner's own word.</summary>
     private WidgetAction[] Everywhere(string id)
         => !Fences.SeveralViews ? []
-            : [new(Glyphs.View, (_config.EveryView ? FenceStr.Fence_ThisView : FenceStr.Fence_EveryView).Text(), () => Fences.ShowOnEveryView(id, !_config.EveryView))];
+            : [new(Glyphs.Pin, (_config.EveryView ? FenceStr.Fence_ThisView : FenceStr.Fence_EveryView).Text(), () => Fences.ShowOnEveryView(id, !_config.EveryView))];
 
     /// <summary>
     /// [S-13009] Remove fence: never a file. With items, it asks first ("Put the 3 items back on the desktop?", Put back

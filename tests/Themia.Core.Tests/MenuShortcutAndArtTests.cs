@@ -50,7 +50,7 @@ public sealed class MenuShortcutAndArtTests
     [Fact]
     public void S1753_a_chord_no_menu_shows_is_refused()
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => KeyChordText.Format(new KeyChord((ChordModifiers)8, ChordKey.A), Locale.En));
+        Assert.Throws<ArgumentOutOfRangeException>(() => KeyChordText.Format(new KeyChord((ChordModifiers)16, ChordKey.A), Locale.En));
         Assert.Throws<ArgumentOutOfRangeException>(() => KeyChordText.Format(new KeyChord(ChordModifiers.None, (ChordKey)999), Locale.En));
     }
 

@@ -122,7 +122,7 @@ public sealed class FenceModule : IWidgetModule
         }
 
         // [S-25075] As the View switcher's.
-        menu.Lines.Add(menu.Toggle(Glyphs.View, FenceStr.Fence_EveryView.Text(), fence.EveryView, on => fence.EveryView = on));
+        menu.Lines.Add(menu.Toggle(Glyphs.Pin, FenceStr.Fence_EveryView.Text(), fence.EveryView, on => fence.EveryView = on));
         menu.Lines.Add(menu.Choice(
             Glyphs.Apps,
             FenceStr.Fence_Source.Text(),

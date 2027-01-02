@@ -54,14 +54,21 @@ public sealed class BandCostTests
         Assert.Equal(count, selection.Band(DesktopBand.Hits(all, selection.Boxes, hits)).Count);
         Assert.Empty(selection.Band(DesktopBand.Hits(all, selection.Boxes, hits)));
 
-        var before = GC.GetAllocatedBytesForCurrentThread();
+        // A collection another test sets off meanwhile counts what was left of this thread's buffer: the best of a few runs is its own.
         var changed = 0;
-        for (var i = 0; i < 1000; i++)
+        var least = long.MaxValue;
+        for (var run = 0; run < 5 && least > 0; run++)
         {
-            changed += selection.Band(DesktopBand.Hits(all with { X2 = 5000 + i }, selection.Boxes, hits)).Count;
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            for (var i = 0; i < 1000; i++)
+            {
+                changed += selection.Band(DesktopBand.Hits(all with { X2 = 5000 + i }, selection.Boxes, hits)).Count;
+            }
+
+            least = Math.Min(least, GC.GetAllocatedBytesForCurrentThread() - before);
         }
 
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        Assert.Equal(0, least);
         Assert.Equal(0, changed);
         Assert.Equal(count, selection.Count);
     }

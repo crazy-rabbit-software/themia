@@ -23,7 +23,7 @@ internal sealed partial class HeadTabsAutomationPeer(HeadTabs owner) : Framework
     public bool IsSelectionRequired => true;
 
     public IRawElementProviderSimple[] GetSelection()
-        => [.. owner.Items.Where(item => item.Tab.Shown).Select(CreatePeerForElement).OfType<AutomationPeer>().Select(ProviderFromPeer)];
+        => [.. owner.Items.Where(item => item.Tab.Shown).Select(CreatePeerForElement).Select(ProviderFromPeer)];
 }
 
 /// <summary>[S-25061] One tab to a screen reader: its name, "2 of 3", whether it is the one shown, and chosen to show it.</summary>

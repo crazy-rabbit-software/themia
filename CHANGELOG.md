@@ -62,6 +62,9 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Right-click menus: a long line is no longer cut off, in any language.
 - Themia no longer uses a little more memory with every right-click menu you open.
 - Apps widget: the menu of an app from the Microsoft Store no longer offers Show more options, which Windows has none of for it.
+- On a display smaller than the one a view was made on, an icon put beside a widget or a fence no longer ends up partly under it.
+- View switcher: undoing a change to Show on every view no longer brings back its older settings.
+- Themia could stay open in the background after you quit it. It now always closes.
 - Edit mode: the corners of a widget are no longer drawn over a widget in front of it. A selected widget behind another shows them faintly there, so you can still resize it.
 
 ## [2.5.0] - 2027-01-01
