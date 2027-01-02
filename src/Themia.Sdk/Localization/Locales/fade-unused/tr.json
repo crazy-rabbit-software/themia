@@ -1,0 +1,8 @@
+{
+  "fadeUnused.section": "Kullanılmadığında",
+  "fadeUnused.label": "Pencere öğelerini soldur",
+  "fadeUnused.after": "Şu süreden sonra soldur",
+  "fadeUnused.strength": "Solduğunda görünürlük",
+  "fadeUnused.own": "Kullanılmadığında soldur",
+  "fadeUnused.never": "Hiçbir zaman"
+}

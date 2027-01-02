@@ -1,0 +1,8 @@
+{
+  "fadeUnused.section": "사용하지 않을 때",
+  "fadeUnused.label": "위젯 흐리게",
+  "fadeUnused.after": "흐려지기까지의 시간",
+  "fadeUnused.strength": "흐려졌을 때 보이는 정도",
+  "fadeUnused.own": "사용하지 않을 때 흐리게",
+  "fadeUnused.never": "안 함"
+}

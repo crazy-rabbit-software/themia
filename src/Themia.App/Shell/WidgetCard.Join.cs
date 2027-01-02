@@ -74,6 +74,7 @@ internal sealed partial class WidgetCard
         for (var i = 0; i < cards.Count; i++)
         {
             cards[i].Cell = cells[i];
+            cards[i].Body = parts[i].Body;
             cards[i].ApplyJoin(outlines[i]);
             DragProfile.Lap(DragStage.JoinApply);
             cards[i].ApplyGlassPart(parts[i]);
@@ -86,6 +87,9 @@ internal sealed partial class WidgetCard
     /// where its surface is painted and its own edit markers stand.
     /// </summary>
     public DipRect Cell { get; private set; }
+
+    /// <summary>[S-25020] The box round the cards it is joined with, its own included, as the last join had it; alone, its cell.</summary>
+    public DipRect Body { get; private set; }
 
     /// <summary>[S-24503] The cell a move has the card at while it carries it (<see cref="BlockMove.Painted"/>); null: its live rect's.</summary>
     public DipRect? Carried { get; set; }

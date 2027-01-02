@@ -3,6 +3,15 @@ using Themia.Sdk;
 
 namespace Themia.Core.Model;
 
+/// <summary>[S-25020] What the selected widgets do while nobody uses them.</summary>
+public enum WidgetFade
+{
+    None,
+    AsApp,
+    Never,
+    Mixed,
+}
+
 /// <summary>
 /// [S-3701] What the selection's page ([S-2340]) offers for the selection on one
 /// display: how many widgets it acts on, their background (null where they differ), and for exactly one
@@ -58,6 +67,9 @@ public sealed record QuickSetOffer(
 
     /// <summary>[S-25016] Whether any selected widget shows file icons; the tone's lines are not shown without.</summary>
     public bool HasFileIcons { get; init; }
+
+    /// <summary>[S-25020] Whether the widgets that can fade do so unused, as the app has it, or never; Mixed where they differ, and None where the line is not shown: the app fades nothing, or no selected widget could.</summary>
+    public WidgetFade Fade { get; init; }
 
     /// <summary>[S-24886] Some selected widget's picture could be seen: false where a colour of its own covers every one's.</summary>
     public bool ShowsImage { get; init; } = true;
@@ -175,16 +187,23 @@ public static class QuickSet
         var hasIcons = withIcons.Count > 0;
         var tint = hasIcons ? CommonFill(withIcons.Select(w => w.IconTint)) : new FillChoice();
 
+        // [S-25020] Said only while the app fades what is not used.
+        var fading = state.Design.FadeUnused ? widgets.Where(HasFade).ToList() : [];
+        var fade = fading.Count == 0 ? WidgetFade.None
+            : fading.TrueForAll(w => w.NeverFades) ? WidgetFade.Never
+            : fading.Exists(w => w.NeverFades) ? WidgetFade.Mixed
+            : WidgetFade.AsApp;
+
         // [S-16684] A preset's widgets are named as the preset: two Wi-Fi toggles "2 × Wi-Fi", a Wi-Fi and a Bluetooth "2 widgets".
         var pick = WidgetPick.Of(widgets[0].Config);
         var samePick = widgets.TrueForAll(w => WidgetPick.Of(w.Config) == pick) ? pick : (WidgetPick?)null;
         if (widgets.Count == 1)
         {
             var only = widgets[0];
-            return new QuickSetOffer(1, background, only.Id, only.Kind, styleKind, style, items, hasItems, scale, itemText, canAlign, align, image, kind, canScale) { IconTint = tint, HasFileIcons = hasIcons, ShowsImage = showsImage, Ground = ground, PaintsCard = painting.Count > 0, ImageOpacity = imageOpacity, CommonPick = pick, IsList = isList, Colours = ColoursOf(widgets) };
+            return new QuickSetOffer(1, background, only.Id, only.Kind, styleKind, style, items, hasItems, scale, itemText, canAlign, align, image, kind, canScale) { Fade = fade, IconTint = tint, HasFileIcons = hasIcons, ShowsImage = showsImage, Ground = ground, PaintsCard = painting.Count > 0, ImageOpacity = imageOpacity, CommonPick = pick, IsList = isList, Colours = ColoursOf(widgets) };
         }
 
-        return new QuickSetOffer(widgets.Count, background, null, null, styleKind, style, items, hasItems, scale, itemText, canAlign, align, image, samePick is not null ? kind : null, canScale) { IconTint = tint, HasFileIcons = hasIcons, ShowsImage = showsImage, Ground = ground, PaintsCard = painting.Count > 0, ImageOpacity = imageOpacity, CommonPick = samePick, IsList = isList, Colours = ColoursOf(widgets) };
+        return new QuickSetOffer(widgets.Count, background, null, null, styleKind, style, items, hasItems, scale, itemText, canAlign, align, image, samePick is not null ? kind : null, canScale) { Fade = fade, IconTint = tint, HasFileIcons = hasIcons, ShowsImage = showsImage, Ground = ground, PaintsCard = painting.Count > 0, ImageOpacity = imageOpacity, CommonPick = samePick, IsList = isList, Colours = ColoursOf(widgets) };
     }
 
     /// <summary>
@@ -387,6 +406,13 @@ public static class QuickSet
         return Apply(view, ids, w => ItemKinds.ShowsFileIcons(w.Kind) && !w.IconTint.SameAs(tint)
             && Set(() => w.IconTint = tint.Clone()));
     }
+
+    /// <summary>[S-25020] Whether <paramref name="widget"/> fades on its own account: every one but a desktop icon, which follows its fence, or stands free and never does.</summary>
+    public static bool HasFade(WidgetInstance widget) => widget?.Config is not (null or IDesktopItemConfig);
+
+    /// <summary>[S-25020] Have every selected widget of <paramref name="view"/> stay whole while the others fade unused, or not. Returns how many changed.</summary>
+    public static int SetNeverFades(ViewState view, IEnumerable<string> ids, bool never)
+        => Apply(view, ids, w => HasFade(w) && w.NeverFades != never && Set(() => w.NeverFades = never));
 
     /// <summary>
     /// [S-24919] Give every selected widget of <paramref name="view"/> that has the slot <paramref name="role"/> these colours for it, or none for the

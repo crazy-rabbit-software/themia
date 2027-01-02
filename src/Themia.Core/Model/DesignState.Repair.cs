@@ -21,6 +21,8 @@ public sealed partial class DesignState
         IntroAnimationMs = Held(DesignNumbers.AnimationMs, IntroAnimationMs, "introAnimationMs");
         TransitionAnimationMs = Held(DesignNumbers.AnimationMs, TransitionAnimationMs, "transitionAnimationMs");
         UnlockAnimationMs = Held(DesignNumbers.AnimationMs, UnlockAnimationMs, "unlockAnimationMs");
+        FadeAfterSeconds = Held(DesignNumbers.FadeAfter, FadeAfterSeconds, "fadeAfterSeconds");
+        FadeStrength = Held(DesignNumbers.FadeStrength, FadeStrength, "fadeStrength");
 
         // [S-24340] A side that is no colour becomes empty, which means "the other mode's, or the theme's own": always
         // renderable. Keeping the bad string would leave the widget with no fill at all.

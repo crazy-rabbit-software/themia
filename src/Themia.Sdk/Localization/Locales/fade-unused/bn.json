@@ -1,0 +1,8 @@
+{
+  "fadeUnused.section": "ব্যবহার না হলে",
+  "fadeUnused.label": "উইজেট ম্লান করুন",
+  "fadeUnused.after": "ম্লান হবে এর পরে",
+  "fadeUnused.strength": "ম্লান হলে যতটা দেখা যায়",
+  "fadeUnused.own": "ব্যবহার না হলে ম্লান করুন",
+  "fadeUnused.never": "কখনও না"
+}

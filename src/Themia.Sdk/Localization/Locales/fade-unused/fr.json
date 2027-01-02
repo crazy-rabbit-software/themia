@@ -1,0 +1,8 @@
+{
+  "fadeUnused.section": "En cas d’inactivité",
+  "fadeUnused.label": "Estomper les widgets",
+  "fadeUnused.after": "Estomper après",
+  "fadeUnused.strength": "Visibilité une fois estompé",
+  "fadeUnused.own": "Estomper en cas d’inactivité",
+  "fadeUnused.never": "Jamais"
+}

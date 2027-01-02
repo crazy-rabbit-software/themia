@@ -183,4 +183,23 @@ public sealed class ItemKindsHostTests
         selection.Replace(view.Id, ["w1"]);
         Assert.DoesNotContain(AppearanceLine.IconTint, Lines());
     }
+
+    /// <summary>[S-25020] The exception is offered while the app fades what is not used, for every widget but a desktop icon.</summary>
+    [Fact]
+    public void S25020_a_widget_is_excepted_from_the_fade_only_while_there_is_one()
+    {
+        var (state, view, selection) = Selected(new WidgetId("fence"), new WidgetId("desktopItem"));
+        QuickSetOffer Offer() => QuickSet.For(state, selection, view.Id);
+        Assert.DoesNotContain(AppearanceLine.Fade, SelectionPage.AppearanceLines(Offer()));
+
+        state.Design.FadeUnused = true;
+        Assert.Equal(WidgetFade.AsApp, Offer().Fade);
+        Assert.Contains(AppearanceLine.Fade, SelectionPage.AppearanceLines(Offer()));
+        Assert.Equal(1, QuickSet.SetNeverFades(view, ["w0", "w1"], never: true));
+        Assert.Equal(WidgetFade.Never, Offer().Fade);
+        Assert.False(view.Widgets[1].NeverFades);
+
+        selection.Replace(view.Id, ["w1"]);
+        Assert.Equal(WidgetFade.None, Offer().Fade);
+    }
 }

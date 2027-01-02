@@ -167,6 +167,12 @@ public static class DesignText
             case "animations" when OnOff(value) is { } moves:
                 d.Animations = moves;
                 return true;
+            case "fade" when OnOff(value) is { } fades:
+                d.FadeUnused = fades;
+                return true;
+            case "fadestrength" when Fraction(value) is { } seen:
+                d.FadeStrength = DesignNumbers.FadeStrength.Clamp(seen);
+                return true;
             case "material" when Enum.TryParse<CardMaterial>(value, true, out var material) && Enum.IsDefined(material):
                 d.Material = material;
                 return true;

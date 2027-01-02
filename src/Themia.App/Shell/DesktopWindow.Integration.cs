@@ -59,6 +59,7 @@ internal sealed partial class DesktopWindow
 
         LetGoOfPointer("it pauses");
         _suspended = true;
+        PassFade();
         PauseLog.Shared.Began(PauseReason.FullScreen, $"{_monitor.GdiName}: {why}", _monitor.GdiName);
 
         // [S-1017] A show in flight ends with every card at rest before the cards go.

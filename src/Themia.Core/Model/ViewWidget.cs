@@ -40,6 +40,10 @@ public sealed class ViewWidget
     [JsonPropertyName("iconTint")]
     internal FillChoice? StoredIconTint { get => IconTint.Kind == FillKind.Default ? null : IconTint; set => IconTint = value ?? new FillChoice(); }
 
+    /// <summary>[S-25020] Whether it stays whole where the others fade unused; see <see cref="WidgetInstance.NeverFades"/>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool NeverFades { get; set; }
+
     /// <summary>[S-24916] The colours the widget was given of its own; see <see cref="WidgetInstance.Colours"/>.</summary>
     [JsonIgnore]
     public WidgetColours Colours { get; set; } = WidgetColours.None;
@@ -72,6 +76,7 @@ public sealed class ViewWidget
         ItemBackground = source.ItemBackground.Clone();
         ItemTextColours = source.ItemTextColours;
         IconTint = source.IconTint.Clone();
+        NeverFades = source.NeverFades;
         Colours = source.Colours;
         Scale = source.Scale;
         Align = source.Align;
@@ -88,6 +93,7 @@ public sealed class ViewWidget
             && ItemBackground.SameAs(other.ItemBackground)
             && ItemTextColours.SameAs(other.ItemTextColours)
             && IconTint.SameAs(other.IconTint)
+            && NeverFades == other.NeverFades
             && Colours.SameAs(other.Colours)
             && Scale.Equals(other.Scale)
             && Align == other.Align;

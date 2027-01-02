@@ -1,0 +1,8 @@
+{
+  "fadeUnused.section": "Коли не використовується",
+  "fadeUnused.label": "Згасання віджетів",
+  "fadeUnused.after": "Згасання через",
+  "fadeUnused.strength": "Видимість після згасання",
+  "fadeUnused.own": "Згасати, коли не використовується",
+  "fadeUnused.never": "Ніколи"
+}

@@ -37,6 +37,9 @@ internal sealed partial class AppHost
     /// <summary>[S-25016] The tone of the widgets' file icons (the ones that show some), in one step.</summary>
     public void SetIconTint(IReadOnlyList<string> ids, FillChoice tint) => Change(ids, (view, of) => QuickSet.SetIconTint(view, of, tint));
 
+    /// <summary>[S-25020] Whether the widgets stay whole while the others fade unused, in one step.</summary>
+    public void SetNeverFades(IReadOnlyList<string> ids, bool never) => Change(ids, (view, of) => QuickSet.SetNeverFades(view, of, never));
+
     /// <summary>[S-24919] One colour of the widgets' own, or none for the theme's, in one step.</summary>
     public void SetColour(IReadOnlyList<string> ids, Themia.Sdk.Kit.ColourRole role, ColourPair colours) => Change(ids, (view, of) => QuickSet.SetColour(view, of, role, colours));
 

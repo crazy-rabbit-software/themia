@@ -1,0 +1,8 @@
+{
+  "fadeUnused.section": "When not used",
+  "fadeUnused.label": "Fade widgets",
+  "fadeUnused.after": "Fade after",
+  "fadeUnused.strength": "Visible when faded",
+  "fadeUnused.own": "Fade when not used",
+  "fadeUnused.never": "Never"
+}

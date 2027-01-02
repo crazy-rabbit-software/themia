@@ -1,0 +1,8 @@
+{
+  "fadeUnused.section": "Saat tidak digunakan",
+  "fadeUnused.label": "Pudarkan widget",
+  "fadeUnused.after": "Pudarkan setelah",
+  "fadeUnused.strength": "Terlihat saat pudar",
+  "fadeUnused.own": "Pudarkan saat tidak digunakan",
+  "fadeUnused.never": "Jangan pernah"
+}

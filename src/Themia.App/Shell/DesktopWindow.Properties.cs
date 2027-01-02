@@ -46,6 +46,7 @@ internal sealed partial class DesktopWindow
     {
         SharedLines = SharedLinesOf,
         CopyStyle = ids.Count == 1 ? _host.CopyStyle : null,
+        SetNeverFades = never => _host.SetNeverFades(ids, never),
         SetIconTint = tint => _host.SetIconTint(ids, tint),
         SetColour = (role, colours) => _host.SetColour(ids, role, colours),
         ResetColours = () => _host.ResetColours(ids),

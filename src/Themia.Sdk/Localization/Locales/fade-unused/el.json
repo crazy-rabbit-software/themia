@@ -1,0 +1,8 @@
+{
+  "fadeUnused.section": "Όταν δεν χρησιμοποιείται",
+  "fadeUnused.label": "Ξεθώριασμα widget",
+  "fadeUnused.after": "Ξεθώριασμα μετά από",
+  "fadeUnused.strength": "Ορατότητα όταν ξεθωριάσει",
+  "fadeUnused.own": "Ξεθώριασμα όταν δεν χρησιμοποιείται",
+  "fadeUnused.never": "Ποτέ"
+}

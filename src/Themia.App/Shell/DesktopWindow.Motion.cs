@@ -90,6 +90,7 @@ internal sealed partial class DesktopWindow
             return false;
         }
 
+        WakeFaded();
         var layout = Layout;
         var plan = PlanIntro(layout, IntroWave.Fixed);
         if (!Play(mode, plan))
@@ -225,5 +226,6 @@ internal sealed partial class DesktopWindow
 
         _show = null;
         _arming.ShowEnded();
+        PassFade();
     }
 }

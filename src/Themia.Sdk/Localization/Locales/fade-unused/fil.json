@@ -1,0 +1,8 @@
+{
+  "fadeUnused.section": "Kapag hindi ginagamit",
+  "fadeUnused.label": "I-fade ang mga widget",
+  "fadeUnused.after": "I-fade pagkatapos ng",
+  "fadeUnused.strength": "Nakikita kapag naka-fade",
+  "fadeUnused.own": "I-fade kapag hindi ginagamit",
+  "fadeUnused.never": "Hindi kailanman"
+}

@@ -334,6 +334,7 @@ internal sealed partial class DesktopWindow
     /// <summary>The pointer went to another display: the ghost goes with it, so it leaves here.</summary>
     private void OnRootPointerExited(object sender, PointerRoutedEventArgs e)
     {
+        OnFadePointerGone();
         if (_host.Placing is not null)
         {
             HideGhost();

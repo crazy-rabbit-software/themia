@@ -84,6 +84,10 @@ public sealed partial class WidgetInstance
     [System.Text.Json.Serialization.JsonIgnore]
     public FillChoice IconTint { get => Widget.IconTint; set => Widget.IconTint = value; }
 
+    /// <summary>[S-25020] The user excepted this widget: it stays whole where the others fade unused. A fence's holds for its icons.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool NeverFades { get => Widget.NeverFades; set => Widget.NeverFades = value; }
+
     /// <summary>
     /// [S-24916] The colours this widget alone draws its own parts in (its graph, its levels), by the slots its kind has
     /// (<see cref="WidgetDescriptor.Colours"/>); a slot not in it follows the theme and the accent. Set on the selection's page.
@@ -639,6 +643,36 @@ public sealed partial class DesignState
     /// </summary>
     public bool Animations { get; set; } = true;
 
+    /// <summary>[S-25019] Whether widgets fade while nobody uses them; off by default. The user's own choice, never a style preset's.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool FadeUnused { get; set; }
+
+    /// <summary>[S-25022] How long unused until they do, in seconds (<see cref="DesignNumbers.FadeAfter"/>).</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public double FadeAfterSeconds { get; set; } = DesignNumbers.FadeAfter.Default;
+
+    /// <summary>[S-25022] How much of a faded one is still seen (<see cref="DesignNumbers.FadeStrength"/>).</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public double FadeStrength { get; set; } = DesignNumbers.FadeStrength.Default;
+
+    /// <summary>[S-25022] <see cref="FadeAfterSeconds"/> as the file holds it: left out while it is the default.</summary>
+    [System.Text.Json.Serialization.JsonInclude]
+    [System.Text.Json.Serialization.JsonPropertyName("fadeAfterSeconds")]
+    internal double? StoredFadeAfter
+    {
+        get => FadeAfterSeconds.Equals(DesignNumbers.FadeAfter.Default) ? null : FadeAfterSeconds;
+        set => FadeAfterSeconds = value ?? DesignNumbers.FadeAfter.Default;
+    }
+
+    /// <summary>[S-25022] <see cref="FadeStrength"/> as the file holds it: left out while it is the default.</summary>
+    [System.Text.Json.Serialization.JsonInclude]
+    [System.Text.Json.Serialization.JsonPropertyName("fadeStrength")]
+    internal double? StoredFadeStrength
+    {
+        get => FadeStrength.Equals(DesignNumbers.FadeStrength.Default) ? null : FadeStrength;
+        set => FadeStrength = value ?? DesignNumbers.FadeStrength.Default;
+    }
+
     public DesignState Clone() => new()
     {
         Theme = Theme,
@@ -665,6 +699,9 @@ public sealed partial class DesignState
         UnlockAnimationMs = UnlockAnimationMs,
         SmoothGraphs = SmoothGraphs,
         Animations = Animations,
+        FadeUnused = FadeUnused,
+        FadeAfterSeconds = FadeAfterSeconds,
+        FadeStrength = FadeStrength,
     };
 }
 

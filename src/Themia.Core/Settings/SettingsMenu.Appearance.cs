@@ -221,6 +221,8 @@ public static partial class SettingsMenu
             .. ListLines(host, reach, key),
             new SettingsHeading(key + "/ofIcons", Str.IconTint_Section.Text()),
             .. IconLines(host, key),
+            new SettingsHeading(key + "/ofUnused", Str.FadeUnused_Section.Text()),
+            .. UnusedLines(host, key),
             new SettingsHeading(motion.Key, motion.Text),
             .. motion.Lines,
         ])
@@ -338,6 +340,21 @@ public static partial class SettingsMenu
         {
             yield return new SettingsSlider(key + "/iconTintStrength", Str.IconTint_Strength.Text(), Glyphs.Opacity, tint.Opacity, IconTint.StrengthMin, 1, IconTint.StrengthStep, Percent,
                 v => host.Mutate(s => s.Design.IconTint.Opacity = v));
+        }
+    }
+
+    /// <summary>[S-25022] What widgets do while nobody uses them: nothing by default, or fade, after how long and to how much.</summary>
+    private static IEnumerable<SettingsLine> UnusedLines(ISettingsMenuHost host, string key)
+    {
+        var design = host.State.Design;
+        yield return new SettingsToggle(key + "/fade", Str.FadeUnused_Label.Text(), Glyphs.Hidden, design.FadeUnused, on => host.Mutate(s => s.Design.FadeUnused = on));
+        if (design.FadeUnused)
+        {
+            var (after, strength) = (DesignNumbers.FadeAfter, DesignNumbers.FadeStrength);
+            yield return new SettingsSlider(key + "/fadeAfter", Str.FadeUnused_After.Text(), Glyphs.Timer, design.FadeAfterSeconds, after.Min, after.Max, after.Step,
+                static s => Seconds(s * 1000), v => host.Mutate(s => s.Design.FadeAfterSeconds = v));
+            yield return new SettingsSlider(key + "/fadeStrength", Str.FadeUnused_Strength.Text(), Glyphs.Opacity, design.FadeStrength, strength.Min, strength.Max, strength.Step,
+                Percent, v => host.Mutate(s => s.Design.FadeStrength = v));
         }
     }
 

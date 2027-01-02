@@ -1,0 +1,8 @@
+{
+  "fadeUnused.section": "เมื่อไม่ได้ใช้",
+  "fadeUnused.label": "ทำให้วิดเจ็ตจางลง",
+  "fadeUnused.after": "จางลงหลังจาก",
+  "fadeUnused.strength": "การมองเห็นเมื่อจางลง",
+  "fadeUnused.own": "จางลงเมื่อไม่ได้ใช้",
+  "fadeUnused.never": "ไม่เลย"
+}

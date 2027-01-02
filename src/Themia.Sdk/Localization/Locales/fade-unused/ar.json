@@ -1,0 +1,8 @@
+{
+  "fadeUnused.section": "عند عدم الاستخدام",
+  "fadeUnused.label": "تلاشي الأدوات",
+  "fadeUnused.after": "التلاشي بعد",
+  "fadeUnused.strength": "الظاهر عند التلاشي",
+  "fadeUnused.own": "التلاشي عند عدم الاستخدام",
+  "fadeUnused.never": "أبدًا"
+}

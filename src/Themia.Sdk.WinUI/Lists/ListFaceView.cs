@@ -88,8 +88,12 @@ public sealed partial class ListFaceView : PlacedPanel, IStatusRoom, IWidgetGrou
         }
 
         _face = face;
+        Told?.Invoke(face);
         Again();
     }
+
+    /// <summary>[S-25021] The frame it stands in hears what it is given to say.</summary>
+    internal Action<ListFace>? Told { get; set; }
 
     protected override void Lay(double width, double height)
     {

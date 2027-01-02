@@ -248,6 +248,7 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
         // A drag a view of ours started is read from its offer, never from its data object ([S-1022]).
         _drag = new WidgetDrag(data, keys, screenX, screenY, allowed, _host.RunningOffer);
         var effect = Hover(_drag);
+        PassFade();
 
         if (!_dropHelper.IsNull && data != 0)
         {
@@ -503,6 +504,7 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
             _dropView = null;
             _dropRoute = DropRoute.Refuse;
             _drag = null;
+            PassFade();
             drag.Dispose();
         }
     }

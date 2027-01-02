@@ -1,0 +1,8 @@
+{
+  "fadeUnused.section": "Gdy nieużywane",
+  "fadeUnused.label": "Przygaszaj widżety",
+  "fadeUnused.after": "Przygaszaj po",
+  "fadeUnused.strength": "Widoczność po przygaszeniu",
+  "fadeUnused.own": "Przygaszaj, gdy nieużywane",
+  "fadeUnused.never": "Nigdy"
+}

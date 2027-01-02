@@ -247,10 +247,26 @@ public sealed partial class HeadFrame : Grid, IHoldsMessage
 
     // ---- the view's life ------------------------------------------------------------------------------
 
+    /// <summary>[S-25021] What the kind shows asks for attention: kept, and said again on every attach.</summary>
+    public bool Asks
+    {
+        set
+        {
+            if (_asks != value)
+            {
+                _asks = value;
+                _surface?.AskAttention(value);
+            }
+        }
+    }
+
+    private bool _asks;
+
     /// <summary>The view is on a card: hear the head's gestures.</summary>
     public void Attach(IWidgetSurface? surface)
     {
         _surface = surface;
+        surface?.AskAttention(_asks);
         _roll.Attach(surface);
     }
 

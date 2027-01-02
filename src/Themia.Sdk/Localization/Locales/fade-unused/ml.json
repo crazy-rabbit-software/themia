@@ -1,0 +1,8 @@
+{
+  "fadeUnused.section": "ഉപയോഗിക്കാത്തപ്പോൾ",
+  "fadeUnused.label": "വിജറ്റുകൾ മങ്ങിക്കുക",
+  "fadeUnused.after": "മങ്ങുന്നതിന് മുമ്പുള്ള സമയം",
+  "fadeUnused.strength": "മങ്ങുമ്പോൾ കാണുന്ന അളവ്",
+  "fadeUnused.own": "ഉപയോഗിക്കാത്തപ്പോൾ മങ്ങിക്കുക",
+  "fadeUnused.never": "ഒരിക്കലും വേണ്ട"
+}

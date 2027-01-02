@@ -1,0 +1,8 @@
+{
+  "fadeUnused.section": "Když se nepoužívá",
+  "fadeUnused.label": "Ztlumit widgety",
+  "fadeUnused.after": "Ztlumit po",
+  "fadeUnused.strength": "Viditelnost po ztlumení",
+  "fadeUnused.own": "Ztlumit, když se nepoužívá",
+  "fadeUnused.never": "Nikdy"
+}

@@ -1,0 +1,8 @@
+{
+  "fadeUnused.section": "Bei Nichtgebrauch",
+  "fadeUnused.label": "Widgets verblassen lassen",
+  "fadeUnused.after": "Verblassen nach",
+  "fadeUnused.strength": "Sichtbarkeit nach dem Verblassen",
+  "fadeUnused.own": "Bei Nichtgebrauch verblassen",
+  "fadeUnused.never": "Nie"
+}

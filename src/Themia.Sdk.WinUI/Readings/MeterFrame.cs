@@ -84,6 +84,7 @@ public sealed partial class MeterFrame : Grid
     {
         ArgumentNullException.ThrowIfNull(facts);
         _panel.Show(facts);
+        _frame.Asks = Attention.Asks(facts);
         var (words, brief) = MeterLayout.Overview(facts);
         var held = MeterLayout.Overview(MeterLayout.Widest(facts)).Words;
         _frame.Head.Overview(words, brief, held);
@@ -275,6 +276,7 @@ public sealed partial class MeterFrame : Grid
         if (message)
         {
             _facts = null;
+            _frame.Asks = false;
             _frame.Head.Answer([], []);
             Sign();
             _frame.Retitle();

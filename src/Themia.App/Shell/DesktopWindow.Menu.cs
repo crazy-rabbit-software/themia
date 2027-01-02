@@ -81,6 +81,7 @@ internal sealed partial class DesktopWindow
         void Closed()
         {
             _menus--;
+            FadeAfterMenu();
             closed?.Invoke();
             _host.MenuClosed(this);
         }
@@ -111,6 +112,7 @@ internal sealed partial class DesktopWindow
             if (!open)
             {
                 _menus--;
+                FadeAfterMenu();
                 _host.MenuClosed(this);
             }
         }

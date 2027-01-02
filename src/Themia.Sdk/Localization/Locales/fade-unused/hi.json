@@ -1,0 +1,8 @@
+{
+  "fadeUnused.section": "उपयोग में न होने पर",
+  "fadeUnused.label": "विजेट धुंधले करें",
+  "fadeUnused.after": "इतने समय बाद धुंधला करें",
+  "fadeUnused.strength": "धुंधला होने पर दृश्यता",
+  "fadeUnused.own": "उपयोग में न होने पर धुंधला करें",
+  "fadeUnused.never": "कभी नहीं"
+}

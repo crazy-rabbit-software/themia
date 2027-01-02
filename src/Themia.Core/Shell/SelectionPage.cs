@@ -47,6 +47,9 @@ public enum AppearanceLine
     /// <summary>[S-25016] How strong that tone is.</summary>
     IconTintStrength,
 
+    /// <summary>[S-25020] Whether it fades while nobody uses it.</summary>
+    Fade,
+
     /// <summary>[S-6593] Background image.</summary>
     Image,
 
@@ -282,6 +285,14 @@ public static class SelectionPage
             (WidgetGround.Card, Str.Shell_Ground_Card, null), (WidgetGround.Transparent, Str.Shell_Fill_Transparent, null));
     }
 
+    /// <summary>[S-25020] Fade when not used: as the app has it, or never. [S-24836] Both in its row.</summary>
+    public static SettingsChoice Fade(QuickSetOffer offer, Action<bool> never)
+    {
+        ArgumentNullException.ThrowIfNull(offer);
+        return OneOf("fade", Str.FadeUnused_Own, Glyphs.Hidden, offer.Fade == WidgetFade.Mixed ? null : offer.Fade, to => never(to == WidgetFade.Never),
+            (WidgetFade.AsApp, Str.Common_Default, null), (WidgetFade.Never, Str.FadeUnused_Never, null));
+    }
+
     /// <summary>[S-6584] Alignment: where the widgets that can align draw their content, its icon the one that holds.</summary>
     public static SettingsChoice Align(QuickSetOffer offer, Action<ContentAlign> pick)
     {
@@ -405,6 +416,12 @@ public static class SelectionPage
         if (offer.CanScale)
         {
             lines.Add(AppearanceLine.Scale);
+        }
+
+        // [S-25020] Nothing to except it from while the app fades nothing.
+        if (offer.Fade != WidgetFade.None)
+        {
+            lines.Add(AppearanceLine.Fade);
         }
 
         return lines;

@@ -65,6 +65,12 @@ internal interface IWidgetCardHost
 
     bool IsSelected(WidgetCard card);
 
+    /// <summary>[S-25021] What the card shows asks for attention now, or no longer.</summary>
+    void AttentionChanged(WidgetCard card)
+    {
+        // ignore: nothing fades off the desktop
+    }
+
     /// <summary>
     /// [S-14310] How many widgets the selection's frame this card is one of goes round (<see cref="SelectionRules.Framed{T}"/>:
     /// two or more), 0 when no frame holds it: a member of a frame of several shows no marks of its own.
@@ -1406,9 +1412,9 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
 
     private bool _tucked;
 
-    /// <summary>[S-78] [S-13046] Faded going to another display, a ghost where it lands, else whole; [S-20220] nothing where the fence would not show it.</summary>
+    /// <summary>[S-78] [S-13046] Faded going to another display, a ghost where it lands, else whole; [S-20220] nothing where the fence would not show it; [S-25019] less of it while it is faded.</summary>
     private void ShowMoveOpacity()
-        => Opacity = _tucked ? 0 : (_leaving ? 0.35 : _ghost ? SelectionLook.Landing : 1.0) * (_hidden && (_host.EditMode || _editLook) ? _editStrength : 1.0);
+        => Opacity = _tucked ? 0 : (_leaving ? 0.35 : _ghost ? SelectionLook.Landing : 1.0) * (_hidden && (_host.EditMode || _editLook) ? _editStrength : 1.0) * _seen;
 
     /// <summary>[S-23581] The rect the card had as the pointer took it.</summary>
     internal FracRect GestureStart => _dragStartRect;

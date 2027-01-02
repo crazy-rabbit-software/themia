@@ -141,6 +141,7 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
 
         // [S-3521] A press anywhere outside the edit bar's open menu closes it, the presses the cards take too.
         _root.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(OnPressForBarMenu), handledEventsToo: true);
+        _root.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler((_, e) => OnFadePointer(e)), handledEventsToo: true);
         AttachShellCleanup();
         AttachSession();
         _root.PointerMoved += OnRootPointerMoved;
@@ -152,9 +153,10 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
         // [S-13017] The foreground a press asked for is taken when it lets go, whoever handled the release; a shell
         // drag that took the press over ends with no release here, so the next move with no button down counts.
         _root.AddHandler(UIElement.PointerReleasedEvent, new PointerEventHandler((_, _) => RunForegroundAfterPress()), handledEventsToo: true);
-        _root.AddHandler(UIElement.PointerMovedEvent, new PointerEventHandler((_, _) =>
+        _root.AddHandler(UIElement.PointerMovedEvent, new PointerEventHandler((_, e) =>
         {
             RunForegroundAfterPress();
+            OnFadePointer(e);
 
             // [S-13026] A drag that ended where no leave reached this surface (cancelled away from it) leaves no picture.
             if (_dragPicture.Shows && _host.RunningOffer is null && _move is null)

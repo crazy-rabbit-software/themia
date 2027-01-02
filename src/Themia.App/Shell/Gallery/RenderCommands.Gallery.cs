@@ -52,6 +52,7 @@ internal static partial class RenderCommands
         FileQueryCheck.Command,
         DeselectCheck.Command,
         PaintStyleCheck.Command,
+        FadeCheck.Command,
         LinksCheck.Command,
         IconPickerRender.Command,
         IconPickerRender.Check,

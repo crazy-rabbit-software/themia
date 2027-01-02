@@ -1,0 +1,8 @@
+{
+  "fadeUnused.section": "Wanneer niet in gebruik",
+  "fadeUnused.label": "Widgets vervagen",
+  "fadeUnused.after": "Vervagen na",
+  "fadeUnused.strength": "Zichtbaar na vervagen",
+  "fadeUnused.own": "Vervagen wanneer niet in gebruik",
+  "fadeUnused.never": "Nooit"
+}

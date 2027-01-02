@@ -53,6 +53,9 @@ internal sealed record SelectionCommands(
     /// <summary>[S-25016] The tone of the widgets' file icons: Default the app's, Transparent none.</summary>
     public Action<FillChoice>? SetIconTint { get; init; }
 
+    /// <summary>[S-25020] Whether the widgets stay whole while the others fade unused.</summary>
+    public Action<bool>? SetNeverFades { get; init; }
+
     /// <summary>[S-24919] One colour of the widgets' own, or none for the theme's.</summary>
     public Action<Themia.Sdk.Kit.ColourRole, ColourPair>? SetColour { get; init; }
 
@@ -284,6 +287,7 @@ internal static class SelectionRows
             AppearanceLine.ItemText => ItemTextRow(offer, commands),
             AppearanceLine.IconTint => IconTintRow(offer, commands),
             AppearanceLine.IconTintStrength => IconTintStrengthRow(offer, commands),
+            AppearanceLine.Fade => PageRows.Of(SelectionPage.Fade(offer, never => commands.SetNeverFades?.Invoke(never))),
             AppearanceLine.Image => ImageRow(offer, commands),
             AppearanceLine.ImageOpacity => ImageOpacityRow(offer, commands),
             AppearanceLine.Scale => ScaleRow(offer, commands),

@@ -1,0 +1,8 @@
+{
+  "fadeUnused.section": "Quando não está em uso",
+  "fadeUnused.label": "Esmaecer widgets",
+  "fadeUnused.after": "Esmaecer após",
+  "fadeUnused.strength": "Visível quando esmaecido",
+  "fadeUnused.own": "Esmaecer quando não está em uso",
+  "fadeUnused.never": "Nunca"
+}

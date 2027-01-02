@@ -224,6 +224,9 @@ internal static partial class SettingsTries
                 case AppearanceLine.IconTint:
                     yield return new("Icon tint", "#C42B1C", m => m.IconTint = FillChoice.Of("#C42B1C", 1));
                     break;
+                case AppearanceLine.Fade:
+                    yield return new("Fade when not used", "never", m => m.NeverFades = true);
+                    break;
                 case AppearanceLine.Image:
                     yield return new("Background image", "a picture", m => m.BackgroundImage = picture);
                     break;

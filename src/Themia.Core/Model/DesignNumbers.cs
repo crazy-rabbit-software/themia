@@ -38,6 +38,12 @@ public static class DesignNumbers
     /// <summary>[S-705] [S-850] A display's magnification of the widgets' content, 50–200 % in fives.</summary>
     public static DesignNumber DisplayScale { get; } = new("scale", 0.5, 2, 0.05, 1);
 
+    /// <summary>[S-25022] How long a widget stays whole while nobody uses it, in seconds.</summary>
+    public static DesignNumber FadeAfter { get; } = new("fadeAfter", 5, 120, 5, 10);
+
+    /// <summary>[S-25022] How much of a faded widget is still seen, 10–80 % in fives: never gone, and always less than whole.</summary>
+    public static DesignNumber FadeStrength { get; } = new("fadeStrength", 0.1, 0.8, 0.05, 0.4);
+
     /// <summary>Every design number: the tests read it.</summary>
-    public static IReadOnlyList<DesignNumber> All { get; } = [CornerRadius, BorderWidth, BorderOpacity, FontScale, AnimationMs, DisplayScale];
+    public static IReadOnlyList<DesignNumber> All { get; } = [CornerRadius, BorderWidth, BorderOpacity, FontScale, AnimationMs, DisplayScale, FadeAfter, FadeStrength];
 }

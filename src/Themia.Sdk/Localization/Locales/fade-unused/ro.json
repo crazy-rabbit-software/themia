@@ -1,0 +1,8 @@
+{
+  "fadeUnused.section": "Când nu este folosit",
+  "fadeUnused.label": "Estompează widgeturile",
+  "fadeUnused.after": "Estompează după",
+  "fadeUnused.strength": "Vizibil când este estompat",
+  "fadeUnused.own": "Estompează când nu este folosit",
+  "fadeUnused.never": "Niciodată"
+}

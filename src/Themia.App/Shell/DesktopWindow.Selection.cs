@@ -111,6 +111,8 @@ internal sealed partial class DesktopWindow
         {
             card.ApplySelection();
         }
+
+        StandFade();
     }
 
     /// <summary>[S-25016] Every card whose file icons have another tone now draws them in it.</summary>

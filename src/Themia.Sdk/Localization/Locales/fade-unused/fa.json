@@ -1,0 +1,8 @@
+{
+  "fadeUnused.section": "هنگام بی‌استفاده بودن",
+  "fadeUnused.label": "کم‌رنگ کردن ابزارک‌ها",
+  "fadeUnused.after": "کم‌رنگ شدن پس از",
+  "fadeUnused.strength": "میزان دیده شدن هنگام کم‌رنگی",
+  "fadeUnused.own": "کم‌رنگ شدن هنگام بی‌استفاده بودن",
+  "fadeUnused.never": "هرگز"
+}

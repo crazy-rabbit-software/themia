@@ -1,0 +1,8 @@
+{
+  "fadeUnused.section": "Khi không dùng",
+  "fadeUnused.label": "Làm mờ tiện ích",
+  "fadeUnused.after": "Làm mờ sau",
+  "fadeUnused.strength": "Mức hiển thị khi mờ",
+  "fadeUnused.own": "Làm mờ khi không dùng",
+  "fadeUnused.never": "Không bao giờ"
+}

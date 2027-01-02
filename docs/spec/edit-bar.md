@@ -741,7 +741,7 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   [S-2378], and Alignment, [S-23430]); **Header** (the one widget's title as a text box, the kind's name its
   hint, [S-3704]; where the header stands, an inline picker; not where a widget selected can never have
   a header, [S-3711]); **Appearance** (Background [S-25135], Card colour, Item background, Item text
-  ([S-6566], [S-6571]), Icon tint and its strength ([S-25016]), the background image ([S-6593]), Scale ([S-6531])). Several selected:
+  ([S-6566], [S-6571]), Icon tint and its strength ([S-25016]), the background image ([S-6593]), Scale ([S-6531]), Fade when not used ([S-25020])). Several selected:
   the count in the header card and the shared sections only ([S-3702]), For all of them among them
   ([S-11754]); a mixed value of the card's own rows says Mixed ([S-2376]).
 - **[S-2345]** **Three tabs** (owner, 2026-11-15: "the appearance in the widget settings should get an own tab"; 2026-12-11,

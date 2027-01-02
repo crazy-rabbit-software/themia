@@ -134,6 +134,7 @@ public sealed partial class TimeFrameView : Grid
     public void Show(TimeShown shown)
     {
         _shown = shown ?? throw new ArgumentNullException(nameof(shown));
+        Head.Asks = Attention.Asks(shown);
         // The time whole, and where that would cut the name its shorter wording ("6:45").
         IReadOnlyList<IReadOnlyList<MeterRun>> words = [], held = [];
         if (shown.Figure.Length > 0)

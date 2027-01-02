@@ -267,13 +267,30 @@ public sealed partial class SettingsMenuTests
         Assert.Equal("Make it yours", Assert.IsType<SettingsHeading>(appearance.Lines[1]).Text);
     }
 
+    /// <summary>[S-25022] How soon and how far widgets fade is asked for while they fade at all, and each line sets its own.</summary>
     [Fact]
-    public void S24355_more_is_a_page_of_text_cards_lists_icons_and_motion()
+    public void S25022_how_soon_and_how_far_is_asked_while_widgets_fade()
+    {
+        var host = new FakeHost();
+        IReadOnlyList<SettingsLine> Lines() => At<SettingsSubmenu>(host, "appearance", SettingsMenu.Keys.MoreLook).Lines;
+        List<SettingsSlider> Fades() => [.. Lines().OfType<SettingsSlider>().Where(s => s.Key.Contains("fade", StringComparison.Ordinal))];
+        Assert.Empty(Fades());
+
+        host.State.Design.FadeUnused = true;
+        var fades = Fades();
+        Assert.Equal(2, fades.Count);
+        fades[0].Set(30);
+        fades[1].Set(0.2);
+        Assert.Equal((30, 0.2), (host.State.Design.FadeAfterSeconds, host.State.Design.FadeStrength));
+    }
+
+    [Fact]
+    public void S24355_more_is_a_page_of_text_cards_lists_icons_unused_and_motion()
     {
         var more = At<SettingsSubmenu>(new FakeHost(), "appearance", SettingsMenu.Keys.MoreLook);
 
         Assert.True(more.Page);
-        Assert.Equal(["Text", "Cards", "Lists", "Icons", "Motion"], more.Lines.OfType<SettingsHeading>().Select(h => h.Text));
+        Assert.Equal(["Text", "Cards", "Lists", "Icons", "When not used", "Motion"], more.Lines.OfType<SettingsHeading>().Select(h => h.Text));
         Assert.IsType<SettingsHeading>(more.Lines[0]);
     }
 
@@ -296,6 +313,7 @@ public sealed partial class SettingsMenuTests
     [InlineData("material", "Material")]
     [InlineData("accentTint", "Tokens")]
     [InlineData("iconTint", "IconTint")]
+    [InlineData("fade", "FadeUnused")]
     public void S3526_each_line_writes_its_pages_field_and_nothing_else(string path, string field)
     {
         var host = new FakeHost();

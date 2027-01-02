@@ -1,0 +1,8 @@
+{
+  "fadeUnused.section": "Когда не используется",
+  "fadeUnused.label": "Затухание виджетов",
+  "fadeUnused.after": "Затухание через",
+  "fadeUnused.strength": "Видимость после затухания",
+  "fadeUnused.own": "Затухать, когда не используется",
+  "fadeUnused.never": "Никогда"
+}

@@ -244,6 +244,7 @@ internal sealed partial class DesktopWindow
         // Edit mode needs real focus for the keyboard shortcuts; normal mode goes back to being
         // part of the desktop.
         ApplyInteractivity();
+        StandFade();
 
         // [S-907] The bar gains its grip in edit mode, or appears faded where the user hid it.
         // [S-23585] It glides clear of the edit bar, or fades with it.
@@ -495,6 +496,7 @@ internal sealed partial class DesktopWindow
         }
 
         SyncAddView();
+        StandFade();
     }
 
     /// <summary>[S-1882] The cards just taken off hold native trees only a collection releases.</summary>

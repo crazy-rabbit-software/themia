@@ -67,6 +67,12 @@ public sealed partial class HeadFrame
             Children.Remove(_small);
         }
 
+        // [S-25021] It is told the list's first reading at every size, standing or not.
+        if (face is Lists.ListFaceView list)
+        {
+            list.Told = said => Asks = Attention.Asks(said);
+        }
+
         (_small, _takes, _barred) = (face, takes, barred);
         (face as IWidgetGroundAware)?.ApplyGround(_ground);
         SetRowSpan(face, 2);

@@ -46,6 +46,15 @@ public interface IWidgetSurface
     void RequestRefresh();
 
     /// <summary>
+    /// [S-25021] Whether something in the widget asks for attention now (it rings, a level warns: <see cref="Attention"/>): while it does the widget
+    /// does not fade unused. Said by the frames a view is made of (<c>HeadFrame.Asks</c>).
+    /// </summary>
+    void AskAttention(bool asks)
+    {
+        // ignore: nothing fades where this is not the desktop
+    }
+
+    /// <summary>
     /// [S-1251] True when the card is a preview (a debug render) rather than a widget on the
     /// desktop. A view whose buttons act on the machine — the power tile — must be inert there.
     /// </summary>

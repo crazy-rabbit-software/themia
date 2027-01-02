@@ -224,6 +224,7 @@ internal sealed partial class DesktopWindow
         }
 
         ApplyInteractivity();
+        StandFade();
 
         // A click on a row's button leaves focus on the button, which still bubbles keys up to the
         // root; a click on plain text leaves focus wherever it was, so the root takes it.
@@ -263,6 +264,7 @@ internal sealed partial class DesktopWindow
         }
 
         ApplyInteractivity();
+        StandFade();
         if (card.IsFullScreen)
         {
             // [S-23713] Asked once Windows has said which window took over: a question of ours over the full screen does not end it.
@@ -320,6 +322,7 @@ internal sealed partial class DesktopWindow
         }
 
         ApplyInteractivity();
+        StandFade();
         if (!ReferenceEquals(_host.DesktopKeysSurface, this))
         {
             return true;

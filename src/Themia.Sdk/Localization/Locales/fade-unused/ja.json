@@ -1,0 +1,8 @@
+{
+  "fadeUnused.section": "使っていないとき",
+  "fadeUnused.label": "ウィジェットを薄くする",
+  "fadeUnused.after": "薄くするまでの時間",
+  "fadeUnused.strength": "薄くしたときの見え方",
+  "fadeUnused.own": "使っていないときに薄くする",
+  "fadeUnused.never": "しない"
+}

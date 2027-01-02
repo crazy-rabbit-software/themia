@@ -1,0 +1,8 @@
+{
+  "fadeUnused.section": "未使用時",
+  "fadeUnused.label": "淡化小工具",
+  "fadeUnused.after": "淡化前的時間",
+  "fadeUnused.strength": "淡化後的可見度",
+  "fadeUnused.own": "未使用時淡化",
+  "fadeUnused.never": "永不"
+}

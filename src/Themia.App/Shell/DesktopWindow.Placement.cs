@@ -323,6 +323,9 @@ internal sealed partial class DesktopWindow
         _chromeRun = null;
         TakeAwayLeft();
 
+        // [S-25019] Nothing is due on a surface that is gone.
+        _fadeDue?.Stop();
+
         // [S-13028] A card gliding stops with the surface.
         StopGlides();
 

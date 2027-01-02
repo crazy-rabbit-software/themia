@@ -42,6 +42,10 @@ public static class CopiedStyle
         new(["ViewWidget.iconTint"], (from, to) => ItemKinds.ShowsFileIcons(from.Kind) && ItemKinds.ShowsFileIcons(to.Kind)
             && !to.IconTint.SameAs(from.IconTint) && Set(() => to.IconTint = from.IconTint.Clone())),
 
+        // [S-25020] Whether it stays whole while the others fade; a desktop icon has no say in it.
+        new(["ViewWidget.neverFades"], (from, to) => QuickSet.HasFade(from) && QuickSet.HasFade(to)
+            && to.NeverFades != from.NeverFades && Set(() => to.NeverFades = from.NeverFades)),
+
         // [S-24915] The colours of its own parts, role by role.
         new(["ViewWidget.colours"], CopyColours),
 

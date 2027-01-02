@@ -1,0 +1,8 @@
+{
+  "fadeUnused.section": "பயன்படுத்தாதபோது",
+  "fadeUnused.label": "விட்ஜெட்களை மங்கலாக்கு",
+  "fadeUnused.after": "மங்கலாகும் நேரம்",
+  "fadeUnused.strength": "மங்கலானபோது தெரியும் அளவு",
+  "fadeUnused.own": "பயன்படுத்தாதபோது மங்கலாக்கு",
+  "fadeUnused.never": "ஒருபோதும் வேண்டாம்"
+}
