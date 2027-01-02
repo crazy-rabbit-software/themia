@@ -8,7 +8,7 @@ namespace Themia.Core.Model;
 /// [S-24910] The weather now, from open-meteo: one look for every size, no title bar and no graph, so what it remembers is its place. What an older
 /// version saved of those two is not read ([S-24914]).
 /// </summary>
-public sealed class WeatherNowConfig : WeatherConfig, IInterests, IShowsFormats
+public sealed class WeatherNowConfig : WeatherConfig, IInterests, IShowsFormats, IContentAligned
 {
     /// <summary>[S-24370] The temperature.</summary>
     WidgetFormats IShowsFormats.Formats => WidgetFormats.Temperature;

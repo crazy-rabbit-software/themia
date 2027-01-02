@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Themia.Widget.WeatherNow.Tests;
 
-/// <summary>[S-24910]..[S-24914] The weather now: what it says, and where in each box.</summary>
+/// <summary>[S-24910]..[S-24914] [S-25150]..[S-25153] The weather now: what it says, and where in each box.</summary>
 public sealed class WeatherNowTests
 {
     private static readonly WidgetDescriptor Kind = new WeatherNowModule().Descriptor;
@@ -20,7 +20,7 @@ public sealed class WeatherNowTests
     /// <summary>Letters as wide as the family's own on average.</summary>
     private static double Ruler(string text, TypeStep step) => text.Length * step.FontSize * 0.56;
 
-    private static IReadOnlyList<NowPart> Lay(NowSays says, double width, double height, bool bare = false) => WeatherNowFace.Lay(says, width, height, bare, Ruler);
+    private static IReadOnlyList<NowPart> Lay(NowSays says, double width, double height, bool bare = false, NowAlign? place = null) => WeatherNowFace.Lay(says, width, height, bare, Ruler, place);
 
     private static string? Text(IReadOnlyList<NowPart> parts, NowSlot slot) => parts.FirstOrDefault(p => p.Slot == slot)?.Text;
 
@@ -99,19 +99,176 @@ public sealed class WeatherNowTests
         }
     }
 
+    private static readonly NowAlign?[] Places = [null, NowAlign.Start, NowAlign.Middle, NowAlign.End];
+
+    /// <summary>Every state in every box, on a card and on none.</summary>
+    private static IEnumerable<(string At, NowSays Says, double Width, double Height, bool Bare)> Boxes()
+        => from state in States
+           from bare in new[] { false, true }
+           from width in BoxSides.Of(state.Name)
+           from height in BoxSides.Of(state.Name)
+           select ($"{state.Name} {width}x{height} {bare}", state.Says, (double)width, (double)height, bare);
+
+    /// <summary>From where to where a part is drawn: its text, not the room it has.</summary>
+    private static (double Left, double Right) Ink(NowPart part)
+    {
+        var (left, right) = (part.Box.X, part.Box.X + part.Box.Width);
+        var free = part.Slot is NowSlot.Sky or NowSlot.Mark ? 0 : Math.Max(0, right - left - Math.Ceiling(Ruler(part.Text, part.Step)));
+        return part.Align switch { NowAlign.End => (left + free, right), NowAlign.Middle => (left + (free / 2), right - (free / 2)), _ => (left, right - free) };
+    }
+
+    private static bool Lies(NowPart a, NowPart b) => a.Box.Y < b.Box.Y + b.Box.Height && b.Box.Y < a.Box.Y + a.Box.Height;
+
+    private static bool IsFact(NowPart part) => part.Slot is NowSlot.Name or NowSlot.Value;
+
+    [Fact]
+    public void S25150_an_alignment_changes_where_the_parts_stand_and_nothing_of_what_is_said()
+    {
+        static IEnumerable<(NowSlot, int, string, double, double, double)> Said(IReadOnlyList<NowPart> parts)
+            => parts.Select(p => (p.Slot, p.Fact, p.Text, p.Step.FontSize, p.Box.Y, p.Box.Height));
+        foreach (var (at, says, width, height, bare) in Boxes())
+        {
+            var own = Said(Lay(says, width, height, bare)).ToList();
+            Assert.All(Places, place => Assert.True(own.SequenceEqual(Said(Lay(says, width, height, bare, place))), $"{at} {place}"));
+        }
+    }
+
+    [Fact]
+    public void S25150_a_narrow_card_stands_in_the_middle_until_the_person_picks_left()
+    {
+        var says = WeatherNowFacts.Of(Sky());
+        Assert.Equal(Lay(says, 90, 140, place: NowAlign.Middle), Lay(says, 90, 140));
+        Assert.NotEqual(Lay(says, 90, 140, place: NowAlign.Start), Lay(says, 90, 140));
+        Assert.Equal(Lay(says, 300, 200, place: NowAlign.Start), Lay(says, 300, 200));
+    }
+
+    [Fact]
+    public void S25151_at_the_right_nothing_stands_further_right_than_the_icon()
+    {
+        var beside = 0;
+        foreach (var (at, says, width, height, bare) in Boxes())
+        {
+            var parts = Lay(says, width, height, bare, NowAlign.End);
+            if (parts.FirstOrDefault(p => p.Slot == NowSlot.Sky) is not { } sky)
+            {
+                continue;
+            }
+
+            // At the card's right inset: as far from that edge as the icon of Left is from the other.
+            var edge = sky.Box.X + sky.Box.Width;
+            Assert.Equal(Lay(says, width, height, bare, NowAlign.Start).First(p => p.Slot == NowSlot.Sky).Box.X, width - edge);
+            foreach (var part in parts.Where(p => p != sky))
+            {
+                Assert.True(part.Box.X + part.Box.Width <= edge, $"{at}: {part} stands right of {sky}");
+                if (Lies(part, sky))
+                {
+                    beside++;
+                    Assert.True(part.Box.X + part.Box.Width <= sky.Box.X, $"{at}: {part} is not left of {sky}");
+                }
+                else if (!IsFact(part) && part.Slot != NowSlot.Mark && !parts.Any(p => p.Slot == NowSlot.Mark && Lies(p, part)))
+                {
+                    // Over and under the icon the weather's lines end where it ends, or against it.
+                    Assert.True(Math.Abs(Ink(part).Right - edge) < 0.01 || Ink(part).Right <= sky.Box.X, $"{at}: {part} is not set right");
+                }
+            }
+        }
+
+        Assert.True(beside > 100);
+    }
+
+    [Fact]
+    public void S25151_the_right_is_the_left_turned_over()
+    {
+        foreach (var (at, says, width, height, bare) in Boxes())
+        {
+            var (left, right) = (Lay(says, width, height, bare, NowAlign.Start), Lay(says, width, height, bare, NowAlign.End));
+            foreach (var (a, b) in left.Zip(right).Where(p => !IsFact(p.First) && !left.Any(m => m.Slot == NowSlot.Mark)))
+            {
+                Assert.True(Math.Abs(Ink(a).Left - (width - Ink(b).Right)) < 0.01, $"{at}: {a} and {b}");
+            }
+        }
+    }
+
+    [Fact]
+    public void S25152_in_the_middle_all_of_it_is_as_far_from_one_edge_as_from_the_other()
+    {
+        foreach (var (at, says, width, height, bare) in Boxes())
+        {
+            var parts = Lay(says, width, height, bare, NowAlign.Middle);
+
+            // The values beside the weather have room for wider ones, and a name there may be shorter than its room.
+            var facts = parts.Where(IsFact).ToList();
+            var aside = facts.Count > 0 && parts.Any(p => !IsFact(p) && Lies(p, facts[0]));
+            var block = aside ? parts.ToList() : [.. parts.Where(p => !IsFact(p))];
+            var (from, to) = (block.Min(p => Ink(p).Left), aside ? block.Max(p => p.Box.X + p.Box.Width) : block.Max(p => Ink(p).Right));
+            Assert.True(Math.Abs(from - (width - to)) <= 2 || width <= 40, $"{at}: {from} and {width - to}");
+
+            // The order of Left: the icon first.
+            if (parts.FirstOrDefault(p => p.Slot == NowSlot.Sky) is { } sky)
+            {
+                Assert.All(parts.Where(p => p != sky && Lies(p, sky)), p => Assert.True(p.Box.X >= sky.Box.X + sky.Box.Width, $"{at}: {p}"));
+            }
+        }
+    }
+
+    [Fact]
+    public void S25153_the_values_stand_away_from_the_icon_and_keep_their_order()
+    {
+        var says = WeatherNowFacts.Of(Sky());
+        foreach (var (width, height) in new[] { (590, 200), (590, 60), (900, 200), (300, 200), (200, 300) })
+        {
+            foreach (var place in Places)
+            {
+                var parts = Lay(says, width, height, place: place);
+                var names = parts.Where(p => p.Slot == NowSlot.Name).ToList();
+                Assert.Equal(["Feels like", "Wind", "Humidity"], names.Select(p => p.Text));
+                Assert.True(names.Zip(names.Skip(1)).All(p => p.First.Box.X < p.Second.Box.X || p.First.Box.Y < p.Second.Box.Y));
+                if (width < 590)
+                {
+                    continue;
+                }
+
+                var weather = parts.Where(p => !IsFact(p)).ToList();
+                Assert.All(parts.Where(IsFact), f => Assert.All(weather, w => Assert.True(
+                    place == NowAlign.End ? f.Box.X + f.Box.Width <= w.Box.X : f.Box.X >= w.Box.X + w.Box.Width, $"{width}x{height} {place}: {f} and {w}")));
+            }
+        }
+
+        // Under the weather the last column ends where the icon ends.
+        var under = Lay(says, 300, 200, place: NowAlign.End);
+        var last = under.Last(p => p.Slot == NowSlot.Value);
+        var icon = under.First(p => p.Slot == NowSlot.Sky);
+        Assert.Equal((icon.Box.X + icon.Box.Width, NowAlign.End), (last.Box.X + last.Box.Width, last.Align));
+    }
+
+    [Fact]
+    public void S25153_an_old_readings_warning_stands_before_its_time_at_every_alignment()
+    {
+        var says = WeatherNowFacts.Of(Sky(stale: new TimeOnly(9, 20)));
+        foreach (var place in Places)
+        {
+            foreach (var (width, height) in new[] { (300, 200), (330, 60), (110, 140), (590, 200) })
+            {
+                var parts = Lay(says, width, height, place: place);
+                var (mark, time) = (parts.First(p => p.Slot == NowSlot.Mark), parts.First(p => p.Slot == NowSlot.Under));
+                Assert.InRange(time.Box.X - mark.Box.X - mark.Box.Width, 1, 8);
+            }
+        }
+    }
+
     [Fact]
     public void S24911_every_part_stands_in_the_card_and_none_on_another()
     {
         foreach (var (name, says) in States)
         {
-            foreach (var bare in new[] { false, true })
+            foreach (var (bare, place) in new[] { false, true }.SelectMany(b => Places.Select(p => (b, p))))
             {
                 foreach (var width in BoxSides.Of(name))
                 {
                     foreach (var height in BoxSides.Of(name))
                     {
-                        var parts = Lay(says, width, height, bare);
-                        var at = $"{name} {width}x{height} {bare}";
+                        var parts = Lay(says, width, height, bare, place);
+                        var at = $"{name} {width}x{height} {bare} {place}";
                         Assert.NotEmpty(parts);
                         foreach (var p in parts)
                         {

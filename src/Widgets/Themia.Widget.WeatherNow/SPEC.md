@@ -30,6 +30,19 @@ properties-menu lines), `Samples/`, `Preview/` (Debug renders: `--state sample|s
   message with Retry ([S-18673]); no place is the card's Set up ([S-1862]). Tests `WeatherNowTests.S24912_`.
 - **[S-24913]** **A clear night is the moon**, by the sun at the place (`DeskThings.IsDark`), so a city far away is right; every other sky has one icon. Test `WeatherNowTests.S24913_`.
 - **[S-24914]** A title bar and a graph type an older version saved are not read; the widget keeps its place and its box. Test `WeatherNowTests.S24914_`.
+- **[S-25150]** **It has the app's Alignment** (owner, 2027-01-02: "for the weather widget you should also be able to choose alignment"; the setting [S-6580], its row
+  [S-6584]): Left, Centre, Right, on and off a card. It changes where the parts stand, never what is said, its size or its height. Nothing picked: as
+  before, from the left, and in a card under 100 wide in the middle ([S-24911]); Left picked there is the left, so each of the three does something
+  (WR-136; the view is told whether it was picked, `ContentAlignment.Chosen`). An old reading, loading and offline follow it. The card's Set up and the
+  message of a failed load are the app's own and stay centred, as in every widget. Tests `WeatherNowTests.S25150_`, `ContentAlignmentTests`.
+- **[S-25151]** **Right is Left turned over** (owner, 2027-01-02: "you should move the icon and text when the alignment is changed in the weather summary widget. for example
+  when right aligned so that the icon is right most."): the icon at the right inset, the temperature, the words and the place left of it and set
+  right; where the icon stands over them all end at that inset; on one line the place is at the far left. Tests `WeatherNowTests.S25151_`.
+- **[S-25152]** **Centre keeps the order of Left**: icon and text, with the values where they stand beside them, are one block in the middle of the card's width, as far from one edge as from
+  the other; where the icon stands over the text both are centred on one axis. Test `WeatherNowTests.S25152_`.
+- **[S-25153]** **The values follow and keep their order**: beside the weather they take the side away from the icon; under it, side by side, each is set as
+  the weather is; a line each keeps its name at one end and its figure at the other. The warning of an old reading stays before its time. Tests
+  `WeatherNowTests.S25153_`.
 - **[S-6174]** Its options are all on the properties menu ([S-3719]); it has no settings page: Appearance ([S-3723]), then
   **Location**, the weather family's search ([S-3722], `WeatherPlaceRows`, Clear location under it, [S-2848]). The **Temperature unit** is one value for all widgets ([S-24372]); how often the weather is asked is its Refresh line, one value for every weather widget
   (root [S-20660]). Tests `WeatherNowMenuTests`.

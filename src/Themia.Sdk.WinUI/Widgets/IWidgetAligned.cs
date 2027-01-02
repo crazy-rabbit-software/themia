@@ -17,6 +17,12 @@ namespace Themia.App.Widgets;
 public interface IWidgetAligned
 {
     void ApplyAlign(ContentAlign align);
+
+    /// <summary>
+    /// [S-25150] The same for a view whose own place is not one for every size: <paramref name="chosen"/> is whether the person picked
+    /// <paramref name="align"/>, false where it is the kind's default.
+    /// </summary>
+    void ApplyAlign(ContentAlign align, bool chosen) => ApplyAlign(align);
 }
 
 /// <summary>[S-6583] An alignment as WinUI's: the element's place in its slot and its text's.</summary>

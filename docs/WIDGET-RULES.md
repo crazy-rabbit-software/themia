@@ -1031,6 +1031,8 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
 - **WR-247 A level never changes a widget's background or its layout.** 2027-01-02: "for the system widgets when they are in a section like the orange one for example their background
   changes. this should not be. also there is a layout shift as well because then it is shown as card. this should not be. keep it subtile. dont change the background completely or
   at all actually. fix that for all of them". Meaning: caution and critical colour the value and its graph, in every widget, on Card and on Transparent. Built: [S-25145]..[S-25147].
+- **WR-249 The weather summary has an alignment, its icon follows.** 2027-01-02: "for the weather widget you should also be able to choose alignment" and "you should move the icon and text when the
+  alignment is changed in the weather summary widget. for example when right aligned so that the icon is right most." Built: its SPEC [S-25150]..[S-25153].
 
 ## Content
 

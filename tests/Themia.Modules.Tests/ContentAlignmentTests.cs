@@ -60,7 +60,7 @@ public sealed partial class ContentAlignmentTests
     public void S6581_readouts_align_and_lists_charts_and_buttons_do_not()
     {
         WidgetId[] aligned = [new WidgetId("clock"), new WidgetId("date"), new WidgetId("quote"), new WidgetId("header"),
-            new WidgetId("text")];
+            new WidgetId("text"), new WidgetId("weatherNow")];
         Assert.Equal(aligned.Order(), ContentAlignment.All);
 
         foreach (var kind in (WidgetId[])[new WidgetId("tasks"), new WidgetId("email"), new WidgetId("calendar"), new WidgetId("cpu"), new WidgetId("mixer"), new WidgetId("quickToggle"), new WidgetId("power"), new WidgetId("folder"), new WidgetId("stock"), new WidgetId("moon"), new WidgetId("airQuality")])
@@ -79,8 +79,8 @@ public sealed partial class ContentAlignmentTests
             Assert.True(ContentAlignment.Applies(Widget(new WidgetId("clock"), (int)style)));
         }
 
-        // [S-723] [S-16957] An item's parts stand where the item base puts them: the weather summary (its answer frame) takes none.
-        Assert.False(ContentAlignment.Applies(Widget(new WidgetId("weatherNow"))));
+        // A weather fact stands on the meters' card, whose title bar and graph have their places.
+        Assert.False(ContentAlignment.Applies(Widget(new WidgetId("weatherHumidity"))));
     }
 
     [Fact]
@@ -90,6 +90,12 @@ public sealed partial class ContentAlignmentTests
         Assert.Equal(ContentAlign.Left, ContentAlignment.Shown(Widget(new WidgetId("quote"))));
         // [S-18703] A timer is an item on a base now: the base places its parts, it takes no alignment.
         Assert.False(ContentAlignment.Applies(Widget(new WidgetId("countdown"))));
+
+        // [S-25150] The weather summary has one default and a place of its own in a narrow card, so its view is told which it is.
+        var weather = Widget(new WidgetId("weatherNow"));
+        Assert.Equal((ContentAlign.Left, null), (ContentAlignment.Shown(weather), ContentAlignment.Chosen(weather)));
+        weather.Align = ContentAlign.Left;
+        Assert.Equal(ContentAlign.Left, ContentAlignment.Chosen(weather));
 
         // A new widget stores no choice: its default follows its style.
         Assert.Null(Widget(new WidgetId("clock")).Align);

@@ -24,7 +24,7 @@ namespace Themia.App.Widgets;
 /// puts it. A failed load with nothing held is the message in its place ([S-24912]).
 /// </summary>
 internal sealed partial class WeatherNowView : Grid, IWidgetView, IWidgetSizeAware, IWidgetTopEdge, IWidgetInset, IWidgetGroundAware, IWidgetSurfaceAware,
-    IWidgetOpens, IWidgetContextActions
+    IWidgetOpens, IWidgetContextActions, IWidgetAligned
 {
     /// <summary>How often it reads the clock again: the sun sets, a reading grows old.</summary>
     private static readonly TimeSpan Often = TimeSpan.FromMinutes(5);
@@ -97,6 +97,13 @@ internal sealed partial class WeatherNowView : Grid, IWidgetView, IWidgetSizeAwa
 
     public void ApplyGround(WidgetGround ground) => _face.Bare(ground == WidgetGround.Transparent);
 
+    /// <summary>[S-25150] Where the person put the weather across the card.</summary>
+    public void ApplyAlign(ContentAlign align) => ApplyAlign(align, chosen: true);
+
+    /// <inheritdoc />
+    public void ApplyAlign(ContentAlign align, bool chosen)
+        => _face.Place(!chosen ? null : align switch { ContentAlign.Center => NowAlign.Middle, ContentAlign.Right => NowAlign.End, _ => NowAlign.Start });
+
     private void Render()
     {
         if (_feed.Held is { Value: { } reading } held)
@@ -136,6 +143,7 @@ internal sealed partial class WeatherNowView : Grid, IWidgetView, IWidgetSizeAwa
         private readonly FontIcon _mark = AnswerStale.Mark();
         private NowSays? _says;
         private bool _bare;
+        private NowAlign? _place;
 
         public void Show(NowSays says)
         {
@@ -152,6 +160,15 @@ internal sealed partial class WeatherNowView : Grid, IWidgetView, IWidgetSizeAwa
             }
         }
 
+        public void Place(NowAlign? place)
+        {
+            if (place != _place)
+            {
+                _place = place;
+                Again();
+            }
+        }
+
         protected override void Lay(double width, double height)
         {
             if (_says is not { } says)
@@ -159,7 +176,7 @@ internal sealed partial class WeatherNowView : Grid, IWidgetView, IWidgetSizeAwa
                 return;
             }
 
-            foreach (var part in WeatherNowFace.Lay(says, width, height, _bare, _ruler.Wide))
+            foreach (var part in WeatherNowFace.Lay(says, width, height, _bare, _ruler.Wide, _place))
             {
                 Put(part.Slot switch { NowSlot.Sky => Sky(part), NowSlot.Mark => _mark, _ => Words(part) }, part.Box);
             }

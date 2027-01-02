@@ -115,11 +115,12 @@ public static class WeatherNowFace
 
     private static double FactColumn => Small.LineHeight + FamilyType.Body.LineHeight;
 
-    public static IReadOnlyList<NowPart> Lay(NowSays says, double width, double height, bool bare, TextWidth ruler)
+    /// <param name="place">[S-25150] Where the person put the content across the card; null: nobody did, so it begins at the start edge, and in a narrow card stands in the middle.</param>
+    public static IReadOnlyList<NowPart> Lay(NowSays says, double width, double height, bool bare, TextWidth ruler, NowAlign? place = null)
     {
         ArgumentNullException.ThrowIfNull(says);
         ArgumentNullException.ThrowIfNull(ruler);
-        return new Draft(says, width, height, bare, ruler).Fit();
+        return new Draft(says, width, height, bare, ruler, place).Fit();
     }
 
     private sealed class Draft
@@ -127,14 +128,21 @@ public static class WeatherNowFace
         private readonly NowSays _says;
         private readonly TextWidth _ruler;
         private readonly double _x, _y, _w, _h;
-        private readonly bool _middle;
+
+        /// <summary>Where the content stands. At the end edge it is laid as from the start one, then turned over ([S-25151]).</summary>
+        private readonly NowAlign _place;
+
+        /// <summary>The temperature alone: in the middle unless the person put it elsewhere.</summary>
+        private readonly NowAlign _alone;
         private readonly double _factRow, _factColumn, _beside;
         private readonly List<NowPart> _parts = [];
 
-        public Draft(NowSays says, double width, double height, bool bare, TextWidth ruler)
+        public Draft(NowSays says, double width, double height, bool bare, TextWidth ruler, NowAlign? place)
         {
-            (_says, _ruler, _middle) = (says, ruler, width < CardForms.Of(Column));
-            (_x, _y) = (bare ? 0 : Math.Round(_middle ? FamilySpace.CentredInsetAt(width) : FamilySpace.InsetAt(width)), bare ? 0 : Math.Round(FamilySpace.CentredInsetAt(height)));
+            // The insets are the same wherever it stands, so an alignment changes nothing of what fits.
+            var narrow = width < CardForms.Of(Column);
+            (_says, _ruler, _place, _alone) = (says, ruler, place ?? (narrow ? NowAlign.Middle : NowAlign.Start), place ?? NowAlign.Middle);
+            (_x, _y) = (bare ? 0 : Math.Round(narrow ? FamilySpace.CentredInsetAt(width) : FamilySpace.InsetAt(width)), bare ? 0 : Math.Round(FamilySpace.CentredInsetAt(height)));
             (_w, _h) = (width - (2 * _x), height - (2 * _y));
             if (says.Facts.Count > 0)
             {
@@ -191,7 +199,7 @@ public static class WeatherNowFace
 
             // In the narrowest box the sign goes before the figure is cut.
             var figure = Wide(_says.Degrees, step) <= _w ? _says.Degrees : _says.Degrees.TrimEnd('°');
-            Put(NowSlot.Degrees, new(0, CardForms.Middle(_h, step.LineHeight), _w, step.LineHeight), step, figure, ColourRole.TextPrimary, NowAlign.Middle);
+            Put(NowSlot.Degrees, new(0, CardForms.Middle(_h, step.LineHeight), _w, step.LineHeight), step, figure, ColourRole.TextPrimary, _alone);
             return _parts;
         }
 
@@ -273,29 +281,42 @@ public static class WeatherNowFace
                 FactsAt.ColumnsUnder => tall - FamilySpace.S3 - FactColumn,
                 _ => tall,
             };
-            var align = _middle ? NowAlign.Middle : NowAlign.Start;
 
+            // [S-25152] In the middle the weather is as wide as it is drawn, and it and the values beside it move in by half of what is free.
+            var (from, factsFrom, factsTo) = (0d, wide + FamilySpace.S6, _w);
+            var place = way == Arrangement.Strip && under ? PlaceRoom(wide - lead - degrees - FamilySpace.S2) : 0;
+            var beside = facts is FactsAt.RowsBeside or FactsAt.ColumnsBeside;
+            if (_place == NowAlign.Middle && (beside || way is not (Arrangement.Over or Arrangement.Tall)))
+            {
+                var drawn = Math.Min(wide, Drawn(way, size, words, under, lead + degrees, lead, place, wide));
+                var free = wide - drawn;
+                from = Math.Floor((free + (facts == FactsAt.ColumnsBeside ? FamilySpace.S2 : 0)) / 2);
+                place = PlaceDrawn(place);
+                (wide, factsFrom, factsTo) = (drawn, factsFrom - free + from, factsTo - free + from);
+            }
+
+            // Within its room a line begins at the start edge, or stands in the middle where the icon stands over it.
+            var align = _place == NowAlign.Middle ? NowAlign.Middle : NowAlign.Start;
             switch (way)
             {
                 case Arrangement.Strip or Arrangement.Over:
                 {
                     var head = Math.Max(icon, line);
-                    var from = _middle ? Math.Max(0, Math.Floor((_w - lead - degrees) / 2)) : 0;
+                    var x = from + (way == Arrangement.Over && _place == NowAlign.Middle ? Math.Max(0, Math.Floor((wide - lead - degrees) / 2)) : 0);
                     var y = top + CardForms.Middle(high, head + (way == Arrangement.Over ? said : 0));
-                    Sky(size, from, y + CardForms.Middle(head, icon));
-                    Degrees(size, from + lead, y + CardForms.Middle(head, line), degrees, NowAlign.Start);
+                    Sky(size, x, y + CardForms.Middle(head, icon));
+                    Degrees(size, x + lead, y + CardForms.Middle(head, line), degrees, NowAlign.Start);
                     if (way == Arrangement.Over)
                     {
-                        Say(size, 0, y + head, wide, words, under, align);
+                        Say(size, from, y + head, wide, words, under, align);
                         break;
                     }
 
                     if (words)
                     {
-                        var (start, end) = (lead + degrees + FamilySpace.S2, wide);
+                        var (start, end) = (from + lead + degrees + FamilySpace.S2, from + wide);
                         if (under)
                         {
-                            var place = Math.Min(Wide(_says.Under!, Small) + (_says.Stale is null ? 0 : FamilyShape.Icon + FamilySpace.S1), Math.Floor((end - start - FamilySpace.S3) / 2));
                             Under(end - place, y + CardForms.Middle(head, Small.LineHeight), place, NowAlign.Start);
                             end -= place + FamilySpace.S3;
                         }
@@ -308,54 +329,98 @@ public static class WeatherNowFace
 
                 case Arrangement.Row:
                 {
-                    Sky(size, 0, top + CardForms.Middle(high, icon));
-                    Degrees(size, lead, top + CardForms.Middle(high, line), degrees, NowAlign.Start);
+                    Sky(size, from, top + CardForms.Middle(high, icon));
+                    Degrees(size, from + lead, top + CardForms.Middle(high, line), degrees, NowAlign.Start);
                     var start = lead + degrees + size.Gap;
-                    Say(size, start, top + CardForms.Middle(high, said), wide - start, words, under, NowAlign.Start);
+                    Say(size, from + start, top + CardForms.Middle(high, said), wide - start, words, under, NowAlign.Start);
                     break;
                 }
 
                 case Arrangement.Side:
                 {
-                    Sky(size, 0, top + CardForms.Middle(high, icon));
+                    Sky(size, from, top + CardForms.Middle(high, icon));
                     var y = top + CardForms.Middle(high, line + said);
-                    Degrees(size, lead, y, wide - lead, NowAlign.Start);
-                    Say(size, lead, y + line, wide - lead, words, under, NowAlign.Start);
+
+                    // Without an icon beside them the lines stand on one axis.
+                    var set = lead > 0 ? NowAlign.Start : align;
+                    Degrees(size, from + lead, y, wide - lead, set);
+                    Say(size, from + lead, y + line, wide - lead, words, under, set);
                     break;
                 }
 
                 case Arrangement.Tall:
-                    Sky(size, _middle ? Math.Floor((_w - icon) / 2) : 0, top);
-                    Degrees(size, 0, top + icon, _w, align);
-                    Say(size, 0, top + icon + line, _w, words, under, align);
+                    Sky(size, from + (_place == NowAlign.Middle ? Math.Floor((wide - icon) / 2) : 0), top);
+                    Degrees(size, from, top + icon, wide, align);
+                    Say(size, from, top + icon + line, wide, words, under, align);
                     break;
             }
 
-            Facts(facts, top, tall, wide);
+            Facts(facts, top, tall, factsFrom, factsTo);
         }
 
-        private void Facts(FactsAt facts, double top, double tall, double wide)
+        /// <summary>The room the place has at the end of a line that leaves <paramref name="room"/> for it and the words.</summary>
+        private double PlaceRoom(double room) => Math.Min(Wide(_says.Under!, Small) + (_says.Stale is null ? 0 : Before), Math.Floor((room - FamilySpace.S3) / 2));
+
+        /// <summary>What of that room is drawn in: a shorter time leaves some of it.</summary>
+        private double PlaceDrawn(double room) => _says.Stale is null || room <= 0 ? room : Since(room).Taken;
+
+        /// <summary>How much of <paramref name="wide"/> the weather's parts take as they are drawn.</summary>
+        /// <param name="head">The icon and the temperature beside it.</param>
+        private double Drawn(Arrangement way, Size size, bool words, bool under, double head, double lead, double place, double wide)
+        {
+            double Said(double room) => Math.Max(words ? WordsWide(room, size.Words) : 0, !under ? 0 : _says.Stale is null ? Math.Min(room, Wide(_says.Under!, Small)) : Since(room).Taken);
+            return way switch
+            {
+                Arrangement.Strip when !words => head,
+                Arrangement.Strip when under => head + FamilySpace.S2 + WordsWide(wide - head - FamilySpace.S2 - place - FamilySpace.S3, size.Words) + FamilySpace.S3 + PlaceDrawn(place),
+                Arrangement.Strip => head + FamilySpace.S2 + WordsWide(wide - head - FamilySpace.S2, size.Words),
+                Arrangement.Row => head + size.Gap + Said(wide - head - size.Gap),
+                Arrangement.Side => lead + Math.Max(head - lead, Said(wide - lead)),
+                Arrangement.Over => Math.Max(head, Said(wide)),
+                _ => Math.Max(Icon(size), Math.Max(head - lead, Said(wide))),
+            };
+        }
+
+        /// <summary>
+        /// [S-25153] The values keep their order and a name its figure after it wherever the weather stands: beside it they take the side away from the
+        /// icon, under it each column's texts stand as the weather does.
+        /// </summary>
+        private void Facts(FactsAt facts, double top, double tall, double from, double to)
         {
             var count = _says.Facts.Count;
+            var end = _place == NowAlign.End;
+            if (end)
+            {
+                (from, to) = (_w - to, _w - from);
+            }
+
             for (var i = 0; i < count && facts != FactsAt.None; i++)
             {
                 var fact = _says.Facts[i];
                 if (facts is FactsAt.RowsUnder or FactsAt.RowsBeside)
                 {
-                    var from = facts == FactsAt.RowsBeside ? wide + FamilySpace.S6 : 0;
-                    var y = (facts == FactsAt.RowsBeside ? top + CardForms.Middle(tall, FactRow * count) : top + tall - (FactRow * count)) + (i * FactRow);
+                    var beside = facts == FactsAt.RowsBeside;
+                    var (left, right) = beside ? (from, to) : (0, _w);
+                    var y = (beside ? top + CardForms.Middle(tall, FactRow * count) : top + tall - (FactRow * count)) + (i * FactRow);
                     var figure = Wide(fact.Held, FamilyType.Body);
-                    Put(NowSlot.Name, new(from, y, _w - from - figure - FamilySpace.S2, FactRow), Small, fact.Name, ColourRole.TextSecondary, NowAlign.Start, i);
-                    Put(NowSlot.Value, new(_w - figure, y, figure, FactRow), FamilyType.Body, fact.Value, ColourRole.TextPrimary, NowAlign.End, i);
+                    PutAt(NowSlot.Name, new(left, y, right - left - figure - FamilySpace.S2, FactRow), Small, fact.Name, ColourRole.TextSecondary, NowAlign.Start, i);
+                    PutAt(NowSlot.Value, new(right - figure, y, figure, FactRow), FamilyType.Body, fact.Value, ColourRole.TextPrimary, NowAlign.End, i);
                     continue;
                 }
 
-                var beside = facts == FactsAt.ColumnsBeside;
-                var (left, each) = beside ? (wide + FamilySpace.S6, _factColumn) : (0, Math.Floor(_w / count));
-                var at = beside ? top + CardForms.Middle(tall, FactColumn) : top + tall - FactColumn;
-                var x = left + (i * each);
-                Put(NowSlot.Name, new(x, at, each - FamilySpace.S2, Small.LineHeight), Small, fact.Name, ColourRole.TextSecondary, NowAlign.Start, i);
-                Put(NowSlot.Value, new(x, at + Small.LineHeight, each - FamilySpace.S2, FamilyType.Body.LineHeight), FamilyType.Body, fact.Value, ColourRole.TextPrimary, NowAlign.Start, i);
+                var side = facts == FactsAt.ColumnsBeside;
+                var each = side ? _factColumn : Math.Floor(_w / count);
+                var at = side ? top + CardForms.Middle(tall, FactColumn) : top + tall - FactColumn;
+
+                // What is free between two columns is at a column's end, before its text at the end edge, and around it in the middle.
+                var first = end ? (side ? to : _w) - (each * count) + FamilySpace.S2
+                    : side ? from
+                    : _place == NowAlign.Middle ? Math.Floor((_w - (each * count) + FamilySpace.S2) / 2)
+                    : 0;
+                var align = side && !end ? NowAlign.Start : _place;
+                var x = first + (i * each);
+                PutAt(NowSlot.Name, new(x, at, each - FamilySpace.S2, Small.LineHeight), Small, fact.Name, ColourRole.TextSecondary, align, i);
+                PutAt(NowSlot.Value, new(x, at + Small.LineHeight, each - FamilySpace.S2, FamilyType.Body.LineHeight), FamilyType.Body, fact.Value, ColourRole.TextPrimary, align, i);
             }
         }
 
@@ -385,6 +450,22 @@ public static class WeatherNowFace
         }
 
         /// <summary>The longest wording that stands whole, in smaller type before it says less; else the shortest, at the last cut.</summary>
+        private (string Text, TypeStep Type) Wording(double width, TypeStep step)
+        {
+            foreach (var (text, type) in _says.Words.SelectMany(w => new[] { (w, step), (w, FamilyType.BodyStrong) }))
+            {
+                if (Wide(text, type) <= width)
+                {
+                    return (text, type);
+                }
+            }
+
+            return (_says.Words[^1], Small with { SemiBold = true });
+        }
+
+        /// <summary>How wide the words are drawn in <paramref name="width"/>.</summary>
+        private double WordsWide(double width, TypeStep step) => _says.Words.Count == 0 ? 0 : Wording(width, step) is var (text, type) ? Math.Min(width, Wide(text, type)) : 0;
+
         private void Words(double x, double y, double width, TypeStep step, NowAlign align)
         {
             if (_says.Words.Count == 0)
@@ -392,17 +473,18 @@ public static class WeatherNowFace
                 return;
             }
 
-            (string Text, TypeStep Type) said = (_says.Words[^1], Small with { SemiBold = true });
-            foreach (var (text, type) in _says.Words.SelectMany(w => new[] { (w, step), (w, FamilyType.BodyStrong) }))
-            {
-                if (Wide(text, type) <= width)
-                {
-                    said = (text, type);
-                    break;
-                }
-            }
+            var (text, type) = Wording(width, step);
+            Put(NowSlot.Words, new(x, y + CardForms.Middle(step.LineHeight, type.LineHeight), width, type.LineHeight), type, text, _says.Glyph is null ? ColourRole.TextSecondary : ColourRole.TextPrimary, align);
+        }
 
-            Put(NowSlot.Words, new(x, y + CardForms.Middle(step.LineHeight, said.Type.LineHeight), width, said.Type.LineHeight), said.Type, said.Text, _says.Glyph is null ? ColourRole.TextSecondary : ColourRole.TextPrimary, align);
+        /// <summary>The warning and the space after it.</summary>
+        private const double Before = FamilyShape.Icon + FamilySpace.S1;
+
+        /// <summary>Since when an old reading holds as <paramref name="width"/> has room for it, null: the warning alone; and what the two take.</summary>
+        private (string? Text, double Taken) Since(double width)
+        {
+            var text = new[] { _says.Stale, _says.StaleShort }.FirstOrDefault(t => t is not null && Wide(t, Small) <= width - Before);
+            return (text, text is null ? FamilyShape.Icon : Before + Wide(text, Small));
         }
 
         private void Under(double x, double y, double width, NowAlign align)
@@ -413,19 +495,30 @@ public static class WeatherNowFace
                 return;
             }
 
-            // A time is there whole or not at all; the warning stays.
-            const double Before = FamilyShape.Icon + FamilySpace.S1;
-            var text = new[] { _says.Stale, _says.StaleShort }.FirstOrDefault(t => t is not null && Wide(t, Small) <= width - Before);
-            var taken = text is null ? FamilyShape.Icon : Before + Wide(text, Small);
+            // A time is there whole or not at all; the warning stays, and stands before it at the end edge too.
+            var (text, taken) = Since(width);
             var from = align == NowAlign.Middle ? x + Math.Floor((width - taken) / 2) : x;
-            Put(NowSlot.Mark, new(from, y + CardForms.Middle(Small.LineHeight, FamilyShape.Icon), FamilyShape.Icon, FamilyShape.Icon), Small, string.Empty, ColourRole.Caution, NowAlign.Start);
+            from = _place == NowAlign.End ? _w - from - taken : from;
+            PutAt(NowSlot.Mark, new(from, y + CardForms.Middle(Small.LineHeight, FamilyShape.Icon), FamilyShape.Icon, FamilyShape.Icon), Small, string.Empty, ColourRole.Caution, NowAlign.Start);
             if (text is not null)
             {
-                Put(NowSlot.Under, new(from + Before, y, taken - Before, Small.LineHeight), Small, text, ColourRole.TextSecondary, NowAlign.Start);
+                PutAt(NowSlot.Under, new(from + Before, y, taken - Before, Small.LineHeight), Small, text, ColourRole.TextSecondary, NowAlign.Start);
             }
         }
 
-        private void Put(NowSlot slot, GraphBox box, TypeStep step, string text, ColourRole role, NowAlign align, int fact = 0)
+        /// <summary>[S-25151] A part of the weather, laid from the start edge: at the end edge it stands turned over, its text set against the other side.</summary>
+        private void Put(NowSlot slot, GraphBox box, TypeStep step, string text, ColourRole role, NowAlign align)
+        {
+            if (_place == NowAlign.End)
+            {
+                (box, align) = (box with { X = _w - box.X - box.Width }, align == NowAlign.Start ? NowAlign.End : align);
+            }
+
+            PutAt(slot, box, step, text, role, align);
+        }
+
+        /// <summary>A part that stands where it is put.</summary>
+        private void PutAt(NowSlot slot, GraphBox box, TypeStep step, string text, ColourRole role, NowAlign align, int fact = 0)
             => _parts.Add(new(slot, box with { X = _x + box.X, Y = _y + box.Y }, step, text, role, align, fact));
     }
 }

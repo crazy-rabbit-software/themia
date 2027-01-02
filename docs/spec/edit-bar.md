@@ -2502,22 +2502,18 @@ rules in Core `Model/QuickSet.cs` and `Shell/SelectionPage.cs`
   keeps it. It moves the block the size ladder ([S-660]) built, never what the ladder shows.
 - **[S-6581]** Only a widget whose content is **one block** aligns (`ContentAlignment.Applies`: its
   config implements `IContentAligned`, per style; `ContentAlignmentTests` checks it against the views that implement `IWidgetAligned`):
-  every style of the Clock, Weather now, Air quality, Countdown and Quote; the Number style of
-  Exchange rates and Stocks; the Moon's Disc. Not lists, grids, calendars, mail, folders, charts,
+  every style of the Clock, Quote, Header and Text, the Weather summary, and the Date but for the styles that fill
+  the card. Not lists, grids, calendars, mail, folders, charts,
   meters (a reading over its graph), mixers, timers with their controls, button and toggle tiles:
-  they fill the card or are the card. A style that fills the card (a rate's or a stock's chart, the
-  moon's month) does not align either.
+  they fill the card or are the card.
 - **[S-6582]** Without a choice each widget sits where it always drew: centred — the Clock,
-  own text ([S-16430]), Air quality's Gauge; from the start —
-  everything else (Air quality Number, the rate, the price, the Countdown, the
-  Quote, since G3 as every data widget's, [S-6702]); the Moon's readout centred since the moon's [S-15810]. The Countdown no longer centres itself on a Compact tile: one rule at every size.
+  the Date's pages and figures; from the start —
+  everything else, the Weather summary but for a narrow card of it ([S-25150]).
 - **[S-6583]** The card hands its view the alignment it draws (`ContentAlignment.Shown`: the own
   choice, else the kind's default for its style, and the default for a value outside the set or a
   style that does not align) before the view attaches and before every config it hears. In the
-  view: the clock's column; the weather's and air quality's Readout ([S-6702]: its value row and
-  the line under it together), the fact rows beside or under it keep their places; the gauge; the
-  rate and the price; the countdown's lines, ring and cards; the quote's mark, lines and author; the
-  moon's readout (the moon, its lit share and the phase's name under them) over or beside its rows.
+  view: the clock's and the date's block; the quote's mark, lines and author; the words of a header and of own text; the
+  weather summary's icon, words and values ([S-25151]..[S-25153]).
 - **[S-6584]** The selection page's **Alignment** row, on the Layout tab ([S-23430]): a choice of Left, Centre
   and Right (Segoe AlignLeft, AlignCenter, AlignRight), the current one ticked, none for a
   mixed selection. A pick sets every selected widget that aligns in its style (`QuickSet.SetAlign`;

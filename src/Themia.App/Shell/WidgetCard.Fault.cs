@@ -146,7 +146,7 @@ internal sealed partial class WidgetCard
 
         try
         {
-            aligned.ApplyAlign(ContentAlignment.Shown(Model));
+            aligned.ApplyAlign(ContentAlignment.Shown(Model), ContentAlignment.Chosen(Model) is not null);
         }
         catch (Exception ex)
         {
