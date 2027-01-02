@@ -47,6 +47,20 @@ internal sealed partial class IconPageView
             }
         }
 
+        /// <summary>The desktop's own selection: the page's icons show the page's (<see cref="Paint"/>).</summary>
+        public event Action<IReadOnlySet<string>>? Picked
+        {
+            add
+            {
+                // ignore: never raised here
+            }
+
+            remove
+            {
+                // ignore: as above
+            }
+        }
+
         public event Action<string>? IconDrawn
         {
             add => desk.IconDrawn += value;

@@ -784,7 +784,8 @@ internal sealed partial class IconPageView : Grid, IDisposable
             return;
         }
 
-        if (!press.Gesture.Drawn)
+        var begins = !press.Gesture.Drawn;
+        if (begins)
         {
             _selection.BeginBand(press.Mode);
             _emptyPress = press with { Gesture = gesture };
@@ -805,8 +806,11 @@ internal sealed partial class IconPageView : Grid, IDisposable
             boxes.Add(new ItemBox(laid[i].X, laid[i].Y, laid[i].Width, laid[i].Height));
         }
 
-        _selection.Band(SelectionBand.Hits(band, boxes).Select(i => _selection.IndexOf(_shown[i].Key)));
-        Paint();
+        // [S-25156] Painted when the band took an icon or let one go, not at every move.
+        if (_selection.Band(SelectionBand.Hits(band, boxes).Select(i => _selection.IndexOf(_shown[i].Key))).Count > 0 || begins)
+        {
+            Paint();
+        }
     }
 
     /// <summary>[S-13714] The band goes; what it selected stays.</summary>

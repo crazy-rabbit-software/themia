@@ -98,15 +98,18 @@ public static class DesktopBand
 
     /// <summary>
     /// [S-6624] The keys of the icons the band touches at all, on any display, in the boxes' order.
-    /// Both are in screen pixels, so a display's scale plays no part ([S-5563]).
+    /// Both are in screen pixels, so a display's scale plays no part ([S-5563]). [S-25156] <paramref name="into"/>: the list to fill
+    /// instead of a new one, for a band asked at every move of the pointer.
     /// </summary>
-    public static IReadOnlyList<string> Hits(BandRect band, IReadOnlyList<DesktopBox> boxes)
+    public static List<string> Hits(BandRect band, IReadOnlyList<DesktopBox> boxes, List<string>? into = null)
     {
         ArgumentNullException.ThrowIfNull(boxes);
-        var hits = new List<string>();
+        var hits = into ?? [];
+        hits.Clear();
 
-        foreach (var box in boxes)
+        for (var i = 0; i < boxes.Count; i++)
         {
+            var box = boxes[i];
             if (box.Width > 0 && box.Height > 0 && band.Hits(box.X, box.Y, box.Width, box.Height))
             {
                 hits.Add(box.Key);

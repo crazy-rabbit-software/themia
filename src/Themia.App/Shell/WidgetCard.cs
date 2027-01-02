@@ -763,6 +763,9 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         }
     }
 
+    /// <summary>[S-25156] Whether the card was selected when it last drew its selection.</summary>
+    internal bool SelectionDrawn { get; private set; }
+
     /// <summary>
     /// Show whether this card is the one the keyboard commands will act on. Without it, Ctrl+C in a
     /// view with several widgets is a guess.
@@ -770,7 +773,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     public void ApplySelection()
     {
         var editing = _host.EditMode;
-        var selected = _host.IsSelected(this);
+        var selected = SelectionDrawn = _host.IsSelected(this);
         if (_editLook && !editing)
         {
             // [S-23584] The marks fade as they stood; the grips are gone at once.

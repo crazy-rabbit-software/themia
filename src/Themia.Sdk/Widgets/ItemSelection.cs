@@ -380,12 +380,15 @@ public sealed class ItemSelection
     /// [S-6625] The band now covers <paramref name="hits"/> (positions in the order): the selection is
     /// its start combined with them — Replace: the hits; Add: the start plus the hits; Toggle: each hit
     /// flipped against the start. Live: an item the band leaves again goes back to how it was. The
-    /// focus goes to the last item covered. A band that was never begun replaces.
+    /// focus goes to the last item covered. A band that was never begun replaces. [S-25156] Returns the ids now drawn otherwise:
+    /// those that came into the selection or left it, and the two the focus went from and to.
     /// </summary>
-    public void Band(IEnumerable<int> hits)
+    public IReadOnlySet<string> Band(IEnumerable<int> hits)
     {
         ArgumentNullException.ThrowIfNull(hits);
 
+        var changed = new HashSet<string>(_selected, _comparer);
+        var focus = Focus;
         var start = _bandBase ?? [];
         _selected.Clear();
 
@@ -422,6 +425,33 @@ public sealed class ItemSelection
             Focus = last;
             Anchor ??= last;
         }
+
+        changed.SymmetricExceptWith(_selected);
+        if (Focus is { } now && !(focus is not null && _comparer.Equals(focus, now)))
+        {
+            changed.Add(now);
+            if (focus is not null)
+            {
+                changed.Add(focus);
+            }
+        }
+
+        return changed;
+    }
+
+    /// <summary>[S-25156] No id at all: what a band that covers what it did before changes.</summary>
+    public static IReadOnlySet<string> Unchanged { get; } = new HashSet<string>();
+
+    /// <summary>[S-25156] The ids drawn otherwise than plain now: the selected ones and the focused one.</summary>
+    public HashSet<string> Marked()
+    {
+        var marked = new HashSet<string>(_selected, _comparer);
+        if (Focus is not null)
+        {
+            marked.Add(Focus);
+        }
+
+        return marked;
     }
 
     /// <summary>The band was let go: what it selected stays.</summary>

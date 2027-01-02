@@ -60,6 +60,8 @@ Themia.exe --check first-drag <out.txt> [--kinds a,b]   # a desktop icon moves, 
            # a thumb, a text box, a chart, an empty spot, dragged through the card's own steps off-screen, PASS or FAIL [S-13060]
 Themia.exe --check drag-bench <out.txt> [--frames n] [--events n]   # what each stage of a move's pointer step costs on a real
            # surface of 21 widgets, an icon on the locked desktop and widgets in edit mode, solid and Liquid glass [S-11890]
+Themia.exe --check lasso-bench <out.txt> [--frames n] [--icons a,b,c]   # what a selection rectangle's moves cost over 10, 100 and 300 icons, one
+           # display and two, a 125 Hz and a 1000 Hz mouse, and in edit mode; PASS or FAIL by what is repainted and allocated [S-25155]
 Themia.exe --render editbar <outDir> [--theme light|dark] [--only bar|pages|general|appearance|display|views|select|marks|follow|indents]   # the edit bar (editbar-*: nothing,
            # one, several selected, problems, an entry open, Add widget lit (-gallery), narrow), placing; every page's flyout with
            # its pickers open (page-*-general*, -accounts*, -display*, -views*, -appearance*); the selection's page

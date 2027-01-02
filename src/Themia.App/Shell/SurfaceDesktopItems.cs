@@ -53,6 +53,12 @@ internal sealed class SurfaceDesktopItems(IDesktopItems inner, DesktopWindow sur
         remove => inner.Changed -= value;
     }
 
+    public event Action<IReadOnlySet<string>>? Picked
+    {
+        add => inner.Picked += value;
+        remove => inner.Picked -= value;
+    }
+
     public event Action<string>? IconDrawn
     {
         add => inner.IconDrawn += value;

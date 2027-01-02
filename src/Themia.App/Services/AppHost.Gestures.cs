@@ -57,6 +57,11 @@ internal sealed partial class AppHost
         (HoldsWidgets, DrawsLasso) = (holds, lassos);
         foreach (var window in _windows.ToList())
         {
+            if (!lassos)
+            {
+                window.LassoEnded();
+            }
+
             window.SyncChrome();
         }
     }

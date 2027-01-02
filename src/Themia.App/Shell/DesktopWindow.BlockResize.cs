@@ -94,7 +94,8 @@ internal sealed partial class DesktopWindow
         _framed = cards;
         if (before.Count != cards.Count || !before.SequenceEqual(cards))
         {
-            foreach (var card in before.Union(cards).Where(_cards.Contains).ToList())
+            // [S-25156] One in the frame before and after has no marks of its own either way.
+            foreach (var card in before.Except(cards).Concat(cards.Except(before)).Where(_cards.Contains).ToList())
             {
                 card.ApplySelection();
             }

@@ -188,6 +188,9 @@ public sealed class DesktopSelection
     private string? _pendingKey;
     private string? _again;
 
+    /// <summary>[S-25156] What the running band covered when it was last asked; null: nothing known, so the next ask is worked out whatever it covers.</summary>
+    private List<string>? _banded;
+
     /// <summary>The items in the desktop's order, as last laid out: each once, on the display of the last gesture where it shows ([S-5540]).</summary>
     public IReadOnlyList<DesktopBox> Ordered => _ordered;
 
@@ -226,6 +229,7 @@ public sealed class DesktopSelection
         ArgumentNullException.ThrowIfNull(boxes);
         ArgumentNullException.ThrowIfNull(nameOf);
 
+        _banded = null;
         _boxes = DesktopNav.Shown(boxes);
         _ordered = DesktopNav.Order(_boxes, display);
         _places = _ordered.ToDictionary(b => b.Key, DesktopItemKeys.Comparer);
@@ -254,6 +258,7 @@ public sealed class DesktopSelection
     /// </summary>
     private void MovedOn()
     {
+        _banded = null;
         _pendingKey = null;
         _again = null;
     }
@@ -304,6 +309,7 @@ public sealed class DesktopSelection
     /// </summary>
     public bool Key(WidgetKey key, bool shift)
     {
+        _banded = null;
         var (move, extend, focusOnly) = key switch
         {
             WidgetKey.Up => (SelectionMove.Up, shift, false),
@@ -382,14 +388,48 @@ public sealed class DesktopSelection
         _selection.BeginBand(SelectionBand.Mode(ctrl, shift));
     }
 
-    /// <summary>[S-5544] The band covers <paramref name="keys"/> now (live: an item it leaves goes back to how it was).</summary>
-    public void Band(IEnumerable<string> keys)
+    /// <summary>
+    /// [S-5544] The band covers <paramref name="keys"/> now (live: an item it leaves goes back to how it was). [S-25156] Returns the keys
+    /// drawn otherwise than before; none, and nothing worked out, while the band covers what it did.
+    /// </summary>
+    public IReadOnlySet<string> Band(IReadOnlyList<string> keys)
     {
         ArgumentNullException.ThrowIfNull(keys);
-        _selection.Band(keys.Select(_selection.IndexOf).Where(i => i >= 0).Distinct().Order());
+        if (_banded is { } before && Same(before, keys))
+        {
+            return ItemSelection.Unchanged;
+        }
+
+        _banded = [.. keys];
+        return _selection.Band(keys.Select(_selection.IndexOf).Where(i => i >= 0).Distinct().Order());
     }
 
-    public void EndBand() => _selection.EndBand();
+    private static bool Same(List<string> before, IReadOnlyList<string> now)
+    {
+        if (before.Count != now.Count)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < before.Count; i++)
+        {
+            if (!string.Equals(before[i], now[i], StringComparison.Ordinal))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public void EndBand()
+    {
+        _banded = null;
+        _selection.EndBand();
+    }
+
+    /// <summary>[S-25156] The keys drawn otherwise than plain now: the selected ones and the focused one.</summary>
+    public HashSet<string> Marked() => _selection.Marked();
 
     /// <summary>[S-5502] A press on empty desktop: nothing selected. Returns whether anything was.</summary>
     public bool Clear()

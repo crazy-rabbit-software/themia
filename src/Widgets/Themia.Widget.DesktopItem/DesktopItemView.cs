@@ -219,6 +219,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
         _attached = true;
         _ticker = ticker;
         _host.DesktopItems.Changed += OnDeskChanged;
+        _host.DesktopItems.Picked += OnPicked;
         Strings.Changed += OnLanguage;
         PointerPressed += OnPressed;
         PointerReleased += OnReleased;
@@ -273,6 +274,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
 
         _attached = false;
         _host.DesktopItems.Changed -= OnDeskChanged;
+        _host.DesktopItems.Picked -= OnPicked;
         Strings.Changed -= OnLanguage;
         PointerPressed -= OnPressed;
         PointerReleased -= OnReleased;
@@ -323,6 +325,15 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
         {
             // A desktop item may have a new name or icon; either source another icon size or layout ([S-5593], [S-13970]).
             Render();
+        }
+    }
+
+    /// <summary>[S-25156] A selection rectangle took the icon or let it go: it is painted, its picture and its name stand as they are.</summary>
+    private void OnPicked(IReadOnlySet<string> keys)
+    {
+        if (keys.Contains(Key))
+        {
+            Paint();
         }
     }
 

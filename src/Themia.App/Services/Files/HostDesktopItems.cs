@@ -115,6 +115,9 @@ internal sealed class HostDesktopItems : IDesktopItems
     /// <inheritdoc />
     public event Action? Changed;
 
+    /// <inheritdoc />
+    public event Action<IReadOnlySet<string>>? Picked;
+
     /// <summary>
     /// [S-5520] A read came back: the listing, and the renames the shell reported since the last one,
     /// for the reconcile. UI thread.
@@ -264,6 +267,24 @@ internal sealed class HostDesktopItems : IDesktopItems
 
     /// <summary>The selection, a rename box or a drag's target changed: every item widget redraws. UI thread.</summary>
     public void Repaint() => Raise();
+
+    /// <summary>[S-25156] The icons under <paramref name="keys"/> draw their selection again, and nothing else does.</summary>
+    public void RepaintPicked(IReadOnlySet<string> keys)
+    {
+        if (keys.Count == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            Picked?.Invoke(keys);
+        }
+        catch (Exception ex)
+        {
+            Log.Error(Scope, "a desktop icon could not draw its selection", ex);
+        }
+    }
 
     /// <summary>[S-5545] [S-5547] F5, or Explorer's view settings changed: the desktop is read again (coalesced as any read).</summary>
     public void Refresh()

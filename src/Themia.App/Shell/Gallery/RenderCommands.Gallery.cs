@@ -33,6 +33,7 @@ internal static partial class RenderCommands
         DeskSelectCheck.Command,
         FirstDragCheck.Command,
         DragBench.Command,
+        LassoBench.Command,
         UiBench.Command,
         LayoutCycleCheck.Command,
         StartupCheck.Command,

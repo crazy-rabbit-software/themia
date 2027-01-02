@@ -26,6 +26,12 @@ public interface IDesktopItems
     /// <summary>Raised on the UI thread when the items, the selection, its look, a rename box or a drag's target changed.</summary>
     event Action? Changed;
 
+    /// <summary>
+    /// [S-25156] Raised on the UI thread when a selection rectangle, or a press on empty desktop, changed the look of these keys alone: the
+    /// icons among them paint at once. Nothing else of the desktop changed, so nothing is read, built or asked for again.
+    /// </summary>
+    event Action<IReadOnlySet<string>>? Picked;
+
     /// <summary>[S-21778] A card drew the own icon under <paramref name="key"/> as <paramref name="picture"/>: what a fence draws small of it from now on.</summary>
     void Drew(string key, GhostIcon picture);
 

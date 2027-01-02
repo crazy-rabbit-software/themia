@@ -857,6 +857,19 @@ module's own.
   *(Until 2026-11-14 the band was clamped to the surface it started on and selected that display's
   icons only.)* Tests `DesktopBandTests.S5544_`, `DeskTwinSelectionTests` (one item on two displays), `--check desk-select --twice` (host-level). Live pass still needed: two displays, mixed scale,
   a display left of and above the primary.
+- **[S-25156]** **A move of the band costs what it changes** (owner, 2027-01-02: "i feel like the lasso select just feels a little sluggish in
+  comparison to the file explorer ones"): every move of the pointer told the whole desktop to draw again, so every icon was painted and asked
+  for its picture anew, every fence drawn and the layout read, 9 ms with 300 icons, whether the band touched anything new or not. A move now
+  draws the rectangle and asks the boxes of the last layout (`DesktopSelection.Boxes`) which it covers; covering what it did, it ends there and
+  allocates nothing of the desktop's. Otherwise the icons it took or let go, and the two the focus went from and to, paint at once, and no other
+  (`DesktopSelection.Band` names them, `IDesktopItems.Picked` tells them). The press before it repaints what was selected alone. No part of it
+  waits, fades or is put off to a later frame. The edit mode's lasso ([S-1581]) likewise: a move over the same widgets asks no card, one that
+  changes the selection draws the cards it took or let go and the frame, and the bar, which is away ([S-24884]), hears of the selection when the
+  lasso is let go. So do the bands of the widget gallery and of Add icon: they paint when they took or let go something. Tests `BandCostTests`.
+- **[S-25155]** **What a band costs is measured**: `--check lasso-bench <out.txt>` (Debug) draws one over 10, 100 and 300 icons, on one display
+  and across two, at 2 and 16 moves a frame, and in edit mode, on real surfaces off-screen. It says the time and the processor's time per move,
+  the layout, the allocations and the late frames, and fails on counts alone: a whole repaint of the desktop under a band, an icon drawn otherwise than it is picked, or a move that touches
+  nothing new and allocates all the same.
 - **[S-5545]** **Commands** with the keys: Delete is the shell's own "delete" verb on the selected
   files (`IContextMenu`, as Explorer invokes it), with the shell's own prompt as the user set it up
   (to the Recycle Bin); Shift+Delete the same verb with Shift down, so the shell deletes for good

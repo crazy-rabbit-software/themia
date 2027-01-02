@@ -111,13 +111,27 @@ internal sealed partial class DesktopWindow
         TrySettleMetrics();
     }
 
+    /// <summary>[S-25156] The selection changed under a lasso: the bar is told when it is let go.</summary>
+    private bool _barWaits;
+
     private void OnSelectionChanged()
     {
+        // [S-25156] Under a lasso only the cards it took or let go draw themselves; the bar, its entry and its page are away ([S-24884]).
+        var lasso = _host.DrawsLasso;
         foreach (var card in _cards)
         {
-            card.ApplySelection();
+            if (!lasso || card.SelectionDrawn != IsSelected(card))
+            {
+                card.ApplySelection();
+            }
         }
 
+        if (lasso)
+        {
+            _barWaits = true;
+            SyncFrame();
+            return;
+        }
 
         // [S-2343] A new selection: its entry on the bar, its flyout opened once.
         SyncProperties();
@@ -125,6 +139,18 @@ internal sealed partial class DesktopWindow
 
         // [S-2460] Several selected: the frame round them.
         SyncFrame();
+    }
+
+    /// <summary>[S-25156] The lasso was let go: the bar hears of what it selected, before it comes back.</summary>
+    internal void LassoEnded()
+    {
+        if (_barWaits && !_closed)
+        {
+            SyncProperties();
+            ShowEditBar();
+        }
+
+        _barWaits = false;
     }
 
     private void OnStateChanged(StateChange change)

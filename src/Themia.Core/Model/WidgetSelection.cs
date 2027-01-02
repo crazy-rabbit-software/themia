@@ -231,13 +231,14 @@ public static class SelectionRules
     /// <summary>
     /// [S-1581] The widgets a rubber band touches: every widget whose cell overlaps it by any area
     /// (<see cref="Geometry.Lattice.Overlaps(FracRect, FracRect)"/>: more than float noise), in view order. <paramref name="hidden"/> are left out (cards that draw nothing). A band of no
-    /// area touches nothing.
+    /// area touches nothing. [S-25156] <paramref name="into"/>: the list to fill instead of a new one, for a band asked at every move.
     /// </summary>
-    public static List<string> Lasso(Arrangement layout, FracRect band, IReadOnlySet<string>? hidden = null)
+    public static List<string> Lasso(Arrangement layout, FracRect band, IReadOnlySet<string>? hidden = null, List<string>? into = null)
     {
         ArgumentNullException.ThrowIfNull(layout);
 
-        var hits = new List<string>();
+        var hits = into ?? [];
+        hits.Clear();
         if (!band.IsFinite || band.W <= 0 || band.H <= 0)
         {
             return hits;

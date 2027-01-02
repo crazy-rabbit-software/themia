@@ -102,8 +102,11 @@ internal sealed partial class DesktopWindow
 
     /// <summary>The ids of the cards on this surface that are collapsed, so draw nothing.</summary>
     private HashSet<string> HiddenIds()
-        => [.. _cards.Where(c => c.Visibility == Visibility.Collapsed).Select(c => c.Model.Id),
-            .. Layout.Widgets.Where(w => _cards.All(c => !ReferenceEquals(c.Model, w))).Select(w => w.Id)];
+    {
+        var carded = _cards.Select(c => c.Model).ToHashSet(ReferenceEqualityComparer.Instance);
+        return [.. _cards.Where(c => c.Visibility == Visibility.Collapsed).Select(c => c.Model.Id),
+            .. Layout.Widgets.Where(w => !carded.Contains(w)).Select(w => w.Id)];
+    }
 
     // -----------------------------------------------------------------------------------------
     // Moving the selection
@@ -704,10 +707,17 @@ internal sealed partial class DesktopWindow
         ShowBand(rect);
 
         var layout = Layout;
-        var hits = SelectionRules.Lasso(
-            layout,
-            GridGeometry.FractionOf(new DipRect(rect.Left, rect.Top, rect.Width, rect.Height), metrics),
-            HiddenIds());
+        var frac = GridGeometry.FractionOf(new DipRect(rect.Left, rect.Top, rect.Width, rect.Height), metrics);
+
+        // [S-25156] Over the same widgets as at the last move nothing is asked of a card and nothing told to the bar.
+        _ = SelectionRules.Lasso(layout, frac, into: band.Over); // ignore: the list given
+        if (band.Was is not null && band.Over.SequenceEqual(band.Was))
+        {
+            return;
+        }
+
+        (band.Was, band.Over) = (band.Over, band.Was ?? []);
+        var hits = SelectionRules.Lasso(layout, frac, HiddenIds());
         band.Caught = hits.Count;
         _host.SelectMany(layout.View.Id, band.Base.Concat(hits));
     }

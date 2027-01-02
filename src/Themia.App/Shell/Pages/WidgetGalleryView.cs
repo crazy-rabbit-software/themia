@@ -1896,8 +1896,12 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _band.Height = bottom - top;
         _band.Visibility = Visibility.Visible;
         var band = new FracRect(left / _metrics.Width, top / _metrics.Height, (right - left) / _metrics.Width, (bottom - top) / _metrics.Height);
-        _selection.Replace(ScreenViewId, kept.Concat(SelectionRules.Lasso(_screen, band)));
-        Sync();
+
+        // [S-25156] The cards' marks are drawn again when the lasso took one or let one go, not at every move.
+        if (_selection.Replace(ScreenViewId, kept.Concat(SelectionRules.Lasso(_screen, band))))
+        {
+            Sync();
+        }
     }
 
     /// <summary>[S-16747] A lasso drawn from <paramref name="from"/> to <paramref name="to"/> (surface DIPs) and left standing, for a check: its box shown (null: none).</summary>

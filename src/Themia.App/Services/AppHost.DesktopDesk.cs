@@ -379,6 +379,7 @@ internal sealed partial class AppHost : IDesktopDesk
         }
 
         LayoutDesk();
+        var marked = _desk.Marked();
         if (!ctrl && !shift)
         {
             _desk.Clear();
@@ -386,7 +387,9 @@ internal sealed partial class AppHost : IDesktopDesk
 
         DesktopTakeKeys(surface);
         _deskActive = true;
-        RepaintDesk();
+
+        // [S-25156] What was picked draws itself plain, or (kept by Ctrl or Shift) with the keyboard; no other icon looks otherwise.
+        HostDesktopItems.Instance.RepaintPicked(marked);
     }
 
     /// <summary>[S-11877] Escape outside edit mode: the one selection is cleared.</summary>
@@ -405,39 +408,53 @@ internal sealed partial class AppHost : IDesktopDesk
     public void DesktopBandBegin(bool ctrl, bool shift)
     {
         BandCaught = 0;
+        var marked = _desk.Marked();
         _desk.BeginBand(ctrl, shift);
-        RepaintDesk();
+        HostDesktopItems.Instance.RepaintPicked(marked);
     }
+
+    /// <summary>[S-25156] The live surfaces' work areas and the keys the band covers, filled again at every move and never made anew.</summary>
+    private readonly List<DeviceRect> _bandAreas = [];
+    private readonly List<string> _bandHits = [];
 
     /// <summary>
     /// [S-5544] The band runs from <paramref name="start"/> to <paramref name="now"/>, both in the DIPs
     /// of <paramref name="surface"/>, which holds the pointer: one rectangle in screen space
     /// (<see cref="Themia.Core.Desktop.DesktopBand"/>), kept inside the work areas of the displays
     /// Themia is on, drawn by every surface it reaches and selecting the icons it touches on any of
-    /// them (their boxes are the selection's, in screen pixels: [S-5540]).
+    /// them (their boxes are the selection's, in screen pixels: [S-5540]). [S-25156] The boxes are those of the last layout: a move
+    /// asks no card where it stands, and only the icons the band took or let go paint.
     /// </summary>
     public void DesktopBand(DesktopWindow surface, Point start, Point now)
     {
         GestureOn(surface);
-        var surfaces = _windows.Where(w => w.IsAlive).ToList();
-        var areas = surfaces.ConvertAll(w => w.Monitor.Info.WorkArea);
+        _bandAreas.Clear();
+        foreach (var window in _windows)
+        {
+            if (window.IsAlive)
+            {
+                _bandAreas.Add(window.Monitor.Info.WorkArea);
+            }
+        }
+
         var display = surface.Monitor.Info.Bounds;
         var scale = surface.BandScale;
         var band = Themia.Core.Desktop.DesktopBand.Of(
-            areas,
+            _bandAreas,
             Themia.Core.Desktop.DesktopBand.ToScreen(display, scale, start.X, start.Y),
             Themia.Core.Desktop.DesktopBand.ToScreen(display, scale, now.X, now.Y));
 
-        foreach (var window in surfaces)
+        foreach (var window in _windows)
         {
-            var info = window.Monitor.Info;
-            window.ShowDesktopBand(Themia.Core.Desktop.DesktopBand.On(band, info.Bounds, info.WorkArea, window.BandScale));
+            if (window.IsAlive)
+            {
+                var info = window.Monitor.Info;
+                window.ShowDesktopBand(Themia.Core.Desktop.DesktopBand.On(band, info.Bounds, info.WorkArea, window.BandScale));
+            }
         }
 
-        List<string> hits = [.. Themia.Core.Desktop.DesktopBand.Hits(band, _desk.Boxes)];
-        BandCaught = hits.Count;
-        _desk.Band(hits);
-        RepaintDesk();
+        BandCaught = Themia.Core.Desktop.DesktopBand.Hits(band, _desk.Boxes, _bandHits).Count;
+        HostDesktopItems.Instance.RepaintPicked(_desk.Band(_bandHits));
     }
 
     /// <summary>[S-5544] The band is over: what it selected stays, and no display draws it any more.</summary>

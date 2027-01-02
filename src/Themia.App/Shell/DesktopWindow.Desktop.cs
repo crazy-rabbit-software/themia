@@ -44,6 +44,11 @@ internal sealed partial class DesktopWindow
         /// <summary>[S-1581] What the lasso adds to (Ctrl or Shift at its press).</summary>
         public IReadOnlyList<string> Base { get; init; } = [];
 
+        /// <summary>[S-25156] The widgets, hidden ones too, the lasso lay over when the selection last followed it (null: not yet), and the list the next move fills.</summary>
+        public List<string>? Was { get; set; }
+
+        public List<string> Over { get; set; } = [];
+
         /// <summary>[S-13018] The widgets the lasso touches now.</summary>
         public int Caught { get; set; }
 

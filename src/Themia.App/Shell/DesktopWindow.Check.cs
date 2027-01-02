@@ -2,6 +2,7 @@
 using Microsoft.UI.Xaml;
 using Themia.Core.Geometry;
 using Themia.Core.Shell;
+using Themia.Core.Widgets;
 using Windows.Foundation;
 
 namespace Themia.App.Shell;
@@ -99,6 +100,30 @@ internal sealed partial class DesktopWindow
         card.RightClick(new Point(card.ActualWidth / 2, card.ActualHeight / 2));
         return true;
     }
+
+    /// <summary>
+    /// [S-25155] The left button pressed on empty surface at <paramref name="at"/> (DIPs), without the pointer: the desktop's band, or in
+    /// edit mode the lasso, armed there. <see cref="BandToForCheck"/> is each move, <see cref="EndBandForCheck"/> the end.
+    /// </summary>
+    internal void PressBandForCheck(Point at)
+    {
+        if (EditMode)
+        {
+            _host.Select(null);
+        }
+        else
+        {
+            _host.DesktopEmptyPressed(this, at, ctrl: false, shift: false);
+        }
+
+        _band = new RubberBand(EditMode ? BandKind.Lasso : BandKind.Desktop, new BandGesture(at.X, at.Y));
+    }
+
+    /// <summary>[S-25155] The pointer at <paramref name="at"/> (DIPs) with the band held.</summary>
+    internal void BandToForCheck(Point at) => UpdateBand(at);
+
+    /// <summary>[S-25155] The band ends with no release over the desktop: no area is offered.</summary>
+    internal void EndBandForCheck() => EndBand(null);
 
     /// <summary>[S-24183] The open flyout's page (null while none is open).</summary>
     internal PageView? OpenPageViewForCheck => _flyout?.Page;
