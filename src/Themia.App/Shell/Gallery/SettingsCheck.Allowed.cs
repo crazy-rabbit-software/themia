@@ -53,6 +53,7 @@ internal static partial class SettingsCheck
         // On the week's first day a week from today is the same seven days.
         .. CalendarDays.StartOfWeek(SampleDay.Today, RegionFormat.Current.WeekStart) == SampleDay.Today
             ? (Allowance[])[new(["calendarStrip", "calendarWeek"], "Starts on", "the same week today, the first day of it (CalendarKindsTests)")] : [],
+        new(["fence"], "Show on every view", "which views it stands on, not how it looks (EveryViewFenceTests, --check desk-files --part views)"),
         new(["viewSwitcher"], "Show on every view", "which views it stands on, not how it looks (EveryViewTests, --check switch --widget)"),
     ];
 
