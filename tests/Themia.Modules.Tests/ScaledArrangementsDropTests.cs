@@ -27,6 +27,93 @@ public sealed class ScaledArrangementsDropTests
         public override string ToString() => $"{Within(1):0.0%} of {_cells.Values.Sum()} within a cell ({string.Join(" ", _cells.Select(c => $"{c.Key}:{c.Value}"))})";
     }
 
+    /// <summary>[S-25056] The icons of a tab removed where its view is shown scaled stand clear of the frame, there and in the design.</summary>
+    [Fact]
+    public void S25056_the_icons_of_a_tab_removed_on_a_display_that_scales_the_view_stand_clear_of_the_frame()
+    {
+        var (random, wrong, seen) = (new Random(25056), new List<string>(), 0);
+        foreach (var (made, there) in (((int, int), (int, int))[])[((2560, 1440), (1920, 1080)), ((2560, 1440), (1280, 720)), ((2560, 1440), (1536, 864)), ((1920, 1080), (1366, 768)), ((1920, 1080), (2560, 1440)), ((3840, 2160), (1920, 1080))])
+        {
+            for (var run = 0; run < 12; run++)
+            {
+                var (from, to) = (Screen(made), Screen(there));
+                var view = Desk(random, from, 4, 6, hung: false);
+                var grid = view.Design.Grid;
+                var frame = WidgetInstance.Create(new WidgetId("fence"), grid.Frac(new CellBox(40 + random.Next(20), 20 + random.Next(20), 40 + random.Next(38), 30 + random.Next(28))));
+                frame.Id = "frame";
+                var other = (IHoldsDesktopItems)WidgetInstance.Create(new WidgetId("fence"), default).Config;
+                view.Add(frame);
+                string[] names = ["t1", "t2", "t3"];
+                foreach (var name in names)
+                {
+                    var icon = Icon(name, grid, 0, 0, from);
+                    view.Add(icon);
+                    other.Items.Add(DesktopItemKeys.Of((IDesktopItemConfig)icon.Config));
+                }
+
+                Assert.True(DesktopFences.AddTab(view.Design, "frame", other));
+                DesktopFences.Lay(view.Design, from);
+                var world = new World(view, to);
+                world.Change(on => DesktopFences.PutBackTab(view, FenceTabs.Key("frame", other.TabId), to, new SizeDip(76, 86)));
+                foreach (var (where, layout) in ((string, Arrangement)[])[("shown", world.On(0)), ("design", view.Design)])
+                {
+                    foreach (var name in names)
+                    {
+                        seen++;
+                        var (icon, box) = (layout.Find("icon-" + name)!, layout.Find("frame")!);
+                        if (Cells(icon, layout.Grid).Overlaps(Cells(box, layout.Grid)))
+                        {
+                            wrong.Add($"{made} on {there}, run {run}, {where}: {name} {Cells(icon, layout.Grid)} over {Cells(box, layout.Grid)}");
+                        }
+                    }
+                }
+            }
+        }
+
+        Assert.True(wrong.Count == 0, $"{wrong.Count} of {seen}: {string.Join(Environment.NewLine, wrong)}");
+    }
+
+    /// <summary>[S-20900] [S-25056] The desk <c>--check desk-files --part tabs</c> found it on: an icon kept just where the edit left it pulled the frame under itself.</summary>
+    [Fact]
+    public void S20900_an_icon_left_beside_a_card_comes_to_stand_over_none_on_the_display()
+    {
+        var (from, to) = (Screen(2560, 1440), Screen(1280, 720));
+        var made = ScaleScreen.Of(from);
+        var view = ViewState.Create("Desk", made.Grid, made.Area);
+        var frame = Card(new WidgetId("fence"), "frame", made.Grid, new CellBox(141, 46, 77, 58));
+        view.Add(frame);
+        foreach (var (name, box) in new[] { ("a", new CellBox(230, 7, 18, 16)), ("b", new CellBox(5, 7, 15, 19)), ("c", new CellBox(26, 7, 15, 19)), ("d", new CellBox(46, 7, 15, 19)), ("e", new CellBox(46, 32, 15, 18)), ("f", new CellBox(5, 56, 15, 19)) })
+        {
+            var large = Icon(name, made.Grid, 0, 0, from);
+            large.Rect = made.Grid.Frac(box);
+            view.Add(large);
+        }
+
+        var other = (IHoldsDesktopItems)WidgetInstance.Create(new WidgetId("fence"), default).Config;
+        foreach (var name in new[] { "t1", "t2" })
+        {
+            var icon = Icon(name, made.Grid, 0, 0, from);
+            view.Add(icon);
+            other.Items.Add(DesktopItemKeys.Of((IDesktopItemConfig)icon.Config));
+        }
+
+        Assert.True(DesktopFences.AddTab(view.Design, "frame", other));
+        DesktopFences.Lay(view.Design, from);
+        var world = new World(view, to);
+        var stood = Cells(world.On(0).Find("frame")!, world.On(0).Grid);
+        world.Change(_ => DesktopFences.PutBackTab(view, FenceTabs.Key("frame", other.TabId), to, new SizeDip(76, 86)));
+        foreach (var layout in new[] { world.On(0), view.Design })
+        {
+            foreach (var name in new[] { "t1", "t2" })
+            {
+                var (icon, box) = (Cells(layout.Find("icon-" + name)!, layout.Grid), Cells(layout.Find("frame")!, layout.Grid));
+                Assert.False(icon.Overlaps(box), $"{name} {icon} over {box}");
+            }
+        }
+
+        Assert.Equal(stood, Cells(world.On(0).Find("frame")!, world.On(0).Grid));
+    }
+
     /// <summary>A desk as people lay one: columns of icons at the left, cards none to two cells apart, some flush with an edge, two hung over one where <paramref name="hung"/>.</summary>
     internal static ViewState Desk(Random random, ScreenMetrics screen, int cards, int icons, bool hung)
     {

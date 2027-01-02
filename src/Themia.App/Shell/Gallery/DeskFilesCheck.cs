@@ -114,7 +114,8 @@ internal static partial class DeskFilesCheck
                 }
             }
 
-            foreach (var (name, steps) in new[] { ("views", (Func<Desk, string, Task>)ViewsPartAsync), ("fences", EveryViewPartAsync), ("tabs", TabsPartAsync) })
+            // The tabs on the view's own screen and where it is shown scaled.
+            foreach (var (name, steps, unscaled) in new[] { ("views", (Func<Desk, string, Task>)ViewsPartAsync, false), ("fences", EveryViewPartAsync, false), ("tabs", TabsPartAsync, true), ("tabs", TabsPartAsync, false) })
             {
                 if (part is not null && part != name)
                 {
@@ -124,12 +125,14 @@ internal static partial class DeskFilesCheck
                 var light = run.Option("--theme") is "light";
                 desk?.Dispose();
                 desk = null;
-                desk = await Desk.OpenAsync(Path.Combine(folder, name), twice: true, report, unscaled: name == "tabs", prepare: (state, at) =>
+                desk = await Desk.OpenAsync(Path.Combine(folder, name + (unscaled ? "-100" : string.Empty)), twice: true, report, unscaled, prepare: (state, at) =>
                 {
                     state.Design.Theme = light ? AppTheme.Light : AppTheme.Dark;
                     Before(state, at);
                 }).ConfigureAwait(true);
-                await steps(desk, Path.GetDirectoryName(outPath)!).ConfigureAwait(true);
+                var pictures = Path.Combine(Path.GetDirectoryName(outPath)!, unscaled ? "at-100" : string.Empty);
+                Directory.CreateDirectory(pictures);
+                await steps(desk, pictures).ConfigureAwait(true);
             }
 
             if (part is null or "grid")

@@ -304,10 +304,14 @@ public sealed class Settling
 
         var over = free.Where(i => !_facts[i].Icon && Under(i) is not null).ToHashSet();
         return new Attempt(cells, got, (
-            free.Sum(i => Miss(got[i], _wanted[i]) + (Covering * desk.Count(j => _facts[j] is { Edited: false, Made: { } other } && cells[i].Overlaps(other) && !_facts[i].Now.Overlaps(_facts[j].Now) && !(_facts[j].Icon && over.Contains(i))))),
+            free.Sum(i => Miss(got[i], _wanted[i]) + (Covering * desk.Count(j => _facts[j] is { Edited: false, Made: { } other } && cells[i].Overlaps(other) && !_facts[i].Now.Overlaps(_facts[j].Now) && !(_facts[j].Icon && over.Contains(i)))))
+                + free.Where(i => _facts[i].Icon).Sum(i => OnWidget * desk.Count(j => j != i && Comes(i, j))),
             desk.Where(i => !_facts[i].Edited).Sum(i => Miss(got[i], _facts[i].Now))));
 
         CellBox At(int i) => _facts[i].Edited ? cells[i] : _facts[i].Made!.Value;
+
+        // [S-20900] An icon that would come over a widget on the display, which the edit left beside it.
+        bool Comes(int i, int j) => _facts[i].Stands(got[i]).Overlaps(_facts[j].Stands(got[j])) && !_facts[i].Stands(_facts[i].Now).Overlaps(_facts[j].Stands(_facts[j].Now));
     }
 
     /// <summary>[S-25106] The cell <paramref name="across"/> columns and <paramref name="down"/> rows on from the one <paramref name="icon"/> is in.</summary>
@@ -419,6 +423,9 @@ public sealed class Settling
 
     /// <summary>[S-20900] What coming over another widget in the design alone weighs, in cells an edge is off the drop: one two cells off is taken first.</summary>
     private const int Covering = 6;
+
+    /// <summary>[S-20900] What an icon coming over a widget on the display weighs, where the edit left it beside: any clear place is nearer.</summary>
+    private const int OnWidget = 1000;
 
     /// <summary>[S-20900] The steps tried round the nearest design box: whole, then one edge of one sized.</summary>
     private static readonly (int Left, int Right, int Top, int Bottom)[] Steps =
