@@ -31,32 +31,6 @@ namespace Themia.App.Shell;
 internal sealed partial class DesktopWindow
 {
     /// <summary>
-    /// [S-13018] [S-16728] Add widget here, from a lassoed area's menu: edit mode on, the widget gallery opened; a widget
-    /// placed from it with Enter is laid into <paramref name="area"/> at once (no ghost to aim); a drag lands where it is let go.
-    /// </summary>
-    internal void OpenAddPageFor(FracRect area)
-    {
-        if (_closed)
-        {
-            return;
-        }
-
-        if (!EditMode)
-        {
-            _host.SetEditMode(true);
-        }
-
-        Step(() =>
-        {
-            OpenWidgetGallery();
-            if (_widgetGallery is not null)
-            {
-                _galleryArea = area;
-            }
-        });
-    }
-
-    /// <summary>
     /// [S-3500] The line that takes the edit bar's place while placing: the bar's own frame and
     /// height, so the one swaps for the other where it stood.
     /// </summary>

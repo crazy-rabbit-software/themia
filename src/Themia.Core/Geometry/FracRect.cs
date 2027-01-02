@@ -142,7 +142,7 @@ public readonly record struct ScreenMetrics
 
 /// <summary>
 /// [S-855] Which sides of the allowed area hold a rect wholly inside them: a taskbar's side, where a placement lands
-/// (<see cref="GridGeometry.Land"/>) or a change of the work area would newly hide it (<see cref="GridGeometry.ClearSides"/>);
+/// (<see cref="GridGeometry.Land"/>) or a change of the work area would newly hide it;
 /// a side that does not lets the rect hang over it to the visible minimum ([S-6608]).
 /// </summary>
 public readonly record struct EdgeHolds(bool Left, bool Top, bool Right, bool Bottom)

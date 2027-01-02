@@ -29,7 +29,6 @@
   },
   "desktop.restore.skippedBody": "Nu mai este în Coșul de reciclare sau altceva îi poartă acum numele.",
   "desktop.fence.createHere": "Creează un chenar aici",
-  "desktop.area.addWidget": "Adaugă un widget aici",
   "desktop.fence.fromSelection": "Creează un chenar din selecție",
   "desktop.fence.removed": {
     "one": "Chenar eliminat, {count} element pus înapoi",

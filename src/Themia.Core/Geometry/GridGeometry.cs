@@ -210,28 +210,6 @@ public static class GridGeometry
     public static EdgeHolds Strips(ScreenMetrics screen) => screen.Bars;
 
     /// <summary>
-    /// [S-855] The sides that end at a strip and that <paramref name="r"/> lies inside of: where it is clear, a refit
-    /// keeps it clear; where it reaches past the area's edge (hung over it by the user, [S-6608]), it may stay over. A
-    /// non-finite rect holds nowhere.
-    /// </summary>
-    public static EdgeHolds ClearSides(FracRect r, ScreenMetrics screen)
-    {
-        var strips = Strips(screen);
-        if (!r.IsFinite)
-        {
-            return default;
-        }
-
-        const double eps = Lattice.Epsilon;
-        var a = screen.GridArea;
-        return new(
-            strips.Left && r.X >= a.X - eps,
-            strips.Top && r.Y >= a.Y - eps,
-            strips.Right && r.Right <= a.Right + eps,
-            strips.Bottom && r.Bottom <= a.Bottom + eps);
-    }
-
-    /// <summary>
     /// [S-855] [S-19101] <paramref name="own"/> as a view shown on several displays lays out on it: its allowed area the
     /// part every one of <paramref name="showing"/> holds (<see cref="SharedAllowed"/>), its bars every side one of them
     /// has a strip at. The origin stays the display's own: each display begins the one layout at its own visible corner.

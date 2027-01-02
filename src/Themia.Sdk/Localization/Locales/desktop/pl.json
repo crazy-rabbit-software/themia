@@ -30,7 +30,6 @@
   },
   "desktop.restore.skippedBody": "Nie ma go już w Koszu albo jego nazwę nosi teraz coś innego.",
   "desktop.fence.createHere": "Utwórz tu ramkę",
-  "desktop.area.addWidget": "Dodaj tu widżet",
   "desktop.fence.fromSelection": "Utwórz ramkę z zaznaczenia",
   "desktop.fence.removed": {
     "one": "Usunięto ramkę, {count} element wrócił na pulpit",

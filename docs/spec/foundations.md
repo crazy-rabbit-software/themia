@@ -995,8 +995,7 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   puts its window back ([S-849]). A layout may be drawn at provisional metrics; nothing that stores a rect
   runs by them: the icons' alignment ([S-5589]), their settle ([S-5562]),
   the reconcile's arrivals ([S-5520]: a read of the desktop before then waits, its renames kept) and an
-  icon-size rescale run only when every live surface has settled (`SurfaceMetrics.AllSettled`); a refit
-  ([S-2447]) waits for the surface showing its view. The settle is one event per surface
+  icon-size rescale run only when every live surface has settled (`SurfaceMetrics.AllSettled`). The settle is one event per surface
   (`AppHost.SettleSurfaces`, also at the end of each display pass) that runs what waited. A pass at
   provisional metrics then real ones stores what the real ones alone do. Tests `SurfaceMetricsTests`,
   `SettledMetricsTests` (Modules).
@@ -1019,8 +1018,7 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   nothing: its edge is the monitor's. (3) **What is stored is settled by one rule** (`WorkAreaSettle`, in every
   mutation, on settled metrics [S-854]; a display pass or a work-area change runs none, [S-20896]): **nothing is lost**: every
   widget keeps the visible minimum on its view's work area on each axis, sliding back only that far (a set of touching
-  widgets by one translation where one does it); everything else stays where it is ([S-19104]). A refit that grows a
-  card keeps it clear of a taskbar it was clear of ([S-2447]). The desktop's icons keep their own settle ([S-11887]);
+  widgets by one translation where one does it); everything else stays where it is ([S-19104]). The desktop's icons keep their own settle ([S-11887]);
   nothing is ever resized by it. A widget placed at a display's work-area centre lands centred there, never on the
   monitor's centre. Tests `TaskbarSidesTests.S855_` (the shared area of two displays, areas that share nothing, a
   placement at either far edge clear of both taskbars, held by a taskbar and still hung over the display's own edge,
@@ -1278,7 +1276,7 @@ a screen it should be tried so that the grid still aligns with all the widgets."
   (`ScreenMetrics.GridArea`, the one function: its start rounded up to a line, its end down; 2520.67 is 2520, 1392 is
   1390): placement and landing (`GridGeometry.Land`, `BlockGeometry.PlaceAt`/`Land`), reach and the visible minimum
   (`Reach`, `Keep`, `Clamp`), the settle of a move and of a resize ([S-31a]), a block's move and resize ([S-1584],
-  [S-2460]), the arrow keys ([S-1970]), a refit's clear sides ([S-2447], `ClearSides`) and its followers ([S-14104]),
+  [S-2460]), the arrow keys ([S-1970]), a refit's followers ([S-14104]),
   the work-area settle ([S-855]), the shared area of a view on several displays ([S-19101], derived from the shared
   work area) and the desktop icons' rules ([S-11876], [S-11887]) all read it. Chrome that stores nothing (the edit bar's
   margins, flyouts, notices, the hit region, `GridGeometry.AllowedDips`) keeps the true work area (`Allowed`). The
@@ -1286,9 +1284,8 @@ a screen it should be tried so that the grid still aligns with all the widgets."
   each axis ([S-6608], `GridGeometry.VisibleMinimum`). An area narrower than a cell on an axis keeps its own edges
   there. Tests `OffTheGridTests.S19620_` (every writer on the owner's two displays: a drag, a resize and a block by the
   dock and the taskbar, the visible minimum of a widget, a block and the arrow keys, placement of a widget and a block
-  by either strip, the work-area settle when the dock returns, his Work clock by each of its three writers, a card at
-  the right edge unmoved when the dock hides) and `OffTheGridRefitTests.S19620_` (a Tasks list grown to its least by the
-  taskbar). **Stored boxes off the grid are put on it** on settled metrics ([S-854]) by one rule, idempotent and logged
+  by either strip, the work-area settle when the dock returns, his Work clock by each of its writers, a card at
+  the right edge unmoved when the dock hides). **Stored boxes off the grid are put on it** on settled metrics ([S-854]) by one rule, idempotent and logged
   once per repair: every edge of a card to its nearest line, joined edges to one line, the size kept at least its
   kind's minimum, the box then kept in reach by the work-area settle in the same mutation (`GridSettle`, [S-11892],
   with no exemption for an edge flush on the work area or one far off its line); a desktop icon to its nearest cell of

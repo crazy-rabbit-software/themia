@@ -2018,22 +2018,28 @@ module's `FenceTests`.
   `--check desk-select` lets go twinP below the fence with twinU's box on its body (`<out>.move-several-first.png`): neither
   is the fence's and twinU stands clear of it.
 - **[S-13018]** **A lasso names an area** (the owner, 2026-11-19: "when creating a lasso over a certain area it should
-  show the option to add a widget over that area or add a fence over that area"): a lasso let go over empty desktop,
-  locked (the band, [S-5544]) or in edit mode ([S-1581]), that touched no widget and spans at least two grid cells each
-  way (`LassoArea.Offered`, `MinCells`) opens at the release a one-column menu (`AppHost.LassoEntries`): **Add widget
-  here** turns edit mode on and opens the widget gallery ([S-16728]; before, the add page); a widget placed from it with Enter is
-  laid into the area at once, no ghost to aim (a drag lands where it is let go):
-  the config that box means for its kind, then the area fitted into its sizing on the grid from the area's corner
-  (`LassoArea.Fill`; a ready-made group or a desktop item picked there is placed as usual); **Create fence here** makes a
-  fence on the area snapped out to whole cells and at least the kind's minimum, taking in the free icons whose middle is
-  inside it (`LassoArea.IconsInside`), one undo step ([S-13007]'s rules). A lasso that touched something is a selection
-  and opens nothing; Escape or a click elsewhere closes the menu. Drawn by `--render menu` (`desk-lasso-area`). Tests
-  `LassoAreaTests.S13018_`, `WidgetSizingTests.S13018_`.
-- **[S-13024]** **The band stays while its area menu is open** (the owner, 2026-11-19: "when the add widget here
-  context menu comes up the lasso select should stay visible"): when a let-go lasso opens the area menu ([S-13018]) or a
-  drawn right-drag rectangle opens Create fence here ([S-13007]), the band stays drawn where it was let go, in its one
-  look, until the menu closes (a pick, Escape, a click elsewhere); then it goes (`DesktopWindow.HoldBand` /
-  `ReleaseHeldBand`). A lasso that opens no menu goes at its release, as before.
+  show the option to add a widget over that area or add a fence over that area"; 2027-01-02: "when i lasso drag over empty
+  space remove the add widget here call"): a lasso let go over empty desktop, locked (the band, [S-5544]) or in edit mode
+  ([S-1581]), that touched no widget and spans at least two grid cells each way (`LassoArea.Offered`, `MinCells`) opens at
+  the release the menu of a drawn rectangle ([S-13007], `AppHost.FenceCreateEntries`), its one line **Create fence here**:
+  a fence on the area snapped out to whole cells and at least the kind's minimum, taking in the free icons whose middle is
+  inside it (`LassoArea.IconsInside`), one undo step. A lasso that touched something is a selection and opens nothing, and
+  so does one in a build without the fence. Escape or a click elsewhere closes the menu. Drawn by `--render menu`
+  (`desk-fence-create`). Tests `LassoAreaTests.S13018_`.
+- **[S-13024]** **The band stays while its menu is open** (the owner, 2026-11-19: "when the add widget here
+  context menu comes up the lasso select should stay visible"): while the menu of a let-go lasso ([S-13018]) or of a
+  drawn right-drag rectangle ([S-13007]) is open, the band stays drawn where it was let go, in its one look; it goes with
+  the menu (a pick, Escape, a click elsewhere, the pointer gone, [S-25125]). A lasso that opens no menu goes at its
+  release. `DesktopWindow.OfferArea`.
+- **[S-25125]** **Moving away takes the offer and its area back** (the owner, 2027-01-02: "when lasso draging over the empty
+  space when moving away with the mouse it should fade away the selection too"): while that menu is open its strength follows
+  how far the pointer is from the menu's box, never from the area or by time (`OfferFade.Strength`): whole up to 48 away,
+  less with every step further, gone at 160. The menu and the band are drawn at that one strength, so they fade as one and
+  come back as one when the pointer turns round. At 160 the menu closes, and with it the band: nothing is left to click or to
+  come back. Where the menu had to open away from the pointer (at a display's edge) that distance is added to both, so the
+  offer is whole as it opens wherever it stands, and the way to it only ever makes it stronger. The pointer standing still
+  (the keys, a touch) changes nothing. With animations off ([S-1010]) both stand whole until 160 and go at once. Tests
+  `OfferFadeTests.S25125_`; `--check desk-select` opens it for real and moves away.
 
 Needs a manual pass on the live desktop: everything above that a pointer does (the right-drag rectangle and its menu, a
 drag into, out of and between fences, a drop from Explorer onto a fence, the band reaching into one, the arrows across),

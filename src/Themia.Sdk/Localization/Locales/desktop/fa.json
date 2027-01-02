@@ -28,7 +28,6 @@
   },
   "desktop.restore.skippedBody": "دیگر در سطل بازیافت نیست، یا اکنون چیز دیگری نام آن را دارد.",
   "desktop.fence.createHere": "ایجاد حصار در اینجا",
-  "desktop.area.addWidget": "افزودن ویجت در اینجا",
   "desktop.fence.fromSelection": "ایجاد حصار از موارد انتخاب‌شده",
   "desktop.fence.removed": {
     "one": "حصار برداشته شد و {count} مورد آن برگردانده شد",

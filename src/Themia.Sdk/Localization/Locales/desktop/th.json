@@ -27,7 +27,6 @@
   },
   "desktop.restore.skippedBody": "รายการไม่อยู่ในถังรีไซเคิลแล้ว หรือมีสิ่งอื่นใช้ชื่อนั้นอยู่",
   "desktop.fence.createHere": "สร้างกรอบไอคอนที่นี่",
-  "desktop.area.addWidget": "เพิ่มวิดเจ็ตที่นี่",
   "desktop.fence.fromSelection": "สร้างกรอบไอคอนจากรายการที่เลือก",
   "desktop.fence.removed": {
     "other": "เอากรอบไอคอนออกแล้ว นำ {count} รายการในกรอบกลับคืนแล้ว"

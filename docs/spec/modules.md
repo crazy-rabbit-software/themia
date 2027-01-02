@@ -179,7 +179,7 @@ widgets though. but in the backend it is the same one."* One mechanism, for any 
   part name a pick by its key (`quickToggle/wifi`; `WidgetPick.TryParse`, `.Split`); a name this build does not have (a kind,
   or a preset its kind does not have) leaves the group out of the menu and the seed out, logged, as a missing kind does.
 - **[S-16683]** **Placing a preset makes its kind with the preset applied.** The placement session's new widget
-  (`PlacementPayload.ForNew(pick)`, `NewPick`), a lassoed area's, a picture's, the gallery's card, a group's and a seed's
+  (`PlacementPayload.ForNew(pick)`, `NewPick`), a picture's, the gallery's card, a group's and a seed's
   widget are `WidgetInstance.Create(pick)`: the kind's default config with `Apply` over it; its sizing is that config's
   (`SizeFit.Of(pick)`).
 - **[S-16684]** **A placed preset is named as itself.** A widget's pick is the first preset of its kind that holds its config

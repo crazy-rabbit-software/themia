@@ -28,7 +28,6 @@
   },
   "desktop.restore.skippedBody": "Ia tiada lagi dalam Tong Kitar Semula, atau namanya kini digunakan oleh item lain.",
   "desktop.fence.createHere": "Cipta pagar di sini",
-  "desktop.area.addWidget": "Tambah widget di sini",
   "desktop.fence.fromSelection": "Cipta pagar daripada pilihan",
   "desktop.fence.removed": {
     "other": "Pagar dialih keluar, {count} itemnya dikembalikan"

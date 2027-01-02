@@ -61,6 +61,7 @@ internal static partial class DeskSelectCheck
         [S-13046] [S-13047], two icons moved on the free desktop, out of the fence and into it, nothing under the pointer
         (<out>.move-several-free.png / .move-several-out.png / .move-several-fence.png) [S-13048] [S-16460], two into the fence
         with one icon's box entering first (<out>.move-several-first.png / -first-via.png / -first-in.png) [S-16461] [S-16463],
+        an area drawn on empty desktop: its menu and its band fading as one as the pointer leaves (<out>.offer-near.png / -leaving.png) [S-25125],
         an icon placed from Add icon's page
         (<out>.place-icon.png) [S-13708]; <out>.png the surface at the end;
         an item moved inside the fence, one held over it and one taken out and given up, on a Card and Transparent: the others make
@@ -224,6 +225,7 @@ internal static partial class DeskSelectCheck
             if (!live)
             {
                 CheckLooks(surface, report);
+                await CheckOfferAsync(surface, stand, report, outPath).ConfigureAwait(true);
 
                 // [S-12950] A card pressed and dragged outside edit mode stays where it is and is in no selection.
                 foreach (var name in cards)

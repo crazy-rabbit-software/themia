@@ -333,8 +333,9 @@ public static partial class ItemMenu
     /// Open the menu at a point of <paramref name="target"/> (or against its edge when null, for a
     /// menu opened from the keyboard). False, and nothing shown, when there is nothing in it.
     /// <paramref name="closed"/> runs once when the menu closes, for an anchor that must stay while it is open.
+    /// <paramref name="shown"/> gets a menu that is a plain list once it stands ([S-25125]).
     /// </summary>
-    public static bool ShowAt(DependencyObject target, Point? at, IEnumerable<ItemMenuEntry> entries, Action? closed = null)
+    public static bool ShowAt(DependencyObject target, Point? at, IEnumerable<ItemMenuEntry> entries, Action? closed = null, Action<ShownMenu>? shown = null)
     {
         ArgumentNullException.ThrowIfNull(target);
 #if DEBUG
@@ -358,6 +359,23 @@ public static partial class ItemMenu
         if (closed is not null)
         {
             menu.Closed += (_, _) => Run(closed);
+        }
+
+        if (shown is not null && menu is MenuFlyout list)
+        {
+            list.Opened += (_, _) => Run(() =>
+            {
+                DependencyObject? at = list.Items.FirstOrDefault();
+                while (at is not null and not MenuFlyoutPresenter)
+                {
+                    at = VisualTreeHelper.GetParent(at);
+                }
+
+                if (at is MenuFlyoutPresenter ground)
+                {
+                    shown(new ShownMenu(ground, list.Hide));
+                }
+            });
         }
 
         // Standard, not transient: the menu takes the keyboard, so arrows, Enter and Escape work in
@@ -828,3 +846,6 @@ public static partial class ItemMenu
         }
     }
 }
+
+/// <summary>A menu as it stands open ([S-25125]): what it is drawn on, with everything in it, and how to close it.</summary>
+public sealed record ShownMenu(FrameworkElement Ground, Action Hide);

@@ -30,7 +30,6 @@
   },
   "desktop.restore.skippedBody": "It's no longer in the Recycle Bin, or something else has its name now.",
   "desktop.fence.createHere": "Create fence here",
-  "desktop.area.addWidget": "Add widget here",
   "desktop.fence.fromSelection": "Create fence from selection",
   "desktop.fence.removed": {
     "one": "Fence removed, its {count} item put back",

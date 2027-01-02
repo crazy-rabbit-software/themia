@@ -494,7 +494,7 @@ internal sealed partial class AppHost : IDesktopFences
     /// surface's DIPs) was let go: Fences' small menu, "Create fence here", opens at the release; its line makes a fence
     /// on that rectangle, snapped to the grid. Outside edit mode only: the locked desktop is where fences are made.
     /// </summary>
-    public bool FenceRectDrawn(DesktopWindow surface, Point start, Point end, Action closed)
+    public bool FenceRectDrawn(DesktopWindow surface, Point start, Point end)
     {
         if (FenceKind is null || EditMode)
         {
@@ -508,7 +508,7 @@ internal sealed partial class AppHost : IDesktopFences
         }
 
         var drawn = Fraction(start, end, metrics);
-        if (!surface.OpenMenuAt(end, FenceCreateEntries(() => CreateFence(surface, drawn, [])), closed))
+        if (!surface.OfferArea(end, FenceCreateEntries(() => CreateFence(surface, drawn, []))))
         {
             Log.Warn(Scope, "the menu to create a fence did not open");
             return false;

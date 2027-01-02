@@ -28,7 +28,6 @@
   },
   "desktop.restore.skippedBody": "Artık Geri Dönüşüm Kutusu'nda değil veya adını şimdi başka bir şey kullanıyor.",
   "desktop.fence.createHere": "Burada çerçeve oluştur",
-  "desktop.area.addWidget": "Buraya pencere öğesi ekle",
   "desktop.fence.fromSelection": "Seçimden çerçeve oluştur",
   "desktop.fence.removed": {
     "one": "Çerçeve kaldırıldı, içindeki {count} öğe geri kondu",

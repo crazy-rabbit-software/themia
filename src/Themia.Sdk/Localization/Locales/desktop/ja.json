@@ -27,7 +27,6 @@
   },
   "desktop.restore.skippedBody": "ごみ箱にもうないか、別の項目が同じ名前を使っています。",
   "desktop.fence.createHere": "ここにフェンスを作成",
-  "desktop.area.addWidget": "ここにウィジェットを追加",
   "desktop.fence.fromSelection": "選択した項目からフェンスを作成",
   "desktop.fence.removed": {
     "other": "フェンスを削除し、{count} 個の項目を元に戻しました"

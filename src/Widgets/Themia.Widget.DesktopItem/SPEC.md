@@ -94,7 +94,7 @@ icon's checks and tooltip), `.Icon.cs`, `.Drop.cs` and `.Links.cs`, `DesktopItem
   writes on it, [S-24430]; text beside and icons only, root
   `SPEC.md` [S-13971]); text below: at medium 76 × 100 with two, 76 × 84 with one; at large 124 × 148 and
   124 × 132; at small 60 × 84 and 60 × 68 (`DesktopCell.Size`), no handle. When the size changes the host
-  refits every icon in that same change ([S-2447]) and the view draws its icon's square and highlight at
+  refits every icon in that same change and the view draws its icon's square and highlight at
   the new size and asks the icon again at its pixels ([S-5609]). It was 90 × 110, which counted the old 8 gap between widgets (now 0 and the host's) and 2 to
   spare. The ladder that shed lines and shrank the icon in a smaller box is gone. *([S-9512], the
   Shortcut's own name lines, retired 2026-11-14 into this line.)*

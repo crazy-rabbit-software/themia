@@ -28,7 +28,6 @@
   },
   "desktop.restore.skippedBody": "यह अब रीसायकल बिन में नहीं है, या इसका नाम अब किसी और चीज़ का है।",
   "desktop.fence.createHere": "यहाँ फ़ेंस बनाएँ",
-  "desktop.area.addWidget": "यहाँ विजेट जोड़ें",
   "desktop.fence.fromSelection": "चयन से फ़ेंस बनाएँ",
   "desktop.fence.removed": {
     "one": "फ़ेंस हटाया गया, उसका {count} आइटम वापस रखा गया",

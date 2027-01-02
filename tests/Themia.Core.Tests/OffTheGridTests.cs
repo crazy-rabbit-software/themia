@@ -178,22 +178,10 @@ public sealed class OffTheGridTests
         Assert.True(afterHide == dragged, $"moved when the dock hid: {InDips(dragged, DockLeft)} -> {InDips(afterHide, DockHidden)}");
     }
 
-    [Fact]
-    public void S19620_a_card_grown_by_the_taskbars_kept_clear_side_stays_on_the_grid()
-    {
-        // [S-2447] [S-855] what SizeFit.Refit does to a card that grows while clear of the taskbar: it keeps it clear
-        // (GridGeometry.Clamp with its ClearSides), its foot on 1392, its top 2 DIPs off the row lines. (The refit itself,
-        // over a real kind: Modules' OffTheGridRefitTests.)
-        var was = Dips(1000, 1200, 300, 180);
-        var grown = was with { H = 300.0 / 1440 };
-
-        OnGrid(GridGeometry.Clamp(grown, DockRight, GridGeometry.ClearSides(was, DockRight)), DockRight);
-    }
-
     // ---- the owner's live state, 2026-12-16 ---------------------------------------------------------------------------
 
-    /// <summary>The three writers that store his "Work" clock exactly where his state file has it: 2290.67, 0, 230 x 120.</summary>
-    public static TheoryData<string> ClockWriters => ["drag flush on the dock [S-6609]", "placed by the dock [S-11]", "refit kept clear [S-2447]"];
+    /// <summary>The writers that stored his "Work" clock exactly where his state file has it: 2290.67, 0, 230 x 120.</summary>
+    public static TheoryData<string> ClockWriters => ["drag flush on the dock [S-6609]", "placed by the dock [S-11]"];
 
     [Theory]
     [MemberData(nameof(ClockWriters))]
@@ -206,8 +194,7 @@ public sealed class OffTheGridTests
         var stored = writer switch
         {
             "drag flush on the dock [S-6609]" => GridGeometry.Settle(clock with { X = clock.X + (3.0 / 2560) }, DockRight),
-            "placed by the dock [S-11]" => GridGeometry.PlaceAt(2500.0 / 2560, 60.0 / 1440, 230, 120, DockRight),
-            _ => GridGeometry.Clamp(Dips(2300, 0, 230, 120), DockRight, GridGeometry.ClearSides(Dips(2300, 0, 220, 120), DockRight)),
+            _ => GridGeometry.PlaceAt(2500.0 / 2560, 60.0 / 1440, 230, 120, DockRight),
         };
 
         Assert.Equal(2290, stored.X * 2560, 3);

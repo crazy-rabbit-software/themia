@@ -27,7 +27,6 @@
   },
   "desktop.restore.skippedBody": "၎င်းသည် Recycle Bin ထဲတွင် မရှိတော့ပါ သို့မဟုတ် ၎င်း၏ အမည်ကို အခြားအရာက သုံးထားသည်။",
   "desktop.fence.createHere": "ဤနေရာတွင် ခြံဝင်း ဖန်တီးရန်",
-  "desktop.area.addWidget": "ဤနေရာတွင် ဝစ်ဂျက် ထည့်ရန်",
   "desktop.fence.fromSelection": "ရွေးထားသည်များမှ ခြံဝင်း ဖန်တီးရန်",
   "desktop.fence.removed": {
     "other": "ခြံဝင်းကို ဖယ်ရှားပြီး ၎င်းထဲရှိ အရာ {count} ခုကို ပြန်ထားခဲ့သည်"

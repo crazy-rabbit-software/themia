@@ -39,9 +39,6 @@ internal sealed partial class DesktopWindow
     /// <summary>[S-23460] A placement of icons dragged off the icon gallery: the gallery steps aside for it and comes back after.</summary>
     private bool _galleryIcons;
 
-    /// <summary>[S-13018] The lassoed area the gallery was opened for: Enter's widget goes into it; null for none.</summary>
-    private FracRect? _galleryArea;
-
 #if DEBUG
     /// <summary>Debug only: the gallery open here, for its render and its check.</summary>
     internal WidgetGalleryView? DebugGallery => _widgetGallery;
@@ -77,7 +74,7 @@ internal sealed partial class DesktopWindow
     {
         if (!_open.IsGallery)
         {
-            OpenGallery(OpenFlyout.Gallery, new WidgetGalleryCommands(BeginGalleryDrag, () => _ = _root.Focus(FocusState.Programmatic)) { PlaceHere = PlaceInArea },
+            OpenGallery(OpenFlyout.Gallery, new WidgetGalleryCommands(BeginGalleryDrag, () => _ = _root.Focus(FocusState.Programmatic)),
                 AddPage.Of([.. ModuleCatalog.Widgets.Select(d => d.Id)], ReadyMadeGroups.Offered()));
 
             // [S-23862] Laid here, where a layout that throws costs the gallery and not the frame.
@@ -106,7 +103,6 @@ internal sealed partial class DesktopWindow
         CancelAddView();
         CloseFlyout(focusEntry: false);
         CloseWidgetGallery();
-        _galleryArea = null;
         if (_restingGalleries.Remove(which.IsIcons, out var gallery))
         {
             gallery.Wake();
@@ -131,8 +127,6 @@ internal sealed partial class DesktopWindow
         {
             return;
         }
-
-        _galleryArea = null;
 
         _widgetGallery = null;
 
@@ -204,18 +198,6 @@ internal sealed partial class DesktopWindow
         var bar = EditBarRect(area);
         // [S-19302] The gallery's cards stand on the display's own grid, at no view's zoom (the view's metrics stay for the doors).
         gallery.Place(metrics.Local(), RasterScale, Local(area), bar.Y + bar.Height - corner.Y, Local(GridGeometry.AllowedDips(metrics)), SizesNow.Scale, _editBar.GalleryBox(_galleryLayer, _open.IsIcons), corner);
-    }
-
-    /// <summary>[S-13018] Enter's one widget into the lassoed area the gallery was opened for, at once; false: none, or it did not go.</summary>
-    private bool PlaceInArea(Arrangement screen, IReadOnlyList<string> ids)
-    {
-        if (_galleryArea is not { } area || ids.Count != 1 || screen.Find(ids[0]) is not { } widget || !_host.PlaceWidgetIn(this, WidgetPick.Of(widget.Config), widget.Background, area))
-        {
-            return false;
-        }
-
-        CloseWidgetGallery();
-        return true;
     }
 
     /// <summary>

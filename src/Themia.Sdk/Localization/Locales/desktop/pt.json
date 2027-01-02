@@ -28,7 +28,6 @@
   },
   "desktop.restore.skippedBody": "Não está mais na Lixeira ou outro item já usa o mesmo nome.",
   "desktop.fence.createHere": "Criar cerca aqui",
-  "desktop.area.addWidget": "Adicionar widget aqui",
   "desktop.fence.fromSelection": "Criar cerca com a seleção",
   "desktop.fence.removed": {
     "one": "Cerca removida, {count} item devolvido",

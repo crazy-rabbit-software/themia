@@ -30,7 +30,6 @@
   },
   "desktop.restore.skippedBody": "Его больше нет в корзине, или его имя уже занято другим элементом.",
   "desktop.fence.createHere": "Создать ограждение здесь",
-  "desktop.area.addWidget": "Добавить виджет сюда",
   "desktop.fence.fromSelection": "Создать ограждение из выделенного",
   "desktop.fence.removed": {
     "one": "Ограждение удалено, {count} элемент возвращен",

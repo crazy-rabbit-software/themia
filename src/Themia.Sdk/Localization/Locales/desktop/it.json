@@ -28,7 +28,6 @@
   },
   "desktop.restore.skippedBody": "Non è più nel Cestino oppure un altro elemento ha ora il suo nome.",
   "desktop.fence.createHere": "Crea riquadro qui",
-  "desktop.area.addWidget": "Aggiungi widget qui",
   "desktop.fence.fromSelection": "Crea riquadro dalla selezione",
   "desktop.fence.removed": {
     "one": "Riquadro rimosso, {count} elemento rimesso a posto",

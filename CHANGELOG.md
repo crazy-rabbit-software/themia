@@ -19,6 +19,11 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - System widgets: the title bar shows only the values, with a comma between them. Point at one to see what it is.
 - System widgets: a value in the title bar takes only the room it needs.
 - The edit bar and everything that opens from it have no outline any more: a soft shadow all round sets them apart from the desktop.
+- Draw an area on the empty desktop and move the pointer away from its menu: menu and area fade out together.
+
+### Removed
+
+- Add widget here in the menu of an area you draw on the desktop. Create fence here stays.
 
 ### Fixed
 

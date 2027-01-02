@@ -971,7 +971,7 @@ entry of `EditBar.cs`. Tests `AddPageTests`, `AddMenuTests` (the tree), `ReadyMa
 - **[S-3501]** **Add widget** opens the **widget gallery** ([S-16728]; before, the add page, [S-11700]): every widget kind
   in the catalogue (the module registry, `ModuleCatalog.Widgets` [S-6902], so a new widget is listed with no other change).
   Every way in opens it under that display's bar: the bar's Add widget, the surface menu's Add widget ([S-1744]), the
-  desktop's background menu's ([S-5551]), a lassoed area's ([S-13018]) and the keys ([S-1998]). A drag off it (or Enter) starts
+  desktop's background menu's ([S-5551]) and the keys ([S-1998]). A drag off it (or Enter) starts
   the placement session of [S-421] unchanged.
 - **[S-3510]** The page's source is a **tree of subjects**, after Karpo's add list (`karpo-app`,
   docs/widgets.md §7b, §136): it answers the one question a person adding a widget has (what do I
@@ -1344,7 +1344,7 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   at once while Windows' animations are off): a tab or a search changed, the cards that go fade out and the new ones fade in.
 - **[S-16407]** **Keys.** The arrows move the pick from piece to piece (`WidgetGallery.Next`: the nearest whose middle lies
   that way), the sheet scrolled as little as it takes to show it (`WidgetGallery.Reveal`); **Enter** takes the pick as a
-  click on it does ([S-24140]), held at its middle (opened for a lassoed area, one widget goes into it at once, [S-13018]); Escape lets the
+  click on it does ([S-24140]), held at its middle; Escape lets the
   pick go, then empties the search; with none of that it closes the gallery. In Add icon the keys are its page's. While the
   search box has the keys it keeps those it edits with (Left, Right, Home, End, Enter, Ctrl+A); Up, Down, Page Up, Page Down
   and Escape are the gallery's; a press on the cards takes the keys out of the box.
@@ -1470,7 +1470,7 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   where it was starts what a drag starts ([S-14916]: the gallery steps aside, the card follows the pointer from exactly where it stood), with no button held:
   the line at the top says what a click places, the next click lands it, Escape or a right-click gives it up and the gallery is back as it stood.
   One of several picked takes them all, a group goes whole; with Ctrl or Shift a click only picks. On another display the ghost is drawn there and gone here.
-  Opened for a lassoed area, a click takes the widget the same way; Enter alone puts it into the area ([S-13018]). While the owner edits the layout ([S-16745]) a click picks to edit, as before.
+  While the owner edits the layout ([S-16745]) a click picks to edit, as before.
   **The icons of Add icon do the same** ([S-23460]): the icon stays where the pointer took it (`IconGrip`), and the gallery is back once it is placed.
   The double-click that put an icon at the next free cell is gone: its second click places it. Tests
   `IconBlocksTests.S24140_`, `MultiSelectPlacementTests.S24140_`; `--check gallery`, `--render gallery` (`-click`).
@@ -1512,7 +1512,7 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   (its beak under Add widget, [S-16558]; Add widget marked while it is open); the gallery's own button and the add page are
   gone, the bar being the pages' entries, the selection, the problems, Add widget, Add icon ([S-23460]) and Done (`EditBarLayout`). Every way that
   opened the add page opens the gallery: the surface menu's and the desktop's Add widget, Ctrl+N and Ctrl+Alt+Shift+W
-  ([S-1998]), and a lassoed area's Add widget here ([S-13018]: Enter's one widget goes into the area). The add page's code is
+  ([S-1998]). The add page's code is
   removed (its view, flyout, rail, preview, pictures and their cache, keys and layout, `--render picker`, `--render editbar`'s
   `-add*`, `--check add-pictures`); the gallery reads its model (`AddPage`, `AddTree`, the search). Tests
   `EditBarLayoutTests.S16728_`.
@@ -1555,7 +1555,7 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   the widget gallery's head, before the search, each a small picture with its name as tooltip. Transparent shows every widget as it is on
   the desktop with a transparent background ([S-20050]): no card, that ground's own paddings and sizing ([S-20059]), a list's items
   on cards of their own ([S-20054]), on the well's wallpaper. The tab or search, and where it is scrolled to, stay. A widget added
-  stands on the ground it was shown on, dragged, by Enter or into a lassoed area; where that is what Appearance's background
+  stands on the ground it was shown on, dragged or by Enter; where that is what Appearance's background
   gives anyway its fill stays Default and goes on following it (`WidgetGrounds.Shown`). The switch starts on what the
   app-wide look says and keeps its place while the app runs; it is not saved. The icon gallery has its icon layouts there instead
   ([S-24040]), one component (`PictureSwitch`). The search box makes the
@@ -1579,7 +1579,7 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   the keyboard's focus ([S-13974]): the page lifts each icon's overhang over all of them, as a card's is ([S-13975]).
 - **[S-16731]** **The one Quick setting kind and its presets in the tab** (of the toggles' merge, [S-16700], [S-16685]): each
   toggle target is a piece of its own (`quickToggle/<target>`, `GalleryPiece.Preset`), in each style and at both sizes as
-  [S-16726] says; a pick places `quickToggle/<target>`, Enter into a lassoed area too. Only a look whose natural box is about
+  [S-16726] says; a pick places `quickToggle/<target>`. Only a look whose natural box is about
   square (`GallerySizes.SquareLook`, 1.25) is made square: Tile and Round square, a Switch keeps its line (before, it was
   squared too, its line in the middle of a tall card). `--render gallery` draws Quick settings again from each section's
   heading (`-09-QuickSettings-section<n>`). Tests `WidgetGalleryPlacementTests.S16724_`.

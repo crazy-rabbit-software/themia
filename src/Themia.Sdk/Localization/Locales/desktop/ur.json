@@ -28,7 +28,6 @@
   },
   "desktop.restore.skippedBody": "یہ اب ری سائیکل بن میں نہیں ہے، یا اس کا نام اب کسی اور چیز کا ہے۔",
   "desktop.fence.createHere": "یہاں باڑ بنائیں",
-  "desktop.area.addWidget": "یہاں ویجیٹ شامل کریں",
   "desktop.fence.fromSelection": "انتخاب سے باڑ بنائیں",
   "desktop.fence.removed": {
     "one": "باڑ ہٹا دی گئی، اس کا {count} آئٹم واپس رکھ دیا گیا",

@@ -1299,7 +1299,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   moving it away parts them, each round all round again. A card that takes no part in joins (an icon, a bare
   widget) beside a panel keeps all four corners, and the panel's corner over it stays round. A card being dragged
   away (another set, [S-2457]) or resized ([S-2244]) is free until it lands; a dragged selection stays one panel
-  among itself. A resize or a refit ([S-2447]) of one card changes that card's cell alone. Touching cards of any
+  among itself. A resize of one card changes that card's cell alone. Touching cards of any
   sizes (a 2 × 2 block of small toggles against a row of large ones) are one body because their edges are one stored
   edge, a grid line ([S-11892]); two edges a fraction of a DIP apart rounded to pixels a pixel apart, one corner
   round and one square at the seam. Tests `CardPaintTests.S2249_`, `OnTheLinesTests.S11892_`.

@@ -82,58 +82,6 @@ public sealed class WidgetSizingTests
     }
 
     [Fact]
-    public void S13018_a_widget_added_into_a_lassoed_area_takes_the_box_its_kind_allows_there()
-    {
-        // A tall area: a task list as tall as the area (its card decides its rows, [S-14502]), as wide as it allows, anchored
-        // at its corner; its config as it was.
-        var area = Themia.Core.Desktop.LassoArea.Offered(new FracRect(0.2, 0.1, 0.3, 0.5), caught: 0, Screen)!.Value;
-        var tasks = WidgetInstance.Create(new WidgetId("tasks"), new FracRect(0, 0, 0.1, 0.1));
-        Themia.Core.Desktop.LassoArea.Fill(tasks, area, Screen, 1);
-
-        Assert.Equal(Themia.Sdk.Items.ItemDensity.Compact, Assert.IsType<TasksConfig>(tasks.Config).Density);
-        Assert.Equal(area.H, tasks.Rect.H, 9);
-        Assert.Equal(area.X, tasks.Rect.X, 9);
-        Assert.Equal(area.Y, tasks.Rect.Y, 9);
-        Assert.True(tasks.Rect.W <= area.W + 1e-9 && tasks.Rect.H <= area.H + 1e-9);
-
-        // An area larger than a kind's maximum: the widget stops at its maximum, inside the area.
-        var toggle = WidgetInstance.Create(new WidgetId("quickToggle"), new FracRect(0, 0, 0.1, 0.1));
-        var max = SizeFit.Limits(toggle, Screen, 1)!;
-        Themia.Core.Desktop.LassoArea.Fill(toggle, area, Screen, 1);
-        Assert.True(toggle.Rect.W <= max.Width.Max + 1e-9 && toggle.Rect.W <= area.W + 1e-9);
-    }
-
-    [Fact]
-    public void S2447_S20068_a_card_its_sizing_holds_stays_and_one_it_does_not_goes_to_the_nearest_size_at_its_top_left()
-    {
-        // A task list 270 tall is no natural height of any density (240, 300, 420), and all three stand in it: it stays.
-        var widget = WidgetInstance.Create(new WidgetId("tasks"), new FracRect(0.2, 0.2, 0.3, 0.27));
-        foreach (var density in Enum.GetValues<Themia.Sdk.Items.ItemDensity>())
-        {
-            ((TasksConfig)widget.Config).Density = density;
-            Assert.False(SizeFit.Refit(widget, Screen, 1));
-            Assert.Equal(new FracRect(0.2, 0.2, 0.3, 0.27), widget.Rect);
-        }
-
-        // One stored under the shared least grows to it, its top-left kept.
-        var least = WidgetInstance.Create(new WidgetId("tasks"), new FracRect(0.2, 0.2, 0.3, 0.01));
-        Assert.True(SizeFit.Refit(least, Screen, 1));
-        Assert.Equal((0.2, 0.2, 0.02), (Math.Round(least.Rect.X, 9), Math.Round(least.Rect.Y, 9), Math.Round(least.Rect.H, 9)));
-        Assert.False(SizeFit.Refit(least, Screen, 1));
-    }
-
-    [Fact]
-    public void S2447_S855_a_card_that_grows_stays_clear_of_a_taskbar_it_was_clear_of()
-    {
-        // A taskbar from 0.9 down: a list flush on its edge that grows to the shared least is pushed up clear of it.
-        var screen = Screen with { Allowed = new FracRect(0, 0, 1, 0.9), Bars = new EdgeHolds(false, false, false, true) };
-        var flush = WidgetInstance.Create(new WidgetId("tasks"), new FracRect(0.2, 0.89, 0.3, 0.01));
-        Assert.True(SizeFit.Refit(flush, screen, 1));
-        Assert.Equal(0.02, flush.Rect.H, 9);
-        Assert.Equal(0.9, flush.Rect.Bottom, 9);
-    }
-
-    [Fact]
     public void S17330_tasks_rows_are_the_density_s_compact_by_default()
     {
         // Owner, 2026-12-08: "One row component with two densities ... Each list picks a sensible default; user can switch."

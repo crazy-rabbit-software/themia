@@ -50,7 +50,7 @@ public readonly record struct AxisLimits(double Min, double Max, int Lines = 0)
 public sealed record SizeLimits(AxisLimits Width, AxisLimits Height);
 
 /// <summary>
-/// [S-2444]..[S-2447] The host's side of the sizing contract ([S-2438]): a kind's sizing turned into the
+/// [S-2444]..[S-2446] The host's side of the sizing contract ([S-2438]): a kind's sizing turned into the
 /// fractions a display stores, for the layout's fit, the resize's limits and the refit after a config
 /// change. Pure: the card, the surface, the keyboard and the tests share it.
 /// </summary>
@@ -251,25 +251,5 @@ public static class SizeFit
     {
         ArgumentNullException.ThrowIfNull(widget);
         return Limits(Of(widget), screen, scale);
-    }
-
-    /// <summary>
-    /// [S-2447] A card made in a drawn area fitted to its sizing: a size under the shared least ([S-20601]) or off the grid goes
-    /// to the nearest that is one. A changed setting never comes here: a placed card keeps its size ([S-20068]). The top-left
-    /// stays, but where the card would leave its reach ([S-09]) or grow behind a taskbar it was clear of ([S-855]; one the user hung over it may
-    /// stay over it, [S-6608]). [S-11807] Whole grid cells. Returns whether the rect changed.
-    /// </summary>
-    public static bool Refit(WidgetInstance widget, ScreenMetrics screen, double scale)
-    {
-        ArgumentNullException.ThrowIfNull(widget);
-        var shown = Shown(widget.Rect, Limits(widget, screen, scale), screen);
-        if (shown == widget.Rect)
-        {
-            return false;
-        }
-
-        shown = GridGeometry.Clamp(shown, screen, GridGeometry.ClearSides(widget.Rect, screen));
-        widget.Rect = shown;
-        return true;
     }
 }

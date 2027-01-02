@@ -1,4 +1,3 @@
-using Themia.Core.Geometry;
 using Themia.Core.Settings;
 
 namespace Themia.Core.Shell;
@@ -15,7 +14,7 @@ public enum OutsidePress
 
 /// <summary>
 /// [S-2325]..[S-2327] [S-11707] [S-14910] The one flyout of the edit bar open on a display, as one value: none, a settings
-/// page's, the selection's, the add page (into a lassoed area or not) the widget gallery or the icon gallery. One
+/// page's, the selection's, the add page, the widget gallery or the icon gallery. One
 /// at a time: opening one is a step from the one open to it. What the bar marks as open is read from it.
 /// </summary>
 public abstract record OpenFlyout
@@ -39,8 +38,8 @@ public abstract record OpenFlyout
     /// <summary>[S-2327] <paramref name="page"/>'s flyout.</summary>
     public static OpenFlyout Of(SettingsPageId page) => new Page(page);
 
-    /// <summary>[S-11707] [S-13018] The add page, placing into <paramref name="area"/> (a lassoed area of the display) or after the pointer.</summary>
-    public static OpenFlyout Adding(FracRect? area = null) => new Add(area);
+    /// <summary>[S-11707] The add page.</summary>
+    public static OpenFlyout Adding { get; } = new Add();
 
     /// <summary>Whether a flyout is open.</summary>
     public bool IsOpen => this is not Nothing;
@@ -59,9 +58,6 @@ public abstract record OpenFlyout
 
     /// <summary>[S-23460] The icon gallery is open.</summary>
     public bool IsIcons => this is IconGallery;
-
-    /// <summary>[S-13018] The lassoed area the open add page places into; null for none.</summary>
-    public FracRect? AddArea => (this as Add)?.Area;
 
     /// <summary>A page of the bar's flyout layer stands open (a settings page's, the selection's).</summary>
     public bool HoldsPage => this is Page or SelectionPage;
@@ -94,7 +90,7 @@ public abstract record OpenFlyout
 
     private sealed record SelectionPage : OpenFlyout;
 
-    private sealed record Add(FracRect? Area) : OpenFlyout;
+    private sealed record Add : OpenFlyout;
 
     private sealed record WidgetGallery : OpenFlyout;
 

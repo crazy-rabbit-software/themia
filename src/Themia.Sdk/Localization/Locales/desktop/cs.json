@@ -30,7 +30,6 @@
   },
   "desktop.restore.skippedBody": "Už není v koši, nebo její název teď má něco jiného.",
   "desktop.fence.createHere": "Vytvořit tu ohrádku",
-  "desktop.area.addWidget": "Přidat sem widget",
   "desktop.fence.fromSelection": "Vytvořit ohrádku z výběru",
   "desktop.fence.removed": {
     "one": "Ohrádka odebrána, {count} položka vrácena zpět",

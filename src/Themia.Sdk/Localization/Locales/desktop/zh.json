@@ -27,7 +27,6 @@
   },
   "desktop.restore.skippedBody": "它已不在回收站中，或者现在有其他项目使用了它的名称。",
   "desktop.fence.createHere": "在此处创建栅栏",
-  "desktop.area.addWidget": "在此处添加小组件",
   "desktop.fence.fromSelection": "用所选内容创建栅栏",
   "desktop.fence.removed": {
     "other": "已移除栅栏，其中的 {count} 个项目已放回"

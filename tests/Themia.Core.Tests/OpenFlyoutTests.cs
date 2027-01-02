@@ -37,7 +37,7 @@ public sealed class OpenFlyoutTests
     public void S23751_a_press_outside_closes_every_flyout_the_galleries_too()
     {
         // Owner, 2026-12-25: "the add icon and add widget popups dont close when i click away".
-        OpenFlyout[] all = [OpenFlyout.Gallery, OpenFlyout.Icons, OpenFlyout.Adding(), .. Enum.GetValues<SettingsPageId>().Select(OpenFlyout.Of)];
+        OpenFlyout[] all = [OpenFlyout.Gallery, OpenFlyout.Icons, OpenFlyout.Adding, .. Enum.GetValues<SettingsPageId>().Select(OpenFlyout.Of)];
         foreach (var onWidget in new[] { false, true })
         {
             Assert.All(all, open => Assert.Equal(OutsidePress.Closes, open.PressedOutside(onWidget)));
@@ -52,21 +52,9 @@ public sealed class OpenFlyoutTests
     [Fact]
     public void S23425_the_selections_entry_opens_its_page_over_a_gallery_and_every_page_and_by_itself_over_no_gallery()
     {
-        OpenFlyout[] all = [OpenFlyout.None, OpenFlyout.Selection, OpenFlyout.Gallery, OpenFlyout.Icons, OpenFlyout.Adding(), .. Enum.GetValues<SettingsPageId>().Select(OpenFlyout.Of)];
+        OpenFlyout[] all = [OpenFlyout.None, OpenFlyout.Selection, OpenFlyout.Gallery, OpenFlyout.Icons, OpenFlyout.Adding, .. Enum.GetValues<SettingsPageId>().Select(OpenFlyout.Of)];
 
         Assert.All(all, open => Assert.True(SelectionPage.MayReplace(open, asked: true)));
         Assert.Equal(all.Where(open => open.IsGallery || open.IsIcons), all.Where(open => !SelectionPage.MayReplace(open, asked: false)));
-    }
-
-    [Fact]
-    public void S13018_the_add_page_carries_the_area_it_places_into()
-    {
-        var area = new FracRect(0.1, 0.2, 0.3, 0.4);
-
-        Assert.True(OpenFlyout.Adding().IsAdd);
-        Assert.Null(OpenFlyout.Adding().AddArea);
-        Assert.Equal(area, OpenFlyout.Adding(area).AddArea);
-        Assert.Null(OpenFlyout.Selection.AddArea);
-        Assert.False(OpenFlyout.Adding(area).HoldsPage);
     }
 }

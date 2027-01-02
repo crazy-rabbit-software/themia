@@ -27,7 +27,6 @@
   },
   "desktop.restore.skippedBody": "Item sudah tidak ada di Keranjang Sampah, atau namanya kini dipakai oleh yang lain.",
   "desktop.fence.createHere": "Buat pagar di sini",
-  "desktop.area.addWidget": "Tambah widget di sini",
   "desktop.fence.fromSelection": "Buat pagar dari pilihan",
   "desktop.fence.removed": {
     "other": "Pagar dihapus, {count} item dikembalikan"

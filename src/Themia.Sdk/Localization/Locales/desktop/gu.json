@@ -28,7 +28,6 @@
   },
   "desktop.restore.skippedBody": "તે હવે રિસાયકલ બિનમાં નથી, અથવા તેનું નામ હવે બીજા કશાનું છે.",
   "desktop.fence.createHere": "અહીં વાડ બનાવો",
-  "desktop.area.addWidget": "અહીં વિજેટ ઉમેરો",
   "desktop.fence.fromSelection": "પસંદગીમાંથી વાડ બનાવો",
   "desktop.fence.removed": {
     "one": "વાડ દૂર કરી, તેની {count} આઇટમ પાછી મૂકી",

@@ -32,7 +32,6 @@
   },
   "desktop.restore.skippedBody": "لم يعد في سلة المحذوفات، أو أن شيئًا آخر يحمل اسمه الآن.",
   "desktop.fence.createHere": "إنشاء إطار هنا",
-  "desktop.area.addWidget": "إضافة أداة هنا",
   "desktop.fence.fromSelection": "إنشاء إطار من التحديد",
   "desktop.fence.removed": {
     "zero": "أُزيل الإطار وأُعيد {count} عنصر منه",

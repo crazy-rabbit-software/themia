@@ -302,10 +302,6 @@ range from before 2026-12-23, only its natural stands: [S-20600] wins.
   ([S-09]) (`SizeFit.Shown`, in `PositionCard`; the card's `LiveRect` is that box, so
   the markers, a move and a resize start from what is seen). Being shown never rewrites the stored
   rect; a gesture (a move, a resize) or a config change does.
-- **[S-2447]** **Only a card under the shared least is refitted** (`SizeFit.Refit`, where a card is made in a drawn
-  area, `LassoArea`): it grows to the least at its top-left, shifted back into reach where it would leave the work
-  area, and clear of a taskbar it was clear of ([S-855]). A resize stores the rect alone, no config with it ([S-14502];
-  the keyboard's run of resizes lands the same way).
 - **[S-20068]** **A changed setting keeps the card's size** (WR-144, owner, 2026-12-22: *"when changing settings the size of the
   widget should generally be kept the same. right now it changes and relayouts."*): whatever setting changes (a style or list type,
   a density, an item size, the parts shown, the ground, the app-wide look, a graph, the shares owned), the card stands as it stood;
@@ -321,8 +317,8 @@ range from before 2026-12-23, only its natural stands: [S-20600] wins.
   (`GridFit.Axis`, through `SizeFit.Limits`): Min rounds up (never under one cell), a free Max down but never under the
   rounded Min (a range inside one cell becomes one fixed size), and every whole cell between is a size the axis takes
   ([S-14500]). The gap and the content scale are inside the cells. The content gets the spare room under a cell and
-  lays it out as it lays out any size in its range. So the painted box ([S-2446]), a resize, a Shift+arrow, a refit
-  ([S-2447]), a new widget (its Natural rounded up) and a display, DPI or scale change all give whole cells; a widget
+  lays it out as it lays out any size in its range. So the painted box ([S-2446]), a resize, a Shift+arrow,
+  a new widget (its Natural rounded up) and a display, DPI or scale change all give whole cells; a widget
   standing on a grid line ends on one. Positions stay the gesture's (the grid), so the
   size is what being shown changes; a card's edge stored off its line is put on the nearest ([S-11892], [S-19624]). A
   scene and the add page's pictures paint whole cells too (one path, no off-grid layout). The overlay draws each line

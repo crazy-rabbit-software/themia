@@ -28,7 +28,6 @@
   },
   "desktop.restore.skippedBody": "तो आता रीसायकल बिनमध्ये नाही किंवा त्याचे नाव आता दुसऱ्या कशाला तरी आहे.",
   "desktop.fence.createHere": "येथे कुंपण तयार करा",
-  "desktop.area.addWidget": "येथे विजेट जोडा",
   "desktop.fence.fromSelection": "निवडीतून कुंपण तयार करा",
   "desktop.fence.removed": {
     "one": "कुंपण काढले, त्यातील {count} आयटम परत ठेवला",

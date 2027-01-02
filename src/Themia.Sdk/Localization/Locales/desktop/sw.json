@@ -28,7 +28,6 @@
   },
   "desktop.restore.skippedBody": "Hakipo tena kwenye Pipa la Kuchakata, au kitu kingine sasa kina jina lake.",
   "desktop.fence.createHere": "Unda uzio hapa",
-  "desktop.area.addWidget": "Ongeza wijeti hapa",
   "desktop.fence.fromSelection": "Unda uzio kutoka kwa ulivyochagua",
   "desktop.fence.removed": {
     "one": "Uzio umeondolewa, kipengee chake {count} kimerudishwa",

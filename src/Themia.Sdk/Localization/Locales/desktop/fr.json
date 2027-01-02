@@ -28,7 +28,6 @@
   },
   "desktop.restore.skippedBody": "Il n’est plus dans la Corbeille, ou un autre élément porte maintenant son nom.",
   "desktop.fence.createHere": "Créer un cadre ici",
-  "desktop.area.addWidget": "Ajouter un widget ici",
   "desktop.fence.fromSelection": "Créer un cadre à partir de la sélection",
   "desktop.fence.removed": {
     "one": "Cadre supprimé, son {count} élément est remis en place",

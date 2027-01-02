@@ -263,9 +263,9 @@ internal sealed partial class DesktopWindow
             case BandKind.Desktop:
                 var caught = _host.BandCaught;
                 _host.DesktopBandEnd();
-                if (end is { } at && !band.InFence && _host.LassoReleased(this, band.Start, at, caught, ReleaseHeldBand))
+                if (end is { } at && !band.InFence)
                 {
-                    HoldBand(_bandShape);
+                    _ = _host.LassoReleased(this, band.Start, at, caught);
                 }
 
                 break;
@@ -274,57 +274,21 @@ internal sealed partial class DesktopWindow
                 if (end is { } corner)
                 {
                     _fenceMenuShown = true;
-                    if (_host.FenceRectDrawn(this, band.Start, corner, ReleaseHeldBand))
-                    {
-                        HoldBand(_bandShape);
-                    }
+                    _ = _host.FenceRectDrawn(this, band.Start, corner);
                 }
 
                 break;
 
             case BandKind.Lasso:
-                if (end is { } released && _host.LassoReleased(this, band.Start, released, band.Caught, ReleaseHeldBand))
+                if (end is { } released)
                 {
-                    HoldBand(_bandShape);
+                    _ = _host.LassoReleased(this, band.Start, released, band.Caught);
                 }
 
                 break;
         }
 
         return true;
-    }
-
-    /// <summary>[S-13024] The band whose area menu is open: it stays drawn until the menu closes.</summary>
-    private FrameworkElement? _heldBand;
-
-    /// <summary>
-    /// [S-13024] A band's area menu opened (owner, 2026-11-19: "when the add widget here context menu comes up the lasso
-    /// select should stay visible"): <paramref name="band"/> stays drawn where it was let go while the menu is open.
-    /// </summary>
-    private void HoldBand(FrameworkElement? band)
-    {
-        if (band is null || _closed)
-        {
-            return;
-        }
-
-        _heldBand = band;
-        band.Visibility = Visibility.Visible;
-    }
-
-    /// <summary>[S-13024] The area menu closed: its band goes, unless a new band already took the shape over.</summary>
-    private void ReleaseHeldBand()
-    {
-        if (_heldBand is not { } band)
-        {
-            return;
-        }
-
-        _heldBand = null;
-        if (_band is null)
-        {
-            band.Visibility = Visibility.Collapsed;
-        }
     }
 
     /// <summary>A band is taken down at its end, unless its area menu holds it ([S-13024]).</summary>

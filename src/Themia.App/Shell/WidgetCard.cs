@@ -903,7 +903,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     public void SetLiveRect(FracRect rect) => LiveRect = rect;
 
     // -----------------------------------------------------------------------------------------
-    // Sizing ([S-2444]..[S-2447])
+    // Sizing ([S-2444]..[S-2446])
     // -----------------------------------------------------------------------------------------
 
     /// <summary>

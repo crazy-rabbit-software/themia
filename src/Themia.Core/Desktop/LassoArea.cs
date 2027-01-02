@@ -6,9 +6,9 @@ namespace Themia.Core.Desktop;
 
 /// <summary>
 /// [S-13018] A lasso drawn over empty desktop names an area (the owner, 2026-11-19: "when creating a lasso over a certain
-/// area it should show the option to add a widget over that area or add a fence over that area"): at its release a small
-/// menu offers Add widget here and Create fence here. These are its rules, pure: when the area is offered, the area on
-/// the grid, the icons a fence made there takes in, and a new widget laid into it.
+/// area it should show the option to add a widget over that area or add a fence over that area"; 2027-01-02: "remove the add
+/// widget here"): at its release a small menu offers Create fence here. These are its rules, pure: when the area is
+/// offered, the area on the grid, and the icons a fence made there takes in.
 /// </summary>
 public static class LassoArea
 {
@@ -46,24 +46,6 @@ public static class LassoArea
         return [.. layout.Widgets
             .Where(w => w.Config is IDesktopItemConfig && Inside(w.Rect, area))
             .Select(w => DesktopItemKeys.Of((IDesktopItemConfig)w.Config))];
-    }
-
-    /// <summary>
-    /// [S-2444] [S-11807] Lay <paramref name="widget"/> (new) into <paramref name="area"/>: its rect the area fitted into the
-    /// kind's sizing on the grid, anchored at the area's top-left (<see cref="SizeFit.Refit"/>): as large as the area
-    /// within what the kind allows, never larger; [S-14502] what it shows of a count that follows its card it reads from
-    /// that box.
-    /// </summary>
-    public static void Fill(WidgetInstance widget, FracRect area, ScreenMetrics screen, double scale)
-    {
-        ArgumentNullException.ThrowIfNull(widget);
-        widget.Rect = area;
-        if (!screen.IsUsable)
-        {
-            return;
-        }
-
-        SizeFit.Refit(widget, screen, scale);
     }
 
     private static bool Inside(FracRect icon, FracRect area)

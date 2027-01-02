@@ -27,7 +27,6 @@
   },
   "desktop.restore.skippedBody": "Kò sí nínú Àpò àtúnlò mọ́, tàbí nǹkan mìíràn ti ń jẹ́ orúkọ rẹ̀ báyìí.",
   "desktop.fence.createHere": "Ṣẹ̀dá ọgbà síbí",
-  "desktop.area.addWidget": "Ṣàfikún wíjẹ́ẹ̀tì síbí",
   "desktop.fence.fromSelection": "Ṣẹ̀dá ọgbà láti inú ohun tí a yàn",
   "desktop.fence.removed": {
     "other": "A ti yọ ọgbà kúrò, a sì dá nǹkan {count} rẹ̀ padà"

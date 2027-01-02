@@ -28,7 +28,6 @@
   },
   "desktop.restore.skippedBody": "ಅದು ಈಗ ಮರುಬಳಕೆ ಬುಟ್ಟಿಯಲ್ಲಿ ಇಲ್ಲ, ಅಥವಾ ಅದರ ಹೆಸರು ಈಗ ಬೇರೊಂದಕ್ಕೆ ಇದೆ.",
   "desktop.fence.createHere": "ಇಲ್ಲಿ ಬೇಲಿ ರಚಿಸು",
-  "desktop.area.addWidget": "ಇಲ್ಲಿ ವಿಜೆಟ್ ಸೇರಿಸು",
   "desktop.fence.fromSelection": "ಆಯ್ಕೆಯಿಂದ ಬೇಲಿ ರಚಿಸು",
   "desktop.fence.removed": {
     "one": "ಬೇಲಿ ತೆಗೆದುಹಾಕಲಾಗಿದೆ, ಅದರ {count} ಐಟಂ ಮರಳಿ ಇರಿಸಲಾಗಿದೆ",

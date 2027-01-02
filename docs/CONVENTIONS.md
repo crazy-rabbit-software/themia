@@ -395,7 +395,7 @@ loose widgets laid as one block (`ReadyMadeGroups.Laid`) and selected ([S-2471],
 ## The widget gallery
 
 **The widget gallery is the add page** ([S-14910]..[S-14917], [S-16400]..[S-16410], [S-16550]..[S-16566], [S-16721]..[S-16729];
-owner, 2026-11-21 and 2026-11-23): Add widget (every way in: the bar, the menus, Ctrl+N, a lassoed area) opens a window flush
+owner, 2026-11-21 and 2026-11-23): Add widget (every way in: the bar, the menus, Ctrl+N) opens a window flush
 under the bar hung from Add widget by a beak; the old add page (rail, stacks, preview, pictures) is gone. Its categories are
 tabs at the top, a hint, the switch Cards / Transparent (`WidgetGalleryView.Ground`, what the cards stand on and a widget added keeps, [S-23470])
 and the always-open search box (its first 8 finds) at the line's end, over a well that shows the desktop's own wallpaper

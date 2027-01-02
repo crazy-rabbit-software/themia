@@ -29,9 +29,6 @@ namespace Themia.App.Shell;
 /// <param name="TakeKeys">[S-16557] The keyboard taken out of the search box back to the surface (a press on the cards): the arrows, Enter and Escape are the gallery's again.</param>
 internal sealed record WidgetGalleryCommands(Action<Arrangement, IReadOnlyList<string>, Point, bool> Drag, Action TakeKeys)
 {
-    /// <summary>[S-13018] Enter's pick put where the gallery was opened for (a lassoed area) at once; false: it is placed as a drag is.</summary>
-    public Func<Arrangement, IReadOnlyList<string>, bool>? PlaceHere { get; init; }
-
     /// <summary>[S-23460] The icon gallery's page, built as it is shown; null: it is the widget gallery.</summary>
     public Func<IconPageView>? Icons { get; init; }
 
@@ -1521,21 +1518,13 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
 
     private int? CursorOfPick() => _selection.Ids.Count > 0 && _placed.TryGetValue(_selection.Ids[^1], out var at) ? at.Tile : null;
 
-    /// <summary>
-    /// [S-16407] Enter: the pick placed, held at its middle: the ghost follows the pointer from there; [S-13018] opened for a
-    /// lassoed area, it goes into it at once where it can.
-    /// </summary>
+    /// <summary>[S-16407] Enter: the pick placed, held at its middle: the ghost follows the pointer from there.</summary>
     internal bool PlacePick()
     {
         var ids = SelectionRules.InView(_screen, _selection.Ids);
         if (ids.Count == 0)
         {
             return false;
-        }
-
-        if (_commands.PlaceHere is { } here && here(_screen, ids))
-        {
-            return true;
         }
 
         var last = _screen.Find(ids[^1])!.Rect;

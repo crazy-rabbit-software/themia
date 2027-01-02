@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>[S-2444]..[S-2447] The host's side of the sizing contract: limits, the layout's fit, the resize's stops.</summary>
+/// <summary>[S-2444]..[S-2446] The host's side of the sizing contract: limits, the layout's fit, the resize's stops.</summary>
 public sealed class SizeFitTests
 {
     /// <summary>A 1000 × 1000 DIP screen: a fraction of 0.001 is one DIP, so the arithmetic reads plainly.</summary>

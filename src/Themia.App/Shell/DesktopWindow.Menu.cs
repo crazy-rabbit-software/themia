@@ -68,9 +68,9 @@ internal sealed partial class DesktopWindow
     /// surface: the same <see cref="ItemMenu"/> every Themia menu is, opened as its own popup window at
     /// the pointer and kept inside the display's work area by the framework ([S-1500], [S-1748]).
     /// </summary>
-    internal bool OpenMenuAt(Point at, IEnumerable<ItemMenuEntry> entries, Action? closed = null)
+    internal bool OpenMenuAt(Point at, IEnumerable<ItemMenuEntry> entries, Action? closed = null, Action<ShownMenu>? shown = null)
     {
-        if (_closed || !ItemMenu.ShowAt(_menuAnchor, OnMenuAnchor(at), entries, Closed))
+        if (_closed || !ItemMenu.ShowAt(_menuAnchor, OnMenuAnchor(at), entries, Closed, shown))
         {
             return false;
         }

@@ -28,7 +28,6 @@
   },
   "desktop.restore.skippedBody": "Wala na ito sa Recycle Bin, o may iba nang gumagamit ng pangalan nito.",
   "desktop.fence.createHere": "Gumawa ng fence dito",
-  "desktop.area.addWidget": "Magdagdag ng widget dito",
   "desktop.fence.fromSelection": "Gumawa ng fence mula sa napili",
   "desktop.fence.removed": {
     "one": "Inalis ang fence, ibinalik ang {count} item nito",

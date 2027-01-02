@@ -28,7 +28,6 @@
   },
   "desktop.restore.skippedBody": "ਇਹ ਹੁਣ ਰੀਸਾਈਕਲ ਬਿਨ ਵਿੱਚ ਨਹੀਂ ਹੈ, ਜਾਂ ਹੁਣ ਕਿਸੇ ਹੋਰ ਚੀਜ਼ ਦਾ ਇਹੀ ਨਾਮ ਹੈ।",
   "desktop.fence.createHere": "ਇੱਥੇ ਵਾੜ ਬਣਾਓ",
-  "desktop.area.addWidget": "ਇੱਥੇ ਵਿਜੇਟ ਜੋੜੋ",
   "desktop.fence.fromSelection": "ਚੋਣ ਤੋਂ ਵਾੜ ਬਣਾਓ",
   "desktop.fence.removed": {
     "one": "ਵਾੜ ਹਟਾਈ, ਇਸਦੀ {count} ਆਈਟਮ ਵਾਪਸ ਰੱਖੀ",

@@ -28,7 +28,6 @@
   },
   "desktop.restore.skippedBody": "అది ఇకపై రీసైకిల్ బిన్‌లో లేదు, లేదా దాని పేరు ఇప్పుడు మరొకదానికి ఉంది.",
   "desktop.fence.createHere": "ఇక్కడ కంచెను సృష్టించు",
-  "desktop.area.addWidget": "ఇక్కడ విడ్జెట్ జోడించు",
   "desktop.fence.fromSelection": "ఎంపిక నుండి కంచెను సృష్టించు",
   "desktop.fence.removed": {
     "one": "కంచె తీసివేయబడింది, దానిలోని {count} అంశం తిరిగి ఉంచబడింది",
