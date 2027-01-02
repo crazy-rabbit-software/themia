@@ -34,6 +34,7 @@
   "desktop.restore.skippedBody": "Ba ya cikin Kwandon Shara kuma, ko wani abu yana da sunansa yanzu.",
   "desktop.fence.createHere": "Ƙirƙiri shinge a nan",
   "desktop.fence.fromSelection": "Ƙirƙiri shinge daga zaɓaɓɓu",
+  "desktop.fence.combineTabs": "Haɗa a matsayin shafuka",
   "desktop.fence.collectsThis": "Wannan shinge yana tara: {what}",
   "desktop.fence.collects": "“{name}” yana tara: {what}",
   "desktop.fence.sorted": "An matsar zuwa “{name}”: {count} ({from})",

@@ -173,6 +173,14 @@ internal sealed partial class DesktopWindow
         if (!e.KeyModifiers.HasFlag(Windows.System.VirtualKeyModifiers.Control))
         {
             var wheel = e.GetCurrentPoint(_root);
+
+            // [S-25051] Over its tabs: another one.
+            if (!e.Handled && TabWheel(wheel.Position, wheel.Properties.MouseWheelDelta))
+            {
+                e.Handled = true;
+                return;
+            }
+
             if (!e.Handled && _host.FenceWheel(this, wheel.Position, wheel.Properties.MouseWheelDelta))
             {
                 e.Handled = true;

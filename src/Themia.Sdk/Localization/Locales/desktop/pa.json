@@ -34,6 +34,7 @@
   "desktop.restore.skippedBody": "ਇਹ ਹੁਣ ਰੀਸਾਈਕਲ ਬਿਨ ਵਿੱਚ ਨਹੀਂ ਹੈ, ਜਾਂ ਹੁਣ ਕਿਸੇ ਹੋਰ ਚੀਜ਼ ਦਾ ਇਹੀ ਨਾਮ ਹੈ।",
   "desktop.fence.createHere": "ਇੱਥੇ ਵਾੜ ਬਣਾਓ",
   "desktop.fence.fromSelection": "ਚੋਣ ਤੋਂ ਵਾੜ ਬਣਾਓ",
+  "desktop.fence.combineTabs": "ਟੈਬਾਂ ਵਜੋਂ ਜੋੜੋ",
   "desktop.fence.collectsThis": "ਇਹ ਵਾੜ ਇਕੱਠਾ ਕਰਦੀ ਹੈ: {what}",
   "desktop.fence.collects": "“{name}” ਇਕੱਠਾ ਕਰਦੀ ਹੈ: {what}",
   "desktop.fence.sorted": "“{name}” ਵਿੱਚ ਭੇਜਿਆ: {count} ({from})",

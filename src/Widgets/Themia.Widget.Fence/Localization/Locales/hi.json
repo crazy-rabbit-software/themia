@@ -6,6 +6,13 @@
   "fence.remove": "फ़ेंस हटाएँ",
   "fence.everyView": "हर व्यू पर दिखाएँ",
   "fence.thisView": "केवल इस व्यू पर दिखाएँ",
+  "fence.tab.all": "सभी टैब",
+  "fence.tab.add": "टैब जोड़ें",
+  "fence.tab.separate": "टैब अलग करें",
+  "fence.tab.remove": "टैब हटाएँ",
+  "fence.tab.earlier": "पहले ले जाएँ",
+  "fence.tab.later": "बाद में ले जाएँ",
+  "fence.tab.colour": "टैब का रंग",
   "fence.putBack": {
     "one": "{count} आइटम को वापस डेस्कटॉप पर रखें?",
     "other": "{count} आइटम को वापस डेस्कटॉप पर रखें?"

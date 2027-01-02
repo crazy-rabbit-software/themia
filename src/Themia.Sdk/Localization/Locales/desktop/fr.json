@@ -34,6 +34,7 @@
   "desktop.restore.skippedBody": "Il n’est plus dans la Corbeille, ou un autre élément porte maintenant son nom.",
   "desktop.fence.createHere": "Créer un cadre ici",
   "desktop.fence.fromSelection": "Créer un cadre à partir de la sélection",
+  "desktop.fence.combineTabs": "Regrouper en onglets",
   "desktop.fence.collectsThis": "Ce cadre rassemble : {what}",
   "desktop.fence.collects": "« {name} » rassemble : {what}",
   "desktop.fence.sorted": "Déplacé vers « {name} » : {count} ({from})",

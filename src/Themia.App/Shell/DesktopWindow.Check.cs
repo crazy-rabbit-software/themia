@@ -26,7 +26,7 @@ internal sealed partial class DesktopWindow
     internal bool DebugMoving => _move is not null;
 
     /// <summary>[S-20461] The rolled-up fence lit as a drop target now, by its id.</summary>
-    internal string? DebugLit => _lit;
+    internal string? DebugLit => _lit?.Fence;
 
     /// <summary>[S-23581] A grip's drag of <paramref name="dxDip"/>, <paramref name="dyDip"/> on <paramref name="card"/> held there; <see cref="OnGeometryCommitted"/> lands it.</summary>
     internal void HoldGripForCheck(WidgetCard card, ResizeHandle handle, double dxDip, double dyDip)
@@ -63,6 +63,13 @@ internal sealed partial class DesktopWindow
     internal void HoldForCheck(WidgetCard card, double dx, double dy)
     {
         var at = CentreOf(card);
+        HoldForCheck(card, new Point(at.X + dx, at.Y + dy));
+    }
+
+    /// <summary>[S-25052] The same to the point <paramref name="to"/> (DIPs), pressed at <paramref name="from"/>; none: on its middle.</summary>
+    internal void HoldForCheck(WidgetCard card, Point to, Point? from = null)
+    {
+        var at = from ?? CentreOf(card);
         if (EditMode)
         {
             card.CheckEditPress(at, handle: null);
@@ -73,7 +80,7 @@ internal sealed partial class DesktopWindow
         }
 
         PressForBarMenu(card);
-        _ = card.CheckMove(new Point(at.X + dx, at.Y + dy)); // ignore: whether it moves is read off the desktop
+        _ = card.CheckMove(to); // ignore: whether it moves is read off the desktop
         FlushMove();
     }
 

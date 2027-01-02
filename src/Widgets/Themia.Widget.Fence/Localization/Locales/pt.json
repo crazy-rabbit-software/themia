@@ -6,6 +6,13 @@
   "fence.remove": "Remover cerca",
   "fence.everyView": "Mostrar em todas as visualizações",
   "fence.thisView": "Mostrar só nesta visualização",
+  "fence.tab.all": "Todas as abas",
+  "fence.tab.add": "Adicionar aba",
+  "fence.tab.separate": "Separar aba",
+  "fence.tab.remove": "Remover aba",
+  "fence.tab.earlier": "Mover para antes",
+  "fence.tab.later": "Mover para depois",
+  "fence.tab.colour": "Cor da aba",
   "fence.putBack": {
     "one": "Devolver {count} item à área de trabalho?",
     "other": "Devolver {count} itens à área de trabalho?"

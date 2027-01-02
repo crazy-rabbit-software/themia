@@ -251,14 +251,14 @@ public static partial class DesktopFences
         var cells = FenceCells.Of(fence, on.Fence, screen, FenceCells.GroundOf(on.Widget)).Clamped(slots.Count(s => s >= 0));
         for (var i = 0; i < items.Count; i++)
         {
-            var shown = slots[i] >= 0 && cells.Shows(slots[i]);
+            var shown = on.Shown && slots[i] >= 0 && cells.Shows(slots[i]);
             yield return (items[i], shown ? FenceCells.Cell(cells, slots[i]) : Tucked(fence, (cells.CellWidth, cells.CellHeight)), shown);
         }
     }
 
     /// <summary>[S-18810] The search of the fence <paramref name="on"/>, from every fence's (<paramref name="shows"/>), or null.</summary>
     private static Func<string, bool>? ShowsOf(FenceOn on, Func<string, string, bool>? shows)
-        => shows is null ? null : key => shows(on.Widget.Id, key);
+        => shows is null ? null : key => shows(on.Id, key);
 
     /// <summary>Where an item's icon waits while its fence does not show it: the fence's corner, inside the fence.</summary>
     private static FracRect Tucked(FracRect fence, (double W, double H) box)
@@ -266,7 +266,7 @@ public static partial class DesktopFences
 
     /// <summary>
     /// [S-13042] [S-13043] The widget ids of the icons <paramref name="layout"/>'s fences do not show now (scrolled away, rolled
-    /// up): no surface draws them, nothing selects them.
+    /// up, [S-25051] in a tab that is not shown): no surface draws them, nothing selects them.
     /// </summary>
     public static HashSet<string> Hidden(Arrangement layout, ScreenMetrics screen, Func<string, string, bool>? shows = null)
         => Hidden(FenceIndex.Of(layout), screen, shows);
@@ -282,7 +282,7 @@ public static partial class DesktopFences
         var laid = new Dictionary<string, (int[] Slots, FenceGrid.Layout Cells)>(StringComparer.Ordinal);
         foreach (var (id, (on, index)) in fences.Members)
         {
-            if (RollUps.IsUp(on.Fence) || !screen.IsUsable)
+            if (!on.Shown || RollUps.IsUp(on.Fence) || !screen.IsUsable)
             {
                 hidden.Add(id);
                 continue;
@@ -388,7 +388,7 @@ public static partial class DesktopFences
         for (var f = fences.Fences.Count - 1; f >= 0; f--)
         {
             var on = fences.Fences[f];
-            if (moving.Contains(on.Widget.Id) || on.Fence.Source == FenceSource.Search || searched?.Contains(on.Widget.Id) == true)
+            if (!on.Shown || moving.Contains(on.Widget.Id) || on.Fence.Source == FenceSource.Search || searched?.Contains(on.Widget.Id) == true)
             {
                 continue;
             }
@@ -426,6 +426,11 @@ public static partial class DesktopFences
         return null;
     }
 
+    /// <summary>[S-25058] The tab <paramref name="tab"/> as what a move held on it lands in, at the end of its items; null for one that takes nothing now.</summary>
+    private static (FenceOn Fence, FenceGrid.Layout Layout, int Slot, bool AtHead)? OnTab(FenceIndex fences, string tab, IReadOnlySet<string> moving, IReadOnlySet<string>? searched)
+        => fences.Tab(tab) is { } on && on.Fence.Source != FenceSource.Search && !moving.Contains(on.Widget.Id) && searched?.Contains(on.Id) != true && searched?.Contains(on.Widget.Id) != true
+            ? (on, default, on.Fence.Items.Count, true) : null;
+
     /// <summary>[S-20844] Whether <paramref name="on"/> stands in a form too small for icon boxes now, none of its icons on the desktop, though it is not rolled up.</summary>
     private static bool HidesIcons(FenceOn on, ScreenMetrics screen)
         => !RollUps.IsUp(on.Fence) && !FenceForms.HoldsIcons(FenceCells.Form(on.Widget.Rect, on.Fence, screen));
@@ -458,7 +463,7 @@ public static partial class DesktopFences
         {
             var on = fences.Fences[f];
             var at = FenceCells.Standing(on.Widget.Rect, on.Widget.Config, screen);
-            if (x < at.X || x >= at.X + at.W || y < at.Y || y >= at.Y + at.H || moving.Contains(on.Widget.Id))
+            if (!on.Shown || x < at.X || x >= at.X + at.W || y < at.Y || y >= at.Y + at.H || moving.Contains(on.Widget.Id))
             {
                 continue;
             }
@@ -500,13 +505,13 @@ public static partial class DesktopFences
     /// </summary>
     /// <param name="searched">[S-18810] The fences whose head's search holds words: they take no drop while it does.</param>
     /// <param name="pointer">[S-20461] Where the pointer let go, as a fraction of the screen; null where none holds the icon.</param>
-    public static int Land(Arrangement layout, IReadOnlyCollection<string> moved, string? held, ScreenMetrics screen, (double W, double H) box, IReadOnlySet<string>? searched = null, (double X, double Y)? pointer = null)
+    public static int Land(Arrangement layout, IReadOnlyCollection<string> moved, string? held, ScreenMetrics screen, (double W, double H) box, IReadOnlySet<string>? searched = null, (double X, double Y)? pointer = null, string? tab = null)
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(moved);
         var set = new HashSet<string>(moved, StringComparer.Ordinal);
         var rects = layout.Widgets.Where(w => set.Contains(w.Id)).ToDictionary(w => w.Id, w => w.Rect, StringComparer.Ordinal);
-        if (Decide(FenceIndex.Of(layout), rects, held, screen, box, searched, pointer: pointer) is not { } decided)
+        if (Decide(FenceIndex.Of(layout), rects, held, screen, box, searched, pointer: pointer, tab: tab) is not { } decided)
         {
             return 0;
         }
@@ -516,7 +521,7 @@ public static partial class DesktopFences
         TakeOut(layout.View, icons.Select(KeyOf));
         if (decided.Target is { } into)
         {
-            into.Fence.Items = [.. decided.Items[into.Widget.Id]];
+            into.Fence.Items = [.. decided.Items[into.Id]];
         }
 
         foreach (var icon in icons)
@@ -534,7 +539,7 @@ public static partial class DesktopFences
     private static bool OnFence(FenceIndex fences, FracRect rect, IReadOnlySet<string> moving)
     {
         var (cx, cy) = (rect.X + (rect.W / 2), rect.Y + (rect.H / 2));
-        return fences.Fences.Any(on => !moving.Contains(on.Widget.Id)
+        return fences.Fences.Any(on => on.Shown && !moving.Contains(on.Widget.Id)
             && FenceCells.Standing(on.Widget, fences.Layout.Grid) is var r && cx > r.X && cx < r.Right && cy > r.Y && cy < r.Bottom);
     }
 
@@ -550,7 +555,7 @@ public static partial class DesktopFences
                 var at = on.Fence.Items.FindIndex(k => DesktopItemKeys.Comparer.Equals(k, key));
                 if (at >= 0)
                 {
-                    places[key] = (on.Widget.Id, at);
+                    places[key] = (on.Id, at);
                     break;
                 }
             }

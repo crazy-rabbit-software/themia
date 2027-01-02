@@ -49,7 +49,7 @@ public static partial class DesktopFences
             items ??= [.. keys.Select(item)];
             if (items.Exists(i => !FenceRules.Takes(on.Fence.Source, on.Fence.Rules, i) && !on.Fence.Items.Contains(i.Key, DesktopItemKeys.Comparer)))
             {
-                (closed ??= new HashSet<string>(searched ?? new HashSet<string>(), StringComparer.Ordinal)).Add(on.Widget.Id);
+                (closed ??= new HashSet<string>(searched ?? new HashSet<string>(), StringComparer.Ordinal)).Add(on.Id);
             }
         }
 
@@ -63,8 +63,9 @@ public static partial class DesktopFences
     /// [S-13041] [S-16461] The landing of the widgets of <paramref name="landed"/> (widget id to the rect it was let go at), as
     /// <see cref="Land"/> says it; null where no icon lands. Reads the layout, writes nothing.
     /// </summary>
+    /// <param name="tab">[S-25058] The tab the pointer is on (<see cref="FenceOn.Id"/>): it takes them, at the end of its items; null: what stands under them does.</param>
     /// <param name="clear">[S-16463] Whether a free icon steps off a fence it stands on: the drop's; a move still held keeps it under the pointer.</param>
-    private static Landing? Decide(FenceIndex fences, IReadOnlyDictionary<string, FracRect> landed, string? held, ScreenMetrics screen, (double W, double H) box, IReadOnlySet<string>? searched, bool clear = true, (double X, double Y)? pointer = null)
+    private static Landing? Decide(FenceIndex fences, IReadOnlyDictionary<string, FracRect> landed, string? held, ScreenMetrics screen, (double W, double H) box, IReadOnlySet<string>? searched, bool clear = true, (double X, double Y)? pointer = null, string? tab = null)
     {
         var layout = fences.Layout;
         var set = new HashSet<string>(landed.Keys, StringComparer.Ordinal);
@@ -82,13 +83,13 @@ public static partial class DesktopFences
 
         // [S-16461] The one decision: the held icon's landing (a card or a fence held: no fence takes the icons).
         var lead = held is null ? icons[0] : icons.Find(w => string.Equals(w.Id, held, StringComparison.Ordinal));
-        var target = lead is null ? null : Under(fences, landed[lead.Id], screen, set, searched, pointer);
+        var target = lead is null ? null : tab is null ? Under(fences, landed[lead.Id], screen, set, searched, pointer) : OnTab(fences, tab, set, searched);
 
         var keys = new HashSet<string>(icons.Select(KeyOf), DesktopItemKeys.Comparer);
         var items = new Dictionary<string, List<string>>(StringComparer.Ordinal);
         foreach (var on in fences.Fences.Where(on => on.Fence.Items.Exists(keys.Contains)))
         {
-            items[on.Widget.Id] = [.. on.Fence.Items.Where(key => !keys.Contains(key))];
+            items[on.Id] = [.. on.Fence.Items.Where(key => !keys.Contains(key))];
         }
 
         var free = icons;
@@ -96,9 +97,9 @@ public static partial class DesktopFences
         {
             // The block in reading order, the held icon on its cell where the fence's order allows it.
             var ahead = lead is null ? 0 : icons.IndexOf(lead);
-            if (!items.TryGetValue(at.Fence.Widget.Id, out var into))
+            if (!items.TryGetValue(at.Fence.Id, out var into))
             {
-                items[at.Fence.Widget.Id] = into = [.. at.Fence.Fence.Items];
+                items[at.Fence.Id] = into = [.. at.Fence.Fence.Items];
             }
 
             into.InsertRange(at.AtHead ? into.Count : Math.Clamp(Math.Max(at.Layout.First, at.Slot - ahead), 0, into.Count), icons.Select(KeyOf));
@@ -147,11 +148,11 @@ public static partial class DesktopFences
     /// <param name="pointer">[S-20461] Where the pointer holds it, as a fraction of the screen.</param>
     /// <param name="order">[S-13013] A fence's items as its standing sort orders them (what the host does with every change); null: as given.</param>
     public static FencePreview? Preview(FenceIndex fences, IReadOnlyDictionary<string, FracRect> landed, string? held, ScreenMetrics screen, (double W, double H) box,
-        IReadOnlySet<string>? searched = null, Func<string, string, bool>? shows = null, Func<IHoldsDesktopItems, IReadOnlyList<string>, IReadOnlyList<string>>? order = null, (double X, double Y)? pointer = null)
+        IReadOnlySet<string>? searched = null, Func<string, string, bool>? shows = null, Func<IHoldsDesktopItems, IReadOnlyList<string>, IReadOnlyList<string>>? order = null, (double X, double Y)? pointer = null, string? tab = null)
     {
         ArgumentNullException.ThrowIfNull(fences);
         ArgumentNullException.ThrowIfNull(landed);
-        if (!screen.IsUsable || Decide(fences, landed, held, screen, box, searched, clear: false, pointer) is not { } decided)
+        if (!screen.IsUsable || Decide(fences, landed, held, screen, box, searched, clear: false, pointer, tab) is not { } decided)
         {
             return null;
         }
@@ -159,11 +160,11 @@ public static partial class DesktopFences
         var rects = new Dictionary<string, FracRect>(decided.Free, StringComparer.Ordinal);
         var hidden = new HashSet<string>(StringComparer.Ordinal);
         var counts = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach (var on in fences.Fences.Where(on => decided.Items.ContainsKey(on.Widget.Id)))
+        foreach (var on in fences.Fences.Where(on => decided.Items.ContainsKey(on.Id)))
         {
-            var items = (IReadOnlyList<string>)decided.Items[on.Widget.Id];
+            var items = (IReadOnlyList<string>)decided.Items[on.Id];
             items = order?.Invoke(on.Fence, items) ?? items;
-            counts[on.Widget.Id] = shows is null ? items.Count : items.Count(key => shows(on.Widget.Id, key));
+            counts[on.Id] = shows is null ? items.Count : items.Count(key => shows(on.Id, key));
             foreach (var (key, rect, shown) in Stand(on, items, screen, shows))
             {
                 if (fences.Icon(key) is not { } icon)
@@ -189,7 +190,7 @@ public static partial class DesktopFences
 
         var into = decided.Target is null ? [] : decided.Icons.Where(w => !decided.Free.ContainsKey(w.Id)).Select(w => w.Id);
         var moving = new HashSet<string>(landed.Keys, StringComparer.Ordinal);
-        var free = decided.Free.Any(f => OnFence(fences, f.Value, moving)) ? Decide(fences, landed, held, screen, box, searched, clear: true, pointer)!.Free : decided.Free;
+        var free = decided.Free.Any(f => OnFence(fences, f.Value, moving)) ? Decide(fences, landed, held, screen, box, searched, clear: true, pointer, tab)!.Free : decided.Free;
         return new FencePreview(decided.Target, rects, hidden, into.ToHashSet(StringComparer.Ordinal), counts, free, decided.AtHead);
     }
 

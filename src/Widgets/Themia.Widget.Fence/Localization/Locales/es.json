@@ -6,6 +6,13 @@
   "fence.remove": "Quitar marco",
   "fence.everyView": "Mostrar en todas las vistas",
   "fence.thisView": "Mostrar solo en esta vista",
+  "fence.tab.all": "Todas las pestañas",
+  "fence.tab.add": "Agregar pestaña",
+  "fence.tab.separate": "Separar pestaña",
+  "fence.tab.remove": "Quitar pestaña",
+  "fence.tab.earlier": "Mover antes",
+  "fence.tab.later": "Mover después",
+  "fence.tab.colour": "Color de la pestaña",
   "fence.putBack": {
     "one": "¿Devolver el {count} elemento al escritorio?",
     "other": "¿Devolver los {count} elementos al escritorio?"

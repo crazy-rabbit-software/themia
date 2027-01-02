@@ -194,7 +194,7 @@ internal sealed partial class AppHost : IDesktopDesk
         var fenced = new Dictionary<string, FenceItemInk>(StringComparer.Ordinal);
         foreach (var fences in State.Views.Select(v => v.Arrangement).Select(FencesOf))
         {
-            var inks = fences.Fences.ToDictionary(on => on.Widget.Id, on => ItemLook.OnFence(State.Design, on.Widget, Shell.DesignApplier.IsDark, previewed?.Contains(on.Widget.Id, StringComparer.Ordinal) == true ? items : null), StringComparer.Ordinal);
+            var inks = fences.Fences.Where(on => on.Shown).ToDictionary(on => on.Widget.Id, on => ItemLook.OnFence(State.Design, on.Widget, Shell.DesignApplier.IsDark, previewed?.Contains(on.Widget.Id, StringComparer.Ordinal) == true ? items : null), StringComparer.Ordinal);
             foreach (var (id, member) in fences.Members)
             {
                 fenced[id] = inks[member.Fence.Widget.Id];
@@ -511,6 +511,9 @@ internal sealed partial class AppHost : IDesktopDesk
                 _deskActive = false;
                 RepaintDesk();
                 return true;
+            case WidgetKey.NextTab or WidgetKey.PreviousTab:
+                // [S-25060] The frame of the icon that has the keys.
+                return StepTab(widgetId, back: key == WidgetKey.PreviousTab);
             case WidgetKey.Enter:
                 OpenIcons(DeskIcons(_desk.Selected));
                 return true;
@@ -1108,7 +1111,7 @@ internal sealed partial class AppHost : IDesktopDesk
 
             // [S-13041] [S-16461] Into a fence or out of one, all of them by where the held icon lands; one that left its view
             // leaves its fence there.
-            DesktopFences.Land(layout, [.. landed], landed[held], to, DeskIconSize(targetView, to), searched: ClosedFences(FenceIndex.Of(layout), landed), pointer: pointer);
+            DesktopFences.Land(layout, [.. landed], landed[held], to, DeskIconSize(targetView, to), searched: ClosedFences(FenceIndex.Of(layout), landed), pointer: pointer, tab: target.TabUnder(pointer));
         }, undo: UndoAction.Move);
     }
 

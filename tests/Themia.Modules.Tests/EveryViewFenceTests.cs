@@ -128,7 +128,7 @@ public sealed class EveryViewFenceTests
         foreach (var shared in _state.Views.SelectMany(v => v.Widgets).Where(w => EveryView.IdOf(w.Config) is not null).GroupBy(w => EveryView.IdOf(w.Config)))
         {
             Assert.Equal(_state.Views.Count, shared.Count());
-            Assert.All(shared, w => Assert.Equal(((FenceConfig)shared.First().Config).Items, ((FenceConfig)w.Config).Items));
+            Assert.All(shared, w => Assert.Equal(TabsOf(shared.First().Config), TabsOf(w.Config)));
         }
     }
 
@@ -446,5 +446,67 @@ public sealed class EveryViewFenceTests
         });
         Assert.All(_state.Views, v => Assert.Equal(["1", "zwei"], Names(v.Id)));
         Assert.Equal(string.Empty, On("3"));
+    }
+
+    /// <summary>A frame's tabs in order, the shown one starred, with their files.</summary>
+    private static string TabsOf(WidgetConfig config) => string.Join(" | ", FenceTabs.Of((FenceConfig)config)
+        .Select(t => $"{t.Name}{(ReferenceEquals(t, config) ? "*" : string.Empty)}:{string.Join(",", t.Items.Select(k => k.Replace(Desk, string.Empty, StringComparison.Ordinal)))}"));
+
+    private string TabsOn(string view, string id) => View(view).Widgets.Single(w => w.Id == id) is { } widget ? TabsOf(widget.Config) : string.Empty;
+
+    private string Tab(string view, string name) => DesktopFences.On(View(view).Arrangement).Single(on => on.Fence.Name == name).Id;
+
+    private string WorkOn(string view) => View(view).Widgets.Single(w => w.Config is FenceConfig f && FenceTabs.Of(f).Any(t => t.Name == "work")).Id;
+
+    [Fact]
+    public void S25064_a_frame_on_every_view_has_its_tabs_and_their_icons_on_each()
+    {
+        Shared();
+        Add("b", "play", Right, false, "5");
+        Do(() => Assert.Equal(1, DesktopFences.Combine(_state, View("b").Arrangement, WorkOn("b"), ["play"], show: true)));
+        foreach (var view in (string[])["a", "b", "c"])
+        {
+            Assert.Equal("work:1,2,3 | play*:5", TabsOn(view, WorkOn(view)));
+        }
+
+        Assert.Equal(("abc", "abc"), (On("5"), On("1")));
+        Undo();
+        Assert.Equal(("work*:1,2,3", "play*:5", "b"), (TabsOn("b", WorkOn("b")), TabsOn("b", "play"), On("5")));
+        Undo(redo: true);
+
+        // An icon from a tab to another on one view, and another tab shown on one: so on each.
+        Do(() => DesktopFences.MoveIn(View("c").Arrangement, Tab("c", "work"), [Desk + "5"], 0));
+        Do(() => DesktopFences.ShowTab(View("a").Arrangement, Tab("a", "work")), undo: false);
+        Assert.All((string[])["a", "b", "c"], view => Assert.Equal("work*:5,1,2,3 | play:", TabsOn(view, WorkOn(view))));
+    }
+
+    [Fact]
+    public void S25064_a_tab_taken_out_or_removed_on_one_view_stays_there_with_its_icons()
+    {
+        Shared();
+        Add("b", "play", Right, false, "5");
+        Do(() => DesktopFences.Combine(_state, View("b").Arrangement, WorkOn("b"), ["play"], show: true));
+        Do(() => Assert.NotNull(DesktopFences.Separate(View("c").Arrangement, Tab("c", "play"), Right)));
+        Assert.Equal(("c", "abc"), (On("5"), On("1")));
+        Assert.All((string[])["a", "b", "c"], view => Assert.Equal("work*:1,2,3", TabsOn(view, WorkOn(view))));
+        Undo();
+        Assert.Equal("abc", On("5"));
+
+        Do(() => DesktopFences.PutBackTab(View("a"), Tab("a", "work"), Screen, new SizeDip(90, 100)));
+        Assert.Equal(("abc", "a", "a"), (On("5"), On("1"), On("3")));
+        Undo();
+        Assert.Equal(("abc", "abc"), (On("5"), On("1")));
+    }
+
+    [Fact]
+    public void S25064_a_fence_on_every_view_that_joins_another_is_on_that_ones_view()
+    {
+        Shared();
+        Add("b", "play", Right, false, "5");
+        Do(() => DesktopFences.Combine(_state, View("b").Arrangement, "play", [WorkOn("b")], show: false));
+        Assert.Equal("play*:5 | work:1,2,3", TabsOn("b", "play"));
+        Assert.Equal(("b", "b"), (On("1"), On("5")));
+        Undo();
+        Assert.Equal(("abc", "b"), (On("1"), On("5")));
     }
 }

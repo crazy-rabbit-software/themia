@@ -88,7 +88,7 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
   (`DesktopFences.DropCell`'s `searched`): what it shows is not its order. A search fence's files and a picture's items are
   searched in the view. Tests `FenceTests.S18810_`.
 - **[S-10911]** **The card's menu** (its context actions, [S-1746]): Paste into the fence and Rename fence in the bar,
-  New folder in it ([S-13005]), Show on every view or Show on this view only where there are several (root [S-25075]), Remove fence. Remove fence never deletes a file: a fence with items asks first, beside
+  New folder in it ([S-13005]), Show on every view or Show on this view only where there are several (root [S-25075]), Add tab, with several tabs Separate tab and Remove tab (root [S-25053], [S-25055], [S-25056]), Remove fence. Remove fence never deletes a file: a fence with items asks first, beside
   its title bar, "Put the 3 items back on the desktop?" with Put back (the default) and Cancel; Put back removes it and
   its items stay where it showed them ([S-13009]), one undo step that brings it back with them. An empty fence goes at once.
 - **[S-10912]** **A click on the title rolls it up**, as Fences' roll-up ([S-13012]): the fence shrinks to its title bar, gliding ([S-13028]);
@@ -97,7 +97,7 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
   instead: its first click's roll-up is taken back. Every kind's with a head since 2026-12-22 (root [S-20160]..[S-20164]).
 - **[S-10913]** **A rolled-up fence opens by a click or its search alone**, never under the pointer (WR-190, root [S-20163]). It takes a desktop
   icon dragged onto its title bar, at its end (root [S-20461]); files dropped on it are taken too.
-- **[S-10914]** **Its page** ([S-2340]): Fence name (typed in its box), Show on every view (root [S-25075]), Shows (What I put in it, Desktop items that match, Files
+- **[S-10914]** **Its page** ([S-2340]): Fence name (typed in its box), Show on every view (root [S-25075]), for one of several tabs Tab color (root [S-25057]), Shows (What I put in it, Desktop items that match, Files
   that match from a folder or drive, [S-13022], [S-13023]; for a search: Look in, Changed, At most), Sort by (As placed, Name, Item type, Date modified, Size:
   the fence's standing order, the desktop's own sort rule, [S-13013]), and New items › its rules
   ([S-13004]): All items (root [S-24808]; on, the only line; not for a search), a switch per file type (Images, Documents, Installers, Archives, Videos, Music, Shortcuts, Folders), Other

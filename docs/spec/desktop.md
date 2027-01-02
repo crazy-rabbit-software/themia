@@ -809,6 +809,31 @@ module's own.
 - **[S-25081]** **Moved** on one view it moves on all. Taken to another display or pasted on another view it is that one fence, where it was let go, on every view
   (`EveryView.Uproot`); an icon taken out of it to another display leaves it on every view. Tests `EveryViewFenceTests.S25081_`.
 - **[S-25082]** **Find icon** ([S-24959]) lists its icons once and goes to the view this display shows. **Move to view** ([S-24958]) is not offered for them, as they are on each already. Test `EveryViewFenceTests.S25082_`. All of it through the real host on two displays: `--check desk-files --part fences`.
+- **[S-25050]** **Several fences stand in one frame, as tabs** (owner's Fences list, 2027-01-02, number 2, over [S-1902], which took the old containers away). The frame is one
+  widget; each tab is a whole fence config with its own icons, rules, sorting and icon look. The widget's config is the tab shown, and it carries the others
+  (`IHoldsDesktopItems.Tabs`, `TabAt`). A fence without tabs is a frame of one: there is no second path. The box, the title bar's place and roll-up, the title's look, Background and
+  standing on every view are the frame's and go with the tab shown; name, icon and colour are the tab's. No widget has a parent, and nothing but the fence lays its icons. Tabs that are not
+  shown collect by their rules as any fence. Only fences are tabs: a folder widget is a kind of its own, drawn by its own view. Rules `DesktopFences.Tabs.cs`; tests `FenceTabsTests`; all of it through the real host: `--check desk-files --part tabs`.
+- **[S-25051]** **Showing a tab**: a click, the mouse wheel over the tabs, Ctrl+Tab ([S-25060]), the list of them; in edit mode a click too. A rolled-up frame opens for it. It is a
+  look: remembered, no undo step. Icons of the others are drawn by no card.
+- **[S-25052]** **Making a frame**: in edit mode a fence held over another's title bar shows its name there as a tab, the bar is lit and the moving fence fades; let go, it is that tab, and shown. Several
+  selected fences move there together; a move with anything else in it joins nothing. **Combine as tabs** in the menu of several selected fences puts them in the frame of the one it was opened on, which stays the
+  one shown. A frame that joins another brings all its tabs. One undo step each.
+- **[S-25053]** **Add tab** in the fence's menu and a tab's: a new, empty fence after the one shown, its icons drawn as that one's, and shown.
+- **[S-25054]** **Order**: a tab is dragged along the bar, in edit mode and outside it, a mark showing where it will stand; Move earlier and Move later in its menu do the same. Names are changed from its menu or with a double-click on the one shown.
+- **[S-25055]** **Out of the frame**: in edit mode a tab dragged off the bar is a fence on its own where it is let go (its outline shows where), or a tab of the frame whose bar it is let go on; Escape gives it up. **Separate tab** puts it beside the
+  frame, at the nearest free place of its size, a step off it where there is none. It keeps icons, rules and sorting.
+- **[S-25056]** **Remove tab** never deletes a file: with icons it asks as Remove fence does, and they go to the free desktop round the frame. A frame removed puts back the icons of all its tabs.
+- **[S-25057]** **The bar** (`HeadTabs`, `HeadTabFit`): tabs in the title's place, the shown one in the title's type with a line under it, a tab's own colour as its line (**Tab color** on its page). Short of room long names give way first; then the ones round the shown one
+  stand beside a button that lists them all. Tests `HeadTabFitTests.S25057_`.
+- **[S-25058]** **Icons and files on a tab** go into that fence, at its end or into its standing order; the tab lights. Held there for 0.6 s it is shown, so a place in it can be chosen; a rolled-up frame takes the drop and stays rolled up. A tab of found files takes nothing.
+- **[S-25059]** **The search of the title bar looks through every tab**: each says how many it holds, one that holds none steps back, Enter goes to the first that has one when the shown one has none. A tab of found files that is not shown says no number. Find icon ([S-24959]) opens the tab that holds the icon.
+- **[S-25060]** **Ctrl+Tab and Ctrl+Shift+Tab** show the next tab and the one before, round the end, while the fence or one of its icons has the keyboard, and in edit mode for the one selected fence.
+- **[S-25061]** **To a screen reader** the bar is a tab list with its tabs, the shown one selected; one without room is still on it. A copied frame holds copies of every tab.
+- **[S-25062]** **Undo** takes each of these back whole in one step; the tab shown is no part of it.
+- **[S-25063]** **Loading**: a fence from before tabs is a frame of one and is written as it was. Tabs within a tab, two with one id or a wrong place among them are put right and said in the log.
+- **[S-25064]** **With [S-25075]**: a fence on every view that joins a frame stands on this view alone first, and follows the frame from then on; a tab taken out of a frame on every view stands on this view alone.
+- **[S-25065]** **To the licence** ([S-1065]) a tab is the fence it was: combining and separating change nothing, Add tab counts as adding a widget.
 - **[S-24801]** **No room left**: an icon with no free spot stands at the last one, at the work area's bottom right, over what is there
   (`DesktopGrid.LastSpot`); several stand over one another. The settle ([S-5562], [S-11887]) lays them free once there is room. Test
   `DesktopLayerTests.S24801_`.

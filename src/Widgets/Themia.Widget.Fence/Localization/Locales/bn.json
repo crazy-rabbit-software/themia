@@ -6,6 +6,13 @@
   "fence.remove": "ফেন্স সরান",
   "fence.everyView": "প্রতিটি ভিউতে দেখান",
   "fence.thisView": "শুধু এই ভিউতে দেখান",
+  "fence.tab.all": "সব ট্যাব",
+  "fence.tab.add": "ট্যাব যোগ করুন",
+  "fence.tab.separate": "ট্যাব আলাদা করুন",
+  "fence.tab.remove": "ট্যাব সরান",
+  "fence.tab.earlier": "আগে সরান",
+  "fence.tab.later": "পরে সরান",
+  "fence.tab.colour": "ট্যাবের রং",
   "fence.putBack": {
     "one": "{count}টি আইটেম ডেস্কটপে ফেরাবেন?",
     "other": "{count}টি আইটেম ডেস্কটপে ফেরাবেন?"

@@ -6,6 +6,13 @@
   "fence.remove": "Gỡ bỏ khung",
   "fence.everyView": "Hiện trên mọi dạng xem",
   "fence.thisView": "Chỉ hiện trên dạng xem này",
+  "fence.tab.all": "Tất cả các thẻ",
+  "fence.tab.add": "Thêm thẻ",
+  "fence.tab.separate": "Tách thẻ",
+  "fence.tab.remove": "Xóa thẻ",
+  "fence.tab.earlier": "Chuyển lên trước",
+  "fence.tab.later": "Chuyển ra sau",
+  "fence.tab.colour": "Màu thẻ",
   "fence.putBack": {
     "other": "Đưa {count} mục trở lại màn hình nền?"
   },

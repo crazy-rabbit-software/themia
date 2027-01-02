@@ -98,7 +98,7 @@ internal sealed partial class AppHost : IFenceSorting
 
     /// <inheritdoc />
     public (int Matching, int Loose) Count(IHoldsDesktopItems fence)
-        => OnOf(fence, out _) is { } on ? DesktopFences.Counted(State, on.Widget.Id, HostDesktopItems.Instance.Items) : default;
+        => OnOf(fence, out _) is { } on ? DesktopFences.Counted(State, on.Id, HostDesktopItems.Instance.Items) : default;
 
     /// <inheritdoc />
     public IReadOnlyList<IHoldsDesktopItems> Order(IHoldsDesktopItems fence) => OnOf(fence, out var view) is not null ? DesktopFences.Sorting(view!) : [];
@@ -126,7 +126,7 @@ internal sealed partial class AppHost : IFenceSorting
             {
                 if (FenceLayout(view!) is { } layout)
                 {
-                    came = DesktopFences.SortNow(state, layout, on.Widget.Id, HostDesktopItems.Instance.Items, FenceIcon);
+                    came = DesktopFences.SortNow(state, layout, on.Id, HostDesktopItems.Instance.Items, FenceIcon);
                 }
             },
             undo: UndoAction.Move);

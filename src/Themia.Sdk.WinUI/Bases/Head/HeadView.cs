@@ -315,6 +315,39 @@ public sealed partial class HeadView : Grid, IStatusRoom, ITitleBar
     private FrameworkElement? _own;
 
     /// <summary>
+    /// [S-25057] The tabs in the title's place; null: the title alone. The title is the shown tab's still, which the line is laid by where no
+    /// tab has room. The search's box stands before them, so they can say which of them holds what is looked for.
+    /// </summary>
+    public HeadTabs? Tabs
+    {
+        get => _tabs;
+        set
+        {
+            if (ReferenceEquals(_tabs, value))
+            {
+                return;
+            }
+
+            if (_tabs is { } old)
+            {
+                Children.Remove(old);
+            }
+
+            _tabs = value;
+            if (value is { } tabs)
+            {
+                tabs.AtFoot = AtFoot;
+                Children.Insert(1, tabs);
+            }
+
+            TakeIcon();
+            InvalidateMeasure();
+        }
+    }
+
+    private HeadTabs? _tabs;
+
+    /// <summary>
     /// [S-23800] The icon the user picked for the title bar, before the title; empty: none, the kind's own <see cref="Lead"/> stands. It outlasts the
     /// title's letters (<see cref="HeadForms.HoldsIcon"/>), in the title's own colour.
     /// </summary>
@@ -323,12 +356,22 @@ public sealed partial class HeadView : Grid, IStatusRoom, ITitleBar
         get => _icon?.Glyph ?? string.Empty;
         set
         {
-            if (!string.Equals(Icon, value, StringComparison.Ordinal))
-            {
-                _icon = string.IsNullOrEmpty(value) ? null : Inked(Family.Glyph(value, FamilyShape.Icon, ColourRole.TextPrimary));
-                _marked = string.Empty;
-                StandLead();
-            }
+            _picked = value ?? string.Empty;
+            TakeIcon();
+        }
+    }
+
+    private string _picked = string.Empty;
+
+    /// <summary>[S-25057] The picked icon before the title; each tab has its own in it.</summary>
+    private void TakeIcon()
+    {
+        var value = _tabs is null ? _picked : string.Empty;
+        if (!string.Equals(Icon, value, StringComparison.Ordinal))
+        {
+            _icon = value.Length == 0 ? null : Inked(Family.Glyph(value, FamilyShape.Icon, ColourRole.TextPrimary));
+            _marked = string.Empty;
+            StandLead();
         }
     }
 
@@ -678,7 +721,15 @@ public sealed partial class HeadView : Grid, IStatusRoom, ITitleBar
     /// <summary>[S-20290] The head stands on the card's foot: its hairline is on its upper edge, between it and the body over it.</summary>
     internal bool AtFoot
     {
-        set => _divider.VerticalAlignment = value ? VerticalAlignment.Top : VerticalAlignment.Bottom;
+        get => _divider.VerticalAlignment == VerticalAlignment.Top;
+        set
+        {
+            _divider.VerticalAlignment = value ? VerticalAlignment.Top : VerticalAlignment.Bottom;
+            if (_tabs is { } tabs)
+            {
+                tabs.AtFoot = value;
+            }
+        }
     }
 
     /// <summary>
@@ -1277,6 +1328,7 @@ public sealed partial class HeadView : Grid, IStatusRoom, ITitleBar
     public void Relabel()
     {
         SaySearch();
+        _tabs?.Relabel();
         if (_box is { } box && _renamed is null)
         {
             box.PlaceholderText = Str.Kit_HeadSearch.Text();
@@ -1347,7 +1399,7 @@ public sealed partial class HeadView : Grid, IStatusRoom, ITitleBar
     {
         for (var node = source as DependencyObject; node is not null && !ReferenceEquals(node, this); node = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(node))
         {
-            if (ReferenceEquals(node, _search) || ReferenceEquals(node, _trail))
+            if (ReferenceEquals(node, _search) || ReferenceEquals(node, _trail) || (_tabs is not null && ReferenceEquals(node, _tabs.ListButton)))
             {
                 return true;
             }
@@ -1449,10 +1501,31 @@ public sealed partial class HeadView : Grid, IStatusRoom, ITitleBar
             _title.Margin = titleAt;
         }
 
-        // The box stands where the words would.
-        if (_box is { } box && box.Margin != titleAt)
+        // The box stands where the words would, [S-25059] a search's before the tabs.
+        var boxAt = titleAt;
+        if (_tabs is { } tabs)
         {
-            box.Margin = titleAt;
+            var beside = _box is not null && _renamed is null && double.IsFinite(free) ? Math.Floor(Math.Max(0, free - HeadLayout.PartGap) / 2) : 0;
+            Shown(tabs, line.Title && _renamed is null && (_box is null || beside >= HeadTabFit.Least));
+            tabs.HorizontalAlignment = beside > 0 ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+            tabs.MaxWidth = beside > 0 ? beside : double.PositiveInfinity;
+
+            // The shown one's name begins where a title would: its own inset is before it.
+            var tabsAt = new Thickness(beside > 0 || _edgeToEdge ? 0 : -Math.Min(FamilySpace.S2, Padding.Left), 0, 0, 0);
+            if (tabs.Margin != tabsAt)
+            {
+                tabs.Margin = tabsAt;
+            }
+
+            if (beside > 0 && tabs.Visibility == Visibility.Visible)
+            {
+                boxAt = new Thickness(LeadRoom, 0, tabs.Needed(beside) + HeadLayout.PartGap, 0);
+            }
+        }
+
+        if (_box is { } box && box.Margin != boxAt)
+        {
+            box.Margin = boxAt;
         }
 
         var moreAt = new Thickness(LeadRoom + Math.Ceiling(TitleWidth()) + FamilySpace.GlyphGap, 0, 0, 0);
@@ -1621,7 +1694,7 @@ public sealed partial class HeadView : Grid, IStatusRoom, ITitleBar
         Shown(_chevron, line.Chevron);
         if (_box is null)
         {
-            _title.Opacity = line.Title ? 1 : 0;
+            _title.Opacity = line.Title && _tabs is null ? 1 : 0;
         }
 
         if (_title.FontSize != line.Type)
@@ -1731,7 +1804,7 @@ public sealed partial class HeadView : Grid, IStatusRoom, ITitleBar
     /// <summary>The gap the parts bring to what stands before them, as far as it is the phrase's.</summary>
     private double PartsGap => PartsStand ? Math.Clamp(Trail!.Margin.Left, 0, HeadForms.PhraseEnd) : 0;
 
-    private double NaturalTitle() => Natural(_name);
+    private double NaturalTitle() => _tabs is { } tabs ? tabs.Natural : Natural(_name);
 
     /// <summary>A name's whole width at the title's natural type, its aside with it.</summary>
     private double Natural(string name) => WidthOf(name) * FamilyType.BodyStrong.FontSize / Math.Max(1, _title.FontSize);
@@ -1773,7 +1846,7 @@ public sealed partial class HeadView : Grid, IStatusRoom, ITitleBar
     }
 
     /// <summary>The title's whole width, as it would stand with room to spare.</summary>
-    private double TitleWidth() => WidthOf(_name);
+    private double TitleWidth() => _tabs is { } tabs ? tabs.Natural : WidthOf(_name);
 
     private double WidthOf(string name)
     {

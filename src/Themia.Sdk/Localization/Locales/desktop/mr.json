@@ -34,6 +34,7 @@
   "desktop.restore.skippedBody": "तो आता रीसायकल बिनमध्ये नाही किंवा त्याचे नाव आता दुसऱ्या कशाला तरी आहे.",
   "desktop.fence.createHere": "येथे कुंपण तयार करा",
   "desktop.fence.fromSelection": "निवडीतून कुंपण तयार करा",
+  "desktop.fence.combineTabs": "टॅब म्हणून एकत्र करा",
   "desktop.fence.collectsThis": "हे कुंपण गोळा करते: {what}",
   "desktop.fence.collects": "“{name}” गोळा करते: {what}",
   "desktop.fence.sorted": "“{name}” मध्ये हलवले: {count} ({from})",

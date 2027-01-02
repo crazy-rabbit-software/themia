@@ -655,7 +655,8 @@ settings pages, services, Core rules, glyphs, strings in all nine languages, tes
 retired with them and are not reused.
 
 - **[S-1902]** Removed: Themia (the mark), Help (getting started), Claude usage, GitHub (repository, issues,
-  notifications, reviews), the view switcher (the view **bar** stays, [S-906]..[S-916]; a new one over the bar's parts since 2026-12-26, [S-24620]), Group, Stack and Tabs, the
+  notifications, reviews), the view switcher (the view **bar** stays, [S-906]..[S-916]; a new one over the bar's parts since 2026-12-26, [S-24620]), Group, Stack and Tabs (containers for widgets of any kind; **fences** have tabs again since 2027-01-02, by the owner's Fences list,
+  "several fences in one frame, as tabs", [S-25050]..[S-25065], built otherwise: no widget has a parent), the
   mood tracker, the colour swatch, web search, OneDrive, Apps, the calculator and the process list. Retired with them:
   [S-100]..[S-105], [S-639], [S-120]..[S-126], [S-131], [S-410]..[S-419], [S-480]..[S-492], [S-510]..[S-512], [S-514],
   [S-537], [S-606]..[S-609], [S-654], [S-790]..[S-796], [S-810], [S-861]..[S-871], [S-875], [S-876], [S-951]..[S-956],

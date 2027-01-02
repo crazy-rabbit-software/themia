@@ -6,6 +6,13 @@
   "fence.remove": "ഫെൻസ് നീക്കം ചെയ്യുക",
   "fence.everyView": "എല്ലാ കാഴ്ചയിലും കാണിക്കുക",
   "fence.thisView": "ഈ കാഴ്ചയിൽ മാത്രം കാണിക്കുക",
+  "fence.tab.all": "എല്ലാ ടാബുകളും",
+  "fence.tab.add": "ടാബ് ചേർക്കുക",
+  "fence.tab.separate": "ടാബ് വേർതിരിക്കുക",
+  "fence.tab.remove": "ടാബ് നീക്കം ചെയ്യുക",
+  "fence.tab.earlier": "മുന്നിലേക്ക് നീക്കുക",
+  "fence.tab.later": "പിന്നിലേക്ക് നീക്കുക",
+  "fence.tab.colour": "ടാബിന്റെ നിറം",
   "fence.putBack": {
     "one": "{count} ഇനം ഡെസ്‌ക്‌ടോപ്പിൽ തിരികെ വയ്ക്കണോ?",
     "other": "{count} ഇനങ്ങൾ ഡെസ്‌ക്‌ടോപ്പിൽ തിരികെ വയ്ക്കണോ?"

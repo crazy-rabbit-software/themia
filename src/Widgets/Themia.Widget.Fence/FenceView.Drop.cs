@@ -19,7 +19,17 @@ internal sealed partial class FenceView : IWidgetDropTarget
     {
         try
         {
-            return !Acts || WidgetId is not { } id || Searches ? DropEffect.None : Fences.FilesOver(id, drag, Head.Title);
+            if (!Acts || WidgetId is not { } id)
+            {
+                return DropEffect.None;
+            }
+
+            // [S-25058] On a tab: into that one, which opens after a moment.
+            var tab = TabAt(local);
+            Fences.HoldOverTab(tab is { Shown: false } other ? other.Id : null);
+            var effect = tab is null && Searches ? DropEffect.None : Fences.FilesOver(tab?.Id ?? id, drag, tab?.Title ?? Head.Title);
+            LightTab(effect == DropEffect.None ? null : tab?.Id);
+            return effect;
         }
         catch (Exception ex)
         {
@@ -30,14 +40,19 @@ internal sealed partial class FenceView : IWidgetDropTarget
 
     void IWidgetDropTarget.DragLeave()
     {
-        // ignore: a fence shows nothing of a drag of files over it but the caption
+        // A fence shows nothing of a drag of files over it but the caption, and the tab it is on.
+        LightTab(null);
+        Fences.HoldOverTab(null);
     }
 
     DropEffect IWidgetDropTarget.Drop(IWidgetDrag drag, Point local)
     {
         try
         {
-            return !Acts || WidgetId is not { } id || Searches ? DropEffect.None : Fences.DropFiles(id, drag);
+            LightTab(null);
+            Fences.HoldOverTab(null);
+            var tab = TabAt(local);
+            return !Acts || WidgetId is not { } id || (tab is null && Searches) ? DropEffect.None : Fences.DropFiles(tab?.Id ?? id, drag);
         }
         catch (Exception ex)
         {

@@ -34,6 +34,7 @@
   "desktop.restore.skippedBody": "Het staat niet meer in de Prullenbak, of iets anders heeft nu die naam.",
   "desktop.fence.createHere": "Hier een kader maken",
   "desktop.fence.fromSelection": "Kader maken van selectie",
+  "desktop.fence.combineTabs": "Combineren als tabbladen",
   "desktop.fence.collectsThis": "Dit kader verzamelt: {what}",
   "desktop.fence.collects": "‘{name}’ verzamelt: {what}",
   "desktop.fence.sorted": "Verplaatst naar ‘{name}’: {count} ({from})",

@@ -6,6 +6,13 @@
   "fence.remove": "Odebrat ohrádku",
   "fence.everyView": "Zobrazit v každém pohledu",
   "fence.thisView": "Zobrazit jen v tomto pohledu",
+  "fence.tab.all": "Všechny karty",
+  "fence.tab.add": "Přidat kartu",
+  "fence.tab.separate": "Oddělit kartu",
+  "fence.tab.remove": "Odebrat kartu",
+  "fence.tab.earlier": "Posunout dopředu",
+  "fence.tab.later": "Posunout dozadu",
+  "fence.tab.colour": "Barva karty",
   "fence.putBack": {
     "one": "Vrátit {count} položku na plochu?",
     "few": "Vrátit {count} položky na plochu?",

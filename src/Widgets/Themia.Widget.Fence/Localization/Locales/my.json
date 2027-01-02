@@ -6,6 +6,13 @@
   "fence.remove": "ခြံဝင်း ဖယ်ရှားရန်",
   "fence.everyView": "မြင်ကွင်းတိုင်းတွင် ပြပါ",
   "fence.thisView": "ဤမြင်ကွင်းတွင်သာ ပြပါ",
+  "fence.tab.all": "တက်ဘ်အားလုံး",
+  "fence.tab.add": "တက်ဘ်ထည့်ရန်",
+  "fence.tab.separate": "တက်ဘ်ကို ခွဲထုတ်ရန်",
+  "fence.tab.remove": "တက်ဘ်ကို ဖယ်ရှားရန်",
+  "fence.tab.earlier": "ရှေ့သို့ ရွှေ့ရန်",
+  "fence.tab.later": "နောက်သို့ ရွှေ့ရန်",
+  "fence.tab.colour": "တက်ဘ်အရောင်",
   "fence.putBack": {
     "other": "အရာ {count} ခုကို ဒက်စ်တော့ပေါ် ပြန်ထားမလား။"
   },

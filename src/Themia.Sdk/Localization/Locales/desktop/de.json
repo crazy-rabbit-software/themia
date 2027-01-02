@@ -34,6 +34,7 @@
   "desktop.restore.skippedBody": "Es ist nicht mehr im Papierkorb, oder sein Name ist inzwischen vergeben.",
   "desktop.fence.createHere": "Symbolrahmen hier erstellen",
   "desktop.fence.fromSelection": "Symbolrahmen aus Auswahl erstellen",
+  "desktop.fence.combineTabs": "Als Tabs zusammenfassen",
   "desktop.fence.collectsThis": "Dieser Symbolrahmen sammelt: {what}",
   "desktop.fence.collects": "„{name}“ sammelt: {what}",
   "desktop.fence.sorted": "Nach „{name}“ verschoben: {count} ({from})",

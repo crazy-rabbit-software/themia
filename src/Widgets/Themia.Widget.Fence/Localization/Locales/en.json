@@ -6,6 +6,13 @@
   "fence.remove": "Remove fence",
   "fence.everyView": "Show on every view",
   "fence.thisView": "Show on this view only",
+  "fence.tab.all": "All tabs",
+  "fence.tab.add": "Add tab",
+  "fence.tab.separate": "Separate tab",
+  "fence.tab.remove": "Remove tab",
+  "fence.tab.earlier": "Move earlier",
+  "fence.tab.later": "Move later",
+  "fence.tab.colour": "Tab color",
   "fence.putBack": {
     "one": "Put the {count} item back on the desktop?",
     "other": "Put the {count} items back on the desktop?"

@@ -6,6 +6,13 @@
   "fence.remove": "አጥሩን አስወግድ",
   "fence.everyView": "በሁሉም እይታ ላይ አሳይ",
   "fence.thisView": "በዚህ እይታ ላይ ብቻ አሳይ",
+  "fence.tab.all": "ሁሉም ትሮች",
+  "fence.tab.add": "ትር አክል",
+  "fence.tab.separate": "ትሩን ለይ",
+  "fence.tab.remove": "ትሩን አስወግድ",
+  "fence.tab.earlier": "ወደ ፊት አምጣ",
+  "fence.tab.later": "ወደ ኋላ አንቀሳቅስ",
+  "fence.tab.colour": "የትር ቀለም",
   "fence.putBack": {
     "one": "{count} ንጥሉ ወደ ዴስክቶፕ ይመለስ?",
     "other": "{count} ንጥሎቹ ወደ ዴስክቶፕ ይመለሱ?"

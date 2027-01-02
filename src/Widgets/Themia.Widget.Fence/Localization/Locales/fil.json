@@ -6,6 +6,13 @@
   "fence.remove": "Alisin ang fence",
   "fence.everyView": "Ipakita sa bawat view",
   "fence.thisView": "Ipakita lang sa view na ito",
+  "fence.tab.all": "Lahat ng tab",
+  "fence.tab.add": "Magdagdag ng tab",
+  "fence.tab.separate": "Ihiwalay ang tab",
+  "fence.tab.remove": "Alisin ang tab",
+  "fence.tab.earlier": "Ilipat pauna",
+  "fence.tab.later": "Ilipat pahuli",
+  "fence.tab.colour": "Kulay ng tab",
   "fence.putBack": {
     "one": "Ibalik ang {count} item sa desktop?",
     "other": "Ibalik ang {count} item sa desktop?"

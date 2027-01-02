@@ -114,6 +114,13 @@ public sealed class FenceModule : IWidgetModule
 
         menu.Lines.Add(menu.Text(Glyphs.Rename, FenceStr.Fence_Title.Text(), fence.Name, typed => fence.Name = FenceConfig.CleanName(typed)));
 
+        // [S-25054] While it is a tab: what its tab is marked with.
+        if (fence.Tabs.Count > 0)
+        {
+            menu.Lines.Add(menu.Colour(ColourUse.View, FenceStr.Fence_Tab_Colour.Text(), fence.TabColour ?? string.Empty,
+                value => fence.TabColour = value.Length == 0 ? null : value, ColorPresets.Windows, Str.Common_None.Text()));
+        }
+
         // [S-25075] As the View switcher's.
         menu.Lines.Add(menu.Toggle(Glyphs.View, FenceStr.Fence_EveryView.Text(), fence.EveryView, on => fence.EveryView = on));
         menu.Lines.Add(menu.Choice(

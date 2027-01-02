@@ -6,6 +6,13 @@
   "fence.remove": "เอากรอบไอคอนออก",
   "fence.everyView": "แสดงในทุกมุมมอง",
   "fence.thisView": "แสดงในมุมมองนี้เท่านั้น",
+  "fence.tab.all": "แท็บทั้งหมด",
+  "fence.tab.add": "เพิ่มแท็บ",
+  "fence.tab.separate": "แยกแท็บ",
+  "fence.tab.remove": "เอาแท็บออก",
+  "fence.tab.earlier": "ย้ายไปก่อนหน้า",
+  "fence.tab.later": "ย้ายไปถัดไป",
+  "fence.tab.colour": "สีแท็บ",
   "fence.putBack": {
     "other": "นำ {count} รายการกลับไปไว้บนเดสก์ท็อปหรือไม่"
   },

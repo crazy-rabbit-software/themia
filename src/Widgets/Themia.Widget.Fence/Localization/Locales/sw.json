@@ -6,6 +6,13 @@
   "fence.remove": "Ondoa uzio",
   "fence.everyView": "Onyesha kwenye kila mwonekano",
   "fence.thisView": "Onyesha kwenye mwonekano huu tu",
+  "fence.tab.all": "Vichupo vyote",
+  "fence.tab.add": "Ongeza kichupo",
+  "fence.tab.separate": "Tenganisha kichupo",
+  "fence.tab.remove": "Ondoa kichupo",
+  "fence.tab.earlier": "Sogeza mbele",
+  "fence.tab.later": "Sogeza nyuma",
+  "fence.tab.colour": "Rangi ya kichupo",
   "fence.putBack": {
     "one": "Rudisha kipengee {count} kwenye eneo-kazi?",
     "other": "Rudisha vipengee {count} kwenye eneo-kazi?"

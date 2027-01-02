@@ -6,6 +6,13 @@
   "fence.remove": "Hapus pagar",
   "fence.everyView": "Tampilkan di setiap tampilan",
   "fence.thisView": "Tampilkan di tampilan ini saja",
+  "fence.tab.all": "Semua tab",
+  "fence.tab.add": "Tambah tab",
+  "fence.tab.separate": "Pisahkan tab",
+  "fence.tab.remove": "Hapus tab",
+  "fence.tab.earlier": "Pindahkan lebih awal",
+  "fence.tab.later": "Pindahkan lebih akhir",
+  "fence.tab.colour": "Warna tab",
   "fence.putBack": {
     "other": "Kembalikan {count} item ke desktop?"
   },

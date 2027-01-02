@@ -58,6 +58,15 @@ internal sealed partial class DesktopWindow
             return;
         }
 
+        // [S-25060] Ctrl+Tab in edit mode: the selected fence's.
+        if (WidgetKeys.FromVirtualKey((int)args.Key, IsDown(Windows.System.VirtualKey.Shift), IsDown(Windows.System.VirtualKey.Control), IsDown(Windows.System.VirtualKey.Menu))
+                is (WidgetKey.NextTab or WidgetKey.PreviousTab) and var step && !TextHasFocus()
+            && _host.SelectedFences(this) is [var fence] && _host.StepTab(fence, back: step == WidgetKey.PreviousTab))
+        {
+            args.Handled = true;
+            return;
+        }
+
         // [S-70], [S-1970]..[S-1976] One key map (Core EditKeys); the surface only carries it out.
         var action = EditKeys.Decide(
             (int)args.Key,
@@ -98,6 +107,13 @@ internal sealed partial class DesktopWindow
             var turned = _host.TakeTurned();
             move.Anchor.GiveUpMove();
             _host.TurnBack(turned);
+            args.Handled = true;
+            return;
+        }
+
+        // [S-25055] A tab held goes back into its frame.
+        if (args.Key == Windows.System.VirtualKey.Escape && _tab is { } tab && tab.Card.GiveUpTab())
+        {
             args.Handled = true;
             return;
         }

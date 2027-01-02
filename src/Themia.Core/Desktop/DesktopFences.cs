@@ -4,8 +4,21 @@ using Themia.Sdk;
 
 namespace Themia.Core.Desktop;
 
-/// <summary>[S-13000] One fence of a view: its widget and the config that holds its items.</summary>
-public readonly record struct FenceOn(WidgetInstance Widget, IHoldsDesktopItems Fence);
+/// <summary>[S-13000] One fence of a view: its widget and the config that holds its items; [S-25050] of a frame with tabs, one of its tabs.</summary>
+public readonly record struct FenceOn(WidgetInstance Widget, IHoldsDesktopItems Fence)
+{
+    /// <summary>[S-25050] Whether it is the tab its frame shows; a fence without tabs is.</summary>
+    public bool Shown => ReferenceEquals(Widget.Config, Fence);
+
+    /// <summary>[S-25050] What it is asked by while the same tab is shown: its widget's id, a tab that is not shown its <see cref="Key"/>.</summary>
+    public string Id => Shown ? Widget.Id : FenceTabs.Key(Widget.Id, Fence.TabId);
+
+    /// <summary>[S-25050] What names it whichever tab is shown: its widget's id where that has no other.</summary>
+    public string Key => Shown && Fence.Tabs.Count == 0 ? Widget.Id : FenceTabs.Key(Widget.Id, Fence.TabId);
+
+    /// <summary>Whether <paramref name="id"/> is this fence's, as either says it.</summary>
+    public bool Is(string id) => (Shown && string.Equals(id, Widget.Id, StringComparison.Ordinal)) || string.Equals(id, FenceTabs.Key(Widget.Id, Fence.TabId), StringComparison.Ordinal);
+}
 
 /// <summary>
 /// [S-13000]..[S-13014] [S-13040]..[S-13044] The fences' rules, pure (the owner, 2026-11-19: "a group of icons with a
@@ -21,7 +34,7 @@ public static partial class DesktopFences
 {
     /// <summary>
     /// The fences of <paramref name="layout"/>, in its drawing order (the order a rule is looked for in), each its placement
-    /// in the layout.
+    /// in the layout; [S-25050] of a frame every tab, in their order.
     /// </summary>
     public static IEnumerable<FenceOn> On(Arrangement layout)
     {
@@ -30,7 +43,10 @@ public static partial class DesktopFences
         {
             if (widget.Config is IHoldsDesktopItems fence)
             {
-                yield return new FenceOn(widget, fence);
+                foreach (var tab in FenceTabs.Of(fence))
+                {
+                    yield return new FenceOn(widget, tab);
+                }
             }
         }
     }
@@ -41,13 +57,16 @@ public static partial class DesktopFences
     /// order is the view's own, the order its widgets joined it ([S-19610]): never one layout's drawing order, so the first
     /// fence a rule matches ([S-13022]) is the same whichever layout comes first.
     /// </summary>
-    private static IEnumerable<(string Id, IHoldsDesktopItems Fence)> Holders(ViewState view)
+    private static IEnumerable<(string Id, IHoldsDesktopItems Fence, ViewWidget Widget)> Holders(ViewState view)
     {
         foreach (var widget in view.Widgets)
         {
             if (widget.Config is IHoldsDesktopItems fence)
             {
-                yield return (widget.Id, fence);
+                foreach (var tab in FenceTabs.Of(fence))
+                {
+                    yield return (ReferenceEquals(tab, fence) ? widget.Id : FenceTabs.Key(widget.Id, tab.TabId), tab, widget);
+                }
             }
         }
     }
@@ -63,7 +82,7 @@ public static partial class DesktopFences
     {
         ArgumentNullException.ThrowIfNull(view);
         var looks = new Dictionary<string, DesktopLook>(DesktopItemKeys.Comparer);
-        foreach (var (_, fence) in Holders(view))
+        foreach (var (_, fence, _) in Holders(view))
         {
             var look = DesktopLook.Of(fence);
             foreach (var key in fence.Items)

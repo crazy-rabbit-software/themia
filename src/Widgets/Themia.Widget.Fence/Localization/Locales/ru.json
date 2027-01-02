@@ -6,6 +6,13 @@
   "fence.remove": "Удалить ограждение",
   "fence.everyView": "Показывать в каждом виде",
   "fence.thisView": "Показывать только в этом виде",
+  "fence.tab.all": "Все вкладки",
+  "fence.tab.add": "Добавить вкладку",
+  "fence.tab.separate": "Отделить вкладку",
+  "fence.tab.remove": "Удалить вкладку",
+  "fence.tab.earlier": "Переместить ближе к началу",
+  "fence.tab.later": "Переместить ближе к концу",
+  "fence.tab.colour": "Цвет вкладки",
   "fence.putBack": {
     "one": "Вернуть {count} элемент на рабочий стол?",
     "few": "Вернуть {count} элемента на рабочий стол?",

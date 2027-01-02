@@ -6,6 +6,13 @@
   "fence.remove": "برداشتن حصار",
   "fence.everyView": "نمایش در همهٔ نماها",
   "fence.thisView": "نمایش فقط در این نما",
+  "fence.tab.all": "همه زبانه‌ها",
+  "fence.tab.add": "افزودن زبانه",
+  "fence.tab.separate": "جدا کردن زبانه",
+  "fence.tab.remove": "برداشتن زبانه",
+  "fence.tab.earlier": "انتقال به جلوتر",
+  "fence.tab.later": "انتقال به عقب‌تر",
+  "fence.tab.colour": "رنگ زبانه",
   "fence.putBack": {
     "one": "{count} مورد به دسکتاپ برگردانده شود؟",
     "other": "{count} مورد به دسکتاپ برگردانده شوند؟"

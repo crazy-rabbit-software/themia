@@ -6,6 +6,13 @@
   "fence.remove": "移除柵欄",
   "fence.everyView": "在每個檢視上顯示",
   "fence.thisView": "僅在此檢視上顯示",
+  "fence.tab.all": "所有索引標籤",
+  "fence.tab.add": "新增索引標籤",
+  "fence.tab.separate": "分離索引標籤",
+  "fence.tab.remove": "移除索引標籤",
+  "fence.tab.earlier": "往前移",
+  "fence.tab.later": "往後移",
+  "fence.tab.colour": "索引標籤色彩",
   "fence.putBack": {
     "other": "要將 {count} 個項目放回桌面嗎？"
   },

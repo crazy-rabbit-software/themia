@@ -34,6 +34,7 @@
   "desktop.restore.skippedBody": "Wala na ito sa Recycle Bin, o may iba nang gumagamit ng pangalan nito.",
   "desktop.fence.createHere": "Gumawa ng fence dito",
   "desktop.fence.fromSelection": "Gumawa ng fence mula sa napili",
+  "desktop.fence.combineTabs": "Pagsamahin bilang mga tab",
   "desktop.fence.collectsThis": "Tinitipon ng fence na ito: {what}",
   "desktop.fence.collects": "Tinitipon ng “{name}”: {what}",
   "desktop.fence.sorted": "Inilipat sa “{name}”: {count} ({from})",

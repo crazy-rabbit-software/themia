@@ -36,6 +36,7 @@
   "desktop.restore.skippedBody": "Už není v koši, nebo její název teď má něco jiného.",
   "desktop.fence.createHere": "Vytvořit tu ohrádku",
   "desktop.fence.fromSelection": "Vytvořit ohrádku z výběru",
+  "desktop.fence.combineTabs": "Sloučit jako karty",
   "desktop.fence.collectsThis": "Tato ohrádka shromažďuje: {what}",
   "desktop.fence.collects": "„{name}“ shromažďuje: {what}",
   "desktop.fence.sorted": "Přesunuto do „{name}“: {count} ({from})",

@@ -34,6 +34,7 @@
   "desktop.restore.skippedBody": "ከአሁን በኋላ በሪሳይክል ቢን ውስጥ የለም፣ ወይም ሌላ ነገር አሁን ስሙን ይዞታል።",
   "desktop.fence.createHere": "እዚህ አጥር ፍጠር",
   "desktop.fence.fromSelection": "ከተመረጡት አጥር ፍጠር",
+  "desktop.fence.combineTabs": "እንደ ትሮች አጣምር",
   "desktop.fence.collectsThis": "ይህ አጥር የሚሰበስበው፦ {what}",
   "desktop.fence.collects": "“{name}” የሚሰበስበው፦ {what}",
   "desktop.fence.sorted": "ወደ “{name}” ተዛውሯል፦ {count} ({from})",

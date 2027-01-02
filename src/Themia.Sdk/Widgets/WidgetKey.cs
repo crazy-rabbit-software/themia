@@ -30,6 +30,12 @@ public enum WidgetKey
     PageDown,
     Tab,
     ShiftTab,
+
+    /// <summary>[S-25060] Ctrl+Tab: the next tab of a widget that has several.</summary>
+    NextTab,
+
+    /// <summary>[S-25060] Ctrl+Shift+Tab: the tab before.</summary>
+    PreviousTab,
     Space,
     Delete,
 

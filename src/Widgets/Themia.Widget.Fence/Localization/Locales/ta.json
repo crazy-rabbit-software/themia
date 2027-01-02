@@ -6,6 +6,13 @@
   "fence.remove": "வேலியை அகற்று",
   "fence.everyView": "ஒவ்வொரு காட்சியிலும் காட்டு",
   "fence.thisView": "இந்தக் காட்சியில் மட்டும் காட்டு",
+  "fence.tab.all": "எல்லா தாவல்களும்",
+  "fence.tab.add": "தாவலைச் சேர்",
+  "fence.tab.separate": "தாவலைப் பிரி",
+  "fence.tab.remove": "தாவலை அகற்று",
+  "fence.tab.earlier": "முன்னால் நகர்த்து",
+  "fence.tab.later": "பின்னால் நகர்த்து",
+  "fence.tab.colour": "தாவலின் நிறம்",
   "fence.putBack": {
     "one": "{count} உருப்படியை மீண்டும் டெஸ்க்டாப்பில் வைக்கவா?",
     "other": "{count} உருப்படிகளை மீண்டும் டெஸ்க்டாப்பில் வைக்கவா?"

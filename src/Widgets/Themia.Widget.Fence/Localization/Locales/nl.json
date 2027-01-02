@@ -6,6 +6,13 @@
   "fence.remove": "Kader verwijderen",
   "fence.everyView": "Op elke weergave tonen",
   "fence.thisView": "Alleen op deze weergave tonen",
+  "fence.tab.all": "Alle tabbladen",
+  "fence.tab.add": "Tabblad toevoegen",
+  "fence.tab.separate": "Tabblad losmaken",
+  "fence.tab.remove": "Tabblad verwijderen",
+  "fence.tab.earlier": "Naar voren verplaatsen",
+  "fence.tab.later": "Naar achteren verplaatsen",
+  "fence.tab.colour": "Kleur van tabblad",
   "fence.putBack": {
     "one": "Het {count} item terugzetten op het bureaublad?",
     "other": "De {count} items terugzetten op het bureaublad?"

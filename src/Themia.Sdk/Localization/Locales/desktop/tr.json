@@ -34,6 +34,7 @@
   "desktop.restore.skippedBody": "Artık Geri Dönüşüm Kutusu'nda değil veya adını şimdi başka bir şey kullanıyor.",
   "desktop.fence.createHere": "Burada çerçeve oluştur",
   "desktop.fence.fromSelection": "Seçimden çerçeve oluştur",
+  "desktop.fence.combineTabs": "Sekme olarak birleştir",
   "desktop.fence.collectsThis": "Bu çerçevenin topladıkları: {what}",
   "desktop.fence.collects": "“{name}” çerçevesinin topladıkları: {what}",
   "desktop.fence.sorted": "“{name}” çerçevesine taşındı: {count} ({from})",

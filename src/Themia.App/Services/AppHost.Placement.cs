@@ -142,7 +142,7 @@ internal sealed partial class AppHost
                     && EditArrangement(view, target.Surface) is { } layout && layout.Widgets.Any(w => w.Config is IHoldsDesktopItems))
                 {
                     // ignore: how many
-                    _ = Themia.Core.Desktop.DesktopFences.Land(layout, plan.Roots, held, screen, DeskIconSize(view, screen), ClosedFences(Themia.Core.Desktop.FenceIndex.Of(layout), plan.Roots), pointer);
+                    _ = Themia.Core.Desktop.DesktopFences.Land(layout, plan.Roots, held, screen, DeskIconSize(view, screen), ClosedFences(Themia.Core.Desktop.FenceIndex.Of(layout), plan.Roots), pointer, target.TabUnder(pointer));
                 }
             },
             undo: undo);

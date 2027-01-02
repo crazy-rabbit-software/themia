@@ -791,6 +791,36 @@ internal sealed class NoFences : IDesktopFences
         // ignore: a render writes no state
     }
 
+    public void ShowTab(string tabId)
+    {
+        // ignore: a render writes no state
+    }
+
+    public void AddTab(string fenceId)
+    {
+        // ignore: a render writes no state
+    }
+
+    public void MoveTab(string tabId, int to)
+    {
+        // ignore: a render writes no state
+    }
+
+    public void SeparateTab(string tabId)
+    {
+        // ignore: a render writes no state
+    }
+
+    public void RemoveTab(string tabId)
+    {
+        // ignore: a render writes no state
+    }
+
+    public void HoldOverTab(string? tabId)
+    {
+        // ignore: nothing is dragged over a picture
+    }
+
     public void Search(string fenceId, string query)
     {
         // ignore: a picture's fence searches its own items

@@ -34,6 +34,7 @@
   "desktop.restore.skippedBody": "Não está mais na Lixeira ou outro item já usa o mesmo nome.",
   "desktop.fence.createHere": "Criar cerca aqui",
   "desktop.fence.fromSelection": "Criar cerca com a seleção",
+  "desktop.fence.combineTabs": "Combinar como abas",
   "desktop.fence.collectsThis": "Esta cerca reúne: {what}",
   "desktop.fence.collects": "“{name}” reúne: {what}",
   "desktop.fence.sorted": "Movido para “{name}”: {count} ({from})",

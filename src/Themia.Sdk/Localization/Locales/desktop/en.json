@@ -36,6 +36,7 @@
   "desktop.restore.skippedBody": "It's no longer in the Recycle Bin, or something else has its name now.",
   "desktop.fence.createHere": "Create fence here",
   "desktop.fence.fromSelection": "Create fence from selection",
+  "desktop.fence.combineTabs": "Combine as tabs",
   "desktop.fence.collectsThis": "This fence collects: {what}",
   "desktop.fence.collects": "“{name}” collects: {what}",
   "desktop.fence.sorted": "Moved to “{name}”: {count} ({from})",

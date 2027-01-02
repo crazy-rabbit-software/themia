@@ -61,6 +61,22 @@ public sealed class FenceConfig : WidgetConfig, IHoldsDesktopItems, IOnEveryView
     /// <inheritdoc />
     public string? EveryViewId { get; set; }
 
+    /// <inheritdoc />
+    public string? TabId { get; set; }
+
+    /// <inheritdoc />
+    public string? TabColour { get; set; }
+
+    /// <summary>[S-25050] The frame's other tabs (<see cref="IHoldsDesktopItems.Tabs"/>).</summary>
+    public List<FenceConfig> Tabs { get; set; } = [];
+
+    /// <inheritdoc />
+    public int TabAt { get; set; }
+
+    IReadOnlyList<IHoldsDesktopItems> IHoldsDesktopItems.Tabs => Tabs;
+
+    void IHoldsDesktopItems.SetTabs(IReadOnlyList<IHoldsDesktopItems> others, int at) => (Tabs, TabAt) = ([.. others.Cast<FenceConfig>()], at);
+
     /// <summary>[S-20389] Whether the standing sort is offered: not for a search's files, which come newest first.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public bool OffersSort => Source != FenceSource.Search;
@@ -101,6 +117,10 @@ public sealed class FenceConfig : WidgetConfig, IHoldsDesktopItems, IOnEveryView
         Query = Query.Clone(),
         EveryView = EveryView,
         EveryViewId = EveryViewId,
+        TabId = TabId,
+        TabColour = TabColour,
+        Tabs = [.. Tabs.Select(tab => (FenceConfig)tab.Clone())],
+        TabAt = TabAt,
         Style = Style,
         Density = Density,
         IconLayout = IconLayout,
@@ -132,6 +152,25 @@ public sealed class FenceConfig : WidgetConfig, IHoldsDesktopItems, IOnEveryView
             repairs.Add("a fence's query was null; it has the default one");
         }
 
+        if (Head is null)
+        {
+            Head = new HeadConfig();
+            repairs.Add("a fence's title bar was null; it has a new one's");
+        }
+
+        if (Tabs is null || Tabs.Contains(null!))
+        {
+            Tabs = [.. (Tabs ?? []).OfType<FenceConfig>()];
+            repairs.Add("a fence had null for tabs; dropped");
+        }
+
+        if (TabColour is not null && !HexColor.TryParse(TabColour, out _, out _, out _))
+        {
+            TabColour = null;
+            repairs.Add("a fence's tab had a colour that is none; dropped");
+        }
+
+        repairs.AddRange(Tabs.SelectMany(tab => tab.Repair()));
         if (!Enum.IsDefined(Source))
         {
             Source = FenceSource.Held;

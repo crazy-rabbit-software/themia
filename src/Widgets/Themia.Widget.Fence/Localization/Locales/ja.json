@@ -6,6 +6,13 @@
   "fence.remove": "フェンスを削除",
   "fence.everyView": "すべてのビューに表示",
   "fence.thisView": "このビューにのみ表示",
+  "fence.tab.all": "すべてのタブ",
+  "fence.tab.add": "タブを追加",
+  "fence.tab.separate": "タブを分離",
+  "fence.tab.remove": "タブを削除",
+  "fence.tab.earlier": "前へ移動",
+  "fence.tab.later": "後ろへ移動",
+  "fence.tab.colour": "タブの色",
   "fence.putBack": {
     "other": "{count} 個の項目をデスクトップに戻しますか?"
   },

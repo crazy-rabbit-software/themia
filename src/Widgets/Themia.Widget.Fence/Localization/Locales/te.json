@@ -6,6 +6,13 @@
   "fence.remove": "కంచెను తీసివేయి",
   "fence.everyView": "ప్రతి వీక్షణలో చూపు",
   "fence.thisView": "ఈ వీక్షణలో మాత్రమే చూపు",
+  "fence.tab.all": "అన్ని ట్యాబ్‌లు",
+  "fence.tab.add": "ట్యాబ్‌ను జోడించు",
+  "fence.tab.separate": "ట్యాబ్‌ను వేరు చేయి",
+  "fence.tab.remove": "ట్యాబ్‌ను తీసివేయి",
+  "fence.tab.earlier": "ముందుకు జరుపు",
+  "fence.tab.later": "వెనుకకు జరుపు",
+  "fence.tab.colour": "ట్యాబ్ రంగు",
   "fence.putBack": {
     "one": "{count} అంశాన్ని డెస్క్‌టాప్‌పై తిరిగి ఉంచాలా?",
     "other": "{count} అంశాలను డెస్క్‌టాప్‌పై తిరిగి ఉంచాలా?"

@@ -35,6 +35,7 @@
   "desktop.restore.skippedBody": "Nu mai este în Coșul de reciclare sau altceva îi poartă acum numele.",
   "desktop.fence.createHere": "Creează un chenar aici",
   "desktop.fence.fromSelection": "Creează un chenar din selecție",
+  "desktop.fence.combineTabs": "Combinați ca file",
   "desktop.fence.collectsThis": "Acest chenar adună: {what}",
   "desktop.fence.collects": "„{name}” adună: {what}",
   "desktop.fence.sorted": "Mutate în „{name}”: {count} ({from})",

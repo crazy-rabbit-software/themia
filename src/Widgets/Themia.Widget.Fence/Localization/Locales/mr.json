@@ -6,6 +6,13 @@
   "fence.remove": "कुंपण काढा",
   "fence.everyView": "प्रत्येक दृश्यावर दाखवा",
   "fence.thisView": "फक्त या दृश्यावर दाखवा",
+  "fence.tab.all": "सर्व टॅब",
+  "fence.tab.add": "टॅब जोडा",
+  "fence.tab.separate": "टॅब वेगळा करा",
+  "fence.tab.remove": "टॅब काढा",
+  "fence.tab.earlier": "आधी हलवा",
+  "fence.tab.later": "नंतर हलवा",
+  "fence.tab.colour": "टॅबचा रंग",
   "fence.putBack": {
     "one": "{count} आयटम डेस्कटॉपवर परत ठेवायचा?",
     "other": "{count} आयटम डेस्कटॉपवर परत ठेवायचे?"

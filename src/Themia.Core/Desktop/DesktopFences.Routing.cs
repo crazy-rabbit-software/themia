@@ -20,7 +20,7 @@ public static partial class DesktopFences
     {
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(item);
-        foreach (var (id, fence) in InTurn(view))
+        foreach (var (id, fence, _) in InTurn(view))
         {
             if (fence.Source != FenceSource.Search && FenceRules.Matches(fence.Rules, item))
             {
@@ -46,7 +46,7 @@ public static partial class DesktopFences
 
         foreach (var view in state.Views.Where(view => !ReferenceEquals(view, first)))
         {
-            foreach (var (id, fence) in InTurn(view))
+            foreach (var (id, fence, _) in InTurn(view))
             {
                 if (fence.Source != FenceSource.Search && Names(fence, item))
                 {
@@ -127,13 +127,13 @@ public static partial class DesktopFences
         foreach (var layout in state.Views.OrderByDescending(v => state.MonitorViews.ContainsValue(v.Id)).Select(v => v.Arrangement))
         {
             var gone = new List<string>();
-            foreach (var (_, fence) in On(layout).ToList())
+            foreach (var (widget, fence) in On(layout).ToList())
             {
                 var stale = Stale(fence, listed, own);
                 fence.Items.RemoveAll(stale.Contains);
                 foreach (var key in stale)
                 {
-                    if (EveryView.IdOf(fence) is null || freed.Add(key))
+                    if (EveryView.IdOf(widget.Config) is null || freed.Add(key))
                     {
                         gone.Add(key);
                     }
@@ -154,7 +154,7 @@ public static partial class DesktopFences
                 var wanted = Loose(state, layout.View, on.Fence, listed.Values);
                 if (wanted.Count > 0)
                 {
-                    MoveIn(layout, on.Widget.Id, [.. wanted.Select(item => item.Key)], on.Fence.Items.Count, icon);
+                    MoveIn(layout, on.Id, [.. wanted.Select(item => item.Key)], on.Fence.Items.Count, icon);
                 }
             }
         }
@@ -257,7 +257,7 @@ public static partial class DesktopFences
 
         var (fence, ground) = (widget.Rect, FenceCells.GroundOf(widget));
         view.Remove(fenceId);
-        if (widget.Config is not IHoldsDesktopItems held || held.Items.Count == 0)
+        if (widget.Config is not IHoldsDesktopItems held || !AllOf(held).Any())
         {
             return 0;
         }
@@ -277,6 +277,9 @@ public static partial class DesktopFences
             .Select(p => (Icon: icons[p.Key], At: Shown(p.Index) ? FenceCells.Cell(cells, p.Index) : fence))
             .Select(p => (p.Icon, (double?)(p.At.X + (size.W / 2)), (double?)(p.At.Y + (size.H / 2))))
             .ToList();
+
+        // [S-25056] The icons of the tabs it did not show, round its corner as those it had scrolled away.
+        away.AddRange(Round(fence, held.Tabs.SelectMany(tab => tab.Items), icons, size));
         return StandFree(layout, away, size, screen);
     }
 

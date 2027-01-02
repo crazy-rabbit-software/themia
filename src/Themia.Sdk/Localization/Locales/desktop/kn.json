@@ -34,6 +34,7 @@
   "desktop.restore.skippedBody": "ಅದು ಈಗ ಮರುಬಳಕೆ ಬುಟ್ಟಿಯಲ್ಲಿ ಇಲ್ಲ, ಅಥವಾ ಅದರ ಹೆಸರು ಈಗ ಬೇರೊಂದಕ್ಕೆ ಇದೆ.",
   "desktop.fence.createHere": "ಇಲ್ಲಿ ಬೇಲಿ ರಚಿಸು",
   "desktop.fence.fromSelection": "ಆಯ್ಕೆಯಿಂದ ಬೇಲಿ ರಚಿಸು",
+  "desktop.fence.combineTabs": "ಟ್ಯಾಬ್‌ಗಳಾಗಿ ಸಂಯೋಜಿಸಿ",
   "desktop.fence.collectsThis": "ಈ ಬೇಲಿ ಸಂಗ್ರಹಿಸುತ್ತದೆ: {what}",
   "desktop.fence.collects": "“{name}” ಸಂಗ್ರಹಿಸುತ್ತದೆ: {what}",
   "desktop.fence.sorted": "“{name}” ಗೆ ಸರಿಸಲಾಗಿದೆ: {count} ({from})",

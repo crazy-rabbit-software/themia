@@ -33,6 +33,7 @@
   "desktop.restore.skippedBody": "Item sudah tidak ada di Keranjang Sampah, atau namanya kini dipakai oleh yang lain.",
   "desktop.fence.createHere": "Buat pagar di sini",
   "desktop.fence.fromSelection": "Buat pagar dari pilihan",
+  "desktop.fence.combineTabs": "Gabungkan sebagai tab",
   "desktop.fence.collectsThis": "Pagar ini mengumpulkan: {what}",
   "desktop.fence.collects": "“{name}” mengumpulkan: {what}",
   "desktop.fence.sorted": "Dipindahkan ke “{name}”: {count} ({from})",

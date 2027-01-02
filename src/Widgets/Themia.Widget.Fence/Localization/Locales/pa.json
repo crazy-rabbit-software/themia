@@ -6,6 +6,13 @@
   "fence.remove": "ਵਾੜ ਹਟਾਓ",
   "fence.everyView": "ਹਰ ਵਿਊ 'ਤੇ ਦਿਖਾਓ",
   "fence.thisView": "ਸਿਰਫ਼ ਇਸ ਵਿਊ 'ਤੇ ਦਿਖਾਓ",
+  "fence.tab.all": "ਸਾਰੀਆਂ ਟੈਬਾਂ",
+  "fence.tab.add": "ਟੈਬ ਜੋੜੋ",
+  "fence.tab.separate": "ਟੈਬ ਵੱਖ ਕਰੋ",
+  "fence.tab.remove": "ਟੈਬ ਹਟਾਓ",
+  "fence.tab.earlier": "ਪਹਿਲਾਂ ਲਿਜਾਓ",
+  "fence.tab.later": "ਬਾਅਦ ਵਿੱਚ ਲਿਜਾਓ",
+  "fence.tab.colour": "ਟੈਬ ਦਾ ਰੰਗ",
   "fence.putBack": {
     "one": "{count} ਆਈਟਮ ਡੈਸਕਟਾਪ ਉੱਤੇ ਵਾਪਸ ਰੱਖਣੀ ਹੈ?",
     "other": "{count} ਆਈਟਮਾਂ ਡੈਸਕਟਾਪ ਉੱਤੇ ਵਾਪਸ ਰੱਖਣੀਆਂ ਹਨ?"

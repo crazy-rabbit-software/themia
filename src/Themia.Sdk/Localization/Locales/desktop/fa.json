@@ -34,6 +34,7 @@
   "desktop.restore.skippedBody": "دیگر در سطل بازیافت نیست، یا اکنون چیز دیگری نام آن را دارد.",
   "desktop.fence.createHere": "ایجاد حصار در اینجا",
   "desktop.fence.fromSelection": "ایجاد حصار از موارد انتخاب‌شده",
+  "desktop.fence.combineTabs": "ترکیب به‌صورت زبانه",
   "desktop.fence.collectsThis": "این حصار جمع می‌کند: {what}",
   "desktop.fence.collects": "«{name}» جمع می‌کند: {what}",
   "desktop.fence.sorted": "به «{name}» منتقل شد: {count} ({from})",

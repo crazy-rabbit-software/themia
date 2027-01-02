@@ -31,7 +31,7 @@ public sealed class FenceIndex
     /// <summary>The layout it was built from.</summary>
     public Arrangement Layout { get; }
 
-    /// <summary>The view's fences, in its widgets' order.</summary>
+    /// <summary>The view's fences, in its widgets' order; [S-25050] of a frame every tab, in their order.</summary>
     public IReadOnlyList<FenceOn> Fences { get; }
 
     /// <summary>Whether the view has a fence.</summary>
@@ -52,9 +52,13 @@ public sealed class FenceIndex
         {
             if (widget.Config is IHoldsDesktopItems fence)
             {
-                var on = new FenceOn(widget, fence);
-                fences.Add(on);
-                byId.TryAdd(widget.Id, on);
+                foreach (var tab in FenceTabs.Of(fence))
+                {
+                    var on = new FenceOn(widget, tab);
+                    fences.Add(on);
+                    byId.TryAdd(on.Id, on);
+                    byId.TryAdd(on.Key, on);
+                }
             }
 
             if (widget.Config is IDesktopItemConfig icon)
@@ -80,6 +84,9 @@ public sealed class FenceIndex
 
         return new FenceIndex(layout, fences, icons, members, byId, holding);
     }
+
+    /// <summary>[S-25050] The fence or tab asked for by <paramref name="id"/> (<see cref="FenceOn.Id"/>), or null.</summary>
+    public FenceOn? Tab(string id) => _fencesById.TryGetValue(id, out var fence) ? fence : null;
 
     /// <summary>[S-13015] The icon <paramref name="key"/> names on the view (a desktop item's, an own icon), or null.</summary>
     public WidgetInstance? Icon(string key) => _icons.TryGetValue(key, out var icon) ? icon : null;

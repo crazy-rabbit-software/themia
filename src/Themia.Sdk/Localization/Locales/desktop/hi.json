@@ -34,6 +34,7 @@
   "desktop.restore.skippedBody": "यह अब रीसायकल बिन में नहीं है, या इसका नाम अब किसी और चीज़ का है।",
   "desktop.fence.createHere": "यहाँ फ़ेंस बनाएँ",
   "desktop.fence.fromSelection": "चयन से फ़ेंस बनाएँ",
+  "desktop.fence.combineTabs": "टैब के रूप में मिलाएँ",
   "desktop.fence.collectsThis": "यह फ़ेंस इकट्ठा करता है: {what}",
   "desktop.fence.collects": "“{name}” इकट्ठा करता है: {what}",
   "desktop.fence.sorted": "“{name}” में ले जाया गया: {count} ({from})",

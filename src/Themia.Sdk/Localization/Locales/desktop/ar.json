@@ -38,6 +38,7 @@
   "desktop.restore.skippedBody": "لم يعد في سلة المحذوفات، أو أن شيئًا آخر يحمل اسمه الآن.",
   "desktop.fence.createHere": "إنشاء إطار هنا",
   "desktop.fence.fromSelection": "إنشاء إطار من التحديد",
+  "desktop.fence.combineTabs": "دمج كعلامات تبويب",
   "desktop.fence.collectsThis": "يجمع هذا الإطار: {what}",
   "desktop.fence.collects": "يجمع “{name}”: {what}",
   "desktop.fence.sorted": "نُقل إلى “{name}”: {count} ({from})",

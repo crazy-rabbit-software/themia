@@ -6,6 +6,13 @@
   "fence.remove": "Cire shinge",
   "fence.everyView": "Nuna a kowane duba",
   "fence.thisView": "Nuna a wannan duba kaɗai",
+  "fence.tab.all": "Duk shafuka",
+  "fence.tab.add": "Ƙara shafi",
+  "fence.tab.separate": "Raba shafi",
+  "fence.tab.remove": "Cire shafi",
+  "fence.tab.earlier": "Matsar da shi gaba",
+  "fence.tab.later": "Matsar da shi baya",
+  "fence.tab.colour": "Launin shafi",
   "fence.putBack": {
     "one": "Mayar da abu {count} zuwa tebur?",
     "other": "Mayar da abubuwa {count} zuwa tebur?"

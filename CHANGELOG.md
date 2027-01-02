@@ -16,6 +16,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Fences: more rules to sort by. Under More rules a fence sorts by name, by what a shortcut points to, by size or by date; any rule is enough or all have to match, and each can be reversed.
 - Fences: see on a fence's page how many icons match, sort what is on the desktop already with Sort the desktop now, and choose which fence comes first if several match.
 - Fences: show one fence on every view. Right-click it and choose Show on every view, or switch it on on its page. Its place, its look and its icons are then the same everywhere, and what you change on one view changes on all.
+- Fences: several in one frame, as tabs. In edit mode drag a fence onto another's title bar, or select several and choose Combine as tabs. Click a tab, turn the mouse wheel over the tabs or press Ctrl+Tab to switch. Each tab keeps its own icons, rules and sorting, and can have its own colour.
+- Fences: drag an icon or a file onto a tab to put it in that one, or hold it there a moment to open it. Right-click a tab to rename, move, separate or remove it; in edit mode, drag it out to make it a fence of its own again.
 - Move to view: right-click one or more desktop icons and send them to another view.
 - Find icon: press Ctrl+F on the desktop, or right-click it, to search the icons of all your views. Choosing one takes you to it. Just typing a name works too.
 - Double-click the empty desktop to hide everything on that display, and again to bring it back. Settings, General can make it hide only the icons and fences, open a program, file or folder of your choice, or do nothing.

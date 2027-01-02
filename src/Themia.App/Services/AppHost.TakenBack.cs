@@ -38,7 +38,7 @@ internal sealed partial class AppHost
     /// <summary>[S-25130] Why <paramref name="payload"/> can't be let go at <paramref name="at"/> (the root's DIPs) of another display; null where it can. A fence under the pointer takes the icons, and a fence on the move keeps its own.</summary>
     private string? HandOffTakenBack(DesktopWindow target, Windows.Foundation.Point at, PlacementPayload payload)
     {
-        var carried = payload.Widgets.Select(w => w.Config).OfType<IHoldsDesktopItems>().SelectMany(f => f.Items).ToHashSet(DesktopItemKeys.Comparer);
+        var carried = payload.Widgets.Select(w => w.Config).OfType<IHoldsDesktopItems>().SelectMany(DesktopFences.AllOf).ToHashSet(DesktopItemKeys.Comparer);
         List<string> keys = [.. payload.Widgets.Select(w => w.Config).OfType<IDesktopItemConfig>().Select(DesktopItemKeys.Of).Where(key => !carried.Contains(key))];
         return keys.Count == 0 || target.FenceUnder(at) is not null ? null : TakenBack(target.Layout, keys);
     }

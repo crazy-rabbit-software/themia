@@ -260,6 +260,33 @@ internal interface IWidgetCardHost
         // ignore: a host with no desktop starts no such drag
     }
 
+    /// <summary>[S-25054] [S-25055] The pointer that pressed <paramref name="tab"/> of this card at <paramref name="press"/> is at <paramref name="at"/> (the widget layer's DIPs).</summary>
+    void DragTab(WidgetCard card, WidgetTab tab, Point press, Point at)
+    {
+        // ignore: a debug render's tabs do not move
+    }
+
+    /// <summary>That drag ended: let go (<paramref name="drop"/>), or given up.</summary>
+    void EndTab(bool drop)
+    {
+        // ignore: as above
+    }
+
+    /// <summary>[S-25051] Show another tab of a card.</summary>
+    void ShowTab(string tabId)
+    {
+        // ignore: as above
+    }
+
+    /// <summary>[S-25052] How many fences are selected on this display.</summary>
+    int SelectedFences => 0;
+
+    /// <summary>[S-25052] The selected fences in one frame, this card's where it is one of them.</summary>
+    void RequestCombine(WidgetCard card)
+    {
+        // ignore: a debug render's selection is drawn, not acted on
+    }
+
     /// <summary>[S-23881] That drag ended: let go (<paramref name="drop"/>), or the pointer was lost.</summary>
     void RightDragEnded(bool drop)
     {
@@ -1182,7 +1209,9 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         _moved = false;
         _dragging = take();
 
-        if (_dragging && _activeHandle is null)
+        // [S-25054] A press on a tab holds that tab, not the frame.
+        _heldTab = _dragging && _activeHandle is null ? TabAt(at) : null;
+        if (_dragging && _activeHandle is null && _heldTab is null)
         {
             _host.BeginMove(this);
         }
@@ -1229,6 +1258,15 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
 
         var (dx, dy) = (now.X - _dragStartPoint.X, now.Y - _dragStartPoint.Y);
         _moved |= _host.EditMode ? CardGestures.MovesInEdit(dx, dy) : CardGestures.Travelled(dx, dy);
+        if (_heldTab is { } tab)
+        {
+            if (_moved)
+            {
+                _host.DragTab(this, tab, _dragStartPoint, now);
+            }
+
+            return false;
+        }
 
         // [S-19102] The pointer's travel as a change of place in the layout, through the one door.
         var (fromX, fromY) = GridGeometry.FractionAt(new DipPoint(_dragStartPoint.X, _dragStartPoint.Y), metrics);
@@ -1358,7 +1396,9 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     private void EndDrag()
     {
         var resizing = _activeHandle is not null;
+        var tab = _heldTab;
         var narrow = _narrowOnRelease && !_moved;
+        _heldTab = null;
         _dragging = false;
         _activeHandle = null;
         _narrowOnRelease = false;
@@ -1369,6 +1409,10 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         if (resizing)
         {
             _host.OnGeometryCommitted(this);
+        }
+        else if (tab is { } held)
+        {
+            narrow &= !EndTabPress(held);
         }
         else
         {
@@ -1532,7 +1576,8 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
             CanRefresh: actions.Any(action => action.Quick == QuickCommand.Refresh),
             CanRename: actions.Any(action => action.Quick == QuickCommand.Rename),
             HoldsStyle: _host.HoldsStyle,
-            SelectedIcons: _host.EditMode ? _host.SelectedIcons : 0);
+            SelectedIcons: _host.EditMode ? _host.SelectedIcons : 0,
+            SelectedFences: _host.EditMode ? _host.SelectedFences : 0);
 
         var entries = new List<ItemMenuEntry>();
         foreach (var item in ShellMenus.ForCard(facts))
@@ -1560,6 +1605,10 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
 
                 case ShellCommand.CreateFence:
                     entries.Add(new ItemMenuEntry(Glyphs.Group, Str.Desktop_Fence_FromSelection.Text(), () => _host.RequestFence(this, at), Section: item.Section));
+                    break;
+
+                case ShellCommand.CombineFences:
+                    entries.Add(new ItemMenuEntry(Glyphs.Group, Str.Desktop_Fence_CombineTabs.Text(), () => _host.RequestCombine(this), Section: item.Section));
                     break;
 
                 default:

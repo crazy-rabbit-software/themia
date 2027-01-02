@@ -6,6 +6,13 @@
   "fence.remove": "Yọ ọgbà kúrò",
   "fence.everyView": "Fi hàn lórí gbogbo ìwò",
   "fence.thisView": "Fi hàn lórí ìwò yìí nìkan",
+  "fence.tab.all": "Gbogbo táàbù",
+  "fence.tab.add": "Fi táàbù kún un",
+  "fence.tab.separate": "Ya táàbù sọ́tọ̀",
+  "fence.tab.remove": "Yọ táàbù kúrò",
+  "fence.tab.earlier": "Gbé e síwájú",
+  "fence.tab.later": "Gbé e sẹ́yìn",
+  "fence.tab.colour": "Àwọ̀ táàbù",
   "fence.putBack": {
     "other": "Dá nǹkan {count} padà sí ojú-iṣẹ́?"
   },

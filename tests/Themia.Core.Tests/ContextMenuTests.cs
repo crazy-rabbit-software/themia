@@ -307,8 +307,8 @@ public sealed class ContextMenuTests
         bool back = true,
         int count = 1,
         bool paste = false,
-        bool refresh = false, bool rename = false, int icons = 0)
-        => new(edit, front, back, count, paste, CanRefresh: refresh, CanRename: rename, SelectedIcons: icons);
+        bool refresh = false, bool rename = false, int icons = 0, int fences = 0)
+        => new(edit, front, back, count, paste, CanRefresh: refresh, CanRename: rename, SelectedIcons: icons, SelectedFences: fences);
 
     private static List<ShellCommand> Commands(IReadOnlyList<ShellMenuItem> items) => [.. items.Select(i => i.Command)];
 
@@ -364,6 +364,13 @@ public sealed class ContextMenuTests
         // Outside edit mode a card's menu is its widget's: the icons have their own.
         Assert.DoesNotContain(ShellCommand.CreateFence, List(Card(edit: false, icons: icons)));
     }
+
+    [Theory]
+    [InlineData(1, 1, false)]
+    [InlineData(3, 1, false)]
+    [InlineData(2, 2, true)]
+    public void S25052_edit_mode_offers_to_combine_several_selected_fences(int selected, int fences, bool offered)
+        => Assert.Equal(offered, List(Card(count: selected, fences: fences)).Contains(ShellCommand.CombineFences));
 
     [Fact]
     public void S23692_the_desktop_submenu_leaves_out_what_the_card_has_and_windows_classic_menu()

@@ -6,6 +6,13 @@
   "fence.remove": "ಬೇಲಿ ತೆಗೆದುಹಾಕು",
   "fence.everyView": "ಪ್ರತಿ ವೀಕ್ಷಣೆಯಲ್ಲಿ ತೋರಿಸು",
   "fence.thisView": "ಈ ವೀಕ್ಷಣೆಯಲ್ಲಿ ಮಾತ್ರ ತೋರಿಸು",
+  "fence.tab.all": "ಎಲ್ಲಾ ಟ್ಯಾಬ್‌ಗಳು",
+  "fence.tab.add": "ಟ್ಯಾಬ್ ಸೇರಿಸಿ",
+  "fence.tab.separate": "ಟ್ಯಾಬ್ ಬೇರ್ಪಡಿಸಿ",
+  "fence.tab.remove": "ಟ್ಯಾಬ್ ತೆಗೆದುಹಾಕಿ",
+  "fence.tab.earlier": "ಮುಂದಕ್ಕೆ ಸರಿಸಿ",
+  "fence.tab.later": "ಹಿಂದಕ್ಕೆ ಸರಿಸಿ",
+  "fence.tab.colour": "ಟ್ಯಾಬ್ ಬಣ್ಣ",
   "fence.putBack": {
     "one": "{count} ಐಟಂ ಅನ್ನು ಡೆಸ್ಕ್‌ಟಾಪ್‌ಗೆ ಮರಳಿ ಇರಿಸಬೇಕೇ?",
     "other": "{count} ಐಟಂಗಳನ್ನು ಡೆಸ್ಕ್‌ಟಾಪ್‌ಗೆ ಮರಳಿ ಇರಿಸಬೇಕೇ?"

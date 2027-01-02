@@ -94,6 +94,12 @@ internal sealed partial class AppHost
             return;
         }
 
+        // [S-25059] In a tab that is not shown: that tab first.
+        if (DesktopFences.Holding(at.Layout, key) is { Shown: false } tab)
+        {
+            ShowTab(tab.Id);
+        }
+
         if (DesktopFences.Holding(at.Layout, key) is { } fence)
         {
             if (RollUps.IsUp(fence.Fence))

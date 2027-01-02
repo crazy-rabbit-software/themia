@@ -33,6 +33,7 @@
   "desktop.restore.skippedBody": "휴지통에 더 이상 없거나 다른 항목이 같은 이름을 사용하고 있습니다.",
   "desktop.fence.createHere": "여기에 펜스 만들기",
   "desktop.fence.fromSelection": "선택 항목으로 펜스 만들기",
+  "desktop.fence.combineTabs": "탭으로 합치기",
   "desktop.fence.collectsThis": "이 펜스가 모으는 항목: {what}",
   "desktop.fence.collects": "“{name}”에 모이는 항목: {what}",
   "desktop.fence.sorted": "“{name}”(으)로 이동: {count} ({from})",

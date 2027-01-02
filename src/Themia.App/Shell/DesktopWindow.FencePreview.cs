@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Themia.App.Services;
 using Themia.App.Shell.Motion;
+using Themia.App.Widgets;
 using Themia.Core.Desktop;
 using Themia.Core.Geometry;
 using Themia.Core.Model;
@@ -83,7 +84,7 @@ internal sealed partial class DesktopWindow
             return;
         }
 
-        Light(next is { AtHead: true, Target: { } taker } ? taker.Widget.Id : null);
+        Light(next is { AtHead: true, Target: { } taker } ? (taker.Widget.Id, _overTab) : null);
 
         var ids = (_fencing?.Rects.Keys ?? []).Concat(next?.Rects.Keys ?? []).Where(id => !moving.Contains(id)).ToHashSet(StringComparer.Ordinal);
         var cards = _cards.Where(c => ids.Contains(c.Model.Id)).ToList();
@@ -153,28 +154,44 @@ internal sealed partial class DesktopWindow
         }
     }
 
-    /// <summary>[S-20461] The rolled-up fence lit as a drop target, by its id.</summary>
-    private string? _lit;
+    /// <summary>[S-20461] The rolled-up fence lit as a drop target, by its id; [S-25058] the tab of it, where a tab is what takes the icons.</summary>
+    private (string Fence, string? Tab)? _lit;
 
-    /// <summary>[S-20461] Light the title bar of the fence <paramref name="fence"/> alone; null puts the light out.</summary>
-    private void Light(string? fence)
+    /// <summary>[S-20461] Light the title bar of a fence alone, [S-25058] or one tab of it; null puts the light out.</summary>
+    private void Light((string Fence, string? Tab)? to)
     {
-        if (string.Equals(fence, _lit, StringComparison.Ordinal))
+        if (to == _lit)
         {
             return;
         }
 
         if (_lit is { } was)
         {
-            (CardFor(was)?.View as IWidgetHoldsIcons)?.PreviewTaken(false);
+            Lit(was, on: false);
         }
 
-        _lit = fence;
-        if (fence is not null)
+        _lit = to;
+        if (to is { } now)
         {
-            (CardFor(fence)?.View as IWidgetHoldsIcons)?.PreviewTaken(true);
+            Lit(now, on: true);
         }
     }
+
+    private void Lit((string Fence, string? Tab) at, bool on)
+    {
+        var view = CardFor(at.Fence)?.View;
+        if (at.Tab is not null)
+        {
+            (view as IWidgetTabs)?.LightTab(on ? at.Tab : null);
+        }
+        else
+        {
+            (view as IWidgetHoldsIcons)?.PreviewTaken(on);
+        }
+    }
+
+    /// <summary>[S-25058] The tab the held icon is on, as last seen.</summary>
+    private string? _overTab;
 
     /// <summary>[S-20461] The rolled-up fence on whose title bar the held icon is, as last seen.</summary>
     private string? _over;
@@ -185,7 +202,10 @@ internal sealed partial class DesktopWindow
     /// </summary>
     private bool HoldOver((double X, double Y)? pointer)
     {
-        var now = pointer is { } p && _host.RolledUnder(this, p) is { OnHead: true, Fence: var on } ? on.Widget.Id : null;
+        // [S-25058] A tab takes it too, and is shown after a moment.
+        _overTab = TabUnder(pointer);
+        _host.HoldOverTab(_overTab);
+        var now = _overTab ?? (pointer is { } p && _host.RolledUnder(this, p) is { OnHead: true, Fence: var on } ? on.Widget.Id : null);
         if (string.Equals(now, _over, StringComparison.Ordinal))
         {
             return false;
@@ -193,6 +213,16 @@ internal sealed partial class DesktopWindow
 
         _over = now;
         return true;
+    }
+
+    /// <summary>[S-25058] The tab under what is held here is shown now: what letting go would do is another, and is shown with the pointer still.</summary>
+    internal void TabOpened()
+    {
+        (_over, _lit) = (string.Empty, null);
+        if (_move is { HeldByIcon: true, Moved: true } move)
+        {
+            StepMove(move, move.Dx, move.Dy);
+        }
     }
 
     /// <summary>[S-13042] The widgets no card draws now, icons nearly always: the ones their fences do not show, [S-20220] as a held move would leave them.</summary>
@@ -376,7 +406,8 @@ internal sealed partial class DesktopWindow
     private void EndFencing()
     {
         // Let go over a fence open for now: the pointer is over it still, and its own hover goes on from there.
-        _over = default;
+        (_over, _overTab) = (null, null);
+        _host.HoldOverTab(null);
         Light(null);
         EndHeldLooks();
         foreach (var fence in _counted)

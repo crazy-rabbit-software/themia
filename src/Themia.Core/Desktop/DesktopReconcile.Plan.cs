@@ -232,7 +232,7 @@ public static partial class DesktopReconcile
         // the fence lays it on its cell in the same change.
         bool IntoFence(ViewState view, string fenceId, DesktopItem item, DesktopLandingSpot? spot)
         {
-            if (DesktopFences.On(view.Arrangement).FirstOrDefault(on => string.Equals(on.Widget.Id, fenceId, StringComparison.Ordinal)) is not { Fence: { Source: not FenceSource.Search } fence } at)
+            if (DesktopFences.At(view.Arrangement, fenceId) is not { Fence: { Source: not FenceSource.Search } fence } at)
             {
                 return false;
             }

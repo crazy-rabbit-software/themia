@@ -88,6 +88,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         // fence's files and a picture's items are the view's own. [S-10910] Its title is its name, renamed in place.
         Head.Searched += OnSearched;
         Head.Renames = OpenTitleBox;
+        Head.PickFirst = PickFound;
         Children.Add(_frame);
 
         _empty.HorizontalAlignment = HorizontalAlignment.Center;
@@ -297,6 +298,18 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
             return false;
         }
 
+        // [S-25060] Another tab, of a search fence too.
+        if (key is WidgetKey.NextTab or WidgetKey.PreviousTab)
+        {
+            if (NextTab(back: key == WidgetKey.PreviousTab) is not { } next)
+            {
+                return false;
+            }
+
+            PickTab(next);
+            return true;
+        }
+
         // [S-13023] A search fence's files are its own: its keys work on them.
         if (Searches && key != WidgetKey.Rename)
         {
@@ -343,6 +356,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
                     .. Renaming,
                     .. _frame.Actions,
                     .. Everywhere(id),
+                    .. TabActions(id),
                     new(Glyphs.Delete, FenceStr.Fence_Remove.Text(), () => _ = RemoveAsync(id), MenuSection.Remove),
                 ];
             }
@@ -354,6 +368,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
                 .. Renaming,
                 .. _frame.Actions,
                 .. Everywhere(id),
+                .. TabActions(id),
                 new(Glyphs.Delete, FenceStr.Fence_Remove.Text(), () => _ = RemoveAsync(id), MenuSection.Remove),
             ];
         }
@@ -375,7 +390,8 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     {
         try
         {
-            var count = _config.Items.Count;
+            // [S-25056] The whole frame: what every tab holds.
+            var count = FenceTabs.Of(_config).Sum(tab => tab.Items.Count);
             if (count == 0 || await ConfirmDialog.AskAsync(this, FenceStr.Fence_PutBack.Plural(count), FenceStr.Fence_PutBack_Action.Text()).ConfigureAwait(true))
             {
                 Fences.Remove(id);
@@ -496,6 +512,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         // [S-14315] The title bar is its display's title rows, never past the card's foot (the frame's rule).
         _frame.Band = Cells.Title;
         Head.Title = HeadLayout.Title(_config.Name, FenceStr.Fence_Label.Text());
+        ShowTabs();
         (Head.Phrase, Head.PhraseFigure) = FenceFilter.Words(_config.Source, _config.Rules);
 
         // [S-20166] Rolled up, some of what it holds: the desktop's items by what their icons are drawn from ([S-21778]), else what it draws itself.

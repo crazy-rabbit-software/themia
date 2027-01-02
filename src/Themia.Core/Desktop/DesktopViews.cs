@@ -16,7 +16,7 @@ public static class DesktopViews
     /// hold them. A fence of files found by Windows Search ([S-13023]) holds none and stays.
     /// </summary>
     public static bool IsOfIcons(WidgetConfig config)
-        => config is IDesktopItemConfig || (config is IHoldsDesktopItems fence && fence.Source != FenceSource.Search);
+        => config is IDesktopItemConfig || (config is IHoldsDesktopItems fence && FenceTabs.Of(fence).Any(tab => tab.Source != FenceSource.Search));
 
     /// <summary>[S-24803] Whether the display <paramref name="displayId"/> shows the desktop's icons.</summary>
     public static bool IconsOn(AppState state, string displayId)

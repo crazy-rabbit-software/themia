@@ -38,6 +38,24 @@ public interface IDesktopFences
     /// <summary>[S-25075] The fence stands on every view from now on, its icons with it, or on this one alone again. One undo step.</summary>
     void ShowOnEveryView(string fenceId, bool on);
 
+    /// <summary>[S-25051] The tab <paramref name="tabId"/> is the one its frame shows. A look: no undo step.</summary>
+    void ShowTab(string tabId);
+
+    /// <summary>[S-25053] A new, empty fence as a tab of the frame <paramref name="fenceId"/>, after the one it shows, and shown. One undo step.</summary>
+    void AddTab(string fenceId);
+
+    /// <summary>[S-25054] The tab <paramref name="tabId"/> stands at <paramref name="to"/> among its frame's. One undo step.</summary>
+    void MoveTab(string tabId, int to);
+
+    /// <summary>[S-25055] The tab <paramref name="tabId"/> is a fence on its own again, beside its frame. One undo step.</summary>
+    void SeparateTab(string tabId);
+
+    /// <summary>[S-25056] The tab <paramref name="tabId"/> goes, never a file: its items are back on the free desktop. One undo step.</summary>
+    void RemoveTab(string tabId);
+
+    /// <summary>[S-25058] Something is held over the tab <paramref name="tabId"/>, not shown: it is after a moment. Null: over none.</summary>
+    void HoldOverTab(string? tabId);
+
     /// <summary>
     /// [S-18810] The fence's head searches for <paramref name="query"/>: it shows the items whose name holds every word of it, on
     /// its first cells in its order, the others not drawn; empty shows them all again. A look, never stored and no undo step;

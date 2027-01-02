@@ -6,6 +6,13 @@
   "fence.remove": "Usuń ramkę",
   "fence.everyView": "Pokaż w każdym widoku",
   "fence.thisView": "Pokaż tylko w tym widoku",
+  "fence.tab.all": "Wszystkie karty",
+  "fence.tab.add": "Dodaj kartę",
+  "fence.tab.separate": "Oddziel kartę",
+  "fence.tab.remove": "Usuń kartę",
+  "fence.tab.earlier": "Przesuń wcześniej",
+  "fence.tab.later": "Przesuń dalej",
+  "fence.tab.colour": "Kolor karty",
   "fence.putBack": {
     "one": "Przywrócić {count} element na pulpit?",
     "few": "Przywrócić {count} elementy na pulpit?",

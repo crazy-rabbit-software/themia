@@ -72,7 +72,10 @@ public readonly record struct LicenseUsage(int Widgets, int Views, int Icons = 0
     public static bool IsIcon(WidgetConfig config) => config is IDesktopItemConfig;
 
     /// <summary>How many widgets with these configs count towards the limit.</summary>
-    public static int Counted(IEnumerable<WidgetConfig> configs) => configs.Count(static c => !IsIcon(c));
+    public static int Counted(IEnumerable<WidgetConfig> configs) => configs.Sum(Weight);
+
+    /// <summary>[S-25065] What one counts for: an icon nothing, a fence with tabs one for each, as they counted before they stood in one frame.</summary>
+    private static int Weight(WidgetConfig config) => IsIcon(config) ? 0 : config is IHoldsDesktopItems fence ? FenceTabs.Of(fence).Count : 1;
 
     /// <summary>
     /// [S-1065] Counted across ALL views, as the original's <c>totalWidgetCount</c>.
@@ -94,7 +97,7 @@ public readonly record struct LicenseUsage(int Widgets, int Views, int Icons = 0
             }
             else if (EveryView.IdOf(widget.Config) is not { } id || everywhere.Add(id))
             {
-                widgets++;
+                widgets += Weight(widget.Config);
             }
         }
 

@@ -20,8 +20,12 @@ namespace Themia.Core.Model;
 /// </summary>
 public sealed class EveryView
 {
-    /// <summary>One view's own as a change left it; a fence's items and their icons on that view beside its other settings.</summary>
-    private sealed record Mark(string WidgetId, FracRect Box, GridSpace Grid, ViewWidget Look, string Config, IReadOnlyList<string> Items, IReadOnlyDictionary<string, IconMark> Icons);
+    /// <summary>One view's own as a change left it; a fence's items, [S-25064] those of each of its tabs, and their icons on that view beside its other settings.</summary>
+    private sealed record Mark(string WidgetId, FracRect Box, GridSpace Grid, ViewWidget Look, string Config, IReadOnlyDictionary<string, IReadOnlyList<string>> Items, IReadOnlyDictionary<string, IconMark> Icons)
+    {
+        /// <summary>[S-25064] What the tab <paramref name="tab"/> held; nothing where there was no such tab.</summary>
+        public IReadOnlyList<string> Held(string tab) => Items.GetValueOrDefault(tab) ?? [];
+    }
 
     /// <summary>An icon a fence held on one view.</summary>
     private sealed record IconMark(string WidgetId, ViewWidget Look, string Config);
@@ -168,7 +172,7 @@ public sealed class EveryView
         view.Remove(widget.Id);
         if (widget.Config is IHoldsDesktopItems fence)
         {
-            TakeIcons(view, fence.Items);
+            TakeIcons(view, DesktopFences.AllOf(fence));
         }
     }
 
@@ -249,7 +253,7 @@ public sealed class EveryView
                 var added = new WidgetInstance(source.Widget.Clone()) { Rect = box };
                 if (added.Config is IHoldsDesktopItems fence)
                 {
-                    fence.Items = [];
+                    Empty(fence);
                     placed?.Add((view, added.Id));
                 }
 
@@ -281,12 +285,27 @@ public sealed class EveryView
         foreach (var other in held.Where(h => !ReferenceEquals(h, source) && Json(h.Widget.Config) != json))
         {
             var config = source.Widget.Config.Clone();
+            var gone = new List<string>();
             if (other.Fence is { } own && config is IHoldsDesktopItems made)
             {
-                made.Items = own.Items;
+                // [S-25064] Each tab keeps what it holds here; with a tab that is no more, its icons go from this view: they are where it went.
+                Empty(made);
+                var tabs = FenceTabs.Of(made).ToDictionary(TabOf);
+                foreach (var tab in FenceTabs.Of(own))
+                {
+                    if (tabs.TryGetValue(TabOf(tab), out var same))
+                    {
+                        same.Items = tab.Items;
+                    }
+                    else
+                    {
+                        gone.AddRange(tab.Items);
+                    }
+                }
             }
 
             other.Widget.Config = config;
+            TakeIcons(other.View, gone);
             wrote = true;
         }
 
@@ -326,42 +345,25 @@ public sealed class EveryView
             // Its icon was taken off the view, and with it its place in the fence.
             if (MarkOn(holder) is { } mark)
             {
-                wrote |= holder.Fence!.Items.RemoveAll(key => mark.Icons.ContainsKey(key) && !icons[holder].ContainsKey(key)) > 0;
+                foreach (var tab in FenceTabs.Of(holder.Fence!))
+                {
+                    wrote |= tab.Items.RemoveAll(key => mark.Icons.ContainsKey(key) && !icons[holder].ContainsKey(key)) > 0;
+                }
             }
         }
 
-        var known = new HashSet<string>(was?.Values.SelectMany(m => m.Items) ?? [], DesktopItemKeys.Comparer);
-        bool Joined(Holder holder, string key) => MarkOn(holder) is { } mark
-            ? !mark.Items.Contains(key, DesktopItemKeys.Comparer) || (icons[holder].TryGetValue(key, out var icon) && mark.Icons.TryGetValue(key, out var old) && old.WidgetId != icon.Id)
-            : !known.Contains(key);
-        var joined = held.ToDictionary(h => h, h => h.Fence!.Items.Where(key => Joined(h, key)).ToList(), (IEqualityComparer<Holder>)ReferenceEqualityComparer.Instance);
-        var left = new HashSet<string>(held.SelectMany(h => MarkOn(h)?.Items.Except(h.Fence!.Items, DesktopItemKeys.Comparer) ?? []), DesktopItemKeys.Comparer);
-        left.ExceptWith(joined.Values.SelectMany(keys => keys));
-
-        // The order of the one something was put in, else of the one that changed.
-        var lead = held.FirstOrDefault(h => was is not null && MarkOn(h) is not null && joined[h].Count > 0)
-            ?? Source(held, was, static (h, mark) => !mark.Items.SequenceEqual(h.Fence!.Items, DesktopItemKeys.Comparer));
-        var items = lead.Fence!.Items.Where(key => !left.Contains(key)).ToList();
-        foreach (var key in held.Where(h => !ReferenceEquals(h, lead)).SelectMany(h => was is null ? h.Fence!.Items : joined[h]))
+        // [S-25064] Tab by tab, and the icons of all of them after: one that went from a tab to another stays the widget it is.
+        var gone = held.ToDictionary(h => h, _ => new List<string>(), (IEqualityComparer<Holder>)ReferenceEqualityComparer.Instance);
+        var tabs = held.ToDictionary(h => h, h => FenceTabs.Of(h.Fence!).ToDictionary(TabOf), (IEqualityComparer<Holder>)ReferenceEqualityComparer.Instance);
+        foreach (var tab in tabs[held[0]].Keys)
         {
-            if (!items.Contains(key, DesktopItemKeys.Comparer))
-            {
-                items.Add(key);
-            }
+            wrote |= ShareTab([.. held.Where(h => tabs[h].ContainsKey(tab)).Select(h => (h, tabs[h][tab]))], tab, was, icons, gone);
         }
 
         foreach (var holder in held)
         {
-            var fence = holder.Fence!;
-            if (!fence.Items.SequenceEqual(items, StringComparer.Ordinal))
-            {
-                var gone = fence.Items.Except(items, DesktopItemKeys.Comparer).ToList();
-                fence.Items = [.. items];
-                TakeIcons(holder.View, gone);
-                wrote = true;
-            }
-
-            foreach (var key in items.Where(key => !icons[holder].ContainsKey(key)))
+            TakeIcons(holder.View, gone[holder]);
+            foreach (var key in DesktopFences.AllOf(holder.Fence!).Where(key => !icons[holder].ContainsKey(key)).ToList())
             {
                 if (held.Select(h => icons[h].GetValueOrDefault(key)).FirstOrDefault(icon => icon is not null) is not { } icon)
                 {
@@ -380,6 +382,47 @@ public sealed class EveryView
         return wrote;
     }
 
+    /// <summary><see cref="ShareItems"/> for the tab <paramref name="tab"/>, each holder's own beside it; what leaves it is added to <paramref name="gone"/>.</summary>
+    private static bool ShareTab(IReadOnlyList<(Holder Holder, IHoldsDesktopItems Fence)> held, string tab, Dictionary<string, Mark>? was,
+        Dictionary<Holder, Dictionary<string, WidgetInstance>> icons, Dictionary<Holder, List<string>> gone)
+    {
+        Mark? MarkOn(Holder holder) => was?.GetValueOrDefault(holder.View.Id);
+        var known = new HashSet<string>(was?.Values.SelectMany(m => m.Held(tab)) ?? [], DesktopItemKeys.Comparer);
+        bool Joined(Holder holder, string key) => MarkOn(holder) is { } mark
+            ? !mark.Held(tab).Contains(key, DesktopItemKeys.Comparer) || (icons[holder].TryGetValue(key, out var icon) && mark.Icons.TryGetValue(key, out var old) && old.WidgetId != icon.Id)
+            : !known.Contains(key);
+        var joined = held.Select(h => h.Fence.Items.Where(key => Joined(h.Holder, key)).ToList()).ToList();
+        var left = new HashSet<string>(held.SelectMany(h => MarkOn(h.Holder)?.Held(tab).Except(h.Fence.Items, DesktopItemKeys.Comparer) ?? []), DesktopItemKeys.Comparer);
+        left.ExceptWith(joined.SelectMany(keys => keys));
+
+        // The order of the one something was put in, else of the one that changed.
+        var lead = Enumerable.Range(0, held.Count).Where(i => was is not null && MarkOn(held[i].Holder) is not null && joined[i].Count > 0).DefaultIfEmpty(-1).First();
+        if (lead < 0)
+        {
+            var source = Source([.. held.Select(h => h.Holder)], was, (h, mark) => !mark.Held(tab).SequenceEqual(held.First(o => ReferenceEquals(o.Holder, h)).Fence.Items, DesktopItemKeys.Comparer));
+            lead = Enumerable.Range(0, held.Count).First(i => ReferenceEquals(held[i].Holder, source));
+        }
+
+        var items = held[lead].Fence.Items.Where(key => !left.Contains(key)).ToList();
+        foreach (var key in Enumerable.Range(0, held.Count).Where(i => i != lead).SelectMany(i => was is null ? held[i].Fence.Items : joined[i]))
+        {
+            if (!items.Contains(key, DesktopItemKeys.Comparer))
+            {
+                items.Add(key);
+            }
+        }
+
+        var wrote = false;
+        foreach (var (holder, fence) in held.Where(h => !h.Fence.Items.SequenceEqual(items, StringComparer.Ordinal)))
+        {
+            gone[holder].AddRange(fence.Items.Except(items, DesktopItemKeys.Comparer));
+            fence.Items = [.. items];
+            wrote = true;
+        }
+
+        return wrote;
+    }
+
     /// <summary>[S-25077] The settings and the look of each icon the fence holds, from the view they were changed on.</summary>
     private static bool ShareIcons(IReadOnlyList<Holder> held, Dictionary<string, Mark>? was)
     {
@@ -390,7 +433,7 @@ public sealed class EveryView
 
         var wrote = false;
         var icons = held.Select(h => (Icons: IconsOf(h.View), was?.GetValueOrDefault(h.View.Id)?.Icons)).ToList();
-        foreach (var key in fence.Items)
+        foreach (var key in DesktopFences.AllOf(fence))
         {
             var all = icons.Where(i => i.Icons.ContainsKey(key)).Select(i => (Icon: i.Icons[key].Widget, Mark: i.Item2?.GetValueOrDefault(key))).ToList();
             if (all.Count < 2)
@@ -484,10 +527,10 @@ public sealed class EveryView
     private static Mark MarkOf(Holder holder, Mark? was)
     {
         var icons = new Dictionary<string, IconMark>(DesktopItemKeys.Comparer);
-        if (holder.Fence is { Items.Count: > 0 } fence)
+        if (holder.Fence is { } fence && DesktopFences.AllOf(fence).Any())
         {
             var here = IconsOf(holder.View);
-            foreach (var key in fence.Items)
+            foreach (var key in DesktopFences.AllOf(fence))
             {
                 if (here.TryGetValue(key, out var icon))
                 {
@@ -496,7 +539,19 @@ public sealed class EveryView
             }
         }
 
-        return new Mark(holder.Widget.Id, BoxOf(holder), holder.View.Design.Grid, LookOf(holder.Widget), Json(holder.Widget.Config), [.. holder.Fence?.Items ?? []], icons);
+        return new Mark(holder.Widget.Id, BoxOf(holder), holder.View.Design.Grid, LookOf(holder.Widget), Json(holder.Widget.Config),
+            holder.Fence is { } held ? FenceTabs.Of(held).ToDictionary(TabOf, tab => (IReadOnlyList<string>)[.. tab.Items]) : [], icons);
+    }
+
+    /// <summary>[S-25064] What tells a tab from the others of its frame, the same on every view.</summary>
+    private static string TabOf(IHoldsDesktopItems tab) => tab.TabId ?? string.Empty;
+
+    private static void Empty(IHoldsDesktopItems fence)
+    {
+        foreach (var tab in FenceTabs.Of(fence))
+        {
+            tab.Items = [];
+        }
     }
 
     private static ViewWidget LookOf(ViewWidget widget)
@@ -509,10 +564,10 @@ public sealed class EveryView
     /// <summary>A widget's settings as the file has them, a fence's without its items, which have a rule of their own.</summary>
     private static string Json(WidgetConfig config)
     {
-        if (config is IHoldsDesktopItems { Items.Count: > 0 })
+        if (config is IHoldsDesktopItems fence && DesktopFences.AllOf(fence).Any())
         {
             config = config.Clone();
-            ((IHoldsDesktopItems)config).Items = [];
+            Empty((IHoldsDesktopItems)config);
         }
 
         return JsonSerializer.Serialize(config, StateJson.WidgetConfig);

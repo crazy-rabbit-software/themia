@@ -64,7 +64,7 @@ internal sealed partial class AppHost : IDesktopFences
                 continue;
             }
 
-            foreach (var fence in view.Widgets.Select(w => w.Config).OfType<IHoldsDesktopItems>())
+            foreach (var fence in view.Widgets.Select(w => w.Config).OfType<IHoldsDesktopItems>().SelectMany(FenceTabs.Of))
             {
                 if (Sorted(fence, fence.Items) is var ordered && !ordered.SequenceEqual(fence.Items, DesktopItemKeys.Comparer))
                 {
@@ -105,7 +105,7 @@ internal sealed partial class AppHost : IDesktopFences
     internal FencePreview? FencePreview(DesktopWindow surface, IReadOnlyDictionary<string, FracRect> landed, string? held, (double X, double Y)? pointer)
     {
         if (FencesOf(surface.Layout) is not { HasFences: true } fences || surface.Metrics is not { IsUsable: true } screen
-            || DesktopFences.Preview(fences, landed, held, screen, DeskIconSize(surface.Layout.View, screen), ClosedFences(fences, landed.Keys), FenceShows, Sorted, pointer) is not { } preview)
+            || DesktopFences.Preview(fences, landed, held, screen, DeskIconSize(surface.Layout.View, screen), ClosedFences(fences, landed.Keys), FenceShows, Sorted, pointer, surface.TabUnder(pointer)) is not { } preview)
         {
             return null;
         }
@@ -310,7 +310,7 @@ internal sealed partial class AppHost : IDesktopFences
         foreach (var on in DesktopFences.On(ShownArrangement(State.ViewForMonitor(surface.Monitor.Id), surface.Surface)).Reverse())
         {
             var r = on.Widget.Rect;
-            if (!RollUps.IsUp(on.Fence) && on.Fence.Source != FenceSource.Search && x >= r.X && x < r.X + r.W && y >= r.Y && y < r.Y + r.H)
+            if (on.Shown && !RollUps.IsUp(on.Fence) && on.Fence.Source != FenceSource.Search && x >= r.X && x < r.X + r.W && y >= r.Y && y < r.Y + r.H)
             {
                 Scroll(on.Widget.Id, delta > 0 ? -1 : 1, surface);
                 return true;
@@ -336,7 +336,7 @@ internal sealed partial class AppHost : IDesktopFences
 
     /// <summary>[S-18810] Which of a fence's items its search finds, by the item's name; null while no fence searches.</summary>
     private Func<string, string, bool>? FenceShows => _fenceSearches.Count == 0 ? null : (fenceId, key)
-        => !_fenceSearches.TryGetValue(fenceId, out var query)
+        => !_fenceSearches.TryGetValue(FenceTabs.WidgetOf(fenceId), out var query)
             || Themia.Sdk.Bases.Head.HeadSearch.Matches(query, ItemOf(key).Name);
 
     /// <summary>
@@ -406,8 +406,8 @@ internal sealed partial class AppHost : IDesktopFences
             return;
         }
 
-        var (view, widget, fence) = (at.Layout.View, at.Fence.Widget, at.Fence.Fence);
-        var count = fence.Items.Count;
+        var (view, widget) = (at.Layout.View, at.Fence.Widget);
+        var count = DesktopFences.AllOf((IHoldsDesktopItems)widget.Config).Count();
         Mutate(_ => PutBackFenceItems(view, widget.Id), undo: UndoAction.Delete);
         OfferUndo(count > 0 ? Str.Desktop_Fence_Removed.Plural(count) : Str.Shell_Undo_DeletedWidgets.Plural(1));
     }

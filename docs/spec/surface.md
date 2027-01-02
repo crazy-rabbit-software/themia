@@ -1038,7 +1038,7 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
 - **[S-23692]** **A widget's menu is the same on every widget** (`ShellMenus.ForCard`). In use: the bar **Rename,
   Refresh, Settings**; the widget's own lines; **Edit mode, Add widget, Desktop ›**. In edit mode: the bar **Cut, Copy,
   Rename, Delete, Settings**; Paste and Refresh, which the bar has no room for ([S-25160]); Create fence from selection, where several desktop
-  icons are selected ([S-25163]); Bring to front, Send to back, Copy style, Paste style ([S-24994]); Edit mode (checked), Add widget; no line of the
+  icons are selected ([S-25163]); Combine as tabs while several fences are ([S-25052]); Bring to front, Send to back, Copy style, Paste style ([S-24994]); Edit mode (checked), Add widget; no line of the
   widget's own (they are for using it), so that menu is the same to the word everywhere. A slot a widget has nothing for is
   **greyed, never left out**, as Explorer greys Paste: the icons keep their places from one widget to the next. A widget's
   own Copy ("Copy quote", a person's "Copy name") or Paste (a fence's) joins the bar in its slot. **Desktop ›** holds what

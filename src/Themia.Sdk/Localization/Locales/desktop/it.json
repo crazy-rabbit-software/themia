@@ -34,6 +34,7 @@
   "desktop.restore.skippedBody": "Non è più nel Cestino oppure un altro elemento ha ora il suo nome.",
   "desktop.fence.createHere": "Crea riquadro qui",
   "desktop.fence.fromSelection": "Crea riquadro dalla selezione",
+  "desktop.fence.combineTabs": "Combina come schede",
   "desktop.fence.collectsThis": "Questo riquadro raccoglie: {what}",
   "desktop.fence.collects": "“{name}” raccoglie: {what}",
   "desktop.fence.sorted": "Spostati in “{name}”: {count} ({from})",

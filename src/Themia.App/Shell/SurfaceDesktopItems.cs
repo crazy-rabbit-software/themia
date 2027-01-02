@@ -141,6 +141,18 @@ internal sealed class SurfaceDesktopItems(IDesktopItems inner, DesktopWindow sur
 
         public void ShowOnEveryView(string fenceId, bool on) => inner.ShowOnEveryView(fenceId, on);
 
+        public void ShowTab(string tabId) => inner.ShowTab(tabId);
+
+        public void AddTab(string fenceId) => inner.AddTab(fenceId);
+
+        public void MoveTab(string tabId, int to) => inner.MoveTab(tabId, to);
+
+        public void SeparateTab(string tabId) => inner.SeparateTab(tabId);
+
+        public void RemoveTab(string tabId) => inner.RemoveTab(tabId);
+
+        public void HoldOverTab(string? tabId) => inner.HoldOverTab(tabId);
+
         public void Search(string fenceId, string query) => inner.Search(fenceId, query);
 
         public void Remove(string fenceId) => inner.Remove(fenceId);

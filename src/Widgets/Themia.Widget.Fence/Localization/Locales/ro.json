@@ -6,6 +6,13 @@
   "fence.remove": "Elimină chenarul",
   "fence.everyView": "Afișează în fiecare vizualizare",
   "fence.thisView": "Afișează doar în această vizualizare",
+  "fence.tab.all": "Toate filele",
+  "fence.tab.add": "Adăugați o filă",
+  "fence.tab.separate": "Separați fila",
+  "fence.tab.remove": "Eliminați fila",
+  "fence.tab.earlier": "Mutați mai în față",
+  "fence.tab.later": "Mutați mai în spate",
+  "fence.tab.colour": "Culoarea filei",
   "fence.putBack": {
     "one": "Pui {count} element înapoi pe desktop?",
     "few": "Pui cele {count} elemente înapoi pe desktop?",

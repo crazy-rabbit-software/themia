@@ -36,6 +36,7 @@
   "desktop.restore.skippedBody": "Nie ma go już w Koszu albo jego nazwę nosi teraz coś innego.",
   "desktop.fence.createHere": "Utwórz tu ramkę",
   "desktop.fence.fromSelection": "Utwórz ramkę z zaznaczenia",
+  "desktop.fence.combineTabs": "Połącz jako karty",
   "desktop.fence.collectsThis": "Ta ramka zbiera: {what}",
   "desktop.fence.collects": "„{name}” zbiera: {what}",
   "desktop.fence.sorted": "Przeniesiono do „{name}”: {count} ({from})",

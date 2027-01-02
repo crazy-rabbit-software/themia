@@ -6,6 +6,13 @@
   "fence.remove": "વાડ દૂર કરો",
   "fence.everyView": "દરેક વ્યૂ પર બતાવો",
   "fence.thisView": "ફક્ત આ વ્યૂ પર બતાવો",
+  "fence.tab.all": "બધા ટૅબ",
+  "fence.tab.add": "ટૅબ ઉમેરો",
+  "fence.tab.separate": "ટૅબ અલગ કરો",
+  "fence.tab.remove": "ટૅબ દૂર કરો",
+  "fence.tab.earlier": "આગળ ખસેડો",
+  "fence.tab.later": "પાછળ ખસેડો",
+  "fence.tab.colour": "ટૅબનો રંગ",
   "fence.putBack": {
     "one": "{count} આઇટમ ડેસ્કટોપ પર પાછી મૂકીએ?",
     "other": "{count} આઇટમ્સ ડેસ્કટોપ પર પાછી મૂકીએ?"

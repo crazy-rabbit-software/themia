@@ -6,6 +6,13 @@
   "fence.remove": "إزالة الإطار",
   "fence.everyView": "إظهار في كل مشهد",
   "fence.thisView": "إظهار في هذا المشهد فقط",
+  "fence.tab.all": "كل علامات التبويب",
+  "fence.tab.add": "إضافة علامة تبويب",
+  "fence.tab.separate": "فصل علامة التبويب",
+  "fence.tab.remove": "إزالة علامة التبويب",
+  "fence.tab.earlier": "نقل إلى ما قبل",
+  "fence.tab.later": "نقل إلى ما بعد",
+  "fence.tab.colour": "لون علامة التبويب",
   "fence.putBack": {
     "zero": "هل تريد إعادة {count} عنصر إلى سطح المكتب؟",
     "one": "هل تريد إعادة {count} عنصر إلى سطح المكتب؟",

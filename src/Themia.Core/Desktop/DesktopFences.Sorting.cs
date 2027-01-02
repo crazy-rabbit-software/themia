@@ -13,7 +13,7 @@ public static partial class DesktopFences
     private static int Turn(IHoldsDesktopItems fence) => fence.Rules is { Place: > 0 } rules ? rules.Place : int.MaxValue;
 
     /// <summary>[S-25005] <see cref="Holders"/> in the order an item is offered to them: the user's, else the view's own.</summary>
-    private static IEnumerable<(string Id, IHoldsDesktopItems Fence)> InTurn(ViewState view) => Holders(view).OrderBy(on => Turn(on.Fence));
+    private static IEnumerable<(string Id, IHoldsDesktopItems Fence, ViewWidget Widget)> InTurn(ViewState view) => Holders(view).OrderBy(on => Turn(on.Fence));
 
     private static IEnumerable<FenceOn> InTurn(IEnumerable<FenceOn> fences) => fences.OrderBy(on => Turn(on.Fence));
 
@@ -119,7 +119,7 @@ public static partial class DesktopFences
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(listing);
-        if (On(layout).FirstOrDefault(on => string.Equals(on.Widget.Id, fenceId, StringComparison.Ordinal)) is not { Fence: { Source: FenceSource.Held } fence }
+        if (At(layout, fenceId) is not { Fence: { Source: FenceSource.Held } fence }
             || Loose(state, layout.View, fence, listing) is not { Count: > 0 } loose)
         {
             return [];

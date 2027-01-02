@@ -34,6 +34,7 @@
   "desktop.restore.skippedBody": "તે હવે રિસાયકલ બિનમાં નથી, અથવા તેનું નામ હવે બીજા કશાનું છે.",
   "desktop.fence.createHere": "અહીં વાડ બનાવો",
   "desktop.fence.fromSelection": "પસંદગીમાંથી વાડ બનાવો",
+  "desktop.fence.combineTabs": "ટૅબ તરીકે જોડો",
   "desktop.fence.collectsThis": "આ વાડ એકત્ર કરે છે: {what}",
   "desktop.fence.collects": "“{name}” એકત્ર કરે છે: {what}",
   "desktop.fence.sorted": "“{name}” માં ખસેડ્યું: {count} ({from})",

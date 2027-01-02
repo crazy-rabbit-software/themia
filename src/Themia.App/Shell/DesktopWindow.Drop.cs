@@ -222,11 +222,19 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
         }
     }
 
-    /// <summary>[S-23884] The fence that takes what arrives at <paramref name="at"/> (the root's DIPs), or null for the free desktop.</summary>
+    /// <summary>[S-23884] The fence that takes what arrives at <paramref name="at"/> (the root's DIPs), [S-25058] or the tab of one there; null for the free desktop.</summary>
     internal string? FenceUnder(Point at)
-        => DropHitAt(at).Card is { } card && _host.FencesOf(Layout).FenceAt(card.Model.Id) is { } fence && fence.Fence.Source != Themia.Sdk.FenceSource.Search
-            ? fence.Widget.Id
-            : null;
+    {
+        if (DropHitAt(at).Card is not { } card)
+        {
+            return null;
+        }
+
+        var fences = _host.FencesOf(Layout);
+        var tab = (card.View as IWidgetTabs)?.TabAt(_root.TransformToVisual(card.View).TransformPoint(at));
+        var fence = tab is { } over ? fences.Tab(over.Id) : fences.FenceAt(card.Model.Id);
+        return fence is { } on && on.Fence.Source != Themia.Sdk.FenceSource.Search ? on.Id : null;
+    }
 
     /// <summary>Revoke the drop target before the window goes; a drag in flight is left first.</summary>
     private void DetachDropTarget()

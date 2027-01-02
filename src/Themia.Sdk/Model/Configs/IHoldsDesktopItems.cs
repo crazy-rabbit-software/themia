@@ -55,4 +55,19 @@ public interface IHoldsDesktopItems : IHeaded
 
     /// <summary>[S-13023] A search fence's place, recency and count (its rules are <see cref="Rules"/>).</summary>
     FenceQuery Query { get; set; }
+
+    /// <summary>[S-25050] What tells it from the other tabs of its frame; null for the one the frame began with, and for a fence that never had another.</summary>
+    string? TabId { get; set; }
+
+    /// <summary>[S-25050] The other tabs of the frame, in their order, while this one is shown: each a fence of its own with its items, rules and sorting. Empty for a fence without tabs and for a tab that is not shown.</summary>
+    IReadOnlyList<IHoldsDesktopItems> Tabs { get; }
+
+    /// <summary>[S-25050] Where among <see cref="Tabs"/> this one stands.</summary>
+    int TabAt { get; }
+
+    /// <summary>[S-25054] The colour its tab is marked with (#RRGGBB); null for none.</summary>
+    string? TabColour { get; set; }
+
+    /// <summary>[S-25050] Carry <paramref name="others"/> as the frame's other tabs, this one at <paramref name="at"/> among them. The host's rules alone (<c>DesktopFences.Frame</c>).</summary>
+    void SetTabs(IReadOnlyList<IHoldsDesktopItems> others, int at);
 }

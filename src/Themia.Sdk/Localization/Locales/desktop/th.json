@@ -33,6 +33,7 @@
   "desktop.restore.skippedBody": "รายการไม่อยู่ในถังรีไซเคิลแล้ว หรือมีสิ่งอื่นใช้ชื่อนั้นอยู่",
   "desktop.fence.createHere": "สร้างกรอบไอคอนที่นี่",
   "desktop.fence.fromSelection": "สร้างกรอบไอคอนจากรายการที่เลือก",
+  "desktop.fence.combineTabs": "รวมเป็นแท็บ",
   "desktop.fence.collectsThis": "กรอบไอคอนนี้รวบรวม: {what}",
   "desktop.fence.collects": "“{name}” รวบรวม: {what}",
   "desktop.fence.sorted": "ย้ายไปที่ “{name}”: {count} ({from})",

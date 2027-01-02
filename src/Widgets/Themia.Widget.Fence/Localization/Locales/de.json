@@ -6,6 +6,13 @@
   "fence.remove": "Symbolrahmen entfernen",
   "fence.everyView": "In jeder Ansicht zeigen",
   "fence.thisView": "Nur in dieser Ansicht zeigen",
+  "fence.tab.all": "Alle Tabs",
+  "fence.tab.add": "Tab hinzufügen",
+  "fence.tab.separate": "Tab abtrennen",
+  "fence.tab.remove": "Tab entfernen",
+  "fence.tab.earlier": "Nach vorn verschieben",
+  "fence.tab.later": "Nach hinten verschieben",
+  "fence.tab.colour": "Tabfarbe",
   "fence.putBack": {
     "one": "{count} Element zurück auf den Desktop legen?",
     "other": "{count} Elemente zurück auf den Desktop legen?"

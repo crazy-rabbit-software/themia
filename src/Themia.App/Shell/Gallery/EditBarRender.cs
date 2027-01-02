@@ -432,6 +432,9 @@ internal static partial class EditBarRender
         // [S-25000] One with further rules, all of which have to match.
         PropsCard[] fenceRuled = [fence[0] with { Config = FenceSample.Ruled }];
 
+        // [S-25057] One of two tabs: its page has the tab's colour.
+        PropsCard[] fenceTabbed = [fence[0] with { Config = """{ "name": "Work", "tabId": "a", "tabColour": "#0078D7", "tabs": [{ "name": "Photos", "tabId": "b" }] }""" }];
+
         PropsCard[] fenceFound = [new(new WidgetId("fence"), 140, 160, 300, 240, true, Config: """{ "name": "Slides", "source": "search", "query": { "folder": "D:\\Northwind" } }""")];
 
         // [S-20376] The gallery over a folder and over one picture (its card the sample pictures); [S-20382] the batteries; [S-20387] the agenda.
@@ -682,6 +685,7 @@ internal static partial class EditBarRender
             // A fence, its name in a box; its rules open; one set to found files, with where and how many ([S-20389]).
             // [S-2351] What a line asks, asked in place in its own card: a list's Add… refused and given, a list item's Rename….
             (fence, "fence", null, null, null),
+            (fenceTabbed, "fence-tabs", null, null, null),
             (fence, "fence-rules", "w/" + FenceRules, null, null),
             (fenceRuled, "fence-ruled", null, null, null),
             (fenceRuled, "fence-more", "w/" + FenceSample.More, null, null),

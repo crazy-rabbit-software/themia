@@ -15,7 +15,7 @@ public static partial class DesktopFences
     {
         ArgumentNullException.ThrowIfNull(view);
         var held = new HashSet<string>(DesktopItemKeys.Comparer);
-        foreach (var (_, fence) in Holders(view))
+        foreach (var (_, fence, _) in Holders(view))
         {
             held.UnionWith(fence.Items);
         }
@@ -45,18 +45,15 @@ public static partial class DesktopFences
     /// </summary>
     public static FenceOn? FenceAt(Arrangement layout, string widgetId) => FenceIndex.Of(layout).FenceAt(widgetId);
 
-    /// <summary>The fence widget <paramref name="fenceId"/> and the arrangement that places it, or null.</summary>
+    /// <summary>The fence <paramref name="fenceId"/> (<see cref="At"/>) and the arrangement that places it, or null.</summary>
     public static (Arrangement Layout, FenceOn Fence)? Find(AppState state, string fenceId)
     {
         ArgumentNullException.ThrowIfNull(state);
         foreach (var layout in state.Views.Select(v => v.Arrangement))
         {
-            foreach (var widget in layout.Widgets)
+            if (At(layout, fenceId) is { } on)
             {
-                if (string.Equals(widget.Id, fenceId, StringComparison.Ordinal) && widget.Config is IHoldsDesktopItems fence)
-                {
-                    return (layout, new FenceOn(widget, fence));
-                }
+                return (layout, on);
             }
         }
 
@@ -76,8 +73,7 @@ public static partial class DesktopFences
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(keys);
-        var target = On(layout).FirstOrDefault(on => string.Equals(on.Widget.Id, fenceId, StringComparison.Ordinal));
-        if (target.Fence is null || target.Fence.Source == FenceSource.Search)
+        if (At(layout, fenceId) is not { Fence.Source: not FenceSource.Search } target)
         {
             return 0;
         }
@@ -134,7 +130,7 @@ public static partial class DesktopFences
         ArgumentNullException.ThrowIfNull(keys);
         var set = new HashSet<string>(keys, DesktopItemKeys.Comparer);
         var left = new List<string>();
-        foreach (var (_, fence) in Holders(view))
+        foreach (var (_, fence, _) in Holders(view))
         {
             left.AddRange(fence.Items.Where(set.Contains));
             fence.Items.RemoveAll(set.Contains);
@@ -148,7 +144,7 @@ public static partial class DesktopFences
     {
         ArgumentNullException.ThrowIfNull(state);
         var count = 0;
-        foreach (var (_, fence) in state.Views.SelectMany(Holders))
+        foreach (var (_, fence, _) in state.Views.SelectMany(Holders))
         {
             var items = fence.Items;
             for (var i = 0; i < items.Count; i++)
@@ -212,7 +208,7 @@ public static partial class DesktopFences
         if (widget.Config is IDesktopItemConfig moving)
         {
             var key = DesktopItemKeys.Of(moving);
-            var shared = Holders(view).FirstOrDefault(on => on.Fence.Items.Contains(key, DesktopItemKeys.Comparer)).Fence is { } holder ? EveryView.IdOf(holder) : null;
+            var shared = Holders(view).FirstOrDefault(on => on.Fence.Items.Contains(key, DesktopItemKeys.Comparer)).Widget is { } holder ? EveryView.IdOf(holder.Config) : null;
             _ = TakeOut(view, [key]); // ignore: a free icon is in none
             foreach (var other in shared is null ? [] : state.Views.Where(v => !ReferenceEquals(v, view)))
             {
@@ -227,7 +223,7 @@ public static partial class DesktopFences
             return [];
         }
 
-        var held = new HashSet<string>(fence.Items.Where(k => !DesktopItemKeys.IsOwn(k)), DesktopItemKeys.Comparer);
+        var held = new HashSet<string>(AllOf(fence).Where(k => !DesktopItemKeys.IsOwn(k)), DesktopItemKeys.Comparer);
         var icons = view.Arrangement.Widgets.Where(w => w.Config is IDesktopItemConfig { Item: { Length: > 0 } item } && held.Contains(item)).ToList();
         foreach (var icon in icons)
         {
@@ -257,7 +253,7 @@ public static partial class DesktopFences
             }
         }
 
-        foreach (var fence in copies.Select(c => c.Made).OfType<IHoldsDesktopItems>())
+        foreach (var fence in copies.Select(c => c.Made).OfType<IHoldsDesktopItems>().SelectMany(FenceTabs.Of))
         {
             fence.Items = [.. fence.Items.Select(key => DesktopItemKeys.IsOwn(key) ? keys.GetValueOrDefault(key) : moved || items.Contains(key) ? key : null).OfType<string>()];
         }
@@ -285,8 +281,9 @@ public static partial class DesktopFences
         var repairs = new List<string>();
         foreach (var view in state.Views)
         {
+            repairs.AddRange(view.Widgets.SelectMany(RepairTabs));
             var seen = new HashSet<string>(DesktopItemKeys.Comparer);
-            foreach (var (id, fence) in Holders(view).ToList())
+            foreach (var (id, fence, _) in Holders(view).ToList())
             {
                 fence.Items ??= [];
                 var kept = new List<string>(fence.Items.Count);

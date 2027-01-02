@@ -6,6 +6,13 @@
   "fence.remove": "Çerçeveyi kaldır",
   "fence.everyView": "Her görünümde göster",
   "fence.thisView": "Yalnızca bu görünümde göster",
+  "fence.tab.all": "Tüm sekmeler",
+  "fence.tab.add": "Sekme ekle",
+  "fence.tab.separate": "Sekmeyi ayır",
+  "fence.tab.remove": "Sekmeyi kaldır",
+  "fence.tab.earlier": "Öne taşı",
+  "fence.tab.later": "Arkaya taşı",
+  "fence.tab.colour": "Sekme rengi",
   "fence.putBack": {
     "one": "{count} öğe masaüstüne geri konsun mu?",
     "other": "{count} öğe masaüstüne geri konsun mu?"

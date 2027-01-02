@@ -6,6 +6,13 @@
   "fence.remove": "Supprimer le cadre",
   "fence.everyView": "Afficher sur chaque vue",
   "fence.thisView": "Afficher seulement sur cette vue",
+  "fence.tab.all": "Tous les onglets",
+  "fence.tab.add": "Ajouter un onglet",
+  "fence.tab.separate": "Détacher l’onglet",
+  "fence.tab.remove": "Supprimer l’onglet",
+  "fence.tab.earlier": "Déplacer avant",
+  "fence.tab.later": "Déplacer après",
+  "fence.tab.colour": "Couleur de l’onglet",
   "fence.putBack": {
     "one": "Remettre le {count} élément sur le Bureau ?",
     "other": "Remettre les {count} éléments sur le Bureau ?"

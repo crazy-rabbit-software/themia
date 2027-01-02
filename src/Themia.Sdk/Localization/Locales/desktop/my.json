@@ -33,6 +33,7 @@
   "desktop.restore.skippedBody": "၎င်းသည် Recycle Bin ထဲတွင် မရှိတော့ပါ သို့မဟုတ် ၎င်း၏ အမည်ကို အခြားအရာက သုံးထားသည်။",
   "desktop.fence.createHere": "ဤနေရာတွင် ခြံဝင်း ဖန်တီးရန်",
   "desktop.fence.fromSelection": "ရွေးထားသည်များမှ ခြံဝင်း ဖန်တီးရန်",
+  "desktop.fence.combineTabs": "တက်ဘ်များအဖြစ် ပေါင်းရန်",
   "desktop.fence.collectsThis": "ဤခြံဝင်းက စုစည်းသည်: {what}",
   "desktop.fence.collects": "“{name}” က စုစည်းသည်: {what}",
   "desktop.fence.sorted": "“{name}” သို့ ရွှေ့ပြီး: {count} ({from})",

@@ -49,7 +49,7 @@ public sealed class DesktopHomes
         {
             for (var i = 0; i < on.Fence.Items.Count; i++)
             {
-                held.TryAdd(on.Fence.Items[i], (on.Widget.Id, i, EveryView.IdOf(on.Fence) ?? view.Id));
+                held.TryAdd(on.Fence.Items[i], (on.Key, i, EveryView.IdOf(on.Widget.Config) ?? view.Id));
             }
         }
 

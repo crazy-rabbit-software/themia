@@ -6,6 +6,13 @@
   "fence.remove": "Rimuovi riquadro",
   "fence.everyView": "Mostra in ogni vista",
   "fence.thisView": "Mostra solo in questa vista",
+  "fence.tab.all": "Tutte le schede",
+  "fence.tab.add": "Aggiungi scheda",
+  "fence.tab.separate": "Separa scheda",
+  "fence.tab.remove": "Rimuovi scheda",
+  "fence.tab.earlier": "Sposta prima",
+  "fence.tab.later": "Sposta dopo",
+  "fence.tab.colour": "Colore della scheda",
   "fence.putBack": {
     "one": "Rimettere {count} elemento sul desktop?",
     "other": "Rimettere {count} elementi sul desktop?"

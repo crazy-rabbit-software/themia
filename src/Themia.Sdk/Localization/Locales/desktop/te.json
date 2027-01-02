@@ -34,6 +34,7 @@
   "desktop.restore.skippedBody": "అది ఇకపై రీసైకిల్ బిన్‌లో లేదు, లేదా దాని పేరు ఇప్పుడు మరొకదానికి ఉంది.",
   "desktop.fence.createHere": "ఇక్కడ కంచెను సృష్టించు",
   "desktop.fence.fromSelection": "ఎంపిక నుండి కంచెను సృష్టించు",
+  "desktop.fence.combineTabs": "ట్యాబ్‌లుగా కలుపు",
   "desktop.fence.collectsThis": "ఈ కంచె సేకరించేవి: {what}",
   "desktop.fence.collects": "“{name}” సేకరించేవి: {what}",
   "desktop.fence.sorted": "“{name}” కు తరలించబడింది: {count} ({from})",

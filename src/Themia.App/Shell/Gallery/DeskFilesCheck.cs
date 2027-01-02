@@ -37,13 +37,14 @@ internal static partial class DeskFilesCheck
     public static RenderCommand Command { get; } = new(
         RenderVerb.Check,
         "desk-files",
-        "<out.txt> [--part rename|files|parity|drags|clicks|views|fences|grid] [--displays 1|2] [--theme light|dark]",
+        "<out.txt> [--part rename|files|parity|drags|clicks|views|fences|tabs|grid] [--displays 1|2] [--theme light|dark]",
         """
         the desktop's file work through the real host and the shell, on a folder and a clipboard of the check's own, PASS or
         FAIL [S-23200]: every way into a rename and out of it, new, delete, copy, cut, paste and their undo, the keys
         --part           the renames alone, or everything else alone (default: both)
         --part views     [S-24950] two displays with a view each, pictures of them beside out.txt
         --part fences    [S-25075] the same two, with a fence that stands on every view
+        --part tabs      [S-25050] the same two, with fences that become tabs of one frame and fences again
         --displays 1|2   one display, or (the default) two that show the same view
         """,
         RunAsync);
@@ -58,9 +59,9 @@ internal static partial class DeskFilesCheck
             var other => throw run.Usage($"--displays {other}: 1 or 2"),
         };
         var part = run.Option("--part");
-        if (part is not (null or "rename" or "files" or "parity" or "drags" or "clicks" or "views" or "fences" or "grid"))
+        if (part is not (null or "rename" or "files" or "parity" or "drags" or "clicks" or "views" or "fences" or "tabs" or "grid"))
         {
-            throw run.Usage($"--part {part}: rename, files, parity, drags, clicks, views, fences or grid");
+            throw run.Usage($"--part {part}: rename, files, parity, drags, clicks, views, fences, tabs or grid");
         }
 
         var report = new CheckReport(Scope, outPath);
@@ -113,7 +114,7 @@ internal static partial class DeskFilesCheck
                 }
             }
 
-            foreach (var (name, steps) in new[] { ("views", (Func<Desk, string, Task>)ViewsPartAsync), ("fences", EveryViewPartAsync) })
+            foreach (var (name, steps) in new[] { ("views", (Func<Desk, string, Task>)ViewsPartAsync), ("fences", EveryViewPartAsync), ("tabs", TabsPartAsync) })
             {
                 if (part is not null && part != name)
                 {
@@ -123,7 +124,7 @@ internal static partial class DeskFilesCheck
                 var light = run.Option("--theme") is "light";
                 desk?.Dispose();
                 desk = null;
-                desk = await Desk.OpenAsync(Path.Combine(folder, name), twice: true, report, prepare: (state, at) =>
+                desk = await Desk.OpenAsync(Path.Combine(folder, name), twice: true, report, unscaled: name == "tabs", prepare: (state, at) =>
                 {
                     state.Design.Theme = light ? AppTheme.Light : AppTheme.Dark;
                     Before(state, at);

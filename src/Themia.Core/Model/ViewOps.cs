@@ -37,7 +37,7 @@ public static class ViewOps
         // each box and the drawing order.
         // [S-25080] A fence that stands on every view is put on the copy as on any new view, with its icons (EveryView).
         var everywhere = source.Widgets.Select(w => w.Config).OfType<IHoldsDesktopItems>().Where(f => EveryView.IdOf(f) is not null).ToList();
-        var theirs = new HashSet<string>(everywhere.SelectMany(f => f.Items), DesktopItemKeys.Comparer);
+        var theirs = new HashSet<string>(everywhere.SelectMany(Desktop.DesktopFences.AllOf), DesktopItemKeys.Comparer);
         var originals = source.Widgets.Where(w => w.Config switch
         {
             IDesktopItemConfig icon => icon.Item.Length == 0 && !theirs.Contains(DesktopItemKeys.Of(icon)),

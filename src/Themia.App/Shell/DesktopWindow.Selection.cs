@@ -390,6 +390,24 @@ internal sealed partial class DesktopWindow
         }
 
         ShowRefusal(move, dxFrac, dyFrac);
+
+        // [S-25052] Over another fence's title bar: it joins there, its cards faded as ones that go elsewhere.
+        var joined = _joins is not null;
+        var joins = ShowJoin(move, leaving);
+        if (joins != joined || (joins && leavingChanged))
+        {
+            foreach (var (moving, _) in move.Cards)
+            {
+                moving.SetLeaving(joins || leaving);
+            }
+
+            ShowLanding(move, joins || leaving || _refused is not null);
+        }
+        else if (joins && landed)
+        {
+            ShowLanding(move, away: true);
+        }
+
         _host.HoldAtEdge(this, ToScreen(move.At));
     }
 
@@ -586,6 +604,8 @@ internal sealed partial class DesktopWindow
         }
 
         _move = null;
+        EndJoin();
+        _host.HoldOverTab(null);
         HandedMove = (ToScreen(move.Press), move.Picture);
         CompositionTarget.Rendering -= OnMoveFrame;
         _host.EndHandOffPreview();
@@ -695,6 +715,11 @@ internal sealed partial class DesktopWindow
                 _host.TurnBack(turned);
             }
 
+            return;
+        }
+
+        if (LandJoin(move))
+        {
             return;
         }
 

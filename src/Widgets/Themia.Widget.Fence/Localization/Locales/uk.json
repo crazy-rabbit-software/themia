@@ -6,6 +6,13 @@
   "fence.remove": "Прибрати огорожу",
   "fence.everyView": "Показувати в кожному вигляді",
   "fence.thisView": "Показувати лише в цьому вигляді",
+  "fence.tab.all": "Усі вкладки",
+  "fence.tab.add": "Додати вкладку",
+  "fence.tab.separate": "Відокремити вкладку",
+  "fence.tab.remove": "Видалити вкладку",
+  "fence.tab.earlier": "Перемістити ближче до початку",
+  "fence.tab.later": "Перемістити ближче до кінця",
+  "fence.tab.colour": "Колір вкладки",
   "fence.putBack": {
     "one": "Повернути {count} елемент на робочий стіл?",
     "few": "Повернути {count} елементи на робочий стіл?",

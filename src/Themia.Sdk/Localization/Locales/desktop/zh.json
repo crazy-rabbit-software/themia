@@ -33,6 +33,7 @@
   "desktop.restore.skippedBody": "它已不在回收站中，或者现在有其他项目使用了它的名称。",
   "desktop.fence.createHere": "在此处创建栅栏",
   "desktop.fence.fromSelection": "用所选内容创建栅栏",
+  "desktop.fence.combineTabs": "合并为标签页",
   "desktop.fence.collectsThis": "此栅栏收集：{what}",
   "desktop.fence.collects": "“{name}”收集：{what}",
   "desktop.fence.sorted": "已移到“{name}”：{count}（{from}）",

@@ -6,6 +6,13 @@
   "fence.remove": "باڑ ہٹائیں",
   "fence.everyView": "ہر منظر پر دکھائیں",
   "fence.thisView": "صرف اس منظر پر دکھائیں",
+  "fence.tab.all": "تمام ٹیبز",
+  "fence.tab.add": "ٹیب شامل کریں",
+  "fence.tab.separate": "ٹیب الگ کریں",
+  "fence.tab.remove": "ٹیب ہٹائیں",
+  "fence.tab.earlier": "پہلے لے جائیں",
+  "fence.tab.later": "بعد میں لے جائیں",
+  "fence.tab.colour": "ٹیب کا رنگ",
   "fence.putBack": {
     "one": "{count} آئٹم ڈیسک ٹاپ پر واپس رکھیں؟",
     "other": "{count} آئٹمز ڈیسک ٹاپ پر واپس رکھیں؟"

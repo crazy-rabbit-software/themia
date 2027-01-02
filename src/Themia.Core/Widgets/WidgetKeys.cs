@@ -50,6 +50,11 @@ public static class WidgetKeys
     /// </summary>
     public static WidgetKey? FromVirtualKey(int virtualKey, bool shift, bool ctrl, bool alt)
     {
+        if (ctrl && !alt && virtualKey == VkTab)
+        {
+            return shift ? WidgetKey.PreviousTab : WidgetKey.NextTab;
+        }
+
         // [S-1327] The four clipboard chords are the one exception: in a file list they are what
         // the user expects, and a view without a clipboard does not answer them, so they carry on
         // to wherever they went before.
