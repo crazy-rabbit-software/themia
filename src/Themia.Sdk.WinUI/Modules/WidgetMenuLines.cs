@@ -63,7 +63,7 @@ public sealed class WidgetMenuLines
     /// <summary>The widget's own lines, on the Content tab.</summary>
     public List<SettingsLine> Lines { get; } = [];
 
-    /// <summary>[S-3735] On the Layout tab, under the looks' pictures or a list's List type and over Background: the options only the current look draws with.</summary>
+    /// <summary>[S-3735] On the Layout tab, under the looks' pictures or a list's List type: the options only the current look draws with.</summary>
     public List<SettingsLine> StyleLines { get; } = [];
 
     /// <summary>Store a change made to the config in place.</summary>

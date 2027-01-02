@@ -206,9 +206,8 @@ public sealed partial class ContentAlignmentTests
             {
                 var widget = Widget(kind, style);
                 var (state, view, selection) = Selected(widget);
-                var lines = SelectionPage.LayoutLines(QuickSet.For(state, selection, view.Id));
+                var lines = SelectionPage.LayoutLines(QuickSet.For(state, selection, view.Id), styleLines: false);
 
-                Assert.Equal(LayoutLine.Ground, lines[0]);
                 Assert.True(lines.Contains(LayoutLine.Align) == ContentAlignment.Applies(widget), $"{kind} {style}");
                 if (lines.Contains(LayoutLine.Align))
                 {

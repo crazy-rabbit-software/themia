@@ -202,7 +202,7 @@ public sealed class WidgetGroundTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void S20064_with_background_transparent_no_kind_offers_an_enabled_line_that_reaches_nothing(bool byAppWide)
+    public void S20064_with_background_transparent_no_kind_offers_a_line_that_reaches_nothing(bool byAppWide)
     {
         foreach (var kind in ModuleCatalog.Widgets)
         {
@@ -210,19 +210,20 @@ public sealed class WidgetGroundTests
             {
                 widget.Background = byAppWide ? FillChoice.Default() : FillChoice.Transparent();
                 var (state, view, all) = Page(byAppWide ? FillChoice.Transparent() : FillChoice.Default(), widget);
-                var lines = SelectionPage.AppearanceLines(QuickSet.For(state, all, view.Id)).ToDictionary(l => l.Line, l => l.Works);
+                var bare = SelectionPage.AppearanceLines(QuickSet.For(state, all, view.Id));
+                Assert.Equal(AppearanceLine.Ground, bare[0]);
 
                 // The picture is drawn on the widget's own card alone; the colour on that or on its items' cards.
                 var apart = Lists.Contains(kind.Id.Value) && look is not ("table" or "curve");
-                Assert.False(lines[AppearanceLine.Image], $"{kind.Id} {look}: Background image");
-                Assert.True(lines[AppearanceLine.Background] == apart, $"{kind.Id} {look}: Background colour");
+                Assert.DoesNotContain(AppearanceLine.Image, bare);
+                Assert.True(bare.Contains(AppearanceLine.Background) == apart, $"{kind.Id} {look}: Card colour");
 
-                // Every other line is there only where the widget has the thing it sets, whatever it stands on.
-                Assert.All(lines.Where(l => l.Key is not (AppearanceLine.Image or AppearanceLine.Background)), l => Assert.True(l.Value));
-
-                // Back on a card nothing is greyed.
+                // [S-25135] On a card both are there, and every other line on either ground, the first still the choice itself.
                 QuickSet.SetGround(view, [widget.Id], state.Design.Background, WidgetGround.Card);
-                Assert.All(SelectionPage.AppearanceLines(QuickSet.For(state, all, view.Id)), l => Assert.True(l.Works, $"{kind.Id} {look}: {l.Line} on a card"));
+                var card = SelectionPage.AppearanceLines(QuickSet.For(state, all, view.Id));
+                Assert.Equal([AppearanceLine.Ground, AppearanceLine.Background], card.Take(2));
+                Assert.Contains(AppearanceLine.Image, card);
+                Assert.Equal(card.Where(l => l is not (AppearanceLine.Image or AppearanceLine.Background)), bare.Where(l => l is not AppearanceLine.Background));
             }
         }
     }
@@ -284,7 +285,30 @@ public sealed class WidgetGroundTests
     public void S20064_several_that_differ_offer_the_lines_and_reach_the_widgets_with_a_card_alone()
     {
         var (state, view, all) = Page(FillChoice.Default(), Widget("a"), Widget("b", FillChoice.Transparent()));
-        Assert.All(SelectionPage.AppearanceLines(QuickSet.For(state, all, view.Id)), l => Assert.True(l.Works));
+        var lines = SelectionPage.AppearanceLines(QuickSet.For(state, all, view.Id));
+        Assert.Contains(AppearanceLine.Background, lines);
+        Assert.Contains(AppearanceLine.Image, lines);
+        Assert.Null(QuickSet.For(state, all, view.Id).Ground);
+    }
+
+    [Fact]
+    public void S25135_a_card_taken_away_and_given_back_has_its_colour_its_picture_and_how_much_of_it_shows()
+    {
+        // A colour see-through enough to leave the picture in sight, so all three rows are there.
+        var widget = Widget("a", FillChoice.Of("#334455", 0.5));
+        (widget.BackgroundImage, widget.BackgroundImageOpacity) = (Lake, 0.3);
+        var (state, view, all) = Page(FillChoice.Default(), widget);
+        var before = SelectionPage.AppearanceLines(QuickSet.For(state, all, view.Id));
+
+        QuickSet.SetGround(view, ["a"], state.Design.Background, WidgetGround.Transparent);
+        AppearanceLine[] ofACard = [AppearanceLine.Background, AppearanceLine.Image, AppearanceLine.ImageOpacity];
+        Assert.Empty(SelectionPage.AppearanceLines(QuickSet.For(state, all, view.Id)).Intersect(ofACard));
+
+        QuickSet.SetGround(view, ["a"], state.Design.Background, WidgetGround.Card);
+        var offer = QuickSet.For(state, all, view.Id);
+        Assert.Equal(before, SelectionPage.AppearanceLines(offer));
+        Assert.True(offer.Background!.SameAs(FillChoice.Of("#334455", 0.5)));
+        Assert.Equal((Lake, 0.3), (offer.BackgroundImage, offer.ImageOpacity));
     }
 
     [Fact]

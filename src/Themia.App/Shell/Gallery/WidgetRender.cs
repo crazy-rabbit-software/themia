@@ -510,9 +510,9 @@ internal static class WidgetRender
     /// One labelled card per size, side by side.
     /// [S-11601] Each size is drawn as a resize to it leaves the widget: the box fitted into its sizing, which replaces
     /// the size in <paramref name="tiers"/> (and sizes the page). Returns the labels, one per card, for
-    /// <see cref="Refit"/>.
+    /// <see cref="Refit"/>. <paramref name="change"/>: what a check makes of each widget before it is built.
     /// </summary>
-    internal static List<TextBlock> Place(Canvas page, IWidgetCardHost host, WidgetId kind, int? style, List<CheckedSize> tiers, List<WidgetCard> cards, FillChoice? ground = null)
+    internal static List<TextBlock> Place(Canvas page, IWidgetCardHost host, WidgetId kind, int? style, List<CheckedSize> tiers, List<WidgetCard> cards, Action<WidgetInstance>? change = null)
     {
         var labels = new List<TextBlock>();
         for (var index = 0; index < tiers.Count; index++)
@@ -523,7 +523,7 @@ internal static class WidgetRender
             labels.Add(label);
 
             var model = WidgetInstance.Create(kind, new FracRect(0, 0, 0.1, 0.1));
-            model.Background = (ground ?? _background).Clone();
+            model.Background = _background.Clone();
             model.BackgroundImage = _backgroundImage;
             model.Scale = _scale;
             model.ItemBackground = _ownItems.Clone();
@@ -540,6 +540,7 @@ internal static class WidgetRender
             // [S-2848] --place-cleared: a widget about a place, with its place cleared.
             PlaceRender.Apply(model.Config, _args);
             ChartLook(model.Config);
+            change?.Invoke(model);
 
             // [S-11601] The box is a size the widget was resized to, fitted into its sizing as a resize on the desktop
             // leaves it; [S-14502] what it shows of a count that follows its card it reads from that box.

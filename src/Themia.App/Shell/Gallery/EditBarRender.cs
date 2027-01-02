@@ -515,16 +515,15 @@ internal static partial class EditBarRender
         [
             (clock, "one", null, null, null),
 
-            // [S-20051] Background, the first line of the second tab on every page: open on a clock's, a kind of one look's, and
-            // [S-20064] the Appearance tab of a widget on its card, Transparent, a Transparent list and several that differ.
-            (clock, "ground-card", "tab:style" + TabThen + "ground", null, null),
-            (clockBare, "ground-transparent", "tab:style" + TabThen + "ground", null, null),
-            (clockBare, "ground-transparent-appearance", "tab:appearance", null, null),
+            // [S-20051] [S-25135] Background, the first row of every widget's Appearance tab: a clock's, a kind of one look's, and
+            // [S-20064] what stands under it for a widget on its card, Transparent, a Transparent list and several that differ.
+            (clock, "ground-card", "tab:appearance", null, null),
+            (clockBare, "ground-transparent", "tab:appearance", null, null),
             (stockCard, "ground-stock-card", "tab:appearance", null, null),
             (stockBare, "ground-stock-transparent", "tab:appearance", null, null),
             (contactsBare, "ground-list-transparent", "tab:appearance", null, null),
             (groundMixed, "ground-mixed", "tab:appearance", null, null),
-            (header, "ground-one-look", "tab:style" + TabThen + "ground", null, null),
+            (header, "ground-one-look", "tab:appearance", null, null),
 
             // [S-23421] A selected widget under its own page: covered by it, as anything else is.
             (covered, "covered", null, null, null),
@@ -535,14 +534,13 @@ internal static partial class EditBarRender
             (clock, "cut", PressStep + "header#cut", null, null),
             (under, "under-another", null, null, null),
             // [S-2378] [S-2380] The Layout tab: this widget in every look, the one held marked, what it draws under them; a
-            // timer's looks, a list's arrangements, several of one kind; a kind of one look what it stands on.
+            // timer's looks, a list's arrangements, several of one kind.
             (clock, "styletab-shut", "tab:style", null, null),
             (clock, "style", "tab:style" + TabThen + "style/looks", null, null),
             (clock, "style-end", "tab:style" + TabThen + "style/looks", null, null),
             (stopwatch, "styletab-stopwatch", "tab:style" + TabThen + "style/looks", null, null),
             (drives, "styletab-list", "tab:style", null, null),
             (two, "styletab-several", "tab:style" + TabThen + "style/looks", null, null),
-            (header, "styletab-none", "tab:style", null, null),
             (clock, "background", "background", null, null),
             (clock, "appearance-end", null, null, null),
             (two, "two", null, null, null),

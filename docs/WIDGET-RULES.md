@@ -603,7 +603,7 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   added to the other list widgets as well. it should replace the block gap setting, when it is shown as transparent or
   however we want to call it it should be the same as when we show it with a 1 block gap today." and "this setting should
   basically be added to all the widgets."
-  Meaning: every widget has one selector on the Layout tab, Card or Transparent. In a list it replaces the gap setting, and
+  Meaning: every widget has one selector (on the Appearance tab since WR-248), Card or Transparent. In a list it replaces the gap setting, and
   Transparent there is what a gap of one block is today: each item its own card, one block apart. My reading, not his
   words: "card or with the background" means with the card's background or without it. The words Card and Transparent are
   provisional: he said "transparent or however we want to call it".
@@ -683,7 +683,7 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   the each item shows section."
   Meaning: the Preview switch stands in "Each item shows" with the item's other parts; Mail has no Details card for it.
 - **WR-140 The Background setting comes first.** 2026-12-22: "the background setting should the the first."
-  Meaning: Card or Transparent (WR-127) is the first line of the Layout tab, not the last.
+  Meaning: Card or Transparent (WR-127) is the first line of the Layout tab, not the last. *(Since WR-248 the first of Appearance.)*
 - **WR-141 A head on a transparent widget has no underline.** 2026-12-22: "the header in transparent mode should not have
   the underline."
 - **WR-142 Every list widget can roll up, and a rolled-up one shows an overview in its head.** 2026-12-22: "rolling up
@@ -1033,6 +1033,9 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   at all actually. fix that for all of them". Meaning: caution and critical colour the value and its graph, in every widget, on Card and on Transparent. Built: [S-25145]..[S-25147].
 - **WR-249 The weather summary has an alignment, its icon follows.** 2027-01-02: "for the weather widget you should also be able to choose alignment" and "you should move the icon and text when the
   alignment is changed in the weather summary widget. for example when right aligned so that the icon is right most." Built: its SPEC [S-25150]..[S-25153].
+- **WR-248 Background is a matter of style.** 2027-01-02: "background card or transparent should actually go into style for all the widgets, then you can also properly hide or
+  show the colors if they can get edited or not." Meaning: Card or Transparent is the first row of the Appearance tab, and every colour under it is there only while it
+  colours something. Supersedes the place WR-127 and WR-140 gave it. Built: [S-25135]..[S-25137].
 
 ## Content
 

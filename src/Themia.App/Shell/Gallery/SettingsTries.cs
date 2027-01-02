@@ -34,10 +34,14 @@ internal static partial class SettingsTries
     public static List<SettingsTry> Of(WidgetInstance model, FillChoice appWide, string picture)
     {
         // None there: the card holds that value already (one of its view's states sets it).
-        List<SettingsTry> tries = [.. Lines(model).Select(l => new SettingsTry(l.Path, l.To, m => Lines(m).FirstOrDefault(o => o.Path == l.Path && o.To == l.To).Do?.Invoke()))];
-        tries.AddRange(Page(model, appWide, picture));
+        List<SettingsTry> tries = [.. Own(model)];
+        tries.AddRange(Look(model, appWide, picture));
         return [.. tries.DistinctBy(t => t.Id)];
     }
+
+    /// <summary>[S-25137] Every change of the module's own lines, each made on a model it is handed.</summary>
+    public static IEnumerable<SettingsTry> Own(WidgetInstance model)
+        => Lines(model).Select(l => new SettingsTry(l.Path, l.To, m => Lines(m).FirstOrDefault(o => o.Path == l.Path && o.To == l.To).Do?.Invoke()));
 
     // ---- the module's lines ----------------------------------------------------------------------------------
 
@@ -149,7 +153,11 @@ internal static partial class SettingsTries
 
     // ---- the lines every widget has --------------------------------------------------------------------------
 
-    private static IEnumerable<SettingsTry> Page(WidgetInstance model, FillChoice appWide, string picture)
+    /// <summary>What the change of what a widget stands on is called.</summary>
+    internal const string Background = "Background";
+
+    /// <summary>The Appearance tab's changes, [S-25135] what the widget stands on among them, and its alignment.</summary>
+    public static IEnumerable<SettingsTry> Look(WidgetInstance model, FillChoice appWide, string picture)
     {
         var state = new AppState();
         state.Design.Background = appWide.Clone();
@@ -165,14 +173,10 @@ internal static partial class SettingsTries
             yield break;
         }
 
-        foreach (var line in SelectionPage.LayoutLines(offer))
+        foreach (var line in SelectionPage.LayoutLines(offer, styleLines: false))
         {
             switch (line)
             {
-                case LayoutLine.Ground:
-                    var ground = offer.Ground == WidgetGround.Transparent ? WidgetGround.Card : WidgetGround.Transparent;
-                    yield return new("Background", ground.ToString(), m => m.Background = WidgetGrounds.On(ground, appWide, m.Background));
-                    break;
                 case LayoutLine.Align:
                     foreach (var align in Enum.GetValues<ContentAlign>().Where(a => a != offer.Align))
                     {
@@ -189,15 +193,14 @@ internal static partial class SettingsTries
             yield return new($"Colours: {slot.Label.Text()}", "#B5179E", m => m.Colours = m.Colours.With(slot.Role, ColourPair.Of("#B5179E")));
         }
 
-        foreach (var (line, works) in SelectionPage.AppearanceLines(offer))
+        foreach (var line in SelectionPage.AppearanceLines(offer))
         {
-            if (!works)
-            {
-                continue;
-            }
-
             switch (line)
             {
+                case AppearanceLine.Ground:
+                    var ground = offer.Ground == WidgetGround.Transparent ? WidgetGround.Card : WidgetGround.Transparent;
+                    yield return new(Background, ground.ToString(), m => m.Background = WidgetGrounds.On(ground, appWide, m.Background));
+                    break;
                 case AppearanceLine.Background:
                     yield return new("Background colour", "#C42B1C", m => m.Background = offer.Ground == WidgetGround.Card
                         ? FillChoice.Of("#C42B1C", 1) : WidgetGrounds.On(WidgetGround.Transparent, appWide, FillChoice.Of("#C42B1C", 1)));

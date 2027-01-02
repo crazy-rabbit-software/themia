@@ -13,13 +13,13 @@ public enum SelectionSection
     /// <summary>What it shows: the widget's own lines.</summary>
     Shows,
 
-    /// <summary>[S-2378] Style: [S-20067] first what the widget stands on ([S-20051]), then every look it offers as a picture of it and what the look held draws.</summary>
+    /// <summary>[S-2378] Style: every look the widget offers as a picture of it, and what the look held draws.</summary>
     Style,
 
     /// <summary>[S-11751] For all of them: every setting two or more of the widgets share, once.</summary>
     Shared,
 
-    /// <summary>Appearance: background, item background, item text, background image, scale.</summary>
+    /// <summary>Appearance: [S-25135] first what the widget stands on, then its card's colour, item background, item text, background image, scale.</summary>
     Appearance,
 
     /// <summary>[S-24919] Colours: what the widgets draw with, a row a slot, under Appearance on its tab.</summary>
@@ -29,6 +29,9 @@ public enum SelectionSection
 /// <summary>[S-3723] The lines the Appearance tab can hold, in order (<see cref="SelectionPage.AppearanceLines"/>).</summary>
 public enum AppearanceLine
 {
+    /// <summary>[S-20051] [S-25135] Background: what the widget stands on. It decides which of the others are there.</summary>
+    Ground,
+
     /// <summary>[S-6566] The card's colour and its opacity.</summary>
     Background,
 
@@ -51,9 +54,6 @@ public enum AppearanceLine
 /// <summary>[S-23430] What the Layout tab can hold, in order (<see cref="SelectionPage.LayoutLines"/>).</summary>
 public enum LayoutLine
 {
-    /// <summary>[S-20051] Background: what the widget stands on.</summary>
-    Ground,
-
     /// <summary>[S-2378] Every look as a picture; [S-19926] a list's its kinds of list in a dropdown.</summary>
     Looks,
 
@@ -73,7 +73,7 @@ public enum SelectionTab
     /// <summary>Content: What it shows, For all of them.</summary>
     Settings,
 
-    /// <summary>[S-2378] [S-19920] Layout: the looks to choose or the list type, what the one held draws, Background; second (owner, 2026-12-11: "style should be the second tab").</summary>
+    /// <summary>[S-2378] [S-19920] Layout: the looks to choose or the list type, what the one held draws; second (owner, 2026-12-11: "style should be the second tab").</summary>
     Style,
 
     /// <summary>Appearance: the Appearance section alone.</summary>
@@ -202,12 +202,12 @@ public static class SelectionPage
 
     /// <summary>
     /// [S-2342] [S-11754] The sections under the header card. One widget: What it shows where the widget has lines of its own
-    /// (<paramref name="ownLines"/>); [S-2378] Style: [S-20067] first what it stands on ([S-20051]), which every widget has, so
-    /// every page has the section, then the looks it has to choose (a style; [S-19926] a list's kinds of
-    /// list) and what its look draws with; Appearance. Several: For all of them where they share a setting, [S-2379] Style, Appearance ([S-3702]).
+    /// (<paramref name="ownLines"/>); [S-2378] Style: the looks it has to choose (a style; [S-19926] a list's kinds of
+    /// list) and what its look draws with (<paramref name="styleLines"/>), [S-25136] not there with none of them; Appearance, which
+    /// every widget has. Several: For all of them where they share a setting, [S-2379] Style, Appearance ([S-3702]).
     /// [S-12480] No Header section: no card has a header; a title is a Header widget of its own.
     /// </summary>
-    public static IReadOnlyList<SelectionSection> Sections(SelectionModel model, bool ownLines)
+    public static IReadOnlyList<SelectionSection> Sections(SelectionModel model, bool ownLines, bool styleLines)
     {
         ArgumentNullException.ThrowIfNull(model);
 
@@ -223,7 +223,11 @@ public static class SelectionPage
             sections.Add(SelectionSection.Shared);
         }
 
-        sections.Add(SelectionSection.Style);
+        if (LayoutLines(offer, styleLines).Count > 0)
+        {
+            sections.Add(SelectionSection.Style);
+        }
+
         sections.Add(SelectionSection.Appearance);
         if (offer.Colours.Count > 0)
         {
@@ -263,7 +267,7 @@ public static class SelectionPage
 
     /// <summary>
     /// [S-20051] Background (owner, 2026-12-22, WR-126): the widget on its Card, or Transparent; Mixed while the selected
-    /// widgets differ. [S-24836] Both in its row. The one place a widget's card is taken away or given back: Appearance dresses the card it has ([S-20053]).
+    /// widgets differ. [S-24836] Both in its row. The one place a widget's card is taken away or given back: the rows under it dress the card it has ([S-20053]).
     /// </summary>
     public static SettingsChoice Ground(QuickSetOffer offer, Action<WidgetGround> pick)
     {
@@ -322,14 +326,14 @@ public static class SelectionPage
         };
 
     /// <summary>
-    /// [S-23430] What the Layout tab holds for <paramref name="offer"/>, in order: Background first ([S-20067]), the looks to
+    /// [S-23430] What the Layout tab holds for <paramref name="offer"/>, in order: the looks to
     /// choose, Alignment where the widget's content is one block to place (never on the Appearance tab), then what the look
-    /// held draws. Alignment stands under the looks since the look decides whether there is one ([S-20064]).
+    /// held draws, where it has lines of its own (<paramref name="styleLines"/>). Empty: no such tab ([S-25136]). Alignment stands under the looks since the look decides whether there is one ([S-20064]).
     /// </summary>
-    public static IReadOnlyList<LayoutLine> LayoutLines(QuickSetOffer offer)
+    public static IReadOnlyList<LayoutLine> LayoutLines(QuickSetOffer offer, bool styleLines)
     {
         ArgumentNullException.ThrowIfNull(offer);
-        var lines = new List<LayoutLine> { LayoutLine.Ground };
+        var lines = new List<LayoutLine>();
         if (offer.HasLooks)
         {
             lines.Add(LayoutLine.Looks);
@@ -340,44 +344,51 @@ public static class SelectionPage
             lines.Add(LayoutLine.Align);
         }
 
-        lines.Add(LayoutLine.Own);
+        if (styleLines)
+        {
+            lines.Add(LayoutLine.Own);
+        }
+
         return lines;
     }
 
     /// <summary>
-    /// [S-20064] The lines of the Appearance tab for <paramref name="offer"/>, in order, each with whether it reaches a selected
-    /// widget as it is now. A line of something the widgets do not have (items, a scale) is not there; one whose
-    /// deciding setting, Background, stands on the Layout tab is there and greyed.
+    /// [S-20064] The lines of the Appearance tab for <paramref name="offer"/>, in order: [S-25135] Background first, which every widget
+    /// has, then those that reach a selected widget on what it stands on now. One that would do nothing is not there.
     /// </summary>
-    public static IReadOnlyList<(AppearanceLine Line, bool Works)> AppearanceLines(QuickSetOffer offer)
+    public static IReadOnlyList<AppearanceLine> AppearanceLines(QuickSetOffer offer)
     {
         ArgumentNullException.ThrowIfNull(offer);
-        var lines = new List<(AppearanceLine, bool)>();
+        var lines = new List<AppearanceLine> { AppearanceLine.Ground };
 
         // The colour paints a card, the widget's own or its items'; the picture is drawn on its own alone.
-        lines.Add((AppearanceLine.Background, offer.PaintsCard));
+        if (offer.PaintsCard)
+        {
+            lines.Add(AppearanceLine.Background);
+        }
+
         if (offer.HasItems)
         {
-            lines.Add((AppearanceLine.Items, true));
-            lines.Add((AppearanceLine.ItemText, true));
+            lines.Add(AppearanceLine.Items);
+            lines.Add(AppearanceLine.ItemText);
         }
 
         // [S-24886] None under a colour that covers it.
-        if (offer.ShowsImage)
+        if (offer.HasCard && offer.ShowsImage)
         {
-            lines.Add((AppearanceLine.Image, offer.HasCard));
-        }
+            lines.Add(AppearanceLine.Image);
 
-        // [S-24839] Not there while no picture is drawn.
-        if (offer.HasCard && offer.ShowsImage && offer.BackgroundImage is not "")
-        {
-            lines.Add((AppearanceLine.ImageOpacity, true));
+            // [S-24839] Not there while no picture is drawn.
+            if (offer.BackgroundImage is not "")
+            {
+                lines.Add(AppearanceLine.ImageOpacity);
+            }
         }
 
         // [S-6532] None for desktop icons alone, drawn at 1.
         if (offer.CanScale)
         {
-            lines.Add((AppearanceLine.Scale, true));
+            lines.Add(AppearanceLine.Scale);
         }
 
         return lines;

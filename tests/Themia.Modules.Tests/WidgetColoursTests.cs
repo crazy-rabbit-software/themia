@@ -199,10 +199,10 @@ public sealed class WidgetColoursTests
     {
         var (state, view, selection) = Selected(Widget("cpu", "a"));
         var cpu = new SelectionModel(SelectionKind.One, QuickSet.For(state, selection, view.Id), []);
-        Assert.Equal(SelectionSection.Colours, SelectionPage.Sections(cpu, ownLines: true)[^1]);
+        Assert.Equal(SelectionSection.Colours, SelectionPage.Sections(cpu, ownLines: true, styleLines: true)[^1]);
 
         (state, view, selection) = Selected(Widget("quote", "a"));
-        Assert.DoesNotContain(SelectionSection.Colours, SelectionPage.Sections(new SelectionModel(SelectionKind.One, QuickSet.For(state, selection, view.Id), []), ownLines: true));
+        Assert.DoesNotContain(SelectionSection.Colours, SelectionPage.Sections(new SelectionModel(SelectionKind.One, QuickSet.For(state, selection, view.Id), []), ownLines: true, styleLines: true));
     }
 
     [Fact]

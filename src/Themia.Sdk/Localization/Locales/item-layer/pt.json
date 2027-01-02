@@ -10,6 +10,5 @@
   "shell.fill.imageRemove": "Remover imagem",
   "shell.fill.imageUnusable": "Não é possível abrir esta imagem. Em seu lugar aparece o plano de fundo da área de trabalho do Windows.",
   "shell.ground.card": "Cartão",
-  "shell.ground.needsCard": "Requer Fundo definido como Cartão, na guia Layout",
   "shell.ground.noCards": "O fundo do widget é Transparente: não há cartão"
 }

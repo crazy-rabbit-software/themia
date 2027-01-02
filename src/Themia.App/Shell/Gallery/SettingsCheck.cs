@@ -22,7 +22,7 @@ namespace Themia.App.Shell.Gallery;
 /// (<see cref="SettingsTries"/>), of every kind in every style, changed to each other value on a live card on its sample, as the
 /// desktop changes it (the config in place, <see cref="WidgetCard.ApplyConfig"/>), and what is drawn compared with a card nobody
 /// changed: at its natural size, then larger, lower and smaller until it shows. A setting that a change of another brings onto the page is
-/// tried in that state. A change nothing shows is a finding, but for what <see cref="Allowed"/> names with its reason. PASS or FAIL.
+/// tried in that state, [S-25137] and the whole Appearance tab on the other ground too. A change nothing shows is a finding, but for what <see cref="Allowed"/> names with its reason. PASS or FAIL.
 /// </summary>
 internal static partial class SettingsCheck
 {
@@ -176,6 +176,14 @@ internal static partial class SettingsCheck
                     seen.UnionWith(brought.Select(t => t.Of));
                     await StateAsync(kind, name, first.Id, changed, brought).ConfigureAwait(true);
                 }
+            }
+
+            // [S-25137] What the Appearance tab offers on the other ground, offered on the first as well or not.
+            if (tries.Find(t => t.Setting == SettingsTries.Background) is { } other)
+            {
+                var stands = model.Clone();
+                other.Do(stands);
+                await StateAsync(kind, name, other.Id, stands, [.. SettingsTries.Look(stands, harness.Design.Background, picture).Where(t => t.Setting != SettingsTries.Background)]).ConfigureAwait(true);
             }
         }
 

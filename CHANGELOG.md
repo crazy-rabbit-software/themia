@@ -29,6 +29,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Weather summary shows the weather now and nothing else: a large icon, the temperature, the sky in words and your place, with what it feels like, the wind and the humidity where there is room. Its graph and its title bar are gone.
 - System widgets: the title bar shows only the values, with a comma between them. Point at one to see what it is.
 - System widgets: a value in the title bar takes only the room it needs.
+- A widget's Background, Card or Transparent, is now the first setting under Appearance. What only a card has, its colour and its background image, is listed while the widget has one.
 - The edit bar and everything that opens from it have no outline any more: a soft shadow all round sets them apart from the desktop.
 - Draw an area on the empty desktop and move the pointer away from its menu: menu and area fade out together.
 - Fences that show matching desktop items: their items can't be dragged onto the empty desktop any more, where they only jumped back. The pointer says so while you drag, with the reason.

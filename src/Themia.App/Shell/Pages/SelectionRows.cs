@@ -76,7 +76,7 @@ internal sealed record CardPreview(FillChoice? Background = null, FillChoice? It
 /// [S-2340]..[S-2343] [S-11754] [S-11755] The selection's page as rows, after Karpo's widget page
 /// (karpo-app, docs/widgets.md §529): the header card (the kind's glyph on a tile, the widget's name over
 /// its kind, Cut / Copy / Remove); then What it shows (the widget's own lines), Style ([S-2378]: every look pictured, what
-/// the look held draws and, for one block of content, Alignment under them) and Appearance (background, item background, item text, background image, scale). Several
+/// the look held draws and, for one block of content, Alignment under them) and Appearance (background, the card's colour, item background, item text, background image, scale). Several
 /// selected: their count, For all of them (each setting two or more share, once) and what else they share
 /// ([S-3702]), never a widget one by one ([S-11755]). [S-2345] Style and Appearance tabs of their own after the rest's Settings. It is where a
 /// widget's options are: there is no widget settings page ([S-6536]).
@@ -100,14 +100,15 @@ internal static class SelectionRows
 
         IReadOnlyList<SettingsLine> own = widget?.Lines ?? [];
         var sections = new List<PageSection>();
-        var shown = SelectionPage.Sections(model, own.Any(l => l is not SettingsSeparator));
+        var styleLines = widget?.StyleLines.Any(l => l is not SettingsSeparator) == true;
+        var shown = SelectionPage.Sections(model, own.Any(l => l is not SettingsSeparator), styleLines);
         foreach (var section in shown)
         {
             var rows = section switch
             {
                 SelectionSection.Shows => PageRows.Of(own, "w"),
                 SelectionSection.Shared => Shared(model, commands),
-                SelectionSection.Style => [.. SelectionPage.LayoutLines(offer).SelectMany(line => Layout(line, offer, commands, widget))],
+                SelectionSection.Style => [.. SelectionPage.LayoutLines(offer, styleLines).SelectMany(line => Layout(line, offer, commands, widget))],
                 SelectionSection.Colours => Colours(offer, commands),
                 _ => Appearance(offer, commands),
             };
@@ -204,7 +205,6 @@ internal static class SelectionRows
     /// <summary>[S-23430] The Layout tab's rows, line by line as <see cref="SelectionPage.LayoutLines"/> orders them.</summary>
     private static List<PageRow> Layout(LayoutLine line, QuickSetOffer offer, SelectionCommands commands, WidgetMenuLines? widget) => line switch
     {
-        LayoutLine.Ground => [PageRows.Of(SelectionPage.Ground(offer, ground => commands.SetGround?.Invoke(ground)))],
         LayoutLine.Looks => Looks(offer, commands),
         LayoutLine.Align => [PageRows.Of(SelectionPage.Align(offer, to => commands.SetAlign?.Invoke(to)))],
 
@@ -268,28 +268,25 @@ internal static class SelectionRows
     }
 
     /// <summary>
-    /// [S-3723] Appearance: the lines <see cref="SelectionPage.AppearanceLines"/> names, in its order; [S-20064] one that reaches
-    /// nothing on the selected widgets now is greyed and says what it needs.
+    /// [S-3723] Appearance: the lines <see cref="SelectionPage.AppearanceLines"/> names, in its order: [S-25135] Background, and under it
+    /// what it leaves something to do.
     /// </summary>
     private static List<PageRow> Appearance(QuickSetOffer offer, SelectionCommands commands) =>
     [
-        .. SelectionPage.AppearanceLines(offer).Select(l =>
+        .. SelectionPage.AppearanceLines(offer).Select(line => line switch
         {
-            var row = l.Line switch
-            {
-                AppearanceLine.Background => BackgroundRow(offer, commands),
-                AppearanceLine.Items => ItemsRow(offer, commands),
-                AppearanceLine.ItemText => ItemTextRow(offer, commands),
-                AppearanceLine.Image => ImageRow(offer, commands),
-                AppearanceLine.ImageOpacity => ImageOpacityRow(offer, commands),
-                AppearanceLine.Scale => ScaleRow(offer, commands),
-                _ => throw new ArgumentOutOfRangeException(nameof(offer), l.Line, "not a line of the Appearance tab"),
-            };
-            return l.Works ? row : row with { Disabled = true, Caption = Str.Shell_Ground_NeedsCard.Text() };
+            AppearanceLine.Ground => PageRows.Of(SelectionPage.Ground(offer, ground => commands.SetGround?.Invoke(ground))),
+            AppearanceLine.Background => BackgroundRow(offer, commands),
+            AppearanceLine.Items => ItemsRow(offer, commands),
+            AppearanceLine.ItemText => ItemTextRow(offer, commands),
+            AppearanceLine.Image => ImageRow(offer, commands),
+            AppearanceLine.ImageOpacity => ImageOpacityRow(offer, commands),
+            AppearanceLine.Scale => ScaleRow(offer, commands),
+            _ => throw new ArgumentOutOfRangeException(nameof(offer), line, "not a line of the Appearance tab"),
         }),
     ];
 
-    /// <summary>[S-20053] [S-24356] [S-24846] The card's colour, picked from dots in the row as the accent is, under the name it has on the Appearance page: no Transparent here, that is Background's on the Layout tab.</summary>
+    /// <summary>[S-20053] [S-24356] [S-24846] The card's colour, picked from dots in the row as the accent is, under the name it has on the Appearance page: no Transparent here, that is Background's, the row over it.</summary>
     private static PageRow BackgroundRow(QuickSetOffer offer, SelectionCommands commands) => new("background", SettingsRowKind.Colour)
     {
         Text = Str.SettingsPages_Appearance_CardColour.Text(),

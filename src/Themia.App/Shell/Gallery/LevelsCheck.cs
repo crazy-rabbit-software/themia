@@ -115,7 +115,7 @@ internal static class LevelsCheck
             {
                 List<CheckedSize> tiers = [.. SizeFit.CheckedAt(SizeFit.Of(kind, style))];
                 var cards = new List<WidgetCard>();
-                faces.Add((state, cards, WidgetRender.Place(page, host, kind, style, tiers, cards, fill), tiers));
+                faces.Add((state, cards, WidgetRender.Place(page, host, kind, style, tiers, cards, m => m.Background = fill.Clone()), tiers));
             }
 
             Put("default");

@@ -737,10 +737,10 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   Clock" for several of one kind (`QuickSetOffer.CommonKind`); "3 widgets" for several kinds; a whole group's
   name and glyph ([S-11754]).
 - **[S-2342]** Its sections (`SelectionPage.Sections`): **What it shows** (the widget's own lines, [S-3719]; for one
-  widget); **Style** (first what the widget stands on, [S-20067], then the looks to choose and what the look held draws,
+  widget); **Style** (the looks to choose and what the look held draws,
   [S-2378], and Alignment, [S-23430]); **Header** (the one widget's title as a text box, the kind's name its
   hint, [S-3704]; where the header stands, an inline picker; not where a widget selected can never have
-  a header, [S-3711]); **Appearance** (Background, Item background, Item text
+  a header, [S-3711]); **Appearance** (Background [S-25135], Card colour, Item background, Item text
   ([S-6566], [S-6571]), the background image ([S-6593]), Scale ([S-6531])). Several selected:
   the count in the header card and the shared sections only ([S-3702]), For all of them among them
   ([S-11754]); a mixed value of the card's own rows says Mixed ([S-2376]).
@@ -748,10 +748,10 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   WR-74: "style should get an own tab in the settings everywhere ... style should be the second tab";
   Karpo's tab strip, §592, WinUI's SelectorBar; `SelectionPage.Tabs`, `PageTabButton`):
   under the header card a strip of **Content** (the link to an entered member's group, What it shows, For all of
-  them, Header), **Layout** ([S-2378], on every page since [S-20051]) and **Appearance** (the Appearance
+  them, Header), **Layout** ([S-2378]) and **Appearance** (the Appearance
   section, its heading the tab's words so not said twice), in that order, the
   chosen tab's sections under it; the strip 8 under the header card and 8 over the cards. A tab with nothing on it is
-  not there (a widget with no lines of its own, or several widgets sharing nothing, have Layout and Appearance). The tab chosen is kept while the page lives;
+  not there (a widget with no lines of its own, or several widgets sharing nothing, have no Content; [S-25136] one with nothing to lay out no Layout). The tab chosen is kept while the page lives;
   a way in (`RequestSettings`, Set up) lands on the tab its section stands on. Renders `select-<theme>-one-appearance`,
   `-many-appearance`, `-group`, `-group-appearance`. Tests `EditBarLayoutTests.S2345_`.
 - **[S-19920]** **The tabs read Content, Layout, Appearance** (owner, 2026-12-22: "content layout appearance is better. use
@@ -761,8 +761,8 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   The looks' section has its tab's words for a heading, so the page says them once. Tests `EditBarLayoutTests.S19920_`.
 - **[S-2378]** **The Layout tab** (called Style until [S-19920]; owner, 2026-12-11, WR-74:
   "style should get an own tab in the settings everywhere and
-  should show a preview of how the style would look for the specific widget. style should be the second tab"): every
-  widget has it, second (`SelectionPage.Sections`), its first line what it stands on ([S-20067]). A widget with looks to
+  should show a preview of how the style would look for the specific widget. style should be the second tab"): it
+  stands second, where there is something on it (`SelectionPage.Sections`, [S-25136]). A widget with looks to
   choose has them on it, and only those do (`QuickSetOffer.HasLooks`): a kind
   whose config is `IStyled` with two styles or more ([S-6007]). A kind with one look
   has what its look draws there, no pictures. For a kind with looks, every look as a picture of **this widget** in it
@@ -772,8 +772,8 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   alone, never on Content as well ([S-3590]): Content holds the widget's own lines.
   Tests `EditBarLayoutTests.S2378_`. A list widget has a dropdown in place of the pictures ([S-19926]).
 - **[S-2379]** **Style on the page of several** ([S-11754]): the Layout tab has the looks where every widget selected is of
-  one kind with looks (`QuickSetOffer.StyleKind`), and a pick sets every one of them; several kinds have only
-  what they stand on there ([S-20051]; a look means one thing for one kind only, [S-6007]). The pictures are the first
+  one kind with looks (`QuickSetOffer.StyleKind`), and a pick sets every one of them; several kinds have no
+  looks there (a look means one thing for one kind only, [S-6007]). The pictures are the first
   selected widget's; none is marked while
   they differ (Mixed). Tests `EditBarLayoutTests.S2379_`.
 - **[S-2380]** **The pictures of the looks** (`StyleGallery`): each look is a real card of the widget (`WidgetCard` on a
@@ -2324,7 +2324,7 @@ rules in Core `Model/QuickSet.cs` and `Shell/SelectionPage.cs`
   Clock's zone ([S-1478]) and the weather family's location (`WeatherPlaceRows.LocationLine`, [S-6174]) are searches.
 - **[S-3723]** The card's own rows are the **Appearance** level, for every widget and for several
   selected, reached from the pinned foot ([S-3739]; Alignment is on the Layout tab, [S-23430]): the colours
-  (Background, Item background, Item text) and the background image; then, behind another, Scale, a
+  (Background [S-25135], Card colour, Item background, Item text) and the background image; then, behind another, Scale, a
   slider ([S-3731], [S-6531]); each where it applies ([S-3718]). Header is not in it (user request
   2026-10-19): it is a row of the menu's own ([S-3735]). Its colours are the menu's one colour
   vocabulary ([S-3724]): Background and Item background fills, Item text a colour, built by the
@@ -2425,7 +2425,7 @@ rules in Core `Model/QuickSet.cs` and `Shell/SelectionPage.cs`
 - **[S-6566]** **Background** and **Item background** each set the selected widgets' own fill
   ([S-6562]) with the one fill control ([S-6567]): **Default** (the app-wide fill, its swatch the
   app-wide colour), **Transparent** (the item background alone: whether a widget has a card is [S-20051]'s
-  choice, and the line for its card's fill is **Card colour**, [S-20053]), or a colour with its opacity
+  choice, the row over it, and the line for its card's fill is **Card colour**, [S-20053]), or a colour with its opacity
   (`QuickSet.SetBackground`, `SetItemBackground`; every widget gets a copy). The offer reads the fill the widgets share
   (`QuickSet.CommonFill`: same kind, and for a colour the same colour and opacity), or none when they
   differ — the control then reads a dash until a pick. Each pick is one `Mutate`, one undo step; an
@@ -2522,7 +2522,7 @@ rules in Core `Model/QuickSet.cs` and `Shell/SelectionPage.cs`
 - **[S-23430]** **Alignment stands on the Layout tab** (owner, 2026-12-25: "generally alignment settings should be moved to
   layout tab and not be in appearance tab"), for every widget that has one and for several selected, never on Appearance:
   where the content stands is layout, how it is coloured is appearance. The tab's order is `SelectionPage.LayoutLines`:
-  Background ([S-20067]), the looks, Alignment, then what the look held draws; Alignment is under the looks because the look
+  the looks, Alignment, then what the look held draws; Alignment is under the looks because the look
   decides whether there is one ([S-20064]). Test over every kind in every style: `ContentAlignmentTests.S23430_`.
 - **[S-6585]** Load validation drops an alignment outside the set, or one on a kind that never
   aligns, and says so; one on a style that does not align is kept for the style that does.

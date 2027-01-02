@@ -1048,15 +1048,22 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
   fill is Transparent (a picture it has stays stored and is not drawn), or it is Default, has no picture and the app-wide one
   is Transparent ([S-17251]). Everything else is Card, a colour at 0 % too ([S-6563]). The card asks the same
   (`WidgetCard.DrawsSurface`). Tests `WidgetGroundTests.S20050_`.
-- **[S-20051]** **Background, the first line of the second tab** ([S-20067]; `SelectionTab.Style`) on every widget's page, one or
-  several, of one kind or many, added in one place (`SelectionRows.Ground`): Card or Transparent, Mixed while the selected
+- **[S-20051]** **Background, the first row of Appearance** ([S-25135]) on every widget's page, one or
+  several, of one kind or many, added in one place (`SelectionPage.Ground`): Card or Transparent, Mixed while the selected
   widgets differ; a pick is one undo step for all of them (`QuickSet.SetGround`). No kind opts out: a desktop icon starts
   Transparent and may have a card, a gallery or a stream loses its border and corners. Transparent keeps the widget's colour and
   opacity in its fill, so Card gives them back; without one Card is Default, the app-wide card. Renders `select-<theme>-ground-*`.
-  Tests `WidgetGroundTests.S20051_`, `EditBarLayoutTests.S2378_`.
-- **[S-20067]** **Background comes first** (owner, 2026-12-22, WR-140: *"the background setting should the the first."*): on the
-  Layout tab it stands before List type, the looks' pictures, Alignment and the kind's own layout lines, on every widget's page and on
-  the page of several (`SelectionRows.Of`). Render `select-<theme>-style-contacts-list`.
+  Tests `WidgetGroundTests.S20051_`.
+- **[S-25135]** **Background stands on the Appearance tab, first** (owner, 2027-01-02: *"background card or transparent should actually
+  go into style for all the widgets, then you can also properly hide or show the colors if they can get edited or not"*; before, on
+  Layout, WR-140): every row it decides is under it on the same tab and follows at once. Transparent: Card colour, Background image
+  and its opacity are not there, but for a list whose items stand on cards of their own ([S-20054]), which keeps Card colour. Card:
+  they are back with what they held. Tests `WidgetGroundTests.S20064_`, `S25135_`.
+- **[S-25136]** **No Layout tab with nothing on it**: a widget with one look that has no lines of its own and no alignment, and several
+  widgets of different kinds of which none aligns, have none (`SelectionPage.LayoutLines`). Tests `EditBarLayoutTests.S2378_`, `S2379_`.
+- **[S-25137]** Debug: `--check settings` tries every row of Appearance, the widget's own colours too, on both grounds;
+  `--check colours` draws both, and draws again after each change of the widget's own settings: a colour still offered there that
+  nothing is drawn in any more is a finding.
 - **[S-20052]** **A card under the Transparent style**: Card, and Default picked as a card's colour, are stored as `FillKind.Card`
   where the app-wide fill is Transparent (`WidgetGrounds.CardFill`): Themia's own card then, the app-wide one as soon as that is
   a card again. Test `WidgetGroundTests.S20052_`.
@@ -1071,10 +1078,10 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
   stock widget for example then you should also not have the ability to select the background color anymore"*, *"it should also not
   be shown / greyed out depending on what makes sense"*). One rule: a line whose deciding setting stands on another tab or card is
   greyed and says why ([S-2375]); one whose deciding setting stands above it in the same card is left out. The Appearance tab's
-  lines and whether each works are `SelectionPage.AppearanceLines`. On a Transparent widget Background image is greyed, and
-  Card colour too, except on a list whose items stand apart ([S-20054]): there it colours the items' cards. Item
-  background, Item text and Scale work on either ground. Several that differ: a line works while it reaches one of them, shows
-  the value of those it reaches and sets those alone. A line greyed while it was open is shut. Renders `ground-stock-card`,
+  lines are `SelectionPage.AppearanceLines`: under Background ([S-25135]) those that reach something. On a Transparent widget
+  Background image is not there, nor Card colour, except on a list whose items stand apart ([S-20054]): there it colours the
+  items' cards. Item background, Item text and Scale work on either ground. Several that differ: a line is there while it reaches one
+  of them, shows the value of those it reaches and sets those alone. A line gone while it was open is shut. Renders `ground-stock-card`,
   `ground-stock-transparent`, `ground-list-transparent`, `ground-mixed`. Test, over every kind in every style:
   `WidgetGroundTests.S20064_`.
 - **[S-20065]** **Neither choice undoes the other**: a colour picked for a Transparent list is kept in its Transparent fill
