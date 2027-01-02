@@ -52,10 +52,11 @@ internal static partial class SettingsCheck
                     _ = await DrawAsync(made, theme).ConfigureAwait(true);
                     grounds[theme] = (await DrawAsync(made, theme).ConfigureAwait(true), await DrawAsync(made, theme).ConfigureAwait(true));
 
-                    // On a busy PC the glass comes a drawing or two later: compare from the first page that stands still.
-                    for (var more = 0; more < 5 && (await DrawsAsync(made, theme).ConfigureAwait(true)).Moved; more++)
+                    // On a busy PC the glass comes a drawing or two later: compare from the first page that stands still. Two drawings that
+                    // differ hide whatever is under the difference, so a page half drawn in the first of them hid a change of its figures.
+                    for (var more = 0; more < 5 && (Hides(grounds[theme]) || (await DrawsAsync(made, theme).ConfigureAwait(true)).Moved); more++)
                     {
-                        grounds[theme] = (await DrawAsync(made, theme).ConfigureAwait(true), await DrawAsync(made, theme).ConfigureAwait(true));
+                        grounds[theme] = (grounds[theme].Again, await DrawAsync(made, theme).ConfigureAwait(true));
                     }
                 }
 
@@ -67,13 +68,13 @@ internal static partial class SettingsCheck
                     var (moved, last) = await DrawsAsync(made, theme).ConfigureAwait(true);
 
                     // A meter's graph goes on by a bar now and then, whenever that falls: looked at again from there. What moves at every drawing still fails.
-                    for (var more = 0; more < 4 && moved; more++)
+                    for (var more = 0; more < 4 && (moved || Hides(grounds[theme])); more++)
                     {
                         grounds[theme] = (last, await DrawAsync(made, theme).ConfigureAwait(true));
                         (moved, last) = await DrawsAsync(made, theme).ConfigureAwait(true);
                     }
 
-                    report.Expect(!moved, $"{at}the page drawn again unchanged is the same page ({theme})");
+                    report.Expect(!moved && !Hides(grounds[theme]), $"{at}the page drawn again unchanged is the same page ({theme}{(Hides(grounds[theme]) ? $", {Unlike(grounds[theme])} pixels of it move" : string.Empty)})");
                     if (kept is not null)
                     {
                         await PngFile.EncodeAsync(System.IO.Path.Combine(kept, $"look-{made.Count}-{theme}.png"), Pixels(PageWidth), 2 * Pixels(PageHeight), [.. grounds[theme].Still.Pixels, .. last.Pixels]).ConfigureAwait(true);
@@ -109,6 +110,10 @@ internal static partial class SettingsCheck
                         report.Say(quiet.Count == 0 ? $"     {at}{setting.Key}: {all} changes, all drawn" : $"same {what} draws what it held, {all - quiet.Count} other values do not");
                     }
                 }
+
+                static int Unlike((Shot Still, Shot Again) two) => Differs(two.Still.Pixels, two.Still.Pixels, two.Again.Pixels);
+
+                static bool Hides((Shot Still, Shot Again) two) => Unlike(two) >= Many;
 
                 async Task<(bool Moved, Shot Last)> DrawsAsync(IReadOnlyList<(string Path, string To)> with, AppTheme theme)
                 {

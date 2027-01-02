@@ -26,6 +26,8 @@
     <ProjectReference Include="..\..\src\Providers\*\*.csproj" />
     <Compile Include="..\..\src\Widgets\*\Tests\**\*.cs" LinkBase="Modules" />
     <Compile Include="..\Shared\*.cs" LinkBase="Shared" />
+    <!-- The host's reading of the desktop's files for a fence's rules: it needs nothing of the app. -->
+    <Compile Include="..\..\src\Themia.App\Services\Files\FenceFactsReader.cs" LinkBase="Host" />
     <Compile Include="..\..\src\Providers\*\Tests\**\*.cs" LinkBase="Modules" />
   </ItemGroup>
 
