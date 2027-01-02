@@ -34,7 +34,7 @@ public sealed class ScratchpadModule : IWidgetModule
         Description = ScratchpadStr.WidgetsA_Catalog_Scratchpad_Description.Local(),
         Glyph = Glyph,
         Sizing = c => ScratchpadLayout.Sizing((ScratchpadConfig)c),
-        Traits = WidgetTraits.None,
+        Traits = WidgetTraits.TitleButtons,
         // Only the tools mark what is selected.
         Colours = static c => PartRules.Shows((ScratchpadConfig)c, ScratchpadPart.Tools) ? [CommonSlots.Main(Str.Widget_Colours_Selected)] : [],
         Add = new(AddFolderId.Notes, 0, 1),

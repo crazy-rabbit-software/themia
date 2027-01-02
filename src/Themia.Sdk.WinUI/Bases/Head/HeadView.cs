@@ -31,7 +31,7 @@ namespace Themia.Sdk.WinUI.Bases.Head;
 /// of what it holds in the parts' place ([S-20165]). [S-20295] Each part stands right with the search left out
 /// (<see cref="Searchable"/>): the row then ends with its last part, that part's glyph on the inset.
 /// </summary>
-public sealed partial class HeadView : Grid, IStatusRoom
+public sealed partial class HeadView : Grid, IStatusRoom, ITitleBar
 {
     private readonly TextBlock _title = Family.Text(FamilyType.BodyStrong);
     private readonly Border _trail = new() { VerticalAlignment = VerticalAlignment.Center };
@@ -325,7 +325,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
         {
             if (!string.Equals(Icon, value, StringComparison.Ordinal))
             {
-                _icon = string.IsNullOrEmpty(value) ? null : Family.Glyph(value, FamilyShape.Icon, ColourRole.TextPrimary);
+                _icon = string.IsNullOrEmpty(value) ? null : Inked(Family.Glyph(value, FamilyShape.Icon, ColourRole.TextPrimary));
                 _marked = string.Empty;
                 StandLead();
             }
@@ -988,7 +988,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
 
         // [S-23802] The picked icon says which widget it is before the title's first letter does.
         var glyph = Told?.Glyph is { Length: > 0 } told ? Family.Glyph(told, HeadOverview.Icon, ColourRole.TextSecondary)
-            : Icon is { Length: > 0 } picked ? Family.Glyph(picked, HeadOverview.Icon, ColourRole.TextPrimary) : null;
+            : Icon is { Length: > 0 } picked ? Inked(Family.Glyph(picked, HeadOverview.Icon, ColourRole.TextPrimary)) : null;
         var words = Told?.Number is > 0 and var number ? LocaleFormat.Integer(number) : glyph is null ? Initial(_title.Text) : string.Empty;
         if (words.Length == 0)
         {
@@ -1001,6 +1001,13 @@ public sealed partial class HeadView : Grid, IStatusRoom
         }
 
         var text = Family.Faced(Family.Text(FamilyType.BodyStrong, ColourRole.TextPrimary, words));
+        if (words.Length > 0 && Told?.Number is not > 0)
+        {
+            // [S-25025] [S-25026] The title's first letter, as the title is.
+            text.Foreground = _dress.Colour ?? text.Foreground;
+            text.FontFamily = _dress.Font ?? text.FontFamily;
+        }
+
         text.VerticalAlignment = VerticalAlignment.Center;
         text.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
         var width = text.DesiredSize.Width;
@@ -1236,6 +1243,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
             box.TakeKeys();
         }
 
+        ShowButtons();
         BoxChanged?.Invoke();
     }
 
@@ -1247,6 +1255,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
             _box = null;
             box.StandOut();
             Keys?.Invoke(false);
+            ShowButtons();
             BoxChanged?.Invoke();
         }
 
@@ -1465,6 +1474,8 @@ public sealed partial class HeadView : Grid, IStatusRoom
             _search.Margin = margin;
         }
 
+        // A button that only just came stands as the others do.
+        ShowButtons();
         return base.MeasureOverride(availableSize);
     }
 
@@ -1630,7 +1641,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
     }
 
     /// <summary>[S-22493] What the title's first letters take at the smallest type.</summary>
-    private double LettersWide() => ItemRuler.Measure.Wide(HeadForms.Letters(_name), FamilyType.BodyStrong) * Themia.Core.Widgets.ScaleFloor.Text / FamilyType.BodyStrong.FontSize;
+    private double LettersWide() => Wide(HeadForms.Letters(_name)) * Themia.Core.Widgets.ScaleFloor.Text / FamilyType.BodyStrong.FontSize;
 
     /// <summary>
     /// [S-23802] Whether the picked icon stands in <paramref name="room"/>, beside what stays on the line as long as it does: a part of the kind's
@@ -1727,6 +1738,19 @@ public sealed partial class HeadView : Grid, IStatusRoom
 
     /// <summary>[S-20791] The title's whole width at its natural type.</summary>
     internal double TitleRoom => NaturalTitle();
+
+    /// <summary>[S-25025] The whole width of <paramref name="name"/> as a title here, in the title's own font where it has one: a frame that picks among names asks it.</summary>
+    internal double Wide(string name)
+    {
+        if (_dress.Font is null)
+        {
+            return ItemRuler.Measure.Wide(name, FamilyType.BodyStrong);
+        }
+
+        var copy = new TextBlock { Text = name, FontSize = FamilyType.BodyStrong.FontSize, FontWeight = _title.FontWeight, FontFamily = _title.FontFamily };
+        copy.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+        return Math.Ceiling(copy.DesiredSize.Width);
+    }
 
     /// <summary>[S-21515] The whole width of the title's own name, and of <paramref name="aside"/> after it with its space, whether it stands or not.</summary>
     internal (double Name, double Aside) Rooms(string aside)

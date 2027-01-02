@@ -295,7 +295,7 @@ internal static class PageRows
                 Text = font.Text,
                 Value = font.Value,
                 Icon = Icon(font.Glyph),
-                Picker = () => FontPickerFor(font.Current),
+                Picker = () => FontPickerFor(font.Current, font.DefaultText),
                 Pick = new PagePick(font.Current, family =>
                 {
                     if (family is not null && !string.Equals(family, font.Current, StringComparison.Ordinal))
@@ -457,9 +457,9 @@ internal static class PageRows
     /// been read (off the UI thread, once) it lists the presets and the current family; it follows the
     /// list as it comes, and again while it is up whenever Windows says the installed fonts changed.
     /// </summary>
-    private static FontPicker FontPickerFor(string current)
+    private static FontPicker FontPickerFor(string? current, string? byDefault)
     {
-        var presets = SettingsMenu.FontPresets();
+        IReadOnlyList<FontOption> presets = byDefault is null ? SettingsMenu.FontPresets() : [new FontOption(string.Empty, byDefault), .. SettingsMenu.FontPresets()];
         var installed = InstalledFonts.None;
         IReadOnlyList<FontOption> Options() => FontSearch.Options(presets, installed, current);
 

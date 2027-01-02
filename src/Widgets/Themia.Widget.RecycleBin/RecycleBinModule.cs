@@ -34,7 +34,7 @@ public sealed class RecycleBinModule : IWidgetModule
         Description = RecycleBinStr.RecycleBin_Desc.Local(),
         Glyph = Glyphs.RecycleBin,
         Sizing = config => HeadLayout.Over(MeterLayout.Slim, ((RecycleBinConfig)config).Head),
-        Traits = WidgetTraits.None,
+        Traits = WidgetTraits.TitleButtons,
         Colours = static _ => [CommonSlots.Graph, .. CommonSlots.Filling],
         Add = new(AddFolderId.Files, 0, 3),
     };

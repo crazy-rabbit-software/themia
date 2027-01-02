@@ -56,6 +56,15 @@ internal sealed record SelectionCommands(
     /// <summary>[S-25020] Whether the widgets stay whole while the others fade unused.</summary>
     public Action<bool>? SetNeverFades { get; init; }
 
+    /// <summary>[S-25025] The font of the widgets' titles; empty for their card's.</summary>
+    public Action<string>? SetTitleFont { get; init; }
+
+    /// <summary>[S-25026] The colour of their titles, or none for the theme's.</summary>
+    public Action<ColourPair>? SetTitleColour { get; init; }
+
+    /// <summary>[S-25027] Whether their title bars show their buttons only while they are used.</summary>
+    public Action<bool>? SetTitleButtonsOnHover { get; init; }
+
     /// <summary>[S-24919] One colour of the widgets' own, or none for the theme's.</summary>
     public Action<Themia.Sdk.Kit.ColourRole, ColourPair>? SetColour { get; init; }
 
@@ -287,6 +296,9 @@ internal static class SelectionRows
             AppearanceLine.ItemText => ItemTextRow(offer, commands),
             AppearanceLine.IconTint => IconTintRow(offer, commands),
             AppearanceLine.IconTintStrength => IconTintStrengthRow(offer, commands),
+            AppearanceLine.TitleFont => PageRows.Of(SelectionPage.TitleFont(offer, font => commands.SetTitleFont?.Invoke(font))),
+            AppearanceLine.TitleColour => TitleColourRow(offer, commands),
+            AppearanceLine.TitleButtons => PageRows.Of(SelectionPage.TitleButtons(offer, onHover => commands.SetTitleButtonsOnHover?.Invoke(onHover))),
             AppearanceLine.Fade => PageRows.Of(SelectionPage.Fade(offer, never => commands.SetNeverFades?.Invoke(never))),
             AppearanceLine.Image => ImageRow(offer, commands),
             AppearanceLine.ImageOpacity => ImageOpacityRow(offer, commands),
@@ -346,6 +358,18 @@ internal static class SelectionRows
                 Presets = ColorPresets.Windows,
                 Dark = DesignApplier.IsDark,
             }),
+    };
+
+    /// <summary>[S-25026] The colour of the widgets' titles, moved to where it reads on each card.</summary>
+    private static PageRow TitleColourRow(QuickSetOffer offer, SelectionCommands commands) => new("titleColour", SettingsRowKind.Colour)
+    {
+        Text = Str.TitleLook_Colour.Text(),
+        Icon = PageRows.IconOf(Glyphs.Eyedropper, null),
+        IconKey = Glyphs.Eyedropper,
+        Caption = offer.TitleColours is null ? Mixed : null,
+        Colour = MenuColour.OfPair(offer.TitleColours, DesignApplier.IsDark, colours => commands.SetTitleColour?.Invoke(colours),
+            new ColorChoiceOptions { Use = ColourUse.Title, DefaultLabel = Str.Common_Default.Text(), Presets = ColorPresets.Windows, DefaultColor = () => DesignApplier.RoleColour(Themia.Sdk.Kit.ColourRole.TextPrimary) },
+            shared: true),
     };
 
     /// <summary>[S-25016] How strong that tone is.</summary>

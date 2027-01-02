@@ -32,7 +32,7 @@ public sealed class VideoStreamModule : IWidgetModule
         Description = VideoStreamStr.WidgetsA_Catalog_VideoStream_Description.Local(),
         Glyph = Glyph,
         Sizing = c => StreamArrangement.Sizing((VideoStreamConfig)c),
-        Traits = WidgetTraits.None,
+        Traits = WidgetTraits.TitleButtons,
         Add = new(AddFolderId.Media, 1, 1),
     };
 

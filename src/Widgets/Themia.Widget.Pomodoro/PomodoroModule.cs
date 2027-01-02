@@ -33,7 +33,7 @@ public sealed class PomodoroModule : IWidgetModule
         Label = PomodoroStr.Widget_Pomodoro_Label.Local(),
         Description = PomodoroStr.WidgetsA_Catalog_Pomodoro_Description.Local(),
         Glyph = Glyph,
-        Traits = WidgetTraits.None,
+        Traits = WidgetTraits.TitleButtons,
         Colours = static _ => [CommonSlots.Progress, new(ColourRole.Gain, PomodoroStr.Pomodoro_Break.Local())],
         Sizing = c => TimeFrameLayout.Natural(((PomodoroConfig)c).Head),
         Add = new(AddFolderId.Time, 1, 0),

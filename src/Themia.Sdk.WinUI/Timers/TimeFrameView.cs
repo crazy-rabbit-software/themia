@@ -185,7 +185,7 @@ public sealed partial class TimeFrameView : Grid
         {
             // The time in its whole wording: a card one step narrower, without the control, says it so.
             var own = _own?.Invoke() ?? _head.Title;
-            var title = (string.IsNullOrWhiteSpace(own) ? _shown.Titles ?? _shown.Names : [own]).Min(n => _ruler.Wide(n, FamilyType.BodyStrong));
+            var title = (string.IsNullOrWhiteSpace(own) ? _shown.Titles ?? _shown.Names : [own]).Min(Head.Head.Wide);
             var time = _shown.Figure.Length > 0 ? TimeFrameLayout.TimeRoom(Math.Max(Wide(_shown.Runs), Wide(_shown.Held)), false) : 0;
             var line = _area.IsMeasured ? TimeFrameLayout.TitleRoom(_area.Width, _bare, _head.RollUp) - HeadForms.IconRoom(_head) : double.PositiveInfinity;
             _held = new[] { actions.Count, 1 }.FirstOrDefault(n => TimeFrameLayout.InBar(line, title, time, TimeFrameLayout.ControlRoom([.. actions.Take(n)]), _head.RollUp));
@@ -231,7 +231,7 @@ public sealed partial class TimeFrameView : Grid
 
         var names = shown.Titles ?? shown.Names;
         var (line, time) = Room();
-        return names.FirstOrDefault(n => _ruler.Wide(n, FamilyType.BodyStrong) + time <= line) ?? names[^1];
+        return names.FirstOrDefault(n => Head.Head.Wide(n) + time <= line) ?? names[^1];
     }
 
     /// <summary>[S-21515] [S-24107] The title again, and after it what the time means, where it has room.</summary>

@@ -48,6 +48,22 @@ public sealed class CardColours
     }
 
     /// <summary>
+    /// [S-25026] Words in a colour of their own on this ground, as it reads there; null where none is set. The ground and the tone as in <see cref="Of"/>.
+    /// </summary>
+    public static RgbColor? Words(ColourPair colours, bool dark, RgbColor? ground, Func<RgbColor, RgbColor>? tone = null)
+    {
+        ArgumentNullException.ThrowIfNull(colours);
+        if (!HexColor.TryParse(colours.Shared(dark), out var r, out var g, out var b))
+        {
+            return null;
+        }
+
+        var picked = new RgbColor(r, g, b);
+        var colour = tone?.Invoke(picked) ?? picked;
+        return ground is { } on ? ReadableColour.On(colour, on) : colour;
+    }
+
+    /// <summary>
     /// What the theme resource <paramref name="key"/> is drawn in on this card, and how strongly; null for the theme's own. [S-24918] What stands on
     /// the accent follows it: black or white, whichever reads there.
     /// </summary>

@@ -34,7 +34,7 @@ public sealed class TasksModule : IWidgetModule
         Description = TasksStr.WidgetsA_Catalog_Tasks_Description.Local(),
         Glyph = Glyphs.Task,
         Sizing = c => Sizing((TasksConfig)c),
-        Traits = WidgetTraits.HasItems,
+        Traits = WidgetTraits.HasItems | WidgetTraits.TitleButtons,
         Colours = static _ => [CommonSlots.Done, new(ColourRole.Critical, Str.WidgetsC_Tasks_Overdue.Local())],
         Links = LinkUse.Both(LinkTopicId.HoveredTask, LinkTopicId.HoveredDate),
         Add = new(AddFolderId.CalendarMail, 1, 1, Popular: 5),

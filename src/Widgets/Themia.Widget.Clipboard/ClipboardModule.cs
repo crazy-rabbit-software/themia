@@ -32,7 +32,7 @@ public sealed class ClipboardModule : IWidgetModule
         Description = ClipboardStr.WidgetsA_Catalog_Clipboard_Description.Local(),
         Glyph = Glyph,
         Sizing = c => Themia.Sdk.Bases.Head.HeadLayout.Over(Themia.Sdk.Kit.KitSizing.Sizing(((ClipboardConfig)c).RowsShown, addFooter: false), ((ClipboardConfig)c).Head),
-        Traits = WidgetTraits.HasItems,
+        Traits = WidgetTraits.HasItems | WidgetTraits.TitleButtons,
         Add = new(AddFolderId.Notes, 0, 2),
     };
 

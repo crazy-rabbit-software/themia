@@ -48,7 +48,7 @@ public sealed class FenceModule : IWidgetModule
 
         // [S-11880] A fence is a box of its own: it joins no widget it touches (its title bar is its own edge). [S-20213] Its
         // items take an item background and an item text, as every list's.
-        Traits = WidgetTraits.NeverJoins | WidgetTraits.HasItems | WidgetTraits.FileIcons,
+        Traits = WidgetTraits.NeverJoins | WidgetTraits.HasItems | WidgetTraits.FileIcons | WidgetTraits.TitleButtons,
 
         // [S-13000] Among the desktop's own things, beside the desktop icon.
         Add = new(AddFolderId.Files, 0, 4),

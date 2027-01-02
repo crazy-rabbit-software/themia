@@ -329,6 +329,6 @@ public sealed partial class MeterFrame : Grid
         }
 
         var room = _area.IsMeasured ? Room : double.PositiveInfinity;
-        return MeterNames.Fit(titles, room, t => _ruler.Wide(t, FamilyType.BodyStrong)) ?? titles[0];
+        return MeterNames.Fit(titles, room, _frame.Head.Wide) ?? titles[0];
     }
 }

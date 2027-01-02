@@ -88,6 +88,18 @@ public sealed partial class WidgetInstance
     [System.Text.Json.Serialization.JsonIgnore]
     public bool NeverFades { get => Widget.NeverFades; set => Widget.NeverFades = value; }
 
+    /// <summary>[S-25025] The font of its title bar's title; empty: the card's.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string TitleFont { get => Widget.TitleFont; set => Widget.TitleFont = value; }
+
+    /// <summary>[S-25026] The colour of that title, or none for the theme's.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public ColourPair TitleColours { get => Widget.TitleColours; set => Widget.TitleColours = value; }
+
+    /// <summary>[S-25027] The title bar shows its buttons only while the widget is used.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool TitleButtonsOnHover { get => Widget.TitleButtonsOnHover; set => Widget.TitleButtonsOnHover = value; }
+
     /// <summary>
     /// [S-24916] The colours this widget alone draws its own parts in (its graph, its levels), by the slots its kind has
     /// (<see cref="WidgetDescriptor.Colours"/>); a slot not in it follows the theme and the accent. Set on the selection's page.

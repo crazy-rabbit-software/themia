@@ -33,7 +33,7 @@ public sealed class FocusSessionModule : IWidgetModule
         Label = FocusSessionStr.Panels_Focus_Label.Local(),
         Description = FocusSessionStr.Panels_Focus_Desc.Local(),
         Glyph = Glyph,
-        Traits = WidgetTraits.None,
+        Traits = WidgetTraits.TitleButtons,
         Colours = static _ => [CommonSlots.Progress],
         Sizing = c => TimeFrameLayout.Natural(((FocusSessionConfig)c).Head),
         Add = new(AddFolderId.Time, 1, 1),

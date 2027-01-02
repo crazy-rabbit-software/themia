@@ -47,6 +47,15 @@ public enum AppearanceLine
     /// <summary>[S-25016] How strong that tone is.</summary>
     IconTintStrength,
 
+    /// <summary>[S-25025] The title's font.</summary>
+    TitleFont,
+
+    /// <summary>[S-25026] The title's colour.</summary>
+    TitleColour,
+
+    /// <summary>[S-25027] The title bar's buttons only while the widget is used.</summary>
+    TitleButtons,
+
     /// <summary>[S-25020] Whether it fades while nobody uses it.</summary>
     Fade,
 
@@ -293,6 +302,28 @@ public static class SelectionPage
             (WidgetFade.AsApp, Str.Common_Default, null), (WidgetFade.Never, Str.FadeUnused_Never, null));
     }
 
+    /// <summary>[S-25025] Title font: Default is the one the card is in, then the app's own choices.</summary>
+    public static SettingsFont TitleFont(QuickSetOffer offer, Action<string> pick)
+    {
+        ArgumentNullException.ThrowIfNull(offer);
+        var byDefault = Str.Common_Default.Text();
+        return new SettingsFont("titleFont", Str.TitleLook_Font.Text(), Glyphs.Font, offer.TitleFont, pick)
+        {
+            DefaultText = byDefault,
+            Value = offer.TitleFont is not { } font ? Str.Groups_Page_Mixed.Text() : font.Length == 0 ? byDefault : SettingsMenu.FontName(font),
+        };
+    }
+
+    /// <summary>[S-25027] Show buttons on hover, of the title bars that have some.</summary>
+    public static SettingsToggle TitleButtons(QuickSetOffer offer, Action<bool> set)
+    {
+        ArgumentNullException.ThrowIfNull(offer);
+        return new SettingsToggle("titleButtons", Str.TitleLook_Buttons.Text(), Glyphs.Hidden, offer.TitleButtonsOnHover == true, set)
+        {
+            Value = offer.TitleButtonsOnHover is null ? Str.Groups_Page_Mixed.Text() : null,
+        };
+    }
+
     /// <summary>[S-6584] Alignment: where the widgets that can align draw their content, its icon the one that holds.</summary>
     public static SettingsChoice Align(QuickSetOffer offer, Action<ContentAlign> pick)
     {
@@ -397,6 +428,17 @@ public static class SelectionPage
             if (offer.IconTint is { Kind: FillKind.Colour })
             {
                 lines.Add(AppearanceLine.IconTintStrength);
+            }
+        }
+
+        // [S-25028] Whatever it stands on, while it stands.
+        if (offer.HasTitleBar)
+        {
+            lines.Add(AppearanceLine.TitleFont);
+            lines.Add(AppearanceLine.TitleColour);
+            if (offer.HasTitleButtons)
+            {
+                lines.Add(AppearanceLine.TitleButtons);
             }
         }
 

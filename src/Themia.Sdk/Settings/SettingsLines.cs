@@ -301,8 +301,11 @@ public sealed record SettingsFill(string Key, string Text, FillChoice Current, A
 }
 
 /// <summary>[S-3528] A font: its submenu is the font picker over every installed family, then Add fonts.</summary>
-public sealed record SettingsFont(string Key, string Text, string? Glyph, string Current, Action<string> Set) : SettingsLine(Key)
+public sealed record SettingsFont(string Key, string Text, string? Glyph, string? Current, Action<string> Set) : SettingsLine(Key)
 {
+    /// <summary>[S-25025] The entry over the fonts, its value empty, of a font that follows another unless it is set; null: none. <see cref="Current"/> is then null where what it is for differs.</summary>
+    public string? DefaultText { get; init; }
+
     /// <summary>What the line says at its end: the chosen font's name ([S-6441], <c>SettingsMenu.FontName</c>).</summary>
     public string? Value { get; init; }
 }

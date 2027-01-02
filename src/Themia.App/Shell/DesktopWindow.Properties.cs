@@ -46,6 +46,9 @@ internal sealed partial class DesktopWindow
     {
         SharedLines = SharedLinesOf,
         CopyStyle = ids.Count == 1 ? _host.CopyStyle : null,
+        SetTitleFont = font => _host.SetTitleFont(ids, font),
+        SetTitleColour = colours => _host.SetTitleColour(ids, colours),
+        SetTitleButtonsOnHover = onHover => _host.SetTitleButtonsOnHover(ids, onHover),
         SetNeverFades = never => _host.SetNeverFades(ids, never),
         SetIconTint = tint => _host.SetIconTint(ids, tint),
         SetColour = (role, colours) => _host.SetColour(ids, role, colours),

@@ -689,7 +689,9 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         ApplyGrounds(radiusPx);
 
         // [S-24885] What stands on it, in the ink that reads there: before a view that draws with values asks for them.
-        _inks.Set(BackgroundImage.InkDark(cardFill, fill, HasImage ? ImageShows : 0, DesignApplier.IsDark), OwnColours(HasImage && !fill.Painted ? fill : cardFill));
+        var below = HasImage && !fill.Painted ? fill : cardFill;
+        _inks.Set(BackgroundImage.InkDark(cardFill, fill, HasImage ? ImageShows : 0, DesignApplier.IsDark), OwnColours(below));
+        DressTitle(below);
 
         // [S-23545] What a view draws with values, not with the design's brushes.
         (_view as IWidgetLookAware)?.ApplyLook(DesignApplier.ContentFont);

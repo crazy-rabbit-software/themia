@@ -44,6 +44,28 @@ public sealed class ViewWidget
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool NeverFades { get; set; }
 
+    /// <summary>[S-25025] The font of its title bar's title, as the app's is named (<see cref="DesignState.FontFamily"/>); empty: the one its card is in.</summary>
+    [JsonIgnore]
+    public string TitleFont { get; set; } = string.Empty;
+
+    /// <summary>[S-25025] <see cref="TitleFont"/> as the file has it: not written while it is the card's.</summary>
+    [JsonInclude]
+    [JsonPropertyName("titleFont")]
+    internal string? StoredTitleFont { get => TitleFont.Length == 0 ? null : TitleFont; set => TitleFont = value?.Trim() ?? string.Empty; }
+
+    /// <summary>[S-25026] The colour of that title, or none for the theme's.</summary>
+    [JsonIgnore]
+    public ColourPair TitleColours { get; set; } = ColourPair.None;
+
+    /// <summary>[S-25026] <see cref="TitleColours"/> as the file has it: not written while it is the theme's.</summary>
+    [JsonInclude]
+    [JsonPropertyName("titleColours")]
+    internal ColourPair? StoredTitleColours { get => TitleColours.IsSet ? TitleColours : null; set => TitleColours = value ?? ColourPair.None; }
+
+    /// <summary>[S-25027] The title bar shows its buttons only while the widget is used.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool TitleButtonsOnHover { get; set; }
+
     /// <summary>[S-24916] The colours the widget was given of its own; see <see cref="WidgetInstance.Colours"/>.</summary>
     [JsonIgnore]
     public WidgetColours Colours { get; set; } = WidgetColours.None;
@@ -77,6 +99,9 @@ public sealed class ViewWidget
         ItemTextColours = source.ItemTextColours;
         IconTint = source.IconTint.Clone();
         NeverFades = source.NeverFades;
+        TitleFont = source.TitleFont;
+        TitleColours = source.TitleColours;
+        TitleButtonsOnHover = source.TitleButtonsOnHover;
         Colours = source.Colours;
         Scale = source.Scale;
         Align = source.Align;
@@ -94,6 +119,9 @@ public sealed class ViewWidget
             && ItemTextColours.SameAs(other.ItemTextColours)
             && IconTint.SameAs(other.IconTint)
             && NeverFades == other.NeverFades
+            && string.Equals(TitleFont, other.TitleFont, StringComparison.OrdinalIgnoreCase)
+            && TitleColours.SameAs(other.TitleColours)
+            && TitleButtonsOnHover == other.TitleButtonsOnHover
             && Colours.SameAs(other.Colours)
             && Scale.Equals(other.Scale)
             && Align == other.Align;

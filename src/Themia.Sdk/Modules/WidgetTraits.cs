@@ -41,4 +41,7 @@ public enum WidgetTraits
 
     /// <summary>[S-25016] It shows files by the icons Windows gives them (a fence, a folder, the apps): those may be drawn in a tone of its own.</summary>
     FileIcons = 128,
+
+    /// <summary>[S-25027] Its title bar has buttons (a search, a way back, start and pause): they may wait for the pointer.</summary>
+    TitleButtons = 256,
 }

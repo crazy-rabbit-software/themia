@@ -43,7 +43,7 @@ public sealed class FolderModule : IWidgetModule
         Description = FolderStr.Styles_Folder_Desc.Local(),
         Glyph = Glyphs.Folder,
         Sizing = c => FolderLayout.Sizing((FolderConfig)c),
-        Traits = WidgetTraits.HasItems | WidgetTraits.FileIcons,
+        Traits = WidgetTraits.HasItems | WidgetTraits.FileIcons | WidgetTraits.TitleButtons,
         Links = LinkUse.Of([LinkTopicId.HoveredFile, LinkTopicId.HoveredDrive], [LinkTopicId.HoveredFile]),
         Add = new(AddFolderId.Files, 0, 0, Popular: 9),
     };

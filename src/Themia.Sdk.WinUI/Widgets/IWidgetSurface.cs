@@ -54,6 +54,12 @@ public interface IWidgetSurface
         // ignore: nothing fades where this is not the desktop
     }
 
+    /// <summary>[S-25028] The widget's title bar stands on this surface (<paramref name="stands"/>), or left it: the host dresses it as the widget is set.</summary>
+    void StandTitle(ITitleBar bar, bool stands)
+    {
+        // ignore: a surface without a widget of the user's has no look to give it
+    }
+
     /// <summary>
     /// [S-1251] True when the card is a preview (a debug render) rather than a widget on the
     /// desktop. A view whose buttons act on the machine — the power tile — must be inert there.

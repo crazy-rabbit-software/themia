@@ -32,7 +32,7 @@ public sealed class NotesModule : IWidgetModule
         Sizing = c => NotesLayout.Sizing(((NotesConfig)c).Head),
 
         // [S-6570] [S-20237] The notes its search found are items.
-        Traits = WidgetTraits.HasItems,
+        Traits = WidgetTraits.HasItems | WidgetTraits.TitleButtons,
         Add = new(AddFolderId.Notes, 0, 0, Popular: 6),
     };
 

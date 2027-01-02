@@ -43,7 +43,7 @@ public sealed class EmailModule : IWidgetModule
         Glyph = Glyphs.Mail,
         Sizing = c => Sizing((EmailConfig)c),
         TransparentSizing = c => Sizing((EmailConfig)c, WidgetGround.Transparent),
-        Traits = WidgetTraits.HasItems,
+        Traits = WidgetTraits.HasItems | WidgetTraits.TitleButtons,
         Links = LinkUse.Both(LinkTopicId.HoveredMessage, LinkTopicId.HoveredPerson),
         Add = new(AddFolderId.CalendarMail, 1, 0, Popular: 4),
     };

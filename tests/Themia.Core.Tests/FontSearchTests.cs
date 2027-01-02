@@ -177,4 +177,15 @@ public sealed class FontSearchTests
         Assert.False(options.Single(o => o.Value == "Segoe UI").Symbol);
         Assert.All(Presets, p => Assert.False(options.Single(o => o.Value == p.Value).Symbol));
     }
+
+    /// <summary>[S-25025] A font that follows another by default: Default first and always there, ticked while it is empty, nothing ticked where widgets differ.</summary>
+    [Fact]
+    public void S25025_default_stands_first_and_nothing_holds_where_widgets_differ()
+    {
+        FontOption[] options = [new(string.Empty, "Default"), .. All];
+        Assert.Equal(string.Empty, FontSearch.Chosen(options, string.Empty));
+        Assert.Equal(FontSearch.NoneHolds, FontSearch.Chosen(options, null));
+        Assert.Equal(string.Empty, FontSearch.Filter(options, "zzz")[0].Value);
+        Assert.Null(FontSearch.Best(options, "zzz"));
+    }
 }

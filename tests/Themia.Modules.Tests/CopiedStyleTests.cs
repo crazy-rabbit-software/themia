@@ -23,6 +23,9 @@ public sealed class CopiedStyleTests
         widget.ItemTextColours = ColourPair.Of("#708090");
         widget.IconTint = FillChoice.Of("#CA5010", 0.6);
         widget.NeverFades = true;
+        widget.TitleFont = "Georgia";
+        widget.TitleColours = ColourPair.Of("#8764B8");
+        widget.TitleButtonsOnHover = true;
         widget.Scale = 1.5;
         foreach (var slot in ModuleCatalog.Of(widget.Kind).Colours(widget.Config))
         {
@@ -193,6 +196,8 @@ public sealed class CopiedStyleTests
 
                 Assert.Equal(Themia.Core.Widgets.ItemKinds.ShowsFileIcons(from.Kind) && Themia.Core.Widgets.ItemKinds.ShowsFileIcons(to.Kind), to.IconTint.SameAs(from.IconTint));
                 Assert.Equal(QuickSet.HasFade(from) && QuickSet.HasFade(to), to.NeverFades);
+                Assert.Equal(TitleLook.Has(from) && TitleLook.Has(to), to.TitleFont == "Georgia" && to.TitleColours.SameAs(from.TitleColours));
+                Assert.Equal(TitleLook.HasButtons(from) && TitleLook.HasButtons(to), to.TitleButtonsOnHover);
                 if (to.Config is IHeaded now)
                 {
                     now.Head.Place = place!.Value;

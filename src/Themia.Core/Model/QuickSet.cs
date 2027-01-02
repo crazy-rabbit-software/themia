@@ -71,6 +71,21 @@ public sealed record QuickSetOffer(
     /// <summary>[S-25020] Whether the widgets that can fade do so unused, as the app has it, or never; Mixed where they differ, and None where the line is not shown: the app fades nothing, or no selected widget could.</summary>
     public WidgetFade Fade { get; init; }
 
+    /// <summary>[S-25028] Whether any selected widget shows a title bar; the title's lines are not shown without.</summary>
+    public bool HasTitleBar { get; init; }
+
+    /// <summary>[S-25025] The title's font those share (empty: their card's), or null when they differ.</summary>
+    public string? TitleFont { get; init; } = string.Empty;
+
+    /// <summary>[S-25026] The title's colour those share, or null when they differ.</summary>
+    public ColourPair? TitleColours { get; init; } = ColourPair.None;
+
+    /// <summary>[S-25027] Whether any of them has buttons in its title bar.</summary>
+    public bool HasTitleButtons { get; init; }
+
+    /// <summary>[S-25027] Whether those show them only while the widget is used, or null when they differ.</summary>
+    public bool? TitleButtonsOnHover { get; init; } = false;
+
     /// <summary>[S-24886] Some selected widget's picture could be seen: false where a colour of its own covers every one's.</summary>
     public bool ShowsImage { get; init; } = true;
 
@@ -194,16 +209,28 @@ public static class QuickSet
             : fading.Exists(w => w.NeverFades) ? WidgetFade.Mixed
             : WidgetFade.AsApp;
 
+        // [S-25028] The title of the widgets that show a title bar, and the buttons of those that have some.
+        var titled = widgets.Where(TitleLook.Shows).ToList();
+        var buttoned = titled.Where(TitleLook.HasButtons).ToList();
+        QuickSetOffer Titled(QuickSetOffer offer) => titled.Count == 0 ? offer : offer with
+        {
+            HasTitleBar = true,
+            TitleFont = titled.TrueForAll(w => string.Equals(w.TitleFont, titled[0].TitleFont, StringComparison.OrdinalIgnoreCase)) ? titled[0].TitleFont : null,
+            TitleColours = titled.TrueForAll(w => w.TitleColours.SameAs(titled[0].TitleColours)) ? titled[0].TitleColours : null,
+            HasTitleButtons = buttoned.Count > 0,
+            TitleButtonsOnHover = buttoned.Count == 0 ? false : Common(buttoned.Select(w => w.TitleButtonsOnHover)),
+        };
+
         // [S-16684] A preset's widgets are named as the preset: two Wi-Fi toggles "2 × Wi-Fi", a Wi-Fi and a Bluetooth "2 widgets".
         var pick = WidgetPick.Of(widgets[0].Config);
         var samePick = widgets.TrueForAll(w => WidgetPick.Of(w.Config) == pick) ? pick : (WidgetPick?)null;
         if (widgets.Count == 1)
         {
             var only = widgets[0];
-            return new QuickSetOffer(1, background, only.Id, only.Kind, styleKind, style, items, hasItems, scale, itemText, canAlign, align, image, kind, canScale) { Fade = fade, IconTint = tint, HasFileIcons = hasIcons, ShowsImage = showsImage, Ground = ground, PaintsCard = painting.Count > 0, ImageOpacity = imageOpacity, CommonPick = pick, IsList = isList, Colours = ColoursOf(widgets) };
+            return Titled(new QuickSetOffer(1, background, only.Id, only.Kind, styleKind, style, items, hasItems, scale, itemText, canAlign, align, image, kind, canScale) { Fade = fade, IconTint = tint, HasFileIcons = hasIcons, ShowsImage = showsImage, Ground = ground, PaintsCard = painting.Count > 0, ImageOpacity = imageOpacity, CommonPick = pick, IsList = isList, Colours = ColoursOf(widgets) });
         }
 
-        return new QuickSetOffer(widgets.Count, background, null, null, styleKind, style, items, hasItems, scale, itemText, canAlign, align, image, samePick is not null ? kind : null, canScale) { Fade = fade, IconTint = tint, HasFileIcons = hasIcons, ShowsImage = showsImage, Ground = ground, PaintsCard = painting.Count > 0, ImageOpacity = imageOpacity, CommonPick = samePick, IsList = isList, Colours = ColoursOf(widgets) };
+        return Titled(new QuickSetOffer(widgets.Count, background, null, null, styleKind, style, items, hasItems, scale, itemText, canAlign, align, image, samePick is not null ? kind : null, canScale) { Fade = fade, IconTint = tint, HasFileIcons = hasIcons, ShowsImage = showsImage, Ground = ground, PaintsCard = painting.Count > 0, ImageOpacity = imageOpacity, CommonPick = samePick, IsList = isList, Colours = ColoursOf(widgets) });
     }
 
     /// <summary>
@@ -406,6 +433,24 @@ public static class QuickSet
         return Apply(view, ids, w => ItemKinds.ShowsFileIcons(w.Kind) && !w.IconTint.SameAs(tint)
             && Set(() => w.IconTint = tint.Clone()));
     }
+
+    /// <summary>[S-25025] Give the title bar of every selected widget of <paramref name="view"/> that shows one this font, empty for its card's. Returns how many changed.</summary>
+    public static int SetTitleFont(ViewState view, IEnumerable<string> ids, string font)
+    {
+        ArgumentNullException.ThrowIfNull(font);
+        return Apply(view, ids, w => TitleLook.Shows(w) && !string.Equals(w.TitleFont, font, StringComparison.OrdinalIgnoreCase) && Set(() => w.TitleFont = font));
+    }
+
+    /// <summary>[S-25026] Give their titles this colour, or none for the theme's. Returns how many changed.</summary>
+    public static int SetTitleColour(ViewState view, IEnumerable<string> ids, ColourPair colours)
+    {
+        ArgumentNullException.ThrowIfNull(colours);
+        return Apply(view, ids, w => TitleLook.Shows(w) && !w.TitleColours.SameAs(colours) && Set(() => w.TitleColours = colours));
+    }
+
+    /// <summary>[S-25027] Have the title bars with buttons show them only while their widget is used, or always. Returns how many changed.</summary>
+    public static int SetTitleButtonsOnHover(ViewState view, IEnumerable<string> ids, bool onHover)
+        => Apply(view, ids, w => TitleLook.Shows(w) && TitleLook.HasButtons(w) && w.TitleButtonsOnHover != onHover && Set(() => w.TitleButtonsOnHover = onHover));
 
     /// <summary>[S-25020] Whether <paramref name="widget"/> fades on its own account: every one but a desktop icon, which follows its fence, or stands free and never does.</summary>
     public static bool HasFade(WidgetInstance widget) => widget?.Config is not (null or IDesktopItemConfig);

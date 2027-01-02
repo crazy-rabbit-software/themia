@@ -61,6 +61,7 @@ public sealed partial class HeadFrame : Grid, IHoldsMessage
         Head.Keys = on => _surface?.RequestTextInput(on);
         Head.BoxChanged += Refit;
         Head.Retold += DrawHeadline;
+        Head.Refaced += Refit;
         Place();
     }
 
@@ -267,6 +268,7 @@ public sealed partial class HeadFrame : Grid, IHoldsMessage
     {
         _surface = surface;
         surface?.AskAttention(_asks);
+        surface?.StandTitle(Head, stands: true);
         _roll.Attach(surface);
     }
 
@@ -277,6 +279,7 @@ public sealed partial class HeadFrame : Grid, IHoldsMessage
         _opening?.Stop();
         Head.EndRename(null);
         Head.CloseSearch();
+        _surface?.StandTitle(Head, stands: false);
         _surface = null;
     }
 

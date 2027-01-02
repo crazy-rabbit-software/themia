@@ -95,6 +95,12 @@ public static class FontSearch
         return list;
     }
 
+    /// <summary>[S-25025] No entry's value: <see cref="Chosen"/> where the widgets differ.</summary>
+    public const string NoneHolds = "?";
+
+    /// <summary>The way back stands at the top whatever is typed: the system's entry, and [S-25025] Default of a font that follows another.</summary>
+    private static bool Pinned(FontOption option) => option.Value.Length == 0 || string.Equals(option.Value, DesignLook.SystemFont, StringComparison.OrdinalIgnoreCase);
+
     /// <summary>
     /// [S-6441] The value of the entry the picker ticks: the listed entry <paramref name="current"/>
     /// names (case-insensitively), or the system font when it names none, as the card falls back ([S-826]).
@@ -102,6 +108,12 @@ public static class FontSearch
     public static string Chosen(IReadOnlyList<FontOption> options, string? current)
     {
         ArgumentNullException.ThrowIfNull(options);
+
+        // [S-25025] Of a font that follows another by default, none holds where the widgets differ.
+        if (current is null && options.Any(o => o.Value.Length == 0))
+        {
+            return NoneHolds;
+        }
 
         var wanted = current?.Trim();
         foreach (var option in options)
@@ -140,7 +152,7 @@ public static class FontSearch
         for (var i = 0; i < options.Count; i++)
         {
             var option = options[i];
-            if (string.Equals(option.Value, DesignLook.SystemFont, StringComparison.OrdinalIgnoreCase))
+            if (Pinned(option))
             {
                 pinned.Add(option);
                 continue;
@@ -174,7 +186,7 @@ public static class FontSearch
 
         foreach (var option in Filter(options, query))
         {
-            if (!string.Equals(option.Value, DesignLook.SystemFont, StringComparison.OrdinalIgnoreCase)
+            if (!Pinned(option)
                 || Rank(SearchText.Normalize(option.Label), q, Squash(q)) is not null)
             {
                 return option;

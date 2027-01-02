@@ -40,6 +40,15 @@ internal sealed partial class AppHost
     /// <summary>[S-25020] Whether the widgets stay whole while the others fade unused, in one step.</summary>
     public void SetNeverFades(IReadOnlyList<string> ids, bool never) => Change(ids, (view, of) => QuickSet.SetNeverFades(view, of, never));
 
+    /// <summary>[S-25025] The font of the widgets' titles, empty for their card's, in one step.</summary>
+    public void SetTitleFont(IReadOnlyList<string> ids, string font) => Change(ids, (view, of) => QuickSet.SetTitleFont(view, of, font));
+
+    /// <summary>[S-25026] The colour of their titles, or none for the theme's, in one step.</summary>
+    public void SetTitleColour(IReadOnlyList<string> ids, ColourPair colours) => Change(ids, (view, of) => QuickSet.SetTitleColour(view, of, colours));
+
+    /// <summary>[S-25027] Whether their title bars show their buttons only while they are used, in one step.</summary>
+    public void SetTitleButtonsOnHover(IReadOnlyList<string> ids, bool onHover) => Change(ids, (view, of) => QuickSet.SetTitleButtonsOnHover(view, of, onHover));
+
     /// <summary>[S-24919] One colour of the widgets' own, or none for the theme's, in one step.</summary>
     public void SetColour(IReadOnlyList<string> ids, Themia.Sdk.Kit.ColourRole role, ColourPair colours) => Change(ids, (view, of) => QuickSet.SetColour(view, of, role, colours));
 

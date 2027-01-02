@@ -44,7 +44,7 @@ public sealed class ContactsModule : IWidgetModule
         Glyph = Glyphs.Contact,
         Sizing = c => Sizing((ContactsConfig)c),
         TransparentSizing = c => Sizing((ContactsConfig)c, WidgetGround.Transparent),
-        Traits = WidgetTraits.HasItems,
+        Traits = WidgetTraits.HasItems | WidgetTraits.TitleButtons,
         Links = LinkUse.Of([LinkTopicId.HoveredPerson], [LinkTopicId.HoveredPerson]),
         Add = new(AddFolderId.CalendarMail, 1, 2),
     };

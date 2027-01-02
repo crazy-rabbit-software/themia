@@ -28,6 +28,7 @@ internal sealed partial class DesktopWindow
     /// <summary>[S-25020] The cards, what they are joined with and who uses them may be others now.</summary>
     private void StandFade()
     {
+        StandTitles();
         if (!MayFade && !_fades)
         {
             return;
@@ -96,6 +97,7 @@ internal sealed partial class DesktopWindow
     /// <summary>[S-25021] The pointer moved on the surface (or a finger is on it): what it comes near is whole at once.</summary>
     private void OnFadePointer(PointerRoutedEventArgs e)
     {
+        TitlePointer(e);
         if (!_fades || _fade.Units.Count == 0)
         {
             return;
@@ -111,6 +113,7 @@ internal sealed partial class DesktopWindow
     /// <summary>[S-25021] The pointer left the surface. A menu of the widget is a window of its own: the widget it is about stays as it is.</summary>
     private void OnFadePointerGone()
     {
+        TitlePointerGone();
         if (_fades && !MenuOpen && _fade.PointAt(null))
         {
             PassFade();
@@ -125,21 +128,27 @@ internal sealed partial class DesktopWindow
             return;
         }
 
-        DipPoint? at = null;
+        // ignore: whether it changed; every caller makes a pass
+        _ = _fade.PointAt(PointerNow());
+    }
+
+    /// <summary>Where the pointer is on this surface; null while it is elsewhere, or over another window.</summary>
+    private DipPoint? PointerNow()
+    {
         if (Win32.GetCursorPos(out var cursor) && _monitor.Contains(cursor.X, cursor.Y)
             && Win32.WindowFromPoint(cursor) is var under && (under == _hwnd || (under != 0 && Win32.GetAncestor(under, Win32.GaRoot) == _hwnd)))
         {
             var on = ToContent(cursor.X, cursor.Y);
-            at = new DipPoint(on.X, on.Y);
+            return new DipPoint(on.X, on.Y);
         }
 
-        // ignore: whether it changed; every caller makes a pass
-        _ = _fade.PointAt(at);
+        return null;
     }
 
     /// <summary>[S-25021] A menu of this surface closed.</summary>
     private void FadeAfterMenu()
     {
+        TitlesAfterMenu();
         LookForPointer();
         PassFade();
     }

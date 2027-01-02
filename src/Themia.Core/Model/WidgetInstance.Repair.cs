@@ -74,6 +74,20 @@ public sealed partial class WidgetInstance
             repairs.Add($"widget '{Id}': {ownTextRepair}");
         }
 
+        // [S-25025] [S-25026] The title's font and colour: a font's name and a colour, or the card's.
+        if (TitleFont.Length > 0 && !Themia.Core.Widgets.DesignLook.IsFamilyName(TitleFont))
+        {
+            repairs.Add($"widget '{Id}': title font '{TitleFont}' is no font's name; using the card's");
+            TitleFont = string.Empty;
+        }
+
+        var (title, titleRepair) = ColourPair.Repaired(TitleColours, "title colour");
+        TitleColours = title;
+        if (titleRepair is not null)
+        {
+            repairs.Add($"widget '{Id}': {titleRepair}");
+        }
+
         // [S-24916] The colours of its own parts: each a colour, or the theme's.
         var (colours, colourRepairs) = WidgetColours.Repaired(Colours);
         Colours = colours;

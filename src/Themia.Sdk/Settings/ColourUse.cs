@@ -24,6 +24,9 @@ public enum ColourUse
 
     /// <summary>[S-25015] The tone of the file icons.</summary>
     IconTint,
+
+    /// <summary>[S-25026] A title bar's title.</summary>
+    Title,
 }
 
 /// <summary>[S-24848] A config with colours of its own, beside those every widget has.</summary>

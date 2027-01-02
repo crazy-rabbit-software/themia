@@ -29,7 +29,7 @@ public sealed class RssModule : IWidgetModule
         Description = RssStr.WidgetsA_Catalog_Feed_Description.Local(),
         Glyph = Glyphs.Rss,
         Sizing = c => Themia.Sdk.Bases.Head.HeadLayout.Over(KitSizing.Sizing(((RssConfig)c).RowsShown, addFooter: false), ((RssConfig)c).Head),
-        Traits = WidgetTraits.HasItems,
+        Traits = WidgetTraits.HasItems | WidgetTraits.TitleButtons,
         Add = new(AddFolderId.Markets, 1, 0),
     };
 

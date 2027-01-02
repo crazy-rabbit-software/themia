@@ -224,6 +224,15 @@ internal static partial class SettingsTries
                 case AppearanceLine.IconTint:
                     yield return new("Icon tint", "#C42B1C", m => m.IconTint = FillChoice.Of("#C42B1C", 1));
                     break;
+                case AppearanceLine.TitleFont:
+                    yield return new("Title font", "Georgia", m => m.TitleFont = "Georgia");
+                    break;
+                case AppearanceLine.TitleColour:
+                    yield return new("Title colour", "#B5179E", m => m.TitleColours = ColourPair.Of("#B5179E"));
+                    break;
+                case AppearanceLine.TitleButtons:
+                    yield return new("Show buttons on hover", "on", m => m.TitleButtonsOnHover = true);
+                    break;
                 case AppearanceLine.Fade:
                     yield return new("Fade when not used", "never", m => m.NeverFades = true);
                     break;

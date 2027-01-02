@@ -46,6 +46,14 @@ public static class CopiedStyle
         new(["ViewWidget.neverFades"], (from, to) => QuickSet.HasFade(from) && QuickSet.HasFade(to)
             && to.NeverFades != from.NeverFades && Set(() => to.NeverFades = from.NeverFades)),
 
+        // [S-25025] [S-25026] The title's font and colour between widgets with a title bar, whether it stands now or not ([S-25027]: and how its buttons show, where there are some).
+        new(["ViewWidget.titleFont"], (from, to) => TitleLook.Has(from) && TitleLook.Has(to)
+            && !string.Equals(from.TitleFont, to.TitleFont, StringComparison.OrdinalIgnoreCase) && Set(() => to.TitleFont = from.TitleFont)),
+        new(["ViewWidget.titleColours"], (from, to) => TitleLook.Has(from) && TitleLook.Has(to)
+            && !to.TitleColours.SameAs(from.TitleColours) && Set(() => to.TitleColours = from.TitleColours)),
+        new(["ViewWidget.titleButtonsOnHover"], (from, to) => TitleLook.HasButtons(from) && TitleLook.HasButtons(to)
+            && to.TitleButtonsOnHover != from.TitleButtonsOnHover && Set(() => to.TitleButtonsOnHover = from.TitleButtonsOnHover)),
+
         // [S-24915] The colours of its own parts, role by role.
         new(["ViewWidget.colours"], CopyColours),
 

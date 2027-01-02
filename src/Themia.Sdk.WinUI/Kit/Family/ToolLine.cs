@@ -169,9 +169,22 @@ public sealed partial class ToolLine : Grid, IInked
             Background = Family.Brush(ColourRole.Clear),
         };
 
+        element.SetValue(IsToolProperty, true);
         Acts(element, tooltip, run);
         return element;
     }
+
+    /// <summary>[S-25027] Marks what <see cref="Tool"/> made: a button, beside the figures and marks it may stand with.</summary>
+    private static readonly DependencyProperty IsToolProperty = DependencyProperty.RegisterAttached("IsTool", typeof(bool), typeof(ToolLine), new PropertyMetadata(false));
+
+    /// <summary>[S-25027] The tools in <paramref name="part"/>, itself or whatever it holds.</summary>
+    public static IEnumerable<UIElement> In(UIElement? part) => part switch
+    {
+        Border tool when (bool)tool.GetValue(IsToolProperty) => [tool],
+        Border { Child: { } child } => In(child),
+        Panel panel => panel.Children.SelectMany(In),
+        _ => [],
+    };
 
     /// <summary>[S-22487] A tool on a card's edge: its box ends there (nothing is drawn past a card), its glyph at the box's end instead of its middle.</summary>
     public static void Flush(Border tool, bool flush)

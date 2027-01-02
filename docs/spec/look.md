@@ -1199,6 +1199,27 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
 - **[S-25023]** **In a contrast theme nothing fades.**
 - **[S-25024]** Debug: `--check fade <out.txt>` runs it with the time it really takes on a real surface off-screen, with a picture of each state.
 
+## Title bar (TITLE-LOOK)
+
+One widget's title bar in a look of its own. Stored beside the widget's other looks (`ViewWidget`), in the file only where it is set. Core
+`Model/TitleLook.cs`, `CardColours.Words`; the host tells the bar (`ITitleBar`, `TitleDress`, `WidgetCard.Title.cs`, `DesktopWindow.Titles.cs`), which
+draws it (`Bases/Head/HeadView.Dress.cs`); no kind knows of it.
+
+- **[S-25025]** **Title font**: the app's own font choices ([S-1723]) under **Default**, the font the card is in. The title alone is in it: what stands beside it
+  (figures, the line's own words) stays in the card's. The title's room is measured in it, so nothing is cut that fits. A name that is no font's is
+  repaired to Default, a font that is not installed is drawn in Windows' own and kept. No size: no widget has one, the app's text size is for all.
+  A widget too small for its title bar says its name on its face, in the card's font and colour as the rest of it. Tests `S25025_`.
+- **[S-25026]** **Title colour**: one for light and dark until each has its own, as a widget's own colours ([S-24917]): moved to 4.5:1 on what the card paints
+  (`CardColours.Words`), as picked on the wallpaper or a picture. The icon the person put before the title follows; the kind's own mark
+  does not. Test `S25026_`.
+- **[S-25027]** **Show buttons on hover**: the bar's buttons (search, back, sort, the chevron that rolls it up, start and pause) are seen only while the pointer is in
+  the widget, a fence's icons with it, the widget has the keyboard, an icon in it is selected with the desktop's keys, its menu is open, or it
+  asks for attention ([S-25021]). They keep their room and take a press: no title moves. A touch in the widget shows them, until 5 s after the finger
+  left. An open search or rename keeps them. What says something is no button and stays: a figure, a problem's mark, an alarm's switch.
+- **[S-25028]** **Who has them**: every widget whose title bar stands now, on a card or transparent, on its Appearance tab; the buttons' line where the kind has some
+  (`WidgetTraits.TitleButtons`) or the widget rolls up. Copy style carries all three. Tests `TitleLookTests`.
+- **[S-25029]** Debug: `--check titles <out.txt>` on a real surface off-screen: what is drawn, its contrast, who shows its buttons, that nothing moves; with pictures.
+
 ## Blur behind widgets (FROSTED)
 
 A translucent card over a busy wallpaper is hard to read. Themia's surface is on the desktop layer,
