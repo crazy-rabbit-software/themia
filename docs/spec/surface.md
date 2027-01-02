@@ -556,10 +556,11 @@ there: Themia never takes a key from the app the user is typing in.
 | Edit mode | Delete | Delete the selection, undoable ([S-1592], [S-885]) |
 | The desktop's keys | Delete / Shift+Delete | The selected files to the shell's delete; the selected own icons removed, undoable; never a widget card ([S-5545], [S-14320]) |
 | Edit mode | Ctrl+C / X / V / D | Copy, cut, paste, duplicate ([S-70]) |
+| Edit mode | Ctrl+Shift+C / V | Copy style: the selected widget's, then a click gives it ([S-24994]); paste it on the selection |
 | Edit mode | Ctrl+A | Select all on the display under the pointer ([S-1582]) |
 | Edit mode, the desktop's keys | Ctrl+Z / Ctrl+Y, Ctrl+Shift+Z | Undo / redo ([S-885]; a desktop delete's items back from the Recycle Bin, [S-5597]) |
 | Edit mode | Ctrl+1..9 | Show the n-th view ([S-904]) |
-| Edit mode | Escape | Placing, then the selection, then edit mode ([S-1583]) |
+| Edit mode | Escape | Placing, then copying a style ([S-24997]), then the selection, then edit mode ([S-1583]) |
 | View bar (edit mode) | Arrows, Home / End; Enter / Space | Move between chips; show the view ([S-1979]) |
 | Settings | F6 / Shift+F6 | Title bar → navigation → page ([S-1977]) |
 | Settings | Alt+Left / Alt+Right, mouse back / forward | Page history (existing) |
@@ -609,7 +610,7 @@ there: Themia never takes a key from the app the user is typing in.
   selected card, else the surface), the toolbar's first button, the view bar (when it shows) and the
   notices (while one has a button). This is how the toolbar is reached without the mouse.
 - **[S-1976]** One key map: `EditKeys.Decide` turns a key and its modifiers into a command and the
-  surface only carries it out; the old per-key switch is gone. Ctrl+Shift letters, Shift+Delete,
+  surface only carries it out; the old per-key switch is gone. Ctrl+Shift letters (but C and V, the style's, [S-24994]), Shift+Delete,
   plain letters and F10 alone are not edit keys. Ctrl+D is not one either: widgets have no
   Duplicate, Copy then Paste does that (one way to do it). While a text box has the focus (the picker's
   search) no key is an edit key: Delete or Ctrl+V there edits the text, not the desktop.
@@ -1033,7 +1034,7 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
   note text's) keeps its caller's order. Tests `S23691_`.
 - **[S-23692]** **A widget's menu is the same on every widget** (`ShellMenus.ForCard`). In use: the bar **Rename,
   Refresh, Settings**; the widget's own lines; **Edit mode, Add widget, Desktop ›**. In edit mode: the bar **Cut, Copy,
-  Paste, Rename, Delete, Refresh, Settings**; Bring to front, Send to back; Edit mode (checked), Add widget; no line of the
+  Paste, Rename, Delete, Refresh, Settings**; Bring to front, Send to back, Copy style, Paste style ([S-24994]); Edit mode (checked), Add widget; no line of the
   widget's own (they are for using it), so that menu is the same to the word everywhere. A slot a widget has nothing for is
   **greyed, never left out**, as Explorer greys Paste: the icons keep their places from one widget to the next. A widget's
   own Copy ("Copy quote", a person's "Copy name") or Paste (a fence's) joins the bar in its slot. **Desktop ›** holds what
@@ -1093,6 +1094,26 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
   nothing to paste. There is no Move: dragging and the arrow keys move a widget. There is no
   Duplicate: Copy then Paste already does it ([S-1589]), and one command is enough. It opens where the right-click was
   (the Menu key and Shift+F10: at the selected card) through the surface's menu anchor, as every desktop menu ([S-14321]).
+- **[S-24990]** **Copy style** (owner, 2027-01-02, of Fences' list: "13 should also be possible for other widgets, like a format painter"): in edit
+  mode the look of one widget is taken and given to others of any kind, each with a click. What a widget's look is stands in one list,
+  `CopiedStyle.Parts` (Core): its background (what it stands on, the card's colour and opacity), its picture and how much of it shows, its items' fill
+  and text colour, the colours of its own parts, its scale, its alignment, and where its title bar stands. A part is set as the first has it, so a
+  plain widget's style takes a look away. The widget is copied as it is taken: a later change of it changes nothing held.
+- **[S-24991]** **What both have is carried, what the other lacks is left out**: items' colours between widgets that draw items now ([S-6573]), a
+  scale where there is one (not a desktop icon's or a fence's, [S-6532]), an alignment where both align. What a widget shows, its data, its title's words, its size,
+  its place and its layout (the Layout tab: style, density, icon size) never change. Desktop icons and fences take part with what they have.
+- **[S-24992]** **A new field is decided**: each part names the stored fields it carries, `CopiedStyle.NotStyle` the others with why not, and a field of
+  a widget's look, its title bar or a fence that is in neither fails `CopiedStyleTests.S24992_`.
+- **[S-24993]** The colours of its own ([S-24915]) go by role: each role both have as the first has it, its own or the theme's again; a role the
+  first has no part for stays as it was.
+- **[S-24994]** Its ways in: **Copy style** in a widget's menu, its page's tools and **Ctrl+Shift+C**, for one widget (greyed with several); **Paste style** in the
+  menu and **Ctrl+Shift+V** gives the style held to the selection, greyed until one was taken. Held for the session, apart from the widgets' clipboard.
+- **[S-24995]** **It says that it is on**: every display's bar has the brush and "Click widgets, Esc to stop" as its lit entry in the selection's room,
+  and the pointer over a widget is a cross. What hung from the bar closes as it begins, and no widget's page opens by itself meanwhile.
+- **[S-24996]** A left press on a widget, its grips and with Ctrl too, gives the style and nothing else: no selection, no move, no resize. One change and one
+  undo step a press; none where the widget has it all already. It goes on across displays and views.
+- **[S-24997]** **It ends** with Esc (edit mode and the selection stay), a press on the bar's entry, a widget being placed, a view being added, and with edit mode.
+- **[S-24998]** Debug: `--check paint-style <out.txt>` runs all of it on a real surface off-screen; renders `editbar-<theme>-painting`, `-painting-narrow`.
 - **[S-1758]** Outside edit mode the card menu is for using the widget, not arranging it ([S-23692]): no Delete (a widget is
   held there, [S-12950]), no Cut, Copy or Paste of widgets and no layering: with nowhere to paste a widget outside edit mode
   they did nothing the user could see (user report 2026-10-17: "I right click and cut a widget, nothing happens").

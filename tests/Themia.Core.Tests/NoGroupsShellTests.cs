@@ -27,7 +27,7 @@ public sealed class NoGroupsShellTests
         Assert.Equal(
             [
                 ShellCommand.Cut, ShellCommand.Copy, ShellCommand.Paste, ShellCommand.Rename, ShellCommand.Delete, ShellCommand.Refresh, ShellCommand.WidgetSettings,
-                ShellCommand.BringToFront, ShellCommand.SendToBack, ShellCommand.ToggleEditMode, ShellCommand.AddWidget,
+                ShellCommand.BringToFront, ShellCommand.SendToBack, ShellCommand.CopyStyle, ShellCommand.PasteStyle, ShellCommand.ToggleEditMode, ShellCommand.AddWidget,
             ],
             ShellMenus.ForCard(facts).Select(i => i.Command));
     }

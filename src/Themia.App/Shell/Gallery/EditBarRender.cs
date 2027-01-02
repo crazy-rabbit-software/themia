@@ -163,6 +163,10 @@ internal static partial class EditBarRender
         await Shot(screen, Bar(new EditBarState(longName, 0, null, true, 900 - (2 * ShellMetricsBarSide))), outDir, $"editbar-{theme}-narrow.png", room: 900).ConfigureAwait(true);
         await Shot(screen, Bar(new EditBarState(longName, 0, null, true, 640 - (2 * ShellMetricsBarSide))), outDir, $"editbar-{theme}-narrowest.png", room: 640).ConfigureAwait(true);
 
+        // [S-24995] A style given to what is clicked; on the narrowest display too.
+        await Shot(screen, Bar(new EditBarState(BarSelection.Painting, 0, null, false, wide) { Painting = true }), outDir, $"editbar-{theme}-painting.png").ConfigureAwait(true);
+        await Shot(screen, Bar(new EditBarState(BarSelection.Painting, 0, null, false, 640 - (2 * ShellMetricsBarSide)) { Painting = true }), outDir, $"editbar-{theme}-painting-narrow.png", room: 640).ConfigureAwait(true);
+
         // [S-16728] Add widget lit: the widget gallery open under it.
         await Shot(screen, Bar(new EditBarState(null, 0, null, false, wide) { AddOpen = true }), outDir, $"editbar-{theme}-gallery.png").ConfigureAwait(true);
         await Shot(screen, Bar(new EditBarState(null, 0, null, false, wide) { IconsOpen = true }), outDir, $"editbar-{theme}-icons.png").ConfigureAwait(true);

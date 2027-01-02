@@ -334,6 +334,7 @@ internal sealed partial class DesktopWindow
         _host.EditModeChanged -= OnEditModeChanged;
         _host.SelectionChanged -= OnSelectionChanged;
         _host.PlacementChanged -= OnPlacementChanged;
+        _host.PaintingChanged -= OnPaintingChanged;
         _host.Placed -= OnPlaced;
         _host.Clipboard.Changed -= OnClipboardChanged;
         _host.SettingsOutdated -= SyncBarMenu;

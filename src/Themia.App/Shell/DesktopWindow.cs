@@ -186,6 +186,7 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
         _host.EditModeChanged += OnEditModeChanged;
         _host.SelectionChanged += OnSelectionChanged;
         _host.PlacementChanged += OnPlacementChanged;
+        _host.PaintingChanged += OnPaintingChanged;
         _host.Placed += OnPlaced;
         _host.Clipboard.Changed += OnClipboardChanged;
         _host.SettingsOutdated += SyncBarMenu;
@@ -525,6 +526,21 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
     public void RequestPaste() => _host.Paste();
 
     public bool CanPaste => _host.Clipboard.HasContent;
+
+    /// <inheritdoc />
+    public bool Painting => _host.Painting;
+
+    /// <inheritdoc />
+    public bool HoldsStyle => _host.HoldsStyle;
+
+    /// <inheritdoc />
+    public void RequestCopyStyle() => _host.CopyStyle();
+
+    /// <inheritdoc />
+    public void RequestPasteStyle() => _host.PasteStyle();
+
+    /// <inheritdoc />
+    public void RequestPaint(WidgetCard card) => _host.GiveStyle([card.Model.Id]);
 
 #if DEBUG
     /// <summary>Debug only: the surface's content, for the switch check's picture ([S-1883]).</summary>

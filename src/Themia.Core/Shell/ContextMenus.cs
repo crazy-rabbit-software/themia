@@ -11,6 +11,13 @@ public enum ShellCommand
 
     BringToFront,
     SendToBack,
+
+    /// <summary>[S-24994] Take the widget's style, and give it to every widget clicked next.</summary>
+    CopyStyle,
+
+    /// <summary>[S-24994] Give the style taken to the selection.</summary>
+    PasteStyle,
+
     Cut,
     Copy,
     Paste,
@@ -65,7 +72,7 @@ public readonly record struct ShellMenuItem(ShellCommand Command, bool Enabled =
     /// <summary>[S-23691] Where the line stands under the bar, on a card's menu.</summary>
     public MenuSection? Section => Command switch
     {
-        ShellCommand.BringToFront or ShellCommand.SendToBack => MenuSection.Arrange,
+        ShellCommand.BringToFront or ShellCommand.SendToBack or ShellCommand.CopyStyle or ShellCommand.PasteStyle => MenuSection.Arrange,
         ShellCommand.ToggleEditMode or ShellCommand.AddWidget or ShellCommand.DesktopMenu => MenuSection.Themia,
         _ => null,
     };
@@ -96,6 +103,7 @@ public readonly record struct ShellMenuItem(ShellCommand Command, bool Enabled =
 /// <param name="CanPaste">Themia's widget clipboard holds something.</param>
 /// <param name="CanRefresh">[S-15830] The widget's view offers a Refresh now (a line with the refresh glyph among its commands).</param>
 /// <param name="CanRename">[S-23420] The widget's view offers a Rename now (a line with the rename glyph among its commands).</param>
+/// <param name="HoldsStyle">[S-24994] A style was taken in this session.</param>
 public readonly record struct CardMenuFacts(
     bool EditMode,
     bool CanBringToFront,
@@ -103,7 +111,8 @@ public readonly record struct CardMenuFacts(
     int SelectionCount,
     bool CanPaste,
     bool CanRefresh = false,
-    bool CanRename = false);
+    bool CanRename = false,
+    bool HoldsStyle = false);
 
 /// <summary>What the empty-surface menu depends on.</summary>
 /// <param name="EditMode">Whether the desktop is in edit mode; outside it empty surface is the desktop, whose own background menu opens ([S-5548]).</param>
@@ -125,7 +134,7 @@ public static class ShellMenus
     /// <para>
     /// **In edit mode** it is arranged ([S-1743]): the bar is Cut, Copy, Paste, Rename, Delete, Refresh, Settings, acting on the
     /// selection; with several selected Rename and Refresh, one widget's each, are greyed ([S-15833]). Then Bring to front and
-    /// Send to back, then Edit mode and Add widget. The view's own commands are for using it: not here.
+    /// Send to back, [S-24994] Copy style (one widget's) and Paste style (greyed until one was taken), then Edit mode and Add widget. The view's own commands are for using it: not here.
     /// </para>
     /// </summary>
     public static IReadOnlyList<ShellMenuItem> ForCard(CardMenuFacts facts)
@@ -145,6 +154,8 @@ public static class ShellMenus
                 new(ShellCommand.WidgetSettings),
                 new(ShellCommand.BringToFront, Enabled: many || facts.CanBringToFront),
                 new(ShellCommand.SendToBack, Enabled: many || facts.CanSendToBack),
+                new(ShellCommand.CopyStyle, Enabled: !many),
+                new(ShellCommand.PasteStyle, Enabled: facts.HoldsStyle),
                 new(ShellCommand.ToggleEditMode),
                 new(ShellCommand.AddWidget),
             ]

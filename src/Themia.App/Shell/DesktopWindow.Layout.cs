@@ -169,6 +169,35 @@ internal sealed partial class DesktopWindow
         FadeLeaving();
     }
 
+    /// <summary>
+    /// [S-24995] Painting began or ended: the bar says so, the cards' pointers show it. As it begins what hangs from the bar
+    /// closes, so the widgets to click are in sight, and the keys come back to the surface, so Esc ends it.
+    /// </summary>
+    private void OnPaintingChanged()
+    {
+        if (_closed)
+        {
+            return;
+        }
+
+        if (_host.Painting)
+        {
+            CancelAddView();
+            CloseFlyout(focusEntry: false);
+            if (IsUnderCursor)
+            {
+                _root.Focus(FocusState.Programmatic);
+            }
+        }
+
+        foreach (var card in _cards)
+        {
+            card.ApplyCursor(EditMode);
+        }
+
+        ShowEditBar();
+    }
+
     private void OnEditModeChanged(bool editing)
     {
         if (editing)

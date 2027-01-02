@@ -51,6 +51,7 @@ internal static partial class RenderCommands
         RefreshCheck.Command,
         FileQueryCheck.Command,
         DeselectCheck.Command,
+        PaintStyleCheck.Command,
         LinksCheck.Command,
         IconPickerRender.Command,
         IconPickerRender.Check,

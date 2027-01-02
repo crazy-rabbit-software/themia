@@ -516,9 +516,11 @@ internal sealed partial class AppHost
         }
 
         // A ghost has nowhere to land outside edit mode: the surface stops taking clicks.
+        // [S-24997] And only edit mode's clicks give a style.
         if (!enabled)
         {
             CancelPlacement();
+            StopPainting();
         }
 
         if (enabled)

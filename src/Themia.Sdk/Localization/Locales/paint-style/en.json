@@ -1,0 +1,6 @@
+{
+  "paintStyle.copy": "Copy style",
+  "paintStyle.paste": "Paste style",
+  "paintStyle.hint": "Click widgets, Esc to stop",
+  "paintStyle.stop": "Stop copying the style"
+}

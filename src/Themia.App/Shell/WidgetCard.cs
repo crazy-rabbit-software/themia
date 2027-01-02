@@ -87,6 +87,30 @@ internal interface IWidgetCardHost
 
     bool CanPaste { get; }
 
+    /// <summary>[S-24995] A click on a card gives it the style taken now; a render's never does.</summary>
+    bool Painting => false;
+
+    /// <summary>[S-24994] A style was taken in this session.</summary>
+    bool HoldsStyle => false;
+
+    /// <summary>[S-24994] Take the selected card's style and begin painting.</summary>
+    void RequestCopyStyle()
+    {
+        // ignore: a render's card gives and takes no style
+    }
+
+    /// <summary>[S-24994] Give the style taken to the selection.</summary>
+    void RequestPasteStyle()
+    {
+        // ignore: as above
+    }
+
+    /// <summary>[S-24996] The card was clicked while painting: it takes the style.</summary>
+    void RequestPaint(WidgetCard card)
+    {
+        // ignore: as above
+    }
+
     /// <summary>A widget changed its own config: persist it without re-running layout.</summary>
     void RequestSaveConfig();
 
@@ -822,20 +846,29 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         // drag or open the card menu. Each view guarding itself left Mail's message menu reachable.
         _surface.IsHitTestVisible = CardGestures.ContentTakesInput(editing);
 
-        // [S-2363] A cursor made only when edit mode changed for the card.
-        if (_cursorEditing != editing)
+        ApplyCursor(editing);
+    }
+
+    /// <summary>The pointer over the card: what a press would do in edit mode, a move, or [S-24995] giving it the style taken.</summary>
+    internal void ApplyCursor(bool editing)
+    {
+        var shape = !editing ? InputSystemCursorShape.Arrow : _host.Painting ? InputSystemCursorShape.Cross : InputSystemCursorShape.SizeAll;
+
+        // [S-2363] A cursor made only when it is another one.
+        if (_cursor != shape)
         {
-            _cursorEditing = editing;
-            ProtectedCursor = InputSystemCursor.Create(editing ? InputSystemCursorShape.SizeAll : InputSystemCursorShape.Arrow);
+            _cursor = shape;
+            ProtectedCursor = InputSystemCursor.Create(shape);
+            _liftBody.SetCursorShape(shape == InputSystemCursorShape.Cross ? shape : InputSystemCursorShape.SizeAll);
         }
     }
 
     /// <summary>[S-25128] While what this card holds can't be let go the pointer says so.</summary>
     public void ShowRefused(bool refused)
-        => ProtectedCursor = InputSystemCursor.Create(refused ? InputSystemCursorShape.UniversalNo : _cursorEditing == true ? InputSystemCursorShape.SizeAll : InputSystemCursorShape.Arrow);
+        => ProtectedCursor = InputSystemCursor.Create(refused ? InputSystemCursorShape.UniversalNo : _cursor ?? InputSystemCursorShape.Arrow);
 
-    /// <summary>[S-2363] The edit mode the card's cursor was made for; null before the first.</summary>
-    private bool? _cursorEditing;
+    /// <summary>[S-2363] The card's pointer as it was made; null before the first.</summary>
+    private InputSystemCursorShape? _cursor;
 
     public void ApplyConfig()
     {
@@ -1071,6 +1104,14 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         _openArmed = false;
         _moveArmed = false;
 
+        // [S-24996] While painting a press gives the style and does nothing else: no selection, no drag, no resize.
+        if (_host.Painting && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            PaintPress();
+            e.Handled = true;
+            return;
+        }
+
         // [S-1745] What the press starts.
         var handle = HitHandle(e.OriginalSource);
         var press = CardGestures.Press(
@@ -1094,6 +1135,13 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
 
         EditPress(handle, e.GetCurrentPoint(ParentSurface()).Position, () => CapturePointer(e.Pointer));
         e.Handled = _dragging;
+    }
+
+    /// <summary>[S-24996] A left press while painting: the card takes the style, and the keyboard, so Esc ends it.</summary>
+    internal void PaintPress()
+    {
+        _host.RequestPaint(this);
+        Focus(FocusState.Pointer);
     }
 
     /// <summary>
@@ -1463,7 +1511,8 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
             SelectionCount: _host.EditMode ? _host.SelectionCount : 1,
             CanPaste: _host.CanPaste,
             CanRefresh: actions.Any(action => action.Quick == QuickCommand.Refresh),
-            CanRename: actions.Any(action => action.Quick == QuickCommand.Rename));
+            CanRename: actions.Any(action => action.Quick == QuickCommand.Rename),
+            HoldsStyle: _host.HoldsStyle);
 
         var entries = new List<ItemMenuEntry>();
         foreach (var item in ShellMenus.ForCard(facts))
@@ -1533,6 +1582,8 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
             ShellCommand.Delete => new(Glyphs.Delete, Verb(Str.Common_Delete, Str.Shell_Card_DeleteMany), () => _host.RequestDelete(this), Danger: true, Quick: item.Quick, Shortcut: KeyChord.Plain(ChordKey.Delete)),
             ShellCommand.BringToFront => new(Glyphs.MoveUp, Str.Shell_Card_BringToFront.Text(), () => _host.RequestZOrder(this, front: true), Disabled: disabled, Section: item.Section),
             ShellCommand.SendToBack => new(Glyphs.MoveDown, Str.Shell_Card_SendToBack.Text(), () => _host.RequestZOrder(this, front: false), Disabled: disabled, Section: item.Section),
+            ShellCommand.CopyStyle => new(Glyphs.Personalize, Str.PaintStyle_Copy.Text(), _host.RequestCopyStyle, Disabled: disabled, Section: item.Section, Shortcut: KeyChord.CtrlShift(ChordKey.C)),
+            ShellCommand.PasteStyle => new(Glyphs.Paste, Str.PaintStyle_Paste.Text(), _host.RequestPasteStyle, Disabled: disabled, Section: item.Section, Shortcut: KeyChord.CtrlShift(ChordKey.V)),
             // [S-15832] Its page, edit mode entered for it.
             ShellCommand.WidgetSettings => new(Glyphs.Settings, Str.Shell_Card_WidgetSettings.Text(), () => _host.RequestSettings(this), Quick: item.Quick),
             ShellCommand.AddWidget => new(Glyphs.Apps, Str.Shell_Toolbar_AddWidget.Text(), _host.RequestAddWidget, Section: item.Section),

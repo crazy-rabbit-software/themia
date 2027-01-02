@@ -104,6 +104,7 @@ internal static partial class EditBarRender
             Delete: () => { },
             WidgetLines: id => lines is not null ? Stand(lines) : view.Find(id) is { } found ? Over(found.Kind, found.Config, () => { }) : null)
         {
+            CopyStyle = selection.Count == 1 ? () => { } : null,
             SharedLines = row => SharedRowLines.Of(row.Setting, row.Mixed, [.. view.Widgets.Where(w => row.Holders.Contains(w.Id)).Select(w => (w.Kind, w.Config))], Over, _ => { }),
 
             // [S-2380] The Layout tab's pictures as the surface draws them: the first selected widget, on a 1920 × 1080 display.

@@ -713,7 +713,7 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
 - **[S-2340]** The **selection's page** (`SelectionRows`, after Karpo's widget page §529): a header card
   80 tall (a 48 tile with the kind's glyph, the widget's name in Title over a Caption line: its kind
   under a title of its own, what the kind is under the kind's name, how many of what for several; Cut,
-  Copy and Remove as icon buttons at its end, their words and keys the tooltip), then its sections ([S-2342]). It is where a widget's
+  Copy, Copy style ([S-24994]) and Remove as icon buttons at its end, their words and keys the tooltip), then its sections ([S-2342]). It is where a widget's
   options are: there is no widget settings page ([S-6536]).
 - **[S-23426]** **Cut and Copy say they are done** (owner, 2026-12-25: "when clicking copy / cut in the settings menu of a
   widget there should be a little success animation that says copied or cut or similar. right now there is no feedback"): the

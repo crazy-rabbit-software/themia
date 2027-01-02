@@ -15,9 +15,22 @@ internal sealed partial class DesktopWindow
         Add: ToggleWidgetGallery,
         AddIcon: ToggleIconGallery,
         Page: TogglePage,
-        Selection: () => ToggleSelectionPage(focus: true),
+        Selection: PressSelectionEntry,
         IntoFlyout: FocusFlyout,
         Done: () => _host.SetEditMode(false));
+
+    /// <summary>[S-2343] The selection's entry pressed: its page opened or closed; [S-24997] while painting it ends that.</summary>
+    private void PressSelectionEntry()
+    {
+        if (_host.Painting)
+        {
+            _host.StopPainting();
+        }
+        else
+        {
+            ToggleSelectionPage(focus: true);
+        }
+    }
 
     /// <summary>
     /// [S-2320] What this display's bar shows now: the selection's entry, the problems (Themia keeps no
@@ -27,7 +40,12 @@ internal sealed partial class DesktopWindow
     {
         // [S-2341] The selection's entry: the kind's name and glyph, or the count.
         BarSelection? selection = null;
-        if (_selectionModel is { } model && SelectionPage.Words(model, id => ModuleCatalog.Of(id).Name) is { } words)
+        if (_host.Painting)
+        {
+            // [S-24995] On every display: a widget on any of them can be clicked.
+            selection = BarSelection.Painting;
+        }
+        else if (_selectionModel is { } model && SelectionPage.Words(model, id => ModuleCatalog.Of(id).Name) is { } words)
         {
             selection = new BarSelection(words, SelectionPage.Glyph(model));
         }
@@ -38,6 +56,7 @@ internal sealed partial class DesktopWindow
         {
             AddOpen = _open.IsGallery,
             IconsOpen = _open.IsIcons,
+            Painting = _host.Painting,
         };
     }
 

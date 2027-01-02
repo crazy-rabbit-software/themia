@@ -160,6 +160,12 @@ internal sealed partial class DesktopWindow
     /// <summary>[S-1970] One edit-mode key as the key map decided it (<see cref="EditKeys.Decide"/>), pressed on this display.</summary>
     internal bool EditKeyForCheck(EditKeyAction action) => RunEditKey(action);
 
+    /// <summary>[S-24995] What this display's bar shows now.</summary>
+    internal EditBarState BarStateForCheck => BarState();
+
+    /// <summary>[S-24997] The selection's entry on the bar, pressed.</summary>
+    internal void PressSelectionEntryForCheck() => PressSelectionEntry();
+
     /// <summary>[S-1972] The arrow keys let go: the run of nudges lands as one step.</summary>
     internal void KeysUpForCheck() => FlushNudge();
 }

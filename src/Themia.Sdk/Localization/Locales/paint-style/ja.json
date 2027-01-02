@@ -1,0 +1,6 @@
+{
+  "paintStyle.copy": "スタイルをコピー",
+  "paintStyle.paste": "スタイルを貼り付け",
+  "paintStyle.hint": "クリックで適用、Esc で終了",
+  "paintStyle.stop": "スタイルのコピーを終了"
+}

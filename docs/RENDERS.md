@@ -54,6 +54,8 @@ python scripts/own-desktop.py <log> <timeout s> Themia.exe --check desk-files <o
            # check on a Windows desktop nobody sees, so nothing takes the user's screen or focus
 Themia.exe --check deselect <out.txt> [--kinds a,b]   # what is selected in a widget ends with a press on empty desktop, another
            # widget or another app, and stays with a right-click or Themia's own window: every kind with keys, PASS or FAIL [S-24250]
+Themia.exe --check paint-style <out.txt>   # Copy style: a clock's look given to a meter, a fence, an icon and a list with a press each, one undo step
+           # each, every way it ends, a picture of each before and after; PASS or FAIL [S-24998]
 Themia.exe --check file-query <out.txt> --folder <own folder> [--folders n] [--files n]   # what the File query widget costs on a
            # made-up tree it writes into --folder: first file, whole list, the UI thread's longest hold, a file that comes [S-24244]
 Themia.exe --check first-drag <out.txt> [--kinds a,b]   # a desktop icon moves, every other kind stays [S-12950]: a first press on a row, a button, a track,

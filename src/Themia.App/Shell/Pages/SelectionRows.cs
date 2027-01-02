@@ -47,6 +47,9 @@ internal sealed record SelectionCommands(
     /// <summary>[S-11751] A shared setting's lines, wired to every widget that holds it (<see cref="SharedRowLines"/>); null: none.</summary>
     public Func<SharedRow, IReadOnlyList<SettingsLine>>? SharedLines { get; init; }
 
+    /// <summary>[S-24994] Take the widget's style and begin painting; null with several selected.</summary>
+    public Action? CopyStyle { get; init; }
+
     /// <summary>[S-24919] One colour of the widgets' own, or none for the theme's.</summary>
     public Action<Themia.Sdk.Kit.ColourRole, ColourPair>? SetColour { get; init; }
 
@@ -145,6 +148,9 @@ internal static class SelectionRows
         {
             tools.Add(Tool("cut", Glyphs.Cut, Verb(Str.CtxMenu_Cut, Str.Shell_Card_CutMany), KeyChord.Ctrl(ChordKey.X), commands.Cut, Str.Common_CutDone.Text()));
             tools.Add(Tool("copy", Glyphs.Copy, Verb(Str.CtxMenu_Copy, Str.Shell_Card_CopyMany), KeyChord.Ctrl(ChordKey.C), commands.Copy, Str.Common_Copied.Text()));
+
+            // [S-24994] It closes the page: the widgets to click are under it.
+            tools.Add(Tool("copy-style", Glyphs.Personalize, Str.PaintStyle_Copy.Text(), KeyChord.CtrlShift(ChordKey.C), commands.CopyStyle));
 
             tools.Add(Tool("remove", Glyphs.Delete, Verb(Str.Common_Delete, Str.Shell_Card_DeleteMany), KeyChord.Plain(ChordKey.Delete), commands.Delete));
         }

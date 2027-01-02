@@ -123,6 +123,8 @@ internal sealed partial class DesktopWindow
             return true;
         }
 
+        _host.StopPainting();
+
         _host.SetEditMode(true);
         if (!Surface.Writable || Desk() is not { } desk || !GridBoxes.IsSane(desk.On.Grid))
         {

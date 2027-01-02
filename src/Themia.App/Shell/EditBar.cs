@@ -35,7 +35,14 @@ internal sealed record EditBarCommands(
     Action Done);
 
 /// <summary>[S-2341] The selection's entry: its words ("Clock", "2 × Clock", "3 widgets") and its kind's glyph.</summary>
-internal sealed record BarSelection(string Words, string Glyph);
+internal sealed record BarSelection(string Words, string Glyph)
+{
+    /// <summary>[S-24995] The entry while a style is given to what is clicked: the brush, what to do and how it ends.</summary>
+    public static BarSelection Painting => new(Str.PaintStyle_Hint.Text(), Glyphs.Personalize) { Does = Str.PaintStyle_Stop.Text() };
+
+    /// <summary>What a press on the entry does, its tooltip; null: its words say it.</summary>
+    public string? Does { get; init; }
+}
 
 /// <summary>[S-2320] What the bar shows now: the selection's entry (none with nothing selected), the problems, which entry's flyout is open, the room it has.</summary>
 /// <param name="Open">The page whose flyout is open; with <paramref name="SelectionOpen"/> the selection's; neither: none.</param>
@@ -46,6 +53,9 @@ internal sealed record EditBarState(BarSelection? Selection, int Errors, Setting
 
     /// <summary>[S-23460] The icon gallery is open: Add icon is marked.</summary>
     public bool IconsOpen { get; init; }
+
+    /// <summary>[S-24995] A style is given to what is clicked: the selection's entry says so, lit.</summary>
+    public bool Painting { get; init; }
 }
 
 /// <summary>
@@ -247,9 +257,9 @@ internal sealed partial class EditBar : Grid
 
         if (state.Selection is { } shown && plan.Of(BarPartKind.Selection) is { } room)
         {
-            _selection!.Set(shown.Glyph, shown.Words);
+            _selection!.Set(shown.Glyph, shown.Words, shown.Does);
             _selection.Visibility = Visibility.Visible;
-            _selection.Lay(room, state.SelectionOpen);
+            _selection.Lay(room, state.SelectionOpen || state.Painting);
         }
         else
         {
@@ -395,12 +405,12 @@ internal sealed partial class EditBar : Grid
             VerticalContentAlignment = VerticalAlignment.Stretch;
         }
 
-        public void Set(string glyph, string words)
+        public void Set(string glyph, string words, string? does = null)
         {
             _icon.Child = UiLanguage.Mirrored(new FontIcon { Glyph = glyph, FontSize = B.Icon });
             _words.Text = words;
-            ToolTipService.SetToolTip(this, words);
-            AutomationProperties.SetName(this, words);
+            ToolTipService.SetToolTip(this, does ?? words);
+            AutomationProperties.SetName(this, does is null ? words : $"{words}. {does}");
         }
 
         /// <summary>[S-2320] Where the plan puts it; [S-2321] lit while its flyout is open.</summary>

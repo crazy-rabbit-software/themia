@@ -55,6 +55,7 @@ internal sealed partial class AppHost
         }
 
         SetEditMode(true);
+        StopPainting();
         Select(null);
         Placing = payload;
         PlacementKeys()?.Arm();

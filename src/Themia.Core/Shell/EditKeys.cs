@@ -44,6 +44,12 @@ public enum EditCommand
 
     /// <summary>[S-1998] Ctrl+N opens the add menu, as the global Ctrl+Alt+Shift+W does.</summary>
     AddWidget,
+
+    /// <summary>[S-24994] Ctrl+Shift+C takes the selected widget's style and starts giving it to what is clicked.</summary>
+    CopyStyle,
+
+    /// <summary>[S-24994] Ctrl+Shift+V gives the style taken to the selection.</summary>
+    PasteStyle,
 }
 
 /// <summary>Which way an arrow key points.</summary>
@@ -136,9 +142,9 @@ public static class EditKeys
         {
             return virtualKey switch
             {
-                VkC when !shift => new(EditCommand.Copy),
+                VkC => new(shift ? EditCommand.CopyStyle : EditCommand.Copy),
                 VkX when !shift => new(EditCommand.Cut),
-                VkV when !shift => new(EditCommand.Paste),
+                VkV => new(shift ? EditCommand.PasteStyle : EditCommand.Paste),
                 VkA when !shift => new(EditCommand.SelectAll),
                 VkN when !shift => new(EditCommand.AddWidget),
                 VkZ => new(shift ? EditCommand.Redo : EditCommand.Undo),

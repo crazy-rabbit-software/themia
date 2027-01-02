@@ -195,8 +195,9 @@ internal sealed partial class DesktopWindow
 
     private void OpenSelectionPageNow(bool focus, bool asked)
     {
-        // [S-23425] Asked for, its page opens whatever is open. On its own it never takes the gallery's place ([S-14916]).
-        if (_closed || !EditMode || _host.Placing is not null || !_selectionOffer.Shows || !SelectionPage.MayReplace(_open, asked))
+        // [S-23425] Asked for, its page opens whatever is open. On its own it never takes the gallery's place ([S-14916]),
+        // [S-24995] and never covers the widgets while they are painted.
+        if (_closed || !EditMode || _host.Placing is not null || (_host.Painting && !asked) || !_selectionOffer.Shows || !SelectionPage.MayReplace(_open, asked))
         {
             return;
         }

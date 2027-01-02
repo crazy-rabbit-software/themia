@@ -1,0 +1,6 @@
+{
+  "paintStyle.copy": "Копировать стиль",
+  "paintStyle.paste": "Вставить стиль",
+  "paintStyle.hint": "Щёлкайте виджеты, Esc — стоп",
+  "paintStyle.stop": "Прекратить копирование стиля"
+}

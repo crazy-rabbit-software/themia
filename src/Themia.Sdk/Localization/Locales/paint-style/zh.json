@@ -1,0 +1,6 @@
+{
+  "paintStyle.copy": "复制样式",
+  "paintStyle.paste": "粘贴样式",
+  "paintStyle.hint": "点击小组件，按 Esc 停止",
+  "paintStyle.stop": "停止复制样式"
+}

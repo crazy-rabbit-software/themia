@@ -87,6 +87,14 @@ internal sealed partial class DesktopWindow
                 _host.Paste();
                 return true;
 
+            case EditCommand.CopyStyle:
+                _host.CopyStyle();
+                return true;
+
+            case EditCommand.PasteStyle:
+                _host.PasteStyle();
+                return true;
+
             case EditCommand.Undo:
                 _host.Undo();
                 return true;
@@ -154,6 +162,11 @@ internal sealed partial class DesktopWindow
         else if (_host.Placing is not null)
         {
             _host.CancelPlacement();
+        }
+        else if (_host.Painting)
+        {
+            // [S-24997] Painting ends; what is selected stays.
+            _host.StopPainting();
         }
         else if (_host.StepOutOfSelection())
         {

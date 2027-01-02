@@ -270,7 +270,7 @@ public sealed class ContextMenuTests
     public void S23692_the_shared_lines_are_the_same_and_last()
     {
         Assert.Equal([ShellCommand.WidgetActions, ShellCommand.ToggleEditMode, ShellCommand.AddWidget, ShellCommand.DesktopMenu], List(Card(edit: false)));
-        Assert.Equal([ShellCommand.BringToFront, ShellCommand.SendToBack, ShellCommand.ToggleEditMode, ShellCommand.AddWidget], List(Card(edit: true)));
+        Assert.Equal([ShellCommand.BringToFront, ShellCommand.SendToBack, ShellCommand.CopyStyle, ShellCommand.PasteStyle, ShellCommand.ToggleEditMode, ShellCommand.AddWidget], List(Card(edit: true)));
     }
 
     [Fact]
@@ -293,6 +293,17 @@ public sealed class ContextMenuTests
     }
 
     [Fact]
+    public void S24994_copy_style_is_one_widgets_and_paste_style_waits_for_one()
+    {
+        ShellMenuItem Of(CardMenuFacts facts, ShellCommand command) => ShellMenus.ForCard(facts).Single(i => i.Command == command);
+
+        Assert.True(Of(Card(), ShellCommand.CopyStyle).Enabled);
+        Assert.False(Of(Card(count: 3), ShellCommand.CopyStyle).Enabled);
+        Assert.False(Of(Card(), ShellCommand.PasteStyle).Enabled);
+        Assert.True(Of(Card(count: 3) with { HoldsStyle = true }, ShellCommand.PasteStyle).Enabled);
+    }
+
+    [Fact]
     public void S1743_layering_is_disabled_where_it_changes_nothing()
     {
         var front = ShellMenus.ForCard(Card(front: false, back: true)).Single(i => i.Command == ShellCommand.BringToFront);
@@ -309,7 +320,7 @@ public sealed class ContextMenuTests
     private static readonly ShellCommand[] Editing =
     [
         ShellCommand.Cut, ShellCommand.Copy, ShellCommand.Paste, ShellCommand.Delete,
-        ShellCommand.BringToFront, ShellCommand.SendToBack, ShellCommand.SelectAll,
+        ShellCommand.BringToFront, ShellCommand.SendToBack, ShellCommand.CopyStyle, ShellCommand.PasteStyle, ShellCommand.SelectAll,
     ];
 
     [Fact]

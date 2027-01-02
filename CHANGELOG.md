@@ -17,6 +17,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Double-click the empty desktop to hide everything on that display, and again to bring it back. Settings, General can make it hide only the icons and fences, open a program, file or folder of your choice, or do nothing.
 - Open items with a single click: Settings, General follows what Windows is set to, or you choose one click or two. It holds for desktop icons, fences and file lists.
 - A folder on the desktop can show its contents: right-click it and choose Show as widget.
+- Copy style: give one widget's look to others. In edit mode, right-click a widget and choose Copy style, or press Ctrl+Shift+C, then click the widgets that should look like it. Esc stops.
 
 ### Changed
 
