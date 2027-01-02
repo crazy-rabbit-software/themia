@@ -65,24 +65,25 @@ public static class DesktopViews
     public static WidgetInstance? Take(AppState state, string key)
     {
         ArgumentNullException.ThrowIfNull(state);
+        WidgetInstance? taken = null;
         foreach (var view in state.Views)
         {
             if (view.Arrangement.Widgets.FirstOrDefault(w => w.Config is IDesktopItemConfig c && DesktopItemKeys.Comparer.Equals(c.Item, key)) is { } icon)
             {
-                var rect = icon.Rect;
+                // [S-25077] On several views as the one icon of a fence that stands on every view: it leaves them all.
+                taken ??= new WidgetInstance(icon.Widget) { Rect = icon.Rect };
                 Leave(view, key);
-                return new WidgetInstance(icon.Widget) { Rect = rect };
             }
         }
 
-        return null;
+        return taken;
     }
 
     /// <summary>
     /// [S-24958] The icons of <paramref name="keys"/> (desktop items and own icons) move to the view <paramref name="to"/> from wherever
     /// they are, each the same widget, out of its fence: a free one to where it stood, or the free spot nearest it, and then those a fence held,
     /// which had no place of their own, to the first free ones. <paramref name="screen"/>: what <paramref name="to"/> is laid out on.
-    /// One that is there already stays. Returns how many moved.
+    /// One that is there already stays, [S-25077] as does one in a fence that stands on every view. Returns how many moved.
     /// </summary>
     public static int MoveTo(AppState state, ViewState to, IReadOnlyCollection<string> keys, ScreenMetrics screen)
     {
@@ -90,6 +91,7 @@ public static class DesktopViews
         ArgumentNullException.ThrowIfNull(to);
         ArgumentNullException.ThrowIfNull(keys);
         var set = new HashSet<string>(keys, DesktopItemKeys.Comparer);
+        set.ExceptWith(to.Widgets.Select(w => w.Config).OfType<IDesktopItemConfig>().Select(DesktopItemKeys.Of));
         var moving = new List<(WidgetInstance Icon, bool Held)>();
         foreach (var view in state.Views.Where(v => !ReferenceEquals(v, to)))
         {
@@ -119,12 +121,12 @@ public static class DesktopViews
         return moving.Count;
     }
 
-    /// <summary>[S-24951] The desktop item <paramref name="key"/> leaves <paramref name="view"/>: its icon, and its place in a fence there.</summary>
+    /// <summary>[S-24951] The icon <paramref name="key"/> leaves <paramref name="view"/>: its icon, and its place in a fence there.</summary>
     public static void Leave(ViewState view, string key)
     {
         ArgumentNullException.ThrowIfNull(view);
         _ = DesktopFences.TakeOut(view, [key]); // ignore: whether a fence held it
-        _ = view.RemoveAll(w => w.Config is IDesktopItemConfig c && DesktopItemKeys.Comparer.Equals(c.Item, key)); // ignore: how many there were
+        _ = view.RemoveAll(w => w.Config is IDesktopItemConfig c && DesktopItemKeys.Comparer.Equals(DesktopItemKeys.Of(c), key)); // ignore: how many there were
     }
 
     /// <summary>

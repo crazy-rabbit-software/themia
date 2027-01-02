@@ -73,7 +73,7 @@ public static class WidgetTransfer
                 }
 
                 // [S-24951] A fence takes the icons it holds with it; an icon moved alone leaves its fence.
-                removed.AddRange(Desktop.DesktopFences.Carried(view, widget));
+                removed.AddRange(Desktop.DesktopFences.Carried(state, view, widget));
                 view.Remove(widget.Id);
                 removed.Add(new WidgetInstance(widget));
                 break;

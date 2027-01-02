@@ -4,6 +4,8 @@
   "fence.empty": "Faites glisser des icônes du Bureau ici",
   "fence.rename": "Renommer le cadre",
   "fence.remove": "Supprimer le cadre",
+  "fence.everyView": "Afficher sur chaque vue",
+  "fence.thisView": "Afficher seulement sur cette vue",
   "fence.putBack": {
     "one": "Remettre le {count} élément sur le Bureau ?",
     "other": "Remettre les {count} éléments sur le Bureau ?"

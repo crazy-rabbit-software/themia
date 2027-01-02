@@ -789,6 +789,26 @@ module's own.
 - **[S-24960]** **A fence that takes from every view keeps its own from every view**: an icon such a fence would take straight back ([S-24953]) can't be let go on the free desktop of another view either, and that is said with
   the same words as on its own ([S-25127]..[S-25130]; `DesktopFences.TakesBack` asks the fences of the other views too). Move to view changes nothing then and says it in a notice, for
   none of several; into a fence there that collects it, it moves. A fence of all items holds on to nothing on another view. Tests `FenceSourceTests.S24960_`; `--check desk-files --part views`.
+- **[S-25075]** **A fence can stand on every view** (owner's Fences list, 2027-01-02, number 8: the same fence on every view), as the View switcher does ([S-24620]): **Show on every view** on its page,
+  and in its card's menu where there are several views, which says **Show on this view only** once it is on (the owner's own word; else no line repeats a setting, [S-23694]). Off for a new fence and
+  for one stored before. Its box, its look, its settings and its icons are one and the same on every view. To the licence it is one widget, and each icon in it one icon. Fences only: a widget
+  that runs something (an alarm, a timer, a web page) would run it once for every view. Tests `EveryViewFenceTests.S25075_`.
+- **[S-25076]** **What stands in its place on another view**: free icons step to the nearest free spot (`DesktopFences.StepAside`), whenever it is put or moved there by what was done on another
+  view; a widget stays, and the new fence stands over it as any widget may ([S-24620]). Test `EveryViewFenceTests.S25076_`.
+- **[S-25077]** **An icon in it still has one place, this fence** ([S-24950]), which is shown wherever the fence is. Each view has its own widget of the icon under the one key, an own icon's
+  ([S-5540]) too, and `DesktopHome.Place` counts them as one. Put in on one view it is in on all, at that place of the order; taken out on one it is out on all and stands where
+  it was let go; dragged from the fence on one display to the same fence on another it moves within the fence. Changes on two views in one step are both kept: the lists are merged against the
+  one of before, never one taken for the other (`EveryView.ShareItems`). An icon's own name, picture and look are the same on each. Tests `EveryViewFenceTests.S25077_`.
+- **[S-25078]** **Switched off, it stays where that was done**, with its icons; the other views' own of it go with theirs. **Removed** ([S-13009]) on a view, its icons stay free on that
+  view. Both are one undo step that brings it back on every view with them. What is no longer on every view goes first in a change, before anything asks where an icon is (`EveryView.LetGo`).
+  Tests `EveryViewFenceTests.S25078_`.
+- **[S-25079]** **Its rules are one fence's**: a collecting one of all items ([S-24808]) takes what is free on every view, for it stands on each; what it lets go
+  is free on one view, one that a display shows. The fences agree on rules and items before any collects (`EveryView.Agree`). Test `EveryViewFenceTests.S25079_`.
+- **[S-25080]** **Views**: a new view, a duplicate ([S-900]) and one arranged for another screen size have it with its icons, at the same part of the room ([S-24620]); a deleted view takes nothing of it
+  along. An import and a restored copy have it on every view as they were kept. Tests `EveryViewFenceTests.S25080_`, `.S25075_`.
+- **[S-25081]** **Moved** on one view it moves on all. Taken to another display or pasted on another view it is that one fence, where it was let go, on every view
+  (`EveryView.Uproot`); an icon taken out of it to another display leaves it on every view. Tests `EveryViewFenceTests.S25081_`.
+- **[S-25082]** **Find icon** ([S-24959]) lists its icons once and goes to the view this display shows. **Move to view** ([S-24958]) is not offered for them, as they are on each already. Test `EveryViewFenceTests.S25082_`. All of it through the real host on two displays: `--check desk-files --part fences`.
 - **[S-24801]** **No room left**: an icon with no free spot stands at the last one, at the work area's bottom right, over what is there
   (`DesktopGrid.LastSpot`); several stand over one another. The settle ([S-5562], [S-11887]) lays them free once there is room. Test
   `DesktopLayerTests.S24801_`.

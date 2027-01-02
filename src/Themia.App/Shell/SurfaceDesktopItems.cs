@@ -137,6 +137,10 @@ internal sealed class SurfaceDesktopItems(IDesktopItems inner, DesktopWindow sur
 
         public void Rename(string fenceId, string name) => inner.Rename(fenceId, name);
 
+        public bool SeveralViews => inner.SeveralViews;
+
+        public void ShowOnEveryView(string fenceId, bool on) => inner.ShowOnEveryView(fenceId, on);
+
         public void Search(string fenceId, string query) => inner.Search(fenceId, query);
 
         public void Remove(string fenceId) => inner.Remove(fenceId);

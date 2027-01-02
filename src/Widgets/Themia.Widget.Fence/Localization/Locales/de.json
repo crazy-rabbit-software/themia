@@ -4,6 +4,8 @@
   "fence.empty": "Desktopsymbole hierher ziehen",
   "fence.rename": "Symbolrahmen umbenennen",
   "fence.remove": "Symbolrahmen entfernen",
+  "fence.everyView": "In jeder Ansicht zeigen",
+  "fence.thisView": "Nur in dieser Ansicht zeigen",
   "fence.putBack": {
     "one": "{count} Element zurück auf den Desktop legen?",
     "other": "{count} Elemente zurück auf den Desktop legen?"

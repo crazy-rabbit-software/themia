@@ -13,7 +13,7 @@ namespace Themia.Widget.Fence;
 /// ([S-19950]). Every property is
 /// stored; <see cref="Clone"/> copies each.
 /// </summary>
-public sealed class FenceConfig : WidgetConfig, IHoldsDesktopItems, IStyled, IListLayout, IListIcons, IListDensity
+public sealed class FenceConfig : WidgetConfig, IHoldsDesktopItems, IOnEveryView, IStyled, IListLayout, IListIcons, IListDensity
 {
     /// <summary>[S-19957] The kinds of list a fence is set to, a new one's first: a Grid of icon cells, a List of rows, a Horizontal list.</summary>
     private static readonly IReadOnlyList<StyleOption> Kinds = ItemStyles.Of(ItemStyle.Grid, ItemStyle.List, ItemStyle.RowList);
@@ -55,6 +55,12 @@ public sealed class FenceConfig : WidgetConfig, IHoldsDesktopItems, IStyled, ILi
     /// <inheritdoc />
     public FenceQuery Query { get; set; } = new();
 
+    /// <summary>[S-25075] Whether it stands on every view, its icons with it; a new one on the view it was made on.</summary>
+    public bool EveryView { get; set; }
+
+    /// <inheritdoc />
+    public string? EveryViewId { get; set; }
+
     /// <summary>[S-20389] Whether the standing sort is offered: not for a search's files, which come newest first.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public bool OffersSort => Source != FenceSource.Search;
@@ -93,6 +99,8 @@ public sealed class FenceConfig : WidgetConfig, IHoldsDesktopItems, IStyled, ILi
         Sort = Sort,
         Source = Source,
         Query = Query.Clone(),
+        EveryView = EveryView,
+        EveryViewId = EveryViewId,
         Style = Style,
         Density = Density,
         IconLayout = IconLayout,

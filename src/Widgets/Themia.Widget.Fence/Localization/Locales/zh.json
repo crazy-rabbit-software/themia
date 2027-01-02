@@ -4,6 +4,8 @@
   "fence.empty": "将桌面图标拖到此处",
   "fence.rename": "重命名栅栏",
   "fence.remove": "移除栅栏",
+  "fence.everyView": "在每个视图上显示",
+  "fence.thisView": "仅在此视图上显示",
   "fence.putBack": {
     "other": "要将 {count} 个项目放回桌面吗？"
   },

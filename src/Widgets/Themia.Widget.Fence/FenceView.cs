@@ -342,6 +342,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
                     new(Glyphs.Refresh, Str.Common_Refresh.Text(), () => SearchIfNeeded(again: true)),
                     .. Renaming,
                     .. _frame.Actions,
+                    .. Everywhere(id),
                     new(Glyphs.Delete, FenceStr.Fence_Remove.Text(), () => _ = RemoveAsync(id), MenuSection.Remove),
                 ];
             }
@@ -352,6 +353,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
                 new(Glyphs.NewFolder, Str.Shell_Files_NewFolder.Text(), () => Fences.NewFolder(id)),
                 .. Renaming,
                 .. _frame.Actions,
+                .. Everywhere(id),
                 new(Glyphs.Delete, FenceStr.Fence_Remove.Text(), () => _ = RemoveAsync(id), MenuSection.Remove),
             ];
         }
@@ -359,6 +361,11 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
 
     /// <summary>[S-10911] Rename, while there is a title bar to rename in.</summary>
     private WidgetAction[] Renaming => !HasBar ? [] : [new(Glyphs.Rename, FenceStr.Fence_Rename.Text(), OpenTitleBox)];
+
+    /// <summary>[S-25075] Show on every view, or back on this one alone: where there are several. Its page has the switch too, by the owner's own word.</summary>
+    private WidgetAction[] Everywhere(string id)
+        => !Fences.SeveralViews ? []
+            : [new(Glyphs.View, (_config.EveryView ? FenceStr.Fence_ThisView : FenceStr.Fence_EveryView).Text(), () => Fences.ShowOnEveryView(id, !_config.EveryView))];
 
     /// <summary>
     /// [S-13009] Remove fence: never a file. With items, it asks first ("Put the 3 items back on the desktop?", Put back

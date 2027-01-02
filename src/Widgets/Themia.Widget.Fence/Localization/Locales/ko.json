@@ -4,6 +4,8 @@
   "fence.empty": "바탕 화면 아이콘을 여기로 끌어 오세요",
   "fence.rename": "펜스 이름 바꾸기",
   "fence.remove": "펜스 제거",
+  "fence.everyView": "모든 보기에 표시",
+  "fence.thisView": "이 보기에만 표시",
   "fence.putBack": {
     "other": "항목 {count}개를 바탕 화면에 되돌려 놓을까요?"
   },

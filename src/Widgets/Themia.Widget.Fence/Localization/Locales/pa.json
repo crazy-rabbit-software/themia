@@ -4,6 +4,8 @@
   "fence.empty": "ਡੈਸਕਟਾਪ ਆਈਕਨ ਇੱਥੇ ਖਿੱਚੋ",
   "fence.rename": "ਵਾੜ ਦਾ ਨਾਮ ਬਦਲੋ",
   "fence.remove": "ਵਾੜ ਹਟਾਓ",
+  "fence.everyView": "ਹਰ ਵਿਊ 'ਤੇ ਦਿਖਾਓ",
+  "fence.thisView": "ਸਿਰਫ਼ ਇਸ ਵਿਊ 'ਤੇ ਦਿਖਾਓ",
   "fence.putBack": {
     "one": "{count} ਆਈਟਮ ਡੈਸਕਟਾਪ ਉੱਤੇ ਵਾਪਸ ਰੱਖਣੀ ਹੈ?",
     "other": "{count} ਆਈਟਮਾਂ ਡੈਸਕਟਾਪ ਉੱਤੇ ਵਾਪਸ ਰੱਖਣੀਆਂ ਹਨ?"

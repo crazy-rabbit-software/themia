@@ -4,6 +4,8 @@
   "fence.empty": "এখানে ডেস্কটপ আইকন টেনে আনুন",
   "fence.rename": "ফেন্সের নাম বদলান",
   "fence.remove": "ফেন্স সরান",
+  "fence.everyView": "প্রতিটি ভিউতে দেখান",
+  "fence.thisView": "শুধু এই ভিউতে দেখান",
   "fence.putBack": {
     "one": "{count}টি আইটেম ডেস্কটপে ফেরাবেন?",
     "other": "{count}টি আইটেম ডেস্কটপে ফেরাবেন?"

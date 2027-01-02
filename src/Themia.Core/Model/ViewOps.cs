@@ -1,3 +1,5 @@
+using Themia.Sdk;
+
 namespace Themia.Core.Model;
 
 /// <summary>
@@ -33,7 +35,15 @@ public static class ViewOps
 
         // [S-19612] Every widget under a fresh id, then the arrangement copied whole through the old ids' new ones: its grid,
         // each box and the drawing order.
-        var originals = source.Widgets.Where(w => w.Config is not IDesktopItemConfig { Item.Length: > 0 }).ToList();
+        // [S-25080] A fence that stands on every view is put on the copy as on any new view, with its icons (EveryView).
+        var everywhere = source.Widgets.Select(w => w.Config).OfType<IHoldsDesktopItems>().Where(f => EveryView.IdOf(f) is not null).ToList();
+        var theirs = new HashSet<string>(everywhere.SelectMany(f => f.Items), DesktopItemKeys.Comparer);
+        var originals = source.Widgets.Where(w => w.Config switch
+        {
+            IDesktopItemConfig icon => icon.Item.Length == 0 && !theirs.Contains(DesktopItemKeys.Of(icon)),
+            IHoldsDesktopItems fence => !everywhere.Contains(fence),
+            _ => true,
+        }).ToList();
         var widgets = originals.ConvertAll(w => w.Clone());
         var copies = new Dictionary<ViewWidget, ViewWidget>(ReferenceEqualityComparer.Instance);
         foreach (var (was, made) in originals.Zip(widgets))

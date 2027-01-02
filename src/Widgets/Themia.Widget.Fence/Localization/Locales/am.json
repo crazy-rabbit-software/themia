@@ -4,6 +4,8 @@
   "fence.empty": "የዴስክቶፕ አዶዎችን ወደዚህ ይጎትቱ",
   "fence.rename": "አጥሩን ዳግም ሰይም",
   "fence.remove": "አጥሩን አስወግድ",
+  "fence.everyView": "በሁሉም እይታ ላይ አሳይ",
+  "fence.thisView": "በዚህ እይታ ላይ ብቻ አሳይ",
   "fence.putBack": {
     "one": "{count} ንጥሉ ወደ ዴስክቶፕ ይመለስ?",
     "other": "{count} ንጥሎቹ ወደ ዴስክቶፕ ይመለሱ?"

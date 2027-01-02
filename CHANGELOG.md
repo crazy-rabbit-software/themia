@@ -15,6 +15,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Backups: Themia saves your views, widgets and settings by itself once a day, and before an import, a reset or an update changes them. Settings, General lists them under Data: restore one with a click, or back up now.
 - Fences: more rules to sort by. Under More rules a fence sorts by name, by what a shortcut points to, by size or by date; any rule is enough or all have to match, and each can be reversed.
 - Fences: see on a fence's page how many icons match, sort what is on the desktop already with Sort the desktop now, and choose which fence comes first if several match.
+- Fences: show one fence on every view. Right-click it and choose Show on every view, or switch it on on its page. Its place, its look and its icons are then the same everywhere, and what you change on one view changes on all.
 - Move to view: right-click one or more desktop icons and send them to another view.
 - Find icon: press Ctrl+F on the desktop, or right-click it, to search the icons of all your views. Choosing one takes you to it. Just typing a name works too.
 - Double-click the empty desktop to hide everything on that display, and again to bring it back. Settings, General can make it hide only the icons and fences, open a program, file or folder of your choice, or do nothing.

@@ -201,16 +201,26 @@ public static partial class DesktopFences
 
     /// <summary>
     /// [S-24951] What leaves <paramref name="view"/> with <paramref name="widget"/> as it moves to another view: a fence's desktop items,
-    /// each as its icon (its own icons are widgets the move names, [S-21751]). An icon that moves leaves the fence that held it.
+    /// each as its icon (its own icons are widgets the move names, [S-21751]). An icon that moves leaves the fence that held it,
+    /// [S-25077] on every view where that fence stands on every view. [S-25081] Such a fence moves as the only one (<see cref="EveryView.Uproot"/>).
     /// </summary>
-    public static IReadOnlyList<WidgetInstance> Carried(ViewState view, ViewWidget widget)
+    public static IReadOnlyList<WidgetInstance> Carried(AppState state, ViewState view, ViewWidget widget)
     {
+        ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(widget);
-        if (widget.Config is IDesktopItemConfig { Item: { Length: > 0 } key })
+        if (widget.Config is IDesktopItemConfig moving)
         {
+            var key = DesktopItemKeys.Of(moving);
+            var shared = Holders(view).FirstOrDefault(on => on.Fence.Items.Contains(key, DesktopItemKeys.Comparer)).Fence is { } holder ? EveryView.IdOf(holder) : null;
             _ = TakeOut(view, [key]); // ignore: a free icon is in none
+            foreach (var other in shared is null ? [] : state.Views.Where(v => !ReferenceEquals(v, view)))
+            {
+                DesktopViews.Leave(other, key);
+            }
         }
+
+        EveryView.Uproot(state, view, widget);
 
         if (widget.Config is not IHoldsDesktopItems fence)
         {

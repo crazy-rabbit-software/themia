@@ -4,6 +4,8 @@
   "fence.empty": "Kéo biểu tượng màn hình nền vào đây",
   "fence.rename": "Đổi tên khung",
   "fence.remove": "Gỡ bỏ khung",
+  "fence.everyView": "Hiện trên mọi dạng xem",
+  "fence.thisView": "Chỉ hiện trên dạng xem này",
   "fence.putBack": {
     "other": "Đưa {count} mục trở lại màn hình nền?"
   },

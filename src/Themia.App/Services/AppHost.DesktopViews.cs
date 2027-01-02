@@ -37,10 +37,14 @@ internal sealed partial class AppHost
     /// <summary>[S-24951] Inside every change, first of what follows it: an icon that joined a view leaves the one it was on.</summary>
     private void OneViewPerIcon(AppState state)
     {
+        // [S-25078] A fence that is no longer on every view goes from the others first, with its icons there.
+        EveryView.LetGo(state, _everyView);
         if (!_iconsDoubled && DesktopHomes.Follow(state, _homes, ArrivalView(state).Id) is var left and > 0)
         {
             Log.Info(Scope, $"{left} desktop icon(s) left a view for the one they are on now");
         }
+
+        _everyView = EveryView.Agree(state, _everyView);
     }
 
     /// <summary>

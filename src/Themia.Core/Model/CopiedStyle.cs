@@ -86,6 +86,8 @@ public static class CopiedStyle
         ["FenceConfig.sort"] = "its icons' order",
         ["FenceConfig.source"] = "what it shows",
         ["FenceConfig.query"] = "what it shows",
+        ["FenceConfig.everyView"] = "where it stands",
+        ["FenceConfig.everyViewId"] = "where it stands",
         ["FenceConfig.style"] = "the Layout tab's: how its icons are laid out",
         ["FenceConfig.density"] = "the Layout tab's: how its icons are laid out",
         ["FenceConfig.iconLayout"] = "the Layout tab's: how its icons are laid out",

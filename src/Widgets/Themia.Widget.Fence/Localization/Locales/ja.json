@@ -4,6 +4,8 @@
   "fence.empty": "ここにデスクトップ アイコンをドラッグ",
   "fence.rename": "フェンスの名前を変更",
   "fence.remove": "フェンスを削除",
+  "fence.everyView": "すべてのビューに表示",
+  "fence.thisView": "このビューにのみ表示",
   "fence.putBack": {
     "other": "{count} 個の項目をデスクトップに戻しますか?"
   },

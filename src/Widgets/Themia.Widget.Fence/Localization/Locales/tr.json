@@ -4,6 +4,8 @@
   "fence.empty": "Masaüstü simgelerini buraya sürükleyin",
   "fence.rename": "Çerçeveyi yeniden adlandır",
   "fence.remove": "Çerçeveyi kaldır",
+  "fence.everyView": "Her görünümde göster",
+  "fence.thisView": "Yalnızca bu görünümde göster",
   "fence.putBack": {
     "one": "{count} öğe masaüstüne geri konsun mu?",
     "other": "{count} öğe masaüstüne geri konsun mu?"

@@ -4,6 +4,8 @@
   "fence.empty": "डेस्कटॉप आइकन यहाँ खींचें",
   "fence.rename": "फ़ेंस का नाम बदलें",
   "fence.remove": "फ़ेंस हटाएँ",
+  "fence.everyView": "हर व्यू पर दिखाएँ",
+  "fence.thisView": "केवल इस व्यू पर दिखाएँ",
   "fence.putBack": {
     "one": "{count} आइटम को वापस डेस्कटॉप पर रखें?",
     "other": "{count} आइटम को वापस डेस्कटॉप पर रखें?"

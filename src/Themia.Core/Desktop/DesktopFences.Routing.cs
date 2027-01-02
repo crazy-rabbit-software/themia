@@ -120,16 +120,28 @@ public static partial class DesktopFences
         ArgumentNullException.ThrowIfNull(listing);
         var listed = ByKey(listing);
 
-        // Let go first, on every view: what one fence has no more another may take.
+        // Let go first, on every view: what one fence has no more another may take. [S-25079] One that stands on every view lets
+        // go of its icon on one of them, one that a display shows, and it leaves the others.
         var letGo = new List<(Arrangement Layout, List<string> Keys)>();
-        foreach (var layout in state.Views.Select(v => v.Arrangement))
+        var freed = new HashSet<string>(DesktopItemKeys.Comparer);
+        foreach (var layout in state.Views.OrderByDescending(v => state.MonitorViews.ContainsValue(v.Id)).Select(v => v.Arrangement))
         {
             var gone = new List<string>();
-            foreach (var (_, fence) in On(layout))
+            foreach (var (_, fence) in On(layout).ToList())
             {
                 var stale = Stale(fence, listed, own);
                 fence.Items.RemoveAll(stale.Contains);
-                gone.AddRange(stale);
+                foreach (var key in stale)
+                {
+                    if (EveryView.IdOf(fence) is null || freed.Add(key))
+                    {
+                        gone.Add(key);
+                    }
+                    else
+                    {
+                        DesktopViews.Leave(layout.View, key);
+                    }
+                }
             }
 
             letGo.Add((layout, gone));

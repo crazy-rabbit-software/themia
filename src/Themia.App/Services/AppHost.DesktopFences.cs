@@ -382,6 +382,18 @@ internal sealed partial class AppHost : IDesktopFences
         }
     }
 
+    /// <inheritdoc />
+    public bool SeveralViews => State.Views.Count > 1;
+
+    /// <inheritdoc />
+    public void ShowOnEveryView(string fenceId, bool on)
+    {
+        if (DesktopFences.Find(State, fenceId)?.Fence.Fence is IOnEveryView fence && fence.EveryView != on)
+        {
+            Mutate(_ => fence.EveryView = on, undo: UndoAction.Change);
+        }
+    }
+
     /// <summary>
     /// [S-13009] A fence goes, never a file: its items stay on its view's free desktop where it showed them, the ones it did
     /// not show at the free spots nearest its corner ([S-11876]). One undo step whose undo brings the fence back with its items (its config, holding them, comes back with it,
@@ -698,19 +710,22 @@ internal sealed partial class AppHost : IDesktopFences
     /// fences take in what their rules match, a search fence holds nothing; what they let go lands on its view's free
     /// desktop at the first free spots (<see cref="DesktopFences.LetGo"/>). Nothing before the desktop is read.
     /// </summary>
-    private void CollectFences(AppState state)
+    private void CollectFences(AppState state) => _ = Collects(state); // ignore: what it moved is settled with the change
+
+    /// <summary><see cref="CollectFences"/>; whether there was anything to run on that it had not run on.</summary>
+    private bool Collects(AppState state)
     {
         if (ItemKind is not { } kind || !HostDesktopItems.Instance.HasListing || DesktopFences.CollectStamp(state) is not { } stamp)
         {
             _collected = null;
-            return;
+            return false;
         }
 
         // [S-15666] Run on this listing and these fences already: nothing to do.
         var listing = HostDesktopItems.Instance.Items;
         if (_collected is { } last && ReferenceEquals(last.Listing, listing) && string.Equals(last.Stamp, stamp, StringComparison.Ordinal))
         {
-            return;
+            return false;
         }
 
         foreach (var (layout, keys) in DesktopFences.Collect(state, listing, FenceIcon, ItemOf))
@@ -725,6 +740,7 @@ internal sealed partial class AppHost : IDesktopFences
         }
 
         _collected = (listing, DesktopFences.CollectStamp(state));
+        return true;
     }
 
     /// <summary>[S-15666] The listing and the fences' stamp the last collect ran on (<see cref="DesktopFences.CollectStamp"/>).</summary>

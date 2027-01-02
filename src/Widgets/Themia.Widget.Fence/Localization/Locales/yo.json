@@ -4,6 +4,8 @@
   "fence.empty": "Fa àwọn àmì ojú-iṣẹ́ síbí",
   "fence.rename": "Yí orúkọ ọgbà padà",
   "fence.remove": "Yọ ọgbà kúrò",
+  "fence.everyView": "Fi hàn lórí gbogbo ìwò",
+  "fence.thisView": "Fi hàn lórí ìwò yìí nìkan",
   "fence.putBack": {
     "other": "Dá nǹkan {count} padà sí ojú-iṣẹ́?"
   },

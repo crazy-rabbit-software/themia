@@ -4,6 +4,8 @@
   "fence.empty": "Trascina qui le icone del desktop",
   "fence.rename": "Rinomina riquadro",
   "fence.remove": "Rimuovi riquadro",
+  "fence.everyView": "Mostra in ogni vista",
+  "fence.thisView": "Mostra solo in questa vista",
   "fence.putBack": {
     "one": "Rimettere {count} elemento sul desktop?",
     "other": "Rimettere {count} elementi sul desktop?"

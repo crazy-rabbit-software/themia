@@ -13,17 +13,22 @@ public sealed record DesktopFound(string Key, string Name, ViewState View, IDesk
 /// <summary>[S-24959] Find icon, as pure rules: every icon of every view by its name, and which of them what is typed finds.</summary>
 public static class DesktopFind
 {
-    /// <summary>Every icon, own ones too, by name. One <paramref name="nameOf"/> has no name for (not listed, a desktop not read yet) is left out.</summary>
-    public static IReadOnlyList<DesktopFound> All(AppState state, Func<IDesktopItemConfig, string?> nameOf)
+    /// <summary>
+    /// Every icon, own ones too, by name. One <paramref name="nameOf"/> has no name for (not listed, a desktop not read yet) is left out.
+    /// [S-25082] One in a fence that stands on every view is there once, on the first view of <paramref name="shown"/> that is one, else the first of all.
+    /// </summary>
+    public static IReadOnlyList<DesktopFound> All(AppState state, Func<IDesktopItemConfig, string?> nameOf, IReadOnlyList<string>? shown = null)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(nameOf);
         return
         [
             .. state.Views
+                .OrderBy(view => shown is null ? -1 : shown.ToList().IndexOf(view.Id) is var at and >= 0 ? at : int.MaxValue)
                 .SelectMany(view => view.Widgets.Select(w => w.Config is IDesktopItemConfig config && nameOf(config) is { Length: > 0 } name
                     ? new DesktopFound(DesktopItemKeys.Of(config), name, view, config) { WidgetId = w.Id } : null))
                 .OfType<DesktopFound>()
+                .DistinctBy(found => found.Key, DesktopItemKeys.Comparer)
                 .OrderBy(found => found.Name, StringComparer.CurrentCultureIgnoreCase)
                 .ThenBy(found => found.Key, StringComparer.OrdinalIgnoreCase),
         ];

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Themia.Core.Desktop;
 using Themia.Core.Geometry;
 using Themia.Core.Storage;
 using Themia.Sdk;
@@ -12,11 +13,24 @@ namespace Themia.Core.Model;
 /// <para>
 /// What was done is what differs from the marks taken after the change before (<see cref="Of"/>), so no command has to know of it.
 /// </para>
+/// <para>
+/// [S-25075] [S-25077] A fence among them holds the same icons on every view: each view has its own widget of each, under one key, and
+/// they are one icon in one place, the fence (<see cref="DesktopHome.Place"/>).
+/// </para>
 /// </summary>
 public sealed class EveryView
 {
-    /// <summary>One view's own as a change left it.</summary>
-    private sealed record Mark(string WidgetId, FracRect Box, GridSpace Grid, ViewWidget Look, string Config);
+    /// <summary>One view's own as a change left it; a fence's items and their icons on that view beside its other settings.</summary>
+    private sealed record Mark(string WidgetId, FracRect Box, GridSpace Grid, ViewWidget Look, string Config, IReadOnlyList<string> Items, IReadOnlyDictionary<string, IconMark> Icons);
+
+    /// <summary>An icon a fence held on one view.</summary>
+    private sealed record IconMark(string WidgetId, ViewWidget Look, string Config);
+
+    /// <summary>One view's own now.</summary>
+    private sealed record Holder(ViewState View, ViewWidget Widget, string Id)
+    {
+        public IHoldsDesktopItems? Fence => Widget.Config as IHoldsDesktopItems;
+    }
 
     /// <summary>Which views hold which, by the shared id and then the view's.</summary>
     private readonly Dictionary<string, Dictionary<string, Mark>> _held;
@@ -24,18 +38,28 @@ public sealed class EveryView
     private EveryView(Dictionary<string, Dictionary<string, Mark>> held) => _held = held;
 
     /// <summary>The state's marks now.</summary>
-    public static EveryView Of(AppState state)
+    public static EveryView Of(AppState state) => Of(state, null);
+
+    /// <summary>The state's marks now, the boxes and looks as <paramref name="before"/> has them: what <see cref="Agree"/> left to <see cref="Follow"/>.</summary>
+    private static EveryView Of(AppState state, EveryView? before)
     {
         ArgumentNullException.ThrowIfNull(state);
         var held = new Dictionary<string, Dictionary<string, Mark>>(StringComparer.Ordinal);
-        foreach (var (view, widget, id) in Holders(state))
+        foreach (var holder in Holders(state))
         {
-            if (!held.TryGetValue(id, out var views))
+            var was = before?._held.GetValueOrDefault(holder.Id)?.GetValueOrDefault(holder.View.Id);
+            if (before is not null && was is null)
             {
-                held[id] = views = new(StringComparer.Ordinal);
+                continue;
             }
 
-            views.TryAdd(view.Id, MarkOf(view, widget));
+            if (!held.TryGetValue(holder.Id, out var views))
+            {
+                held[holder.Id] = views = new(StringComparer.Ordinal);
+            }
+
+            var mark = MarkOf(holder, was);
+            views.TryAdd(holder.View.Id, was is null ? mark : was with { Config = mark.Config, Items = mark.Items, Icons = mark.Icons });
         }
 
         return new EveryView(held);
@@ -45,40 +69,118 @@ public sealed class EveryView
     /// Make every widget that stands on every view one again, <paramref name="before"/> being the marks from before the change.
     /// In this order:
     /// <list type="bullet">
+    /// <item>What is no longer on every view goes from the others (<see cref="LetGo"/>).</item>
+    /// <item>The rest take the box, look and settings of the one that changed, and a view without it gets it, last in the
+    /// drawing order.</item>
+    /// <item>[S-25077] A fence's icons are the same on each: one put in or taken out on a view is in it or out of it on all.</item>
+    /// </list>
+    /// Returns whether anything was written; <paramref name="placed"/> gets each fence put or moved on a view the change was not made on.
+    /// </summary>
+    public static bool Follow(AppState state, EveryView before, ICollection<(ViewState View, string WidgetId)>? placed = null)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(before);
+
+        var wrote = LetGo(state, before);
+        foreach (var group in Holders(state).GroupBy(h => h.Id, StringComparer.Ordinal).ToList())
+        {
+            wrote |= Spread(state, [.. group], before._held.GetValueOrDefault(group.Key), placed);
+        }
+
+        return wrote;
+    }
+
+    /// <summary>
+    /// The first half of <see cref="Follow"/>, before anything looks at which view an icon is on.
+    /// <list type="bullet">
     /// <item>One switched off loses the shared id; one switched on without an id gets one, and a second of one id in a view (a copy
     /// pasted beside it) an id of its own.</item>
     /// <item>One that a view had before and has no longer (deleted there, cut, or let go to stand there alone) goes from every
-    /// other view. A view that was deleted itself takes none with it.</item>
-    /// <item>The rest take the box, look and settings of the one that changed, and a view without it gets it, last in the
-    /// drawing order.</item>
+    /// other view, [S-25078] a fence with the icons it held there. A view that was deleted itself takes none with it.</item>
     /// </list>
-    /// Returns whether anything was written.
     /// </summary>
-    public static bool Follow(AppState state, EveryView before)
+    public static bool LetGo(AppState state, EveryView before)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(before);
 
         var wrote = Name(state);
-        foreach (var held in Holders(state).GroupBy(h => h.Id, StringComparer.Ordinal).ToList())
+        foreach (var group in Holders(state).GroupBy(h => h.Id, StringComparer.Ordinal).ToList())
         {
-            var was = before._held.GetValueOrDefault(held.Key);
-            var now = held.ToDictionary(h => h.View.Id, h => h, StringComparer.Ordinal);
-            if (was is not null && was.Keys.Any(id => !now.ContainsKey(id) && state.FindView(id) is not null))
+            var now = group.Select(h => h.View.Id).ToHashSet(StringComparer.Ordinal);
+            if (before._held.GetValueOrDefault(group.Key) is { } was && was.Keys.Any(id => !now.Contains(id) && state.FindView(id) is not null))
             {
-                foreach (var (view, widget, _) in held)
+                foreach (var holder in group)
                 {
-                    view.Remove(widget.Id);
+                    TakeAway(holder.View, holder.Widget);
                 }
 
                 wrote = true;
-                continue;
             }
-
-            wrote |= Spread(state, Source(held, was), now, was);
         }
 
         return wrote;
+    }
+
+    /// <summary>
+    /// [S-25077] [S-25079] The fences that stand on every view hold the same icons by the same rules on each, in the middle of a change:
+    /// what collects next (<see cref="DesktopFences.Collect"/>) finds one fence and not several that differ. Boxes, looks and the views
+    /// that have none yet are <see cref="Follow"/>'s, which compares with the marks returned.
+    /// </summary>
+    public static EveryView Agree(AppState state, EveryView before)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(before);
+        foreach (var group in Holders(state).Where(h => h.Fence is not null).GroupBy(h => h.Id, StringComparer.Ordinal).ToList())
+        {
+            var was = before._held.GetValueOrDefault(group.Key);
+            _ = ShareConfig([.. group], was); // ignore: the marks say what is left to do
+            _ = ShareItems([.. group], was);
+        }
+
+        return Of(state, before);
+    }
+
+    /// <summary>
+    /// [S-25081] <paramref name="widget"/> of <paramref name="view"/> is about to move to another view: the others' own of it go first, so
+    /// it lands as the only one, and is put on every view from there as a new one.
+    /// </summary>
+    public static void Uproot(AppState state, ViewState view, ViewWidget widget)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(widget);
+        if (widget.Config is not IOnEveryView { EveryView: true, EveryViewId: { Length: > 0 } id } every)
+        {
+            return;
+        }
+
+        foreach (var holder in Holders(state).Where(h => !ReferenceEquals(h.View, view) && h.Id == id))
+        {
+            TakeAway(holder.View, holder.Widget);
+        }
+
+        every.EveryViewId = null;
+    }
+
+    /// <summary>The widget leaves the view, a fence with the icons it holds there.</summary>
+    private static void TakeAway(ViewState view, ViewWidget widget)
+    {
+        view.Remove(widget.Id);
+        if (widget.Config is IHoldsDesktopItems fence)
+        {
+            TakeIcons(view, fence.Items);
+        }
+    }
+
+    /// <summary>The icons of <paramref name="keys"/> leave the view, but those a fence of it still holds.</summary>
+    private static void TakeIcons(ViewState view, IEnumerable<string> keys)
+    {
+        var gone = new HashSet<string>(keys, DesktopItemKeys.Comparer);
+        gone.ExceptWith(DesktopFences.Held(view));
+        if (gone.Count > 0)
+        {
+            _ = view.RemoveAll(w => w.Config is IDesktopItemConfig icon && gone.Contains(DesktopItemKeys.Of(icon))); // ignore: how many there were
+        }
     }
 
     /// <summary>The shared ids put right: none on one switched off, one on every one switched on, one of each in a view.</summary>
@@ -107,63 +209,244 @@ public sealed class EveryView
         return wrote;
     }
 
-    /// <summary>The one the change was made to: the first that is no longer as it was, else a new one's only one, else the first.</summary>
-    private static (ViewState View, ViewWidget Widget, string Id) Source(IEnumerable<(ViewState View, ViewWidget Widget, string Id)> held, Dictionary<string, Mark>? was)
+    /// <summary>
+    /// The one the change was made to: the first that is another widget than it was or differs by <paramref name="changed"/>, else one that
+    /// was there before, else the first. One put on a view in this change says nothing.
+    /// </summary>
+    private static Holder Source(IReadOnlyList<Holder> held, Dictionary<string, Mark>? was, Func<Holder, Mark, bool> changed)
     {
-        var all = held.ToList();
-        if (was is null)
+        Holder? old = null;
+        foreach (var holder in held)
         {
-            return all[0];
-        }
-
-        foreach (var holder in all)
-        {
-            if (was.TryGetValue(holder.View.Id, out var mark) && !Same(mark, MarkOf(holder.View, holder.Widget)))
+            if (was?.GetValueOrDefault(holder.View.Id) is not { } mark)
             {
-                return holder;
-            }
-        }
-
-        var old = all.FindIndex(h => was.ContainsKey(h.View.Id));
-        return all[Math.Max(0, old)];
-    }
-
-    private static bool Spread(AppState state, (ViewState View, ViewWidget Widget, string Id) source, Dictionary<string, (ViewState View, ViewWidget Widget, string Id)> now, Dictionary<string, Mark>? was)
-    {
-        var mark = MarkOf(source.View, source.Widget);
-        var moved = was is null || !was.TryGetValue(source.View.Id, out var old) || old.Box != mark.Box || old.Grid != mark.Grid;
-        var wrote = false;
-        foreach (var view in state.Views.Where(v => !ReferenceEquals(v, source.View)))
-        {
-            var box = On(mark.Box, mark.Grid, view.Design.Grid);
-            if (!now.TryGetValue(view.Id, out var held))
-            {
-                var added = new WidgetInstance(source.Widget.Clone()) { Rect = box };
-                view.Add(added);
-                wrote = true;
                 continue;
             }
 
-            if (!held.Widget.SameLook(source.Widget))
+            if (mark.WidgetId != holder.Widget.Id || changed(holder, mark))
             {
-                held.Widget.CopyLookFrom(source.Widget);
+                return holder;
+            }
+
+            old ??= holder;
+        }
+
+        return old ?? held[0];
+    }
+
+    private static bool Spread(AppState state, IReadOnlyList<Holder> held, Dictionary<string, Mark>? was, ICollection<(ViewState View, string WidgetId)>? placed)
+    {
+        var wrote = ShareConfig(held, was) | ShareLook(held, was);
+        var source = Source(held, was, static (h, mark) => mark.Box != BoxOf(h) || mark.Grid != h.View.Design.Grid);
+        var (from, grid) = (BoxOf(source), source.View.Design.Grid);
+        var moved = was is null || !was.TryGetValue(source.View.Id, out var old) || old.Box != from || old.Grid != grid;
+        var all = new List<Holder>(held);
+        foreach (var view in state.Views.Where(v => !ReferenceEquals(v, source.View)))
+        {
+            var box = On(from, grid, view.Design.Grid);
+            if (held.FirstOrDefault(h => ReferenceEquals(h.View, view)) is not { } there)
+            {
+                var added = new WidgetInstance(source.Widget.Clone()) { Rect = box };
+                if (added.Config is IHoldsDesktopItems fence)
+                {
+                    fence.Items = [];
+                    placed?.Add((view, added.Id));
+                }
+
+                view.Add(added);
+                all.Add(new Holder(view, added.Widget, source.Id));
+                wrote = true;
+            }
+            else if (moved && view.Design.Find(there.Widget.Id) is { } stands && stands.Rect != box)
+            {
+                stands.Rect = box;
+                if (there.Fence is not null)
+                {
+                    placed?.Add((view, there.Widget.Id));
+                }
+
+                wrote = true;
+            }
+        }
+
+        return wrote | ShareItems(all, was) | ShareIcons(all, was);
+    }
+
+    /// <summary>The settings of the one that changed on all of them, a fence's items aside.</summary>
+    private static bool ShareConfig(IReadOnlyList<Holder> held, Dictionary<string, Mark>? was)
+    {
+        var source = Source(held, was, static (h, mark) => mark.Config != Json(h.Widget.Config));
+        var json = Json(source.Widget.Config);
+        var wrote = false;
+        foreach (var other in held.Where(h => !ReferenceEquals(h, source) && Json(h.Widget.Config) != json))
+        {
+            var config = source.Widget.Config.Clone();
+            if (other.Fence is { } own && config is IHoldsDesktopItems made)
+            {
+                made.Items = own.Items;
+            }
+
+            other.Widget.Config = config;
+            wrote = true;
+        }
+
+        return wrote;
+    }
+
+    private static bool ShareLook(IReadOnlyList<Holder> held, Dictionary<string, Mark>? was)
+    {
+        var source = Source(held, was, static (h, mark) => !mark.Look.SameLook(h.Widget));
+        var wrote = false;
+        foreach (var other in held.Where(h => !h.Widget.SameLook(source.Widget)))
+        {
+            other.Widget.CopyLookFrom(source.Widget);
+            wrote = true;
+        }
+
+        return wrote;
+    }
+
+    /// <summary>
+    /// [S-25077] One list of items on all of them, from what the change did to each: what it put in on one view is in on every view, what it
+    /// took out on one is out on every view. An icon it moved into the fence of one view from that of another was put in there, for its icon on
+    /// that view is another widget than before. Nothing is dropped because two of them changed at once.
+    /// </summary>
+    private static bool ShareItems(IReadOnlyList<Holder> held, Dictionary<string, Mark>? was)
+    {
+        if (held[0].Fence is null)
+        {
+            return false;
+        }
+
+        Mark? MarkOn(Holder holder) => was?.GetValueOrDefault(holder.View.Id);
+        var icons = held.ToDictionary(h => h, h => IconsOf(h.View), (IEqualityComparer<Holder>)ReferenceEqualityComparer.Instance);
+        var wrote = false;
+        foreach (var holder in held)
+        {
+            // Its icon was taken off the view, and with it its place in the fence.
+            if (MarkOn(holder) is { } mark)
+            {
+                wrote |= holder.Fence!.Items.RemoveAll(key => mark.Icons.ContainsKey(key) && !icons[holder].ContainsKey(key)) > 0;
+            }
+        }
+
+        var known = new HashSet<string>(was?.Values.SelectMany(m => m.Items) ?? [], DesktopItemKeys.Comparer);
+        bool Joined(Holder holder, string key) => MarkOn(holder) is { } mark
+            ? !mark.Items.Contains(key, DesktopItemKeys.Comparer) || (icons[holder].TryGetValue(key, out var icon) && mark.Icons.TryGetValue(key, out var old) && old.WidgetId != icon.Id)
+            : !known.Contains(key);
+        var joined = held.ToDictionary(h => h, h => h.Fence!.Items.Where(key => Joined(h, key)).ToList(), (IEqualityComparer<Holder>)ReferenceEqualityComparer.Instance);
+        var left = new HashSet<string>(held.SelectMany(h => MarkOn(h)?.Items.Except(h.Fence!.Items, DesktopItemKeys.Comparer) ?? []), DesktopItemKeys.Comparer);
+        left.ExceptWith(joined.Values.SelectMany(keys => keys));
+
+        // The order of the one something was put in, else of the one that changed.
+        var lead = held.FirstOrDefault(h => was is not null && MarkOn(h) is not null && joined[h].Count > 0)
+            ?? Source(held, was, static (h, mark) => !mark.Items.SequenceEqual(h.Fence!.Items, DesktopItemKeys.Comparer));
+        var items = lead.Fence!.Items.Where(key => !left.Contains(key)).ToList();
+        foreach (var key in held.Where(h => !ReferenceEquals(h, lead)).SelectMany(h => was is null ? h.Fence!.Items : joined[h]))
+        {
+            if (!items.Contains(key, DesktopItemKeys.Comparer))
+            {
+                items.Add(key);
+            }
+        }
+
+        foreach (var holder in held)
+        {
+            var fence = holder.Fence!;
+            if (!fence.Items.SequenceEqual(items, StringComparer.Ordinal))
+            {
+                var gone = fence.Items.Except(items, DesktopItemKeys.Comparer).ToList();
+                fence.Items = [.. items];
+                TakeIcons(holder.View, gone);
                 wrote = true;
             }
 
-            if (Json(held.Widget) != mark.Config)
+            foreach (var key in items.Where(key => !icons[holder].ContainsKey(key)))
             {
-                held.Widget.Config = source.Widget.Config.Clone();
-                wrote = true;
-            }
+                if (held.Select(h => icons[h].GetValueOrDefault(key)).FirstOrDefault(icon => icon is not null) is not { } icon)
+                {
+                    continue;
+                }
 
-            if (moved && view.Design.Find(held.Widget.Id) is { } placed && placed.Rect != box)
-            {
-                placed.Rect = box;
+                // In the fence's corner until the fence is laid.
+                var at = holder.View.Arrangement.Find(holder.Widget.Id)?.Rect ?? default;
+                var added = new WidgetInstance(CopyOf(icon)) { Rect = new FracRect(at.X, at.Y, icon.Rect.W, icon.Rect.H) };
+                holder.View.Add(added);
+                icons[holder][key] = added;
                 wrote = true;
             }
         }
 
         return wrote;
+    }
+
+    /// <summary>[S-25077] The settings and the look of each icon the fence holds, from the view they were changed on.</summary>
+    private static bool ShareIcons(IReadOnlyList<Holder> held, Dictionary<string, Mark>? was)
+    {
+        if (held[0].Fence is not { } fence || held.Count < 2)
+        {
+            return false;
+        }
+
+        var wrote = false;
+        var icons = held.Select(h => (Icons: IconsOf(h.View), was?.GetValueOrDefault(h.View.Id)?.Icons)).ToList();
+        foreach (var key in fence.Items)
+        {
+            var all = icons.Where(i => i.Icons.ContainsKey(key)).Select(i => (Icon: i.Icons[key].Widget, Mark: i.Item2?.GetValueOrDefault(key))).ToList();
+            if (all.Count < 2)
+            {
+                continue;
+            }
+
+            var json = all.ConvertAll(i => Json(i.Icon.Config));
+            var from = Enumerable.Range(0, all.Count).Where(i => all[i].Mark is { } mark && (mark.WidgetId != all[i].Icon.Id || mark.Config != json[i] || !mark.Look.SameLook(all[i].Icon)))
+                .DefaultIfEmpty(Math.Max(0, all.FindIndex(i => i.Mark is not null))).First();
+            for (var i = 0; i < all.Count; i++)
+            {
+                if (json[i] != json[from])
+                {
+                    all[i].Icon.Config = CopyOf(all[from].Icon.Config);
+                    wrote = true;
+                }
+
+                if (!all[i].Icon.SameLook(all[from].Icon))
+                {
+                    all[i].Icon.CopyLookFrom(all[from].Icon);
+                    wrote = true;
+                }
+            }
+        }
+
+        return wrote;
+    }
+
+    /// <summary>Another view's widget of the same icon: a new widget under the one key, an own icon's too.</summary>
+    private static ViewWidget CopyOf(WidgetInstance icon)
+    {
+        var copy = icon.Widget.Clone();
+        copy.Config = CopyOf(icon.Config);
+        return copy;
+    }
+
+    private static WidgetConfig CopyOf(WidgetConfig icon)
+    {
+        var copy = icon.Clone();
+        ((IDesktopItemConfig)copy).ItemId = ((IDesktopItemConfig)icon).ItemId;
+        return copy;
+    }
+
+    private static Dictionary<string, WidgetInstance> IconsOf(ViewState view)
+    {
+        var icons = new Dictionary<string, WidgetInstance>(DesktopItemKeys.Comparer);
+        foreach (var widget in view.Arrangement.Widgets)
+        {
+            if (widget.Config is IDesktopItemConfig icon)
+            {
+                icons.TryAdd(DesktopItemKeys.Of(icon), widget);
+            }
+        }
+
+        return icons;
     }
 
     /// <summary>
@@ -184,24 +467,54 @@ public sealed class EveryView
 
     private static int Along(int at, int free, int room) => free <= 0 ? Math.Min(at, room) : GridSpace.Nearest(at * (double)room / free);
 
-    private static List<(ViewState View, ViewWidget Widget, string Id)> Holders(AppState state)
+    private static List<Holder> Holders(AppState state)
         =>
         [
             .. from view in state.Views
                from widget in view.Widgets
-               where widget.Config is IOnEveryView { EveryView: true, EveryViewId.Length: > 0 }
-               select (view, widget, ((IOnEveryView)widget.Config).EveryViewId!),
+               where IdOf(widget.Config) is not null
+               select new Holder(view, widget, IdOf(widget.Config)!),
         ];
 
-    private static Mark MarkOf(ViewState view, ViewWidget widget)
+    /// <summary>What the views' own ones of a widget that stands on every view share; null for one that stands on one view.</summary>
+    internal static string? IdOf(object config) => config is IOnEveryView { EveryView: true, EveryViewId: { Length: > 0 } id } ? id : null;
+
+    private static FracRect BoxOf(Holder holder) => holder.View.Design.Find(holder.Widget.Id)?.Rect ?? default;
+
+    private static Mark MarkOf(Holder holder, Mark? was)
+    {
+        var icons = new Dictionary<string, IconMark>(DesktopItemKeys.Comparer);
+        if (holder.Fence is { Items.Count: > 0 } fence)
+        {
+            var here = IconsOf(holder.View);
+            foreach (var key in fence.Items)
+            {
+                if (here.TryGetValue(key, out var icon))
+                {
+                    icons[key] = was?.Icons.GetValueOrDefault(key) is { } kept && kept.WidgetId == icon.Id ? kept : new IconMark(icon.Id, LookOf(icon.Widget), Json(icon.Config));
+                }
+            }
+        }
+
+        return new Mark(holder.Widget.Id, BoxOf(holder), holder.View.Design.Grid, LookOf(holder.Widget), Json(holder.Widget.Config), [.. holder.Fence?.Items ?? []], icons);
+    }
+
+    private static ViewWidget LookOf(ViewWidget widget)
     {
         var look = new ViewWidget { Id = widget.Id, Config = widget.Config };
         look.CopyLookFrom(widget);
-        return new Mark(widget.Id, view.Design.Find(widget.Id)?.Rect ?? default, view.Design.Grid, look, Json(widget));
+        return look;
     }
 
-    private static bool Same(Mark was, Mark now)
-        => was.WidgetId == now.WidgetId && was.Box == now.Box && was.Grid == now.Grid && was.Config == now.Config && was.Look.SameLook(now.Look);
+    /// <summary>A widget's settings as the file has them, a fence's without its items, which have a rule of their own.</summary>
+    private static string Json(WidgetConfig config)
+    {
+        if (config is IHoldsDesktopItems { Items.Count: > 0 })
+        {
+            config = config.Clone();
+            ((IHoldsDesktopItems)config).Items = [];
+        }
 
-    private static string Json(ViewWidget widget) => JsonSerializer.Serialize(widget.Config, StateJson.WidgetConfig);
+        return JsonSerializer.Serialize(config, StateJson.WidgetConfig);
+    }
 }

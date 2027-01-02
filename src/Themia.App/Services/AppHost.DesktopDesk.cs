@@ -1101,7 +1101,7 @@ internal sealed partial class AppHost : IDesktopDesk
                 }
 
                 // [S-24951] It leaves its view, and its fence there.
-                _ = DesktopFences.Carried(sourceView, widget.Widget); // ignore: a fence is not dragged here
+                _ = DesktopFences.Carried(state, sourceView, widget.Widget); // ignore: a fence is not dragged here
                 sourceView.Remove(widget.Id);
                 targetView.Add(new WidgetInstance(widget.Widget) { Rect = spots[i] });
             }

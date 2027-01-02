@@ -1,6 +1,7 @@
 using System.Globalization;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Sdk;
 
 namespace Themia.Core.Licensing;
 
@@ -82,17 +83,22 @@ public readonly record struct LicenseUsage(int Widgets, int Views, int Icons = 0
 
         // [S-24620] One that stands on every view is one widget.
         var widgets = 0;
-        var icons = 0;
+        var icons = new HashSet<string>(DesktopItemKeys.Comparer);
         var everywhere = new HashSet<string>(StringComparer.Ordinal);
         foreach (var widget in state.Views.SelectMany(view => view.Widgets))
         {
-            if (widget.Config is not IOnEveryView { EveryView: true, EveryViewId: { Length: > 0 } id } || everywhere.Add(id))
+            // [S-25077] An icon in such a fence has a widget on each and is one icon.
+            if (widget.Config is IDesktopItemConfig icon)
             {
-                _ = IsIcon(widget.Config) ? icons++ : widgets++;
+                icons.Add(DesktopItemKeys.Of(icon));
+            }
+            else if (EveryView.IdOf(widget.Config) is not { } id || everywhere.Add(id))
+            {
+                widgets++;
             }
         }
 
-        return new LicenseUsage(widgets, state.Views.Count, icons);
+        return new LicenseUsage(widgets, state.Views.Count, icons.Count);
     }
 
     /// <summary>

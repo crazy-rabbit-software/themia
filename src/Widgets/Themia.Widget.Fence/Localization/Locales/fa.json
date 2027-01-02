@@ -4,6 +4,8 @@
   "fence.empty": "نمادهای دسکتاپ را به اینجا بکشید",
   "fence.rename": "تغییر نام حصار",
   "fence.remove": "برداشتن حصار",
+  "fence.everyView": "نمایش در همهٔ نماها",
+  "fence.thisView": "نمایش فقط در این نما",
   "fence.putBack": {
     "one": "{count} مورد به دسکتاپ برگردانده شود؟",
     "other": "{count} مورد به دسکتاپ برگردانده شوند؟"

@@ -4,6 +4,8 @@
   "fence.empty": "Trage aici pictograme de pe desktop",
   "fence.rename": "Redenumește chenarul",
   "fence.remove": "Elimină chenarul",
+  "fence.everyView": "Afișează în fiecare vizualizare",
+  "fence.thisView": "Afișează doar în această vizualizare",
   "fence.putBack": {
     "one": "Pui {count} element înapoi pe desktop?",
     "few": "Pui cele {count} elemente înapoi pe desktop?",

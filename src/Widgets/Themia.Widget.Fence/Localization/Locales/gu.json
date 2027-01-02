@@ -4,6 +4,8 @@
   "fence.empty": "ડેસ્કટોપ આઇકન અહીં ખેંચો",
   "fence.rename": "વાડનું નામ બદલો",
   "fence.remove": "વાડ દૂર કરો",
+  "fence.everyView": "દરેક વ્યૂ પર બતાવો",
+  "fence.thisView": "ફક્ત આ વ્યૂ પર બતાવો",
   "fence.putBack": {
     "one": "{count} આઇટમ ડેસ્કટોપ પર પાછી મૂકીએ?",
     "other": "{count} આઇટમ્સ ડેસ્કટોપ પર પાછી મૂકીએ?"

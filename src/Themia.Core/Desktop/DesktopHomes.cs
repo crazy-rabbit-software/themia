@@ -5,7 +5,11 @@ using Themia.Sdk;
 namespace Themia.Core.Desktop;
 
 /// <summary>[S-24950] Where a desktop item's icon stood: its view, its widget there, its box, and the fence that held it with its place in it.</summary>
-public sealed record DesktopHome(string ViewId, ViewWidget? Widget, FracRect Rect, string? Fence, int Index);
+public sealed record DesktopHome(string ViewId, ViewWidget? Widget, FracRect Rect, string? Fence, int Index)
+{
+    /// <summary>[S-25077] The one place the icon is in: its view, or the fence that holds it where that stands on every view (<see cref="EveryView"/>).</summary>
+    public string Place { get; init; } = ViewId;
+}
 
 /// <summary>
 /// [S-24950] [S-24951] One desktop item, one view: which view has each item's icon, as the last change left it, and the two rules
@@ -40,12 +44,12 @@ public sealed class DesktopHomes
     internal static IEnumerable<KeyValuePair<string, DesktopHome>> On(ViewState view)
     {
         ArgumentNullException.ThrowIfNull(view);
-        var held = new Dictionary<string, (string Fence, int Index)>(DesktopItemKeys.Comparer);
+        var held = new Dictionary<string, (string Fence, int Index, string Place)>(DesktopItemKeys.Comparer);
         foreach (var on in DesktopFences.On(view.Arrangement))
         {
             for (var i = 0; i < on.Fence.Items.Count; i++)
             {
-                held.TryAdd(on.Fence.Items[i], (on.Widget.Id, i));
+                held.TryAdd(on.Fence.Items[i], (on.Widget.Id, i, EveryView.IdOf(on.Fence) ?? view.Id));
             }
         }
 
@@ -53,24 +57,24 @@ public sealed class DesktopHomes
         {
             if (widget.Config is IDesktopItemConfig { Item: { Length: > 0 } key })
             {
-                var at = held.Remove(key, out var fence) ? fence : ((string, int)?)null;
-                yield return new(key, new DesktopHome(view.Id, widget.Widget, widget.Rect, at?.Item1, at?.Item2 ?? 0));
+                var at = held.Remove(key, out var fence) ? fence : ((string, int, string)?)null;
+                yield return new(key, new DesktopHome(view.Id, widget.Widget, widget.Rect, at?.Item1, at?.Item2 ?? 0) { Place = at?.Item3 ?? view.Id });
             }
         }
 
         // Held with no icon yet: the fence is laid later in the same change.
-        foreach (var (key, (fence, index)) in held.Where(h => !DesktopItemKeys.IsOwn(h.Key)))
+        foreach (var (key, (fence, index, place)) in held.Where(h => !DesktopItemKeys.IsOwn(h.Key)))
         {
-            yield return new(key, new DesktopHome(view.Id, null, default, fence, index));
+            yield return new(key, new DesktopHome(view.Id, null, default, fence, index) { Place = place });
         }
     }
 
-    /// <summary>[S-24957] Whether an item has an icon on more than one view: a layout from before an icon had one view.</summary>
+    /// <summary>[S-24957] Whether an item has an icon in more than one place: a layout from before an icon had one view.</summary>
     public static bool Doubled(AppState state)
     {
         ArgumentNullException.ThrowIfNull(state);
-        var seen = new HashSet<string>(DesktopItemKeys.Comparer);
-        return state.Views.Exists(view => DesktopViews.Shown(view).Where(key => !DesktopItemKeys.IsOwn(key)).ToList().Exists(key => !seen.Add(key)));
+        var seen = new Dictionary<string, string>(DesktopItemKeys.Comparer);
+        return state.Views.SelectMany(On).Any(at => !seen.TryAdd(at.Key, at.Value.Place) && seen[at.Key] != at.Value.Place);
     }
 
     /// <summary>
@@ -78,7 +82,7 @@ public sealed class DesktopHomes
     /// (<paramref name="before"/>: the icons from before it) and leaves the others. [S-24957] With nothing known from before (a layout
     /// that had every icon on every view) it stays in its fence, the one of the view <paramref name="main"/> first and then of the
     /// first view that has one; in no fence, on <paramref name="main"/>, else on the first view that has it. Returns how many
-    /// icons left a view.
+    /// icons left a view. [S-25077] A fence that stands on every view is one place: its icon is on each of them.
     /// </summary>
     public static int Follow(AppState state, DesktopHomes? before, string? main)
     {
@@ -95,11 +99,11 @@ public sealed class DesktopHomes
         }
 
         var left = 0;
-        foreach (var (key, at) in holders.Where(h => h.Value.Count > 1))
+        foreach (var (key, at) in holders.Where(h => h.Value.Exists(home => home.Place != h.Value[0].Place)))
         {
-            var was = before?._homes.GetValueOrDefault(key)?.ViewId;
-            var stays = (was is null ? null : at.Find(home => home.ViewId != was)) ?? at.Find(home => home.Fence is not null) ?? at[0];
-            foreach (var home in at.Where(home => home.ViewId != stays.ViewId))
+            var was = before?._homes.GetValueOrDefault(key)?.Place;
+            var stays = (was is null ? null : at.Find(home => home.Place != was)) ?? at.Find(home => home.Fence is not null) ?? at[0];
+            foreach (var home in at.Where(home => home.Place != stays.Place))
             {
                 DesktopViews.Leave(state.FindView(home.ViewId)!, key);
                 left++;

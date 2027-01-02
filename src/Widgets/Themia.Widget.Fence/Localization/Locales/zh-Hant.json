@@ -4,6 +4,8 @@
   "fence.empty": "將桌面圖示拖曳到這裡",
   "fence.rename": "重新命名柵欄",
   "fence.remove": "移除柵欄",
+  "fence.everyView": "在每個檢視上顯示",
+  "fence.thisView": "僅在此檢視上顯示",
   "fence.putBack": {
     "other": "要將 {count} 個項目放回桌面嗎？"
   },

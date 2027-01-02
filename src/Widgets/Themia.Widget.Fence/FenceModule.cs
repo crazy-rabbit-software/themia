@@ -113,6 +113,9 @@ public sealed class FenceModule : IWidgetModule
         ListLayoutLines.Add(menu, fence);
 
         menu.Lines.Add(menu.Text(Glyphs.Rename, FenceStr.Fence_Title.Text(), fence.Name, typed => fence.Name = FenceConfig.CleanName(typed)));
+
+        // [S-25075] As the View switcher's.
+        menu.Lines.Add(menu.Toggle(Glyphs.View, FenceStr.Fence_EveryView.Text(), fence.EveryView, on => fence.EveryView = on));
         menu.Lines.Add(menu.Choice(
             Glyphs.Apps,
             FenceStr.Fence_Source.Text(),

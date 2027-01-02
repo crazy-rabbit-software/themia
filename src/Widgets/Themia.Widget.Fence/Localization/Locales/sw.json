@@ -4,6 +4,8 @@
   "fence.empty": "Buruta aikoni za eneo-kazi hapa",
   "fence.rename": "Badilisha jina la uzio",
   "fence.remove": "Ondoa uzio",
+  "fence.everyView": "Onyesha kwenye kila mwonekano",
+  "fence.thisView": "Onyesha kwenye mwonekano huu tu",
   "fence.putBack": {
     "one": "Rudisha kipengee {count} kwenye eneo-kazi?",
     "other": "Rudisha vipengee {count} kwenye eneo-kazi?"

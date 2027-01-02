@@ -4,6 +4,8 @@
   "fence.empty": "Ja gumakan tebur zuwa nan",
   "fence.rename": "Sake sunan shinge",
   "fence.remove": "Cire shinge",
+  "fence.everyView": "Nuna a kowane duba",
+  "fence.thisView": "Nuna a wannan duba kaɗai",
   "fence.putBack": {
     "one": "Mayar da abu {count} zuwa tebur?",
     "other": "Mayar da abubuwa {count} zuwa tebur?"

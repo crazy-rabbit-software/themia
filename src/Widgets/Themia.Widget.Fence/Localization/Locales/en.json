@@ -4,6 +4,8 @@
   "fence.empty": "Drag desktop icons here",
   "fence.rename": "Rename fence",
   "fence.remove": "Remove fence",
+  "fence.everyView": "Show on every view",
+  "fence.thisView": "Show on this view only",
   "fence.putBack": {
     "one": "Put the {count} item back on the desktop?",
     "other": "Put the {count} items back on the desktop?"

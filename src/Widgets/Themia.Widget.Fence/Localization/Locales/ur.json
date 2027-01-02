@@ -4,6 +4,8 @@
   "fence.empty": "ڈیسک ٹاپ آئیکنز یہاں گھسیٹیں",
   "fence.rename": "باڑ کا نام بدلیں",
   "fence.remove": "باڑ ہٹائیں",
+  "fence.everyView": "ہر منظر پر دکھائیں",
+  "fence.thisView": "صرف اس منظر پر دکھائیں",
   "fence.putBack": {
     "one": "{count} آئٹم ڈیسک ٹاپ پر واپس رکھیں؟",
     "other": "{count} آئٹمز ڈیسک ٹاپ پر واپس رکھیں؟"

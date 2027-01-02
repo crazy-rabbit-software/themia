@@ -4,6 +4,8 @@
   "fence.empty": "Arraste ícones da área de trabalho para cá",
   "fence.rename": "Renomear cerca",
   "fence.remove": "Remover cerca",
+  "fence.everyView": "Mostrar em todas as visualizações",
+  "fence.thisView": "Mostrar só nesta visualização",
   "fence.putBack": {
     "one": "Devolver {count} item à área de trabalho?",
     "other": "Devolver {count} itens à área de trabalho?"

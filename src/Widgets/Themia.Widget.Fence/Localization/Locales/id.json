@@ -4,6 +4,8 @@
   "fence.empty": "Seret ikon desktop ke sini",
   "fence.rename": "Ganti nama pagar",
   "fence.remove": "Hapus pagar",
+  "fence.everyView": "Tampilkan di setiap tampilan",
+  "fence.thisView": "Tampilkan di tampilan ini saja",
   "fence.putBack": {
     "other": "Kembalikan {count} item ke desktop?"
   },

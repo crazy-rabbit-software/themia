@@ -4,6 +4,8 @@
   "fence.empty": "Arrastra aquí iconos del escritorio",
   "fence.rename": "Cambiar nombre del marco",
   "fence.remove": "Quitar marco",
+  "fence.everyView": "Mostrar en todas las vistas",
+  "fence.thisView": "Mostrar solo en esta vista",
   "fence.putBack": {
     "one": "¿Devolver el {count} elemento al escritorio?",
     "other": "¿Devolver los {count} elementos al escritorio?"

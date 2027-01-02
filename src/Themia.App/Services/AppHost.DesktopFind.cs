@@ -16,14 +16,17 @@ namespace Themia.App.Services;
 /// <summary>[S-24959] Find icon: a search over the icons of every view that goes to the one chosen. The rules are Core's (<see cref="DesktopFind"/>).</summary>
 internal sealed partial class AppHost
 {
-    /// <summary>Every icon of every view, by name.</summary>
-    private IReadOnlyList<DesktopFound> AllIcons()
-        => DesktopFind.All(State, static config => config.Item.Length == 0 ? config.OwnName : HostDesktopItems.Instance.Find(config.Item)?.Name);
+    /// <summary>Every icon of every view, by name; one that is on several ([S-25082]) on the view <paramref name="on"/> shows.</summary>
+    private IReadOnlyList<DesktopFound> AllIcons(DesktopWindow? on = null)
+        => DesktopFind.All(
+            State,
+            static config => config.Item.Length == 0 ? config.OwnName : HostDesktopItems.Instance.Find(config.Item)?.Name,
+            [.. _windows.Where(w => w.IsAlive).OrderByDescending(w => ReferenceEquals(w, on)).Select(w => w.CurrentViewId).OfType<string>()]);
 
     /// <summary>[S-24959] The search opens on <paramref name="surface"/> at <paramref name="dip"/> (none: in the middle of its upper part), with what <paramref name="typed"/> gives in its box.</summary>
     internal void FindIcon(DesktopWindow surface, Point? dip, Func<string>? typed = null)
     {
-        var icons = AllIcons();
+        var icons = AllIcons(surface);
         List<ItemMenuEntry> entries =
         [
             .. icons.Select(icon => new ItemMenuEntry(

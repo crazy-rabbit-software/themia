@@ -4,6 +4,8 @@
   "fence.empty": "Přetáhni sem ikony z plochy",
   "fence.rename": "Přejmenovat ohrádku",
   "fence.remove": "Odebrat ohrádku",
+  "fence.everyView": "Zobrazit v každém pohledu",
+  "fence.thisView": "Zobrazit jen v tomto pohledu",
   "fence.putBack": {
     "one": "Vrátit {count} položku na plochu?",
     "few": "Vrátit {count} položky na plochu?",

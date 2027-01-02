@@ -4,6 +4,8 @@
   "fence.empty": "I-drag dito ang mga icon sa desktop",
   "fence.rename": "Palitan ang pangalan ng fence",
   "fence.remove": "Alisin ang fence",
+  "fence.everyView": "Ipakita sa bawat view",
+  "fence.thisView": "Ipakita lang sa view na ito",
   "fence.putBack": {
     "one": "Ibalik ang {count} item sa desktop?",
     "other": "Ibalik ang {count} item sa desktop?"

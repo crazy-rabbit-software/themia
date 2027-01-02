@@ -4,6 +4,8 @@
   "fence.empty": "Przeciągnij tu ikony pulpitu",
   "fence.rename": "Zmień nazwę ramki",
   "fence.remove": "Usuń ramkę",
+  "fence.everyView": "Pokaż w każdym widoku",
+  "fence.thisView": "Pokaż tylko w tym widoku",
   "fence.putBack": {
     "one": "Przywrócić {count} element na pulpit?",
     "few": "Przywrócić {count} elementy na pulpit?",

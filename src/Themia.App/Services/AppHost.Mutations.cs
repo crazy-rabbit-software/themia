@@ -184,6 +184,8 @@ internal sealed partial class AppHost
     /// </summary>
     private void TakenBack()
     {
+        // Part of it may have marked already what it did.
+        _everyView = EveryView.Of(State);
         DressIcons();
         WidgetGrounds.Apply(State.Design.Background);
 
@@ -246,13 +248,27 @@ internal sealed partial class AppHost
     /// </summary>
     private void FollowEveryView()
     {
-        if (EveryView.Follow(State, _everyView))
+        // A second time where a fence that collects was put on a view: what is free there is its, and then on every view.
+        for (var again = true; again;)
         {
-            SettleOnGrid();
-            SettleOnWorkAreas();
-        }
+            var placed = new List<(ViewState View, string WidgetId)>();
+            if (EveryView.Follow(State, _everyView, placed))
+            {
+                DressIcons();
+                SettleOnGrid();
+                SettleOnWorkAreas();
+                LayFencesOrSay();
 
-        _everyView = EveryView.Of(State);
+                // [S-25076] What is free where the fence was put steps aside.
+                foreach (var (view, id) in placed)
+                {
+                    _ = DesktopFences.StepAside(view.Arrangement, id, DeskScreenOf(view.Arrangement)); // ignore: an icon with no room stays under it
+                }
+            }
+
+            _everyView = EveryView.Of(State);
+            again = placed.Count > 0 && Collects(State);
+        }
     }
 
     private void LayFencesOrSay()

@@ -32,6 +32,12 @@ public interface IDesktopFences
     /// <summary>[S-10910] The fence's title becomes <paramref name="name"/> (trimmed; empty is the kind's own word).</summary>
     void Rename(string fenceId, string name);
 
+    /// <summary>[S-25075] Whether there is a view beside the one shown: what a fence could stand on too.</summary>
+    bool SeveralViews { get; }
+
+    /// <summary>[S-25075] The fence stands on every view from now on, its icons with it, or on this one alone again. One undo step.</summary>
+    void ShowOnEveryView(string fenceId, bool on);
+
     /// <summary>
     /// [S-18810] The fence's head searches for <paramref name="query"/>: it shows the items whose name holds every word of it, on
     /// its first cells in its order, the others not drawn; empty shows them all again. A look, never stored and no undo step;
