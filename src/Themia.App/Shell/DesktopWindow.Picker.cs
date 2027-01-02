@@ -156,6 +156,7 @@ internal sealed partial class DesktopWindow
 
     public void HideGhost()
     {
+        var aimed = Aimed;
         _aimed = null;
         foreach (var ghost in _ghosts)
         {
@@ -165,6 +166,10 @@ internal sealed partial class DesktopWindow
         _widgetGallery?.HideFollowed();
         _icons?.Hide();
         HideGhostGrid();
+        if (aimed)
+        {
+            PassFade();
+        }
     }
 
     /// <summary>
@@ -195,7 +200,13 @@ internal sealed partial class DesktopWindow
     private IReadOnlyList<GhostOutline> Aim(PlacementPayload payload, double x, double y, bool fenced = false)
     {
         var outlines = payload.Outlines(x, y, Metrics, SizesNow);
+        var came = !Aimed;
         _aimed = (x, y);
+        if (came)
+        {
+            PassFade();
+        }
+
         if (!FollowGalleryDrag(outlines))
         {
             ShowGhosts(outlines);

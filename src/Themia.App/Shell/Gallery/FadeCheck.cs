@@ -92,6 +92,16 @@ internal static class FadeCheck
             await Task.Delay(wait).ConfigureAwait(true);
             report.Expect(Only(cards[3], faded), $"after edit mode they fade again but for the excepted one ({Seen()})");
             await PictureAsync("excepted").ConfigureAwait(true);
+
+            // A widget held here by a pointer another display has: no event of it comes to this surface.
+            var payload = PlacementPayload.FromView(surface.Layout, [clock.Model.Id], PlacementMode.Move, clock.Model.Id)!;
+            surface.AimAt(default, payload, dragged: true);
+            report.Expect(All(1) && !surface.FadeDueForCheck, $"a widget dragged in from another display brings all back ({Seen()})");
+            surface.HideGhost();
+            report.Expect(surface.FadeDueForCheck, "it left: their time starts");
+            await Task.Delay(wait).ConfigureAwait(true);
+            report.Expect(Only(cards[3], faded), $"and they fade again ({Seen()})");
+
             host.Mutate(s => s.Design.Theme = AppTheme.Light);
             report.Expect(Only(cards[3], faded), $"a change of the design leaves what is faded faded ({Seen()})");
             await PictureAsync("light").ConfigureAwait(true);

@@ -1191,7 +1191,8 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
   is part of the desktop, and a faded icon is a cut one ([S-5545]). Every other widget can be excepted: **Fade when not used**, Default or Never, on
   its Appearance tab while the app fades at all (`ViewWidget.NeverFades`; a fence's holds for its icons). Copy style carries it. Tests `S25020_`.
 - **[S-25021]** **It is whole at once** when the pointer comes within 24 of it (`IdleFade.Reach`), a finger touches it, it has the keyboard or an icon in it is selected with
-  the desktop's keys, in edit mode, while something is dragged over the display, while a view comes in, and while something in it asks for
+  the desktop's keys, in edit mode, while something is dragged over the display (a widget or an icon
+  from another display too), while a view comes in, and while something in it asks for
   attention: an alarm rings, a phase waits for its answer, a figure or a list's first reading is in the caution or critical colour
   (`Attention`, said by the frames the kinds draw in). Its menu open, it stays. Its time starts again when the last of these ends. Tests `S25021_`.
 - **[S-25022]** **Where it is set**: Appearance, More, When not used: Fade widgets, and while it is on Fade after (5 to 120 s, 10 by default) and Visible when faded
