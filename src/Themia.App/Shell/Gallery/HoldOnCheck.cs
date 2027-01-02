@@ -223,6 +223,8 @@ internal static class HoldOnCheck
             await Ready("the next view again").ConfigureAwait(true);
 
             // The keys: they stay where they are, view after view.
+            var alone = DesktopZOrder.MayTakeForeground(surface.Hwnd, surface.Monitor.Bounds);
+            report.Expect(alone, "no other program's window lies over the stand-in display, which would get no keys then ([S-34f]): run this by scripts/own-desktop.py");
             host.DesktopTakeKeys(surface);
             var seen = new List<string>();
             foreach (var key in new ViewKey[] { new(3, 0), new(0, 1), new(0, -1), new(2, 0) })
@@ -233,6 +235,78 @@ internal static class HoldOnCheck
             }
 
             report.Expect(seen.SequenceEqual(["Music", "Home", "Music", "Work"]) && !host.SwitchByKey(surface, new ViewKey(7, 0)), $"Ctrl+3, Alt+Right, Alt+Left, Ctrl+2: {string.Join(", ", seen)}; the keys stay on the display, and there is no seventh view");
+
+            // [S-25035] Faster than the views come, and with the widget or the icon that has the keys going with its view.
+            var fast = new List<string>();
+            foreach (var key in new ViewKey[] { new(0, 1), new(0, 1), new(1, 0), new(3, 0), new(0, -1) })
+            {
+                _ = host.SwitchByKey(surface, key); // ignore: what it shows is looked at
+                fast.Add(ReferenceEquals(host.DesktopKeysSurface ?? host.KeyboardSurface, surface) ? Shown() : "lost");
+            }
+
+            await Ready("the last of five").ConfigureAwait(true);
+            report.Expect(fast.SequenceEqual(["Music", "Home", "Home", "Music", "Work"]) && Shown() == "Work", $"[S-25035] five view keys at once: {string.Join(", ", fast)}, at the end {Shown()}");
+            foreach (var (view, id) in new[] { (1, fence.Id), (0, icon.Id) })
+            {
+                host.ShowView(left, views[view].Id);
+                await Ready("the view of what has the keys").ConfigureAwait(true);
+                surface.KeyboardPress(surface.CardFor(id)!);
+                await Ready("the press").ConfigureAwait(true);
+                var had = ReferenceEquals(host.KeyboardSurface ?? host.DesktopKeysSurface, surface);
+                var gone = host.SwitchByKey(surface, new ViewKey(3, 0));
+                await Ready("the view without it").ConfigureAwait(true);
+                var on = host.SwitchByKey(surface, new ViewKey(0, 1));
+                await Ready("the view after that").ConfigureAwait(true);
+                report.Expect(had && gone && on && Shown() == "Home" && ReferenceEquals(host.KeyboardSurface ?? host.DesktopKeysSurface, surface), $"[S-25035] the keys were on {id} ({had}), which went with its view: the next view key shows {Shown()}, the keys are on the display still");
+            }
+
+            // [S-25060] [S-25035] A frame of two tabs: Ctrl+Tab is its own, Alt+Right the display's.
+            host.ShowView(left, views[1].Id);
+            await Ready("the view with the frame").ConfigureAwait(true);
+            host.Fences.AddTab(fence.Id);
+            await Ready("a second tab").ConfigureAwait(true);
+            string Tabs(ViewState view) => view.Find(fence.Id) is { Config: IHoldsDesktopItems frame } ? $"{frame.Tabs.Count + 1} tabs, {frame.TabAt} shown" : "none";
+            surface.KeyboardPress(surface.CardFor(fence.Id)!);
+            var first = Tabs(views[1]);
+            var tabbed = host.Key(WidgetKey.NextTab, false, fence.Id);
+            await Ready("the other tab").ConfigureAwait(true);
+            report.Expect(tabbed && first == "2 tabs, 1 shown" && Tabs(views[1]) == "2 tabs, 0 shown" && Shown() == "Work", $"[S-25060] Ctrl+Tab shows the other tab ({first}, then {Tabs(views[1])}), the view stays: {Shown()}");
+            _ = host.SwitchByKey(surface, new ViewKey(0, 1)); // ignore: what it shows is looked at
+            await Ready("the next view").ConfigureAwait(true);
+            report.Expect(Tabs(views[1]) == "2 tabs, 0 shown" && Shown() == "Music", $"[S-25035] Alt+Right shows the next view ({Shown()}), the tab stays");
+
+            // [S-25039] The frame held at the edge goes to the next view with its tabs; [S-25081] one on every view is that one fence wherever it lands.
+            async Task HoldFrameAsync(string to)
+            {
+                host.ShowView(left, views[1].Id);
+                host.SetEditMode(true);
+                await Ready("edit mode on the frame's view").ConfigureAwait(true);
+                steps = host.UndoStepsForCheck;
+                Hold(fence.Id);
+                To(900, 500);
+                To(4, 500);
+                _ = await OnAsync().ConfigureAwait(true);
+                report.Expect(Shown() == to, $"the frame held at the edge, the display shows {Shown()}");
+                To(700, 500);
+                surface.CommitMove(held);
+                await Ready("the frame let go").ConfigureAwait(true);
+            }
+
+            await HoldFrameAsync("Home").ConfigureAwait(true);
+            report.Expect(On(fence.Id) == "Home" && Tabs(views[0]) == "2 tabs, 0 shown" && host.UndoStepsForCheck == steps + 1, $"[S-25039] let go it is on {On(fence.Id)} with {Tabs(views[0])}, in one step");
+            host.Undo();
+            await Ready("the frame undone").ConfigureAwait(true);
+            report.Expect(On(fence.Id) == "Work" && Tabs(views[1]) == "2 tabs, 0 shown", $"undone it is back on {On(fence.Id)} with {Tabs(views[1])}");
+
+            host.Fences.ShowOnEveryView(fence.Id, true);
+            await Ready("on every view").ConfigureAwait(true);
+            List<WidgetInstance> Frames() => [.. host.State.Views.SelectMany(v => v.Arrangement.Widgets).Where(w => w.Config is IHoldsDesktopItems)];
+            report.Expect(Frames().Count == 3, $"[S-25075] switched on it is on every view ({Frames().Count} of 3)");
+            await HoldFrameAsync("Home").ConfigureAwait(true);
+            var boxes = Frames().ConvertAll(w => w.Rect);
+            report.Expect(boxes.Count == 3 && boxes.Distinct().Count() == 1 && Frames().TrueForAll(w => ((IHoldsDesktopItems)w.Config).Tabs.Count == 1) && !host.HoldsWidgets,
+                $"[S-25081] held on to another view it is there once as on every one, at one place, with its tabs ({boxes.Count} of 3, {boxes.Distinct().Count()} places)");
+            host.SetEditMode(false);
         }
         catch (Exception ex)
         {

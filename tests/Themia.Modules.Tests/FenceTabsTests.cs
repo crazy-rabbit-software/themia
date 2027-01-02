@@ -52,6 +52,102 @@ public sealed class FenceTabsTests
 
     private bool Combine(string into, params string[] ids) => DesktopFences.Combine(_state, Layout, into, ids, show: true) > 0;
 
+    private List<DesktopItem> Listing(params string[] more) => [.. _all.Concat(more.Select(n => Desk + n)).Select(k => new DesktopItem(k, Path.GetFileName(k), DesktopItemKind.File))];
+
+    private void Free(string name, double x, double y)
+    {
+        _all.Add(Desk + name);
+        View.Add(new WidgetInstance { Id = name, Config = new DesktopItemConfig { Item = Desk + name }, Rect = new FracRect(x, y, 0.1, 0.1) });
+    }
+
+    /// <summary>[S-25005] Tabs stand in the order of the fences as any fence, shown or not: the first that matches takes the item.</summary>
+    [Fact]
+    public void S25050_a_tab_that_is_not_shown_has_its_turn_among_the_fences_that_sort()
+    {
+        Fence("A");
+        Fence("B");
+        Fence("C");
+        Combine("A", "B");
+        foreach (var on in DesktopFences.On(Layout).Where(on => on.Fence.Name is "A" or "C").ToList())
+        {
+            on.Fence.Rules.Extensions = [".txt"];
+        }
+
+        Assert.Equal("A: | B*:", Tabs("A"));
+        Assert.Equal(["A", "C"], DesktopFences.Sorting(View).Select(f => ((FenceConfig)f).Name));
+        var item = new DesktopItem(Desk + "n.txt", "n.txt", DesktopItemKind.File);
+        Assert.Equal(Id("A", "A"), DesktopFences.Route(View, item));
+        Assert.True(DesktopFences.Reorder(View, 1, 0));
+        Assert.Equal("C", DesktopFences.Route(View, item));
+        Assert.Equal("A: | B*:", Tabs("A"));
+    }
+
+    /// <summary>[S-25006] Sort the desktop now on a tab that is not shown: what matches goes into that one, and nothing of the other tabs.</summary>
+    [Fact]
+    public void S25050_sort_the_desktop_now_fills_a_tab_that_is_not_shown()
+    {
+        Fence("A", "a.txt");
+        Fence("B");
+        Combine("A", "B");
+        Assert.True(DesktopFences.ShowTab(Layout, Id("A", "A")));
+        DesktopFences.On(Layout).First(on => on.Fence.Name == "B").Fence.Rules.Extensions = [".txt"];
+        Free("b.txt", 0.8, 0.8);
+        Free("c.png", 0.6, 0.8);
+        Assert.Equal(1, DesktopFences.SortNow(_state, Layout, Id("A", "B"), Listing()).Sum(f => f.Count));
+        Assert.Equal("A*:a.txt | B:b.txt", Tabs("A"));
+        Whole();
+    }
+
+    /// <summary>[S-25108] With the icon grid on, the icons of a removed tab, shown or not, stand in cells of their own.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void S25056_the_icons_of_a_removed_tab_stand_in_the_cells_of_the_icon_grid(bool shown)
+    {
+        View.IconGrid = new IconGrid(true);
+        Fence("A", "1");
+        Fence("B", "2", "3", "4");
+        Combine("A", "B");
+        Assert.True(shown || DesktopFences.ShowTab(Layout, Id("A", "A")));
+        Assert.Equal(0, DesktopFences.PutBackTab(View, Id("A", "B"), Screen, View.IconLook.Cell));
+        var cells = IconCells.Of(Layout, Screen)!.Value;
+        var at = new[] { "2", "3", "4" }.Select(n => cells.On(GridBoxes.Cells(Layout.Find(n)!.Rect, GridGeometry.GridDims(Screen)).Box)).ToList();
+        Assert.All(at, cell => Assert.NotNull(cell));
+        Assert.Equal(3, at.Distinct().Count());
+        Whole();
+    }
+
+    /// <summary>[S-24994] Copy style gives a frame another's look and leaves it its tabs, and a tab's own colour its own.</summary>
+    [Fact]
+    public void S25050_a_style_copied_onto_a_frame_leaves_its_tabs()
+    {
+        Fence("A", "1");
+        Fence("B", "2");
+        Combine("A", "B");
+        var (frame, model) = (Layout.Find("A")!.Widget, Fence("M").Widget);
+        (model.TitleFont, model.TitleButtonsOnHover, model.NeverFades) = ("Georgia", true, true);
+        var before = Tabs("A");
+        frame.CopyLookFrom(model);
+        Assert.Equal(("Georgia", true, true), (frame.TitleFont, frame.TitleButtonsOnHover, frame.NeverFades));
+        Assert.Equal(before, Tabs("A"));
+        Whole();
+    }
+
+    /// <summary>[S-24958] Move to view takes an icon out of a tab that is not shown.</summary>
+    [Fact]
+    public void S25050_an_icon_of_a_tab_that_is_not_shown_moves_to_another_view()
+    {
+        Fence("A", "1");
+        Fence("B", "2", "3");
+        Combine("A", "B");
+        Assert.True(DesktopFences.ShowTab(Layout, Id("A", "A")));
+        _state.Views.Add(ViewState.Create("Work"));
+        Assert.Equal(1, DesktopViews.MoveTo(_state, _state.Views[1], [Desk + "2"], Screen));
+        Assert.Equal("A*:1 | B:3", Tabs("A"));
+        Assert.NotNull(_state.Views[1].Arrangement.Find("2"));
+        Assert.Null(Layout.Find("2"));
+    }
+
     /// <summary>Every icon is on the view once, in one fence at most, and no tab carries another.</summary>
     private void Whole()
     {
