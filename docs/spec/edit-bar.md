@@ -384,7 +384,7 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   bar** ([S-3544]). Then under **All displays** what they share ([S-3545]). Every line names its display
   (`display:<id>/scale`); the host's writes take the display (`SetScale(displayId, …)`, `Show(displayId, …)`).
 - **[S-2315]** The **General** tab ([S-20310]): first the app's own rows, the Language (a lookup, [S-24374]), Start with Windows, Pause
-  during full-screen apps and, under Desktop, Open items with ([S-24971]) and the double-click on the empty desktop ([S-24967]) ([S-3525]; no Quit Themia, [S-3532]; there is no Snap to grid, [S-06]); then **Data** ([S-24374]): the settings file ([S-3575]), the backups ([S-24989]). The regional
+  during full-screen apps and, under Desktop, Open items with ([S-24971]), the key that shows the desktop over the windows ([S-25086]) and the double-click on the empty desktop ([S-24967]) ([S-3525]; no Quit Themia, [S-3532]; there is no Snap to grid, [S-06]); then **Data** ([S-24374]): the settings file ([S-3575]), the backups ([S-24989]). The regional
   formats are the widgets' ([S-24372]). Motion is the Appearance's ([S-2316]).
 - **[S-23643]** **The desktop icons have no line on the General page** (owner, 2026-12-25: "desktop icon settings should be removed
   from the general settings as they are already accessible via right click"): their size ([S-5593]), their layout ([S-13970])

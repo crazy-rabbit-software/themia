@@ -32,7 +32,7 @@ public sealed partial class SettingsMenuTests
         Assert.Equal([SettingsMenu.Keys.General, SettingsMenu.Keys.Desktop, SettingsMenu.Keys.Backup], page.Tabs[0].Sections);
         Assert.Equal("Data", page.Sections.Single(s => s.Key == SettingsMenu.Keys.Backup).Heading);
         Assert.Equal(
-            ["language/display", "startup", "gameMode", "clicks/openItems", "clicks/doubleClick", "backup/file", "backup/list", "uninstall"],
+            ["language/display", "startup", "gameMode", "clicks/openItems", "clicks/peek", "clicks/doubleClick", "backup/file", "backup/list", "uninstall"],
             On(SettingsMenu.Keys.General).Where(l => l is not SettingsSeparator && !l.Key.EndsWith("/outcome", StringComparison.Ordinal)).Select(l => l.Key));
 
         // [S-24375] [S-24989] Nothing is folded away but the two long lists: the backups, and the data sources in a card of About.

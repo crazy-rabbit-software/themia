@@ -47,6 +47,8 @@ internal static unsafe class ShellSignals
         "Windows.UI.Composition.DesktopWindowContentBridge",
     ];
 
+    private static readonly string[] TaskbarClasses = ["Shell_TrayWnd", "Shell_SecondaryTrayWnd"];
+
     /// <summary>File Explorer's own windows, apps although they run in the shell's process.</summary>
     private static readonly string[] FileExplorerClasses = ["CabinetWClass"];
 
@@ -97,6 +99,22 @@ internal static unsafe class ShellSignals
 
     /// <summary>Whether a real application window is still on screen — see <see cref="OnWindow"/> for what counts.</summary>
     public static bool AnyOrdinaryAppVisible() => Sweep();
+
+    /// <summary>[S-25087] Whether a window is a taskbar of the shell's own.</summary>
+    public static bool IsTaskbar(nint hwnd) => IsShells(hwnd, TaskbarClasses);
+
+    /// <summary>[S-25088] Whose window is in front, as the desktop called up over the windows asks.</summary>
+    public static PeekFront WhoseFront(nint front)
+    {
+        if (front == 0 || Win32.GetWindowThreadProcessId(front, out var process) == 0)
+        {
+            return PeekFront.Nobody;
+        }
+
+        return process == (uint)Environment.ProcessId ? PeekFront.Own
+            : !IsShells(front, DesktopClasses) && IsShellWindow(front, process, ShellProcess()) ? PeekFront.Shell
+            : PeekFront.Other;
+    }
 
     /// <summary>[S-34b] Whether a top-level window is one of the desktop layer's own (<c>Progman</c>, a <c>WorkerW</c>).</summary>
     public static bool IsDesktopLayerWindow(nint hwnd) => IsShells(hwnd, DesktopLayerClasses);

@@ -417,14 +417,15 @@ internal sealed partial class AppHost
 
         // [S-23884] Known now: once the menu is open it covers the place.
         var landing = LandingAt(surface, dip, []);
-        var facts = DesktopBackgroundFacts.Of(State, State.FindView(surface.CurrentViewId) ?? State.ActiveView(), surface.Monitor.Id, HostFileClipboard.Instance.HasFiles, ShellFileOps.TerminalPath() is not null, DeskUndo.Offered()) with { MoreOptions = ItemMenu.Explorer().MoreOptions, ManyViews = State.Views.Count > 1, EverythingHidden = HidesEverything(surface) };
+        var facts = DesktopBackgroundFacts.Of(State, State.FindView(surface.CurrentViewId) ?? State.ActiveView(), surface.Monitor.Id, HostFileClipboard.Instance.HasFiles, ShellFileOps.TerminalPath() is not null, DeskUndo.Offered()) with { MoreOptions = ItemMenu.Explorer().MoreOptions, ManyViews = State.Views.Count > 1, EverythingHidden = HidesEverything(surface), Peeking = Peeking };
         var templates = ShellNewTemplates.GetAsync() is { IsCompletedSuccessfully: true } read ? read.Result : [];
         return DesktopBackgroundEntries(
             onWidget ? DesktopBackground.OnWidget(facts) : DesktopBackground.Menu(facts),
             templates,
             command => RunDesktopMenuCommand(surface, dip, landing, command),
             template => NewOnDesktop(landing, desktop => HostFileOps.Instance.NewFile(desktop, template)),
-            facts.Undo);
+            facts.Undo,
+            PeekChord);
     }
 
     /// <summary>
@@ -468,7 +469,7 @@ internal sealed partial class AppHost
 
     internal static List<ItemMenuEntry> DesktopBackgroundEntries(
         IReadOnlyList<DesktopMenuEntry> lines, IReadOnlyList<ShellNewTemplate> templates, Action<DesktopMenuCommand> run, Action<ShellNewTemplate> newFile,
-        DesktopUndoName? undo = null)
+        DesktopUndoName? undo = null, KeyChord? peek = null)
     {
         ItemMenuEntry Entry(DesktopMenuEntry line)
         {
@@ -527,6 +528,8 @@ internal sealed partial class AppHost
                 DesktopMenuCommand.OpenInTerminal => new(Glyphs.Terminal, Str.Desktop_Menu_OpenInTerminal.Text(), Run, IconFile: ShellFileOps.TerminalAppItem),
                 // [S-65] [S-23970] Edit mode, a command under its pencil.
                 DesktopMenuCommand.EditMode => new(Glyphs.Edit, Str.Shell_Menu_EditMode.Text(), Run),
+                DesktopMenuCommand.Peek => new(Glyphs.Layers, Str.Peek_Show.Text(), Run, Shortcut: peek),
+                DesktopMenuCommand.EndPeek => new(Glyphs.Layers, Str.Peek_Back.Text(), Run, Shortcut: peek),
                 DesktopMenuCommand.AddWidget => new(Glyphs.Apps, Str.Shell_Toolbar_AddWidget.Text(), Run),
                 DesktopMenuCommand.AddIcon => new(Glyphs.AddIcon, Str.IconGallery_Add.Text(), Run),
                 DesktopMenuCommand.ShowMoreOptions => new(Glyphs.OpenExternal, Str.WidgetsB_Folder_MoreOptions.Text(), Run, Shortcut: KeyChord.Shift(ChordKey.F10)),
@@ -654,6 +657,12 @@ internal sealed partial class AppHost
                     ShellFileOps.OpenTerminal(desktop);
                 }
 
+                break;
+            case DesktopMenuCommand.Peek:
+                BeginPeek(byKey: false);
+                break;
+            case DesktopMenuCommand.EndPeek:
+                EndPeek(PeekEnd.Menu);
                 break;
             case DesktopMenuCommand.EditMode:
                 SetEditMode(true);

@@ -9,6 +9,12 @@ public enum DesktopMenuCommand
     /// <summary>[S-65] "Edit mode": enter edit mode, as the card menu's line and Ctrl+Alt+W do.</summary>
     EditMode,
 
+    /// <summary>[S-25085] "Show over windows": the desktop over the open windows, as its key does.</summary>
+    Peek,
+
+    /// <summary>[S-25085] "Back behind windows": the line in its place while the desktop is up.</summary>
+    EndPeek,
+
     /// <summary>Enter edit mode and open Add widget ([S-11707]).</summary>
     AddWidget,
 
@@ -152,6 +158,7 @@ public sealed record DesktopMenuEntry(DesktopMenuCommand? Command, DesktopMenuGr
 /// <param name="ManyViews">[S-24959] There is a view besides the one in sight.</param>
 /// <param name="EverythingHidden">[S-24969] A double-click hid everything on this display.</param>
 /// <param name="Grid">[S-25100] The view's icon grid.</param>
+/// <param name="Peeking">[S-25085] The desktop is up over the open windows.</param>
 public readonly record struct DesktopBackgroundFacts(
     bool ClipboardHasFiles,
     bool HasTerminal,
@@ -163,7 +170,8 @@ public readonly record struct DesktopBackgroundFacts(
     bool MoreOptions = true,
     bool ManyViews = false,
     bool EverythingHidden = false,
-    IconGrid Grid = default)
+    IconGrid Grid = default,
+    bool Peeking = false)
 {
     /// <summary>The facts of <paramref name="state"/> on the display <paramref name="displayId"/> the menu opens on, which shows <paramref name="view"/>: how its icons are drawn ([S-24430]) and the last sort.</summary>
     public static DesktopBackgroundFacts Of(AppState state, ViewState view, string displayId, bool clipboardHasFiles, bool hasTerminal, DesktopUndoName? undo = null)
@@ -193,7 +201,7 @@ public static class DesktopBackground
     /// **Refresh**, before it [S-24959] **Find icon** while there are several views; **Paste** and **Paste shortcut** while the clipboard holds files, and **New ›**
     /// (Folder, Shortcut; the host appends the shell's file types); **Display settings**,
     /// **Personalise** and, where Windows Terminal is installed, **Open in Terminal**; Themia's own
-    /// **Edit mode** and **Add widget**, where an app's lines go; **Show more options** last. One
+    /// **Show over windows** ([S-25085]; while it is, Back behind windows), **Edit mode** and **Add widget**, where an app's lines go; **Show more options** last. One
     /// separator between the groups, never two in a row and none at an end. [S-13103] **Undo …** after Paste shortcut
     /// while Ctrl+Z would take back one of the desktop's file steps (a delete, a copy, a move, a new folder, a shortcut,
     /// a rename), as Explorer's own line ("Undo Delete"). [S-24969] Over them all Show icons and widgets, while everything on the display is hidden.
@@ -262,6 +270,7 @@ public static class DesktopBackground
         }
 
         lines.Add(DesktopMenuEntry.Separator);
+        lines.Add(DesktopMenuEntry.Of(facts.Peeking ? DesktopMenuCommand.EndPeek : DesktopMenuCommand.Peek));
         lines.Add(DesktopMenuEntry.Of(DesktopMenuCommand.EditMode));
         lines.Add(DesktopMenuEntry.Of(DesktopMenuCommand.AddWidget));
         lines.Add(DesktopMenuEntry.Of(DesktopMenuCommand.AddIcon));

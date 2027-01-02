@@ -90,7 +90,7 @@ Partner Center asks for these in two places.
 > Themia is a full-trust Win32 desktop app (WinUI 3, Windows App SDK, Native AOT) that draws widgets
 > on the desktop itself. runFullTrust is required for: the transparent window kept at the desktop
 > layer behind other windows (one per display, clipped to its work area with SetWindowRgn); the
-> global hotkey (Ctrl+Alt+W) and the low-level mouse and keyboard hooks used only while the user
+> global hotkeys (Ctrl+Alt+W, Win+Shift+W) and the low-level mouse and keyboard hooks used only while the user
 > edits the layout; WASAPI audio meters and volume; and system readings (CPU, GPU, memory, disk,
 > network) through Win32 APIs. None of this is available to a sandboxed app. The app has no
 > background service, no driver and no elevation.
@@ -106,7 +106,7 @@ Partner Center asks for these in two places.
 > (General, Accounts, Display, Views, Appearance), Add widget and Done. There is no separate
 > settings window. Starting Themia again from the Start menu while it runs also enters edit mode.
 >
-> Capabilities: runFullTrust for the desktop-layer window, the global hotkey, the input hooks used
+> Capabilities: runFullTrust for the desktop-layer window, the global hotkeys, the input hooks used
 > only while editing, audio meters and system readings (see Submission options). radios and
 > bluetooth for the Bluetooth widget (paired devices and their battery). location only while a
 > weather widget has "Use my location" switched on (the position is rounded to about 1 km and sent

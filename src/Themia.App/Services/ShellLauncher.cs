@@ -42,6 +42,12 @@ internal static class ShellLauncher
 {
     private const string Scope = "launcher";
 
+    /// <summary>[S-25088] The shell took something to open, or an app was brought to the front. On whichever thread asked.</summary>
+    public static event Action? Opened;
+
+    /// <summary>[S-25088] <see cref="Opened"/>, from what opens an item by a way of its own.</summary>
+    internal static void SayOpened() => Opened?.Invoke();
+
     /// <summary>ERROR_CANCELLED: the user said no to a prompt of Windows'.</summary>
     private const int ErrorCancelled = 1223;
 
@@ -373,6 +379,7 @@ internal static class ShellLauncher
                 // it hand the foreground on.
                 if (Themia.App.Interop.Win32.SetForegroundWindow(window))
                 {
+                    SayOpened();
                     return true;
                 }
 
@@ -452,6 +459,7 @@ internal static class ShellLauncher
             });
 
             processId = ProcessIdOf(process);
+            SayOpened();
             return LaunchOutcome.Opened;
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception

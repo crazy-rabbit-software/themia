@@ -59,6 +59,8 @@ public sealed partial class SettingsMenuTests
 
         public bool WindowsOpensOnOneClick { get; set; }
 
+        public bool PeekKeyTaken { get; set; }
+
         /// <summary>[S-24970] What the picker gives.</summary>
         public string Picked { get; set; } = @"C:\Picked";
 
@@ -200,7 +202,7 @@ public sealed partial class SettingsMenuTests
 
         var host = new FakeHost { Startup = new AutostartStatus(AutostartState.Off, AutostartProblem.Failed, "0x80070005") };
         var keys = SettingsMenu.General(host).Select(l => l.Key).ToArray();
-        Assert.Equal(["language/display", "startup", "startup/advice", "startup/detail", "gameMode", "clicks", "clicks/openItems", "clicks/doubleClick"], keys);
+        Assert.Equal(["language/display", "startup", "startup/advice", "startup/detail", "gameMode", "clicks", "clicks/openItems", "clicks/peek", "clicks/doubleClick"], keys);
     }
 
     [Fact]

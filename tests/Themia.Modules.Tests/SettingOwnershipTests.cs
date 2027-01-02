@@ -43,6 +43,8 @@ public sealed partial class SettingOwnershipTests
 
         public bool WindowsOpensOnOneClick { get; init; }
 
+        public bool PeekKeyTaken { get; init; }
+
         public void Browse(bool folder, Action<string> chosen)
         {
             // ignore: nothing is picked here.

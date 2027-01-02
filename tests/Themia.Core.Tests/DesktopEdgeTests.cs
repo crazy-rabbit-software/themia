@@ -60,7 +60,7 @@ public sealed class DesktopEdgeTests
                 DesktopMenuGroup.View, DesktopMenuGroup.SortBy, DesktopMenuCommand.Refresh, null,
                 DesktopMenuCommand.Paste, DesktopMenuCommand.PasteShortcut, DesktopMenuGroup.New, null,
                 DesktopMenuCommand.DisplaySettings, DesktopMenuCommand.Personalise, DesktopMenuCommand.OpenInTerminal, null,
-                DesktopMenuCommand.EditMode, DesktopMenuCommand.AddWidget, DesktopMenuCommand.AddIcon, null,
+                DesktopMenuCommand.Peek, DesktopMenuCommand.EditMode, DesktopMenuCommand.AddWidget, DesktopMenuCommand.AddIcon, null,
                 DesktopMenuCommand.ShowMoreOptions,
             ],
             Flat(menu));
@@ -87,7 +87,7 @@ public sealed class DesktopEdgeTests
                 DesktopMenuGroup.View, DesktopMenuGroup.SortBy, DesktopMenuCommand.Refresh, null,
                 DesktopMenuGroup.New, null,
                 DesktopMenuCommand.DisplaySettings, DesktopMenuCommand.Personalise, null,
-                DesktopMenuCommand.EditMode, DesktopMenuCommand.AddWidget, DesktopMenuCommand.AddIcon, null,
+                DesktopMenuCommand.Peek, DesktopMenuCommand.EditMode, DesktopMenuCommand.AddWidget, DesktopMenuCommand.AddIcon, null,
                 DesktopMenuCommand.ShowMoreOptions,
             ],
             Flat(menu));
@@ -120,9 +120,9 @@ public sealed class DesktopEdgeTests
     public void S5551_S24160_themias_lines_are_the_way_into_edit_mode_then_add_widget_and_add_icon_between_windows_lines_and_show_more_options()
     {
         var menu = Flat(DesktopBackground.Menu(new DesktopBackgroundFacts(true, true)));
-        var at = Array.IndexOf(menu, DesktopMenuCommand.EditMode);
+        var at = Array.IndexOf(menu, DesktopMenuCommand.Peek);
 
-        Assert.Equal([null, DesktopMenuCommand.EditMode, DesktopMenuCommand.AddWidget, DesktopMenuCommand.AddIcon, null, DesktopMenuCommand.ShowMoreOptions], menu[(at - 1)..]);
+        Assert.Equal([null, DesktopMenuCommand.Peek, DesktopMenuCommand.EditMode, DesktopMenuCommand.AddWidget, DesktopMenuCommand.AddIcon, null, DesktopMenuCommand.ShowMoreOptions], menu[(at - 1)..]);
     }
 
     [Fact]

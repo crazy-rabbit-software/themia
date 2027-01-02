@@ -68,6 +68,9 @@ internal static unsafe partial class Win32
     /// <summary>The window immediately above a given one in the z-order.</summary>
     internal const uint GwHwndPrev = 3;
 
+    /// <summary><c>GW_OWNER</c>.</summary>
+    internal const uint GwOwner = 4;
+
     /// <summary><c>GA_PARENT</c>: the parent window, which for a top-level window is the desktop window.</summary>
     internal const uint GaParent = 1;
 

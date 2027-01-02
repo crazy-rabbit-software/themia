@@ -34,6 +34,12 @@ public sealed partial class AppPreferences
             repairs.Add("unknown way to open items; as in Windows");
         }
 
+        if (!Enum.IsDefined(PeekKey))
+        {
+            PeekKey = PeekKey.WinShiftW;
+            repairs.Add("unknown key for the desktop over the windows; the default");
+        }
+
         DesktopOpens ??= string.Empty;
         DesktopOpensWith ??= string.Empty;
 

@@ -124,6 +124,7 @@ public sealed class StateCopyGuardTests
             DesktopOpens = @"C:\Tools\files.exe",
             DesktopOpensWith = "/new",
             OpenItems = OpenItemsWith.SingleClick,
+            PeekKey = PeekKey.WinF9,
             Region = new RegionPreferences { Clock = ClockHours.Twelve, WeekStart = FirstWeekday.Monday, Temperature = TemperatureScale.Fahrenheit },
             RecentColours = ["#123456"],
         };

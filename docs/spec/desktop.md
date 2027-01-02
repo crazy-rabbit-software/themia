@@ -4,11 +4,12 @@ The desktop layer, its icons, fences, drops. How the tags work: [SPEC.md](../../
 
 ## Window layering
 
-- **[S-20]** The widget surface is **never above another application**, in any mode. It is a desktop
+- **[S-20]** The widget surface is **never above another application**, in any mode but one the user calls up and ends ([S-25085]). It is a desktop
   layer: widgets belong under the user's windows, and editing them does not change that. Outside
   edit mode it also carries `WS_EX_NOACTIVATE`, so clicking a widget neither focuses it nor raises it
   over the user's work. `WS_EX_TOOLWINDOW` keeps it out of the taskbar and Alt-Tab. [S-33] lifts it
-  past the desktop window only, and under everything else ([S-33f]): there is no exception.
+  past the desktop window only, and under everything else ([S-33f]). The one exception is the desktop over
+  the windows ([S-25085]), and only while it is called up.
 - **[S-20a]** Edit mode drops `WS_EX_NOACTIVATE` so the surface can take keyboard focus for the
   shortcuts ([S-70]) — and an activatable window is raised when clicked, so the window procedure is
   subclassed and every `WM_WINDOWPOSCHANGING` is rewritten back to the anchor. Event-driven, so there
@@ -275,6 +276,46 @@ The desktop layer, its icons, fences, drops. How the tags work: [SPEC.md](../../
   back within one), the render's and the check's windows never minimised and never on a display, the check
   ending "every card at rest", and no line in the log. Not driven: a pointer click on Karpo's control or on a
   widget during Show Desktop (the pass sends keys only).
+
+### The desktop over the windows
+
+(The owner, 2027-01-02, of Stardock's Fences: one key shows what is on the desktop over whatever is open, and puts it back.)
+
+- **[S-25085]** **One key shows the widgets, fences and icons of every display over all open windows**, each display's view as it is, and the
+  same key puts them back; no window is moved or minimised. **Show over windows** in the desktop's own menu does it too, **Back behind
+  windows** in its place meanwhile. What works on the desktop works there, for it is the desktop: clicks, scrolling, typing in a note,
+  search, another view, opening. The view bar has no line for it: it holds views alone. What a double-click hid ([S-24969]) is shown
+  meanwhile and hidden again after. Widgets draw what is true now right after the first frame ([S-23906]). Tests
+  `DesktopPeekTests.S25085_`, `--check peek`.
+- **[S-25086]** **The key** is General, Desktop's **Show the desktop over windows** (`AppPreferences.PeekKey`): **Win+Shift+W** at first, or
+  Win+Shift+D, Win+Ctrl+W, Win+F9, Ctrl+Alt+D, or Off. Fences' Win+Space is Windows' own for the keyboard language; Win+Shift+W is in no
+  list of Microsoft's (read 2027-01-02) and stands beside Ctrl+Alt+W ([S-65]). It is registered with `RegisterHotKey`, never hooked: another
+  program that has it keeps it, the settings say so under the line (and explain nothing there, [S-20313]), and it is asked for again when the settings open. **A short press** leaves
+  the desktop up; **held 0.4 s or longer** it goes as the key is let go. Windows tells of no release, so the key's state is looked at every
+  25 ms while it is down, and never otherwise: a release cannot be missed. Tests `DesktopPeekTests.S25086_`, `SettingsMenuTests.S25086_`.
+- **[S-25087]** **The surfaces themselves are raised** (`DesktopZOrder.ShowOver`), not a second set of windows: nothing has to be built or
+  kept in step, nothing is kept ready while unused, and the first frame is a z-order change away. They go to the top of the always-on-top band by
+  the one placement that [S-33g] lets through, and every other order for them is refused meanwhile. Two limits stay: the surface is clipped to the
+  work area ([S-21]), so the taskbar is free, and a taskbar that hides itself stays above the surface, or the pointer could not call it
+  (`ZOrderPolicy.PeekUnder`). Show Desktop meanwhile changes nothing for a raised surface; put back, it goes where [S-33f] or the anchor
+  wants it. **Behind the widgets lies the theme's plain ground at 80 %**, so that a transparent widget's text reads over any window, in
+  the light theme and the dark. Never a blur: it would be computed again for a whole display with each frame of each window below it.
+  Tests `DesktopPeekTests.S25087_`, `--check peek`.
+- **[S-25088]** **What ends it**: the key, Escape (after a text box, a menu or a selected widget took it for itself), a click on the
+  empty desktop beside the widgets, the menu's line, something opened from it, an app's window in front whoever brought it, and edit mode:
+  the desktop is arranged where it is. The taskbar, Start, Search and Alt+Tab do not; the app chosen there does. **The keyboard goes back to the
+  window that had it**, unless another window came or is coming, that window was minimised, or it stands on another virtual desktop, where
+  Windows would take the user along. Where Windows refuses Themia the keyboard the desktop is shown all the same. Tests
+  `DesktopPeekTests.S25088_`, `--check peek`.
+- **[S-25089]** **Nothing stays on top by accident.** It ends as well when a display comes, goes, changes or goes dark, when the session is
+  locked, the PC wakes, Explorer restarts, a presentation begins or every display is paused ([S-928]). Always on top is a property of
+  the windows, which end with the process. Over a game that has the screen to itself (`QUERY_USER_NOTIFICATION_STATE`'s running Direct3D
+  full screen) the key does nothing, nor while the session is locked, nor in edit mode. An app without a border that fills the display is a window
+  as any other; with Pause during full-screen apps on, its display is paused and stays so. An elevated window in front changes
+  nothing: Windows delivers a registered key over it, and with the key the right to take the keyboard. Test `--check peek`.
+
+Needs a manual pass on the live desktop: the key itself, short and held, over an elevated window and a full-screen video; a file dragged
+from the desktop to a window after the key was let go; another virtual desktop; a taskbar that hides itself; the lock screen.
 
 ## Desktop integration and suspend (WP3)
 
@@ -1149,7 +1190,7 @@ module's own.
   **New ›**: Folder, Shortcut (Windows' Create Shortcut wizard, the shell's `NewLink`), then the shell's New
   file types (`ShellNewTemplates`, the folder widget's, [S-1331]; made through `IShellFileOps`); then
   **Display settings** and **Personalise** (Windows Settings' pages) and, where Windows Terminal's `wt.exe`
-  alias is there, **Open in Terminal** (in the desktop folder); then Themia's own lines ([S-5551]); then
+  alias is there, **Open in Terminal** (in the desktop folder); then Themia's own lines ([S-5551], the first of them [S-25085]); then
   **Show more options**. One separator between the groups, never two in a row and none at an end. **Undo …**
   after Paste shortcut while Ctrl+Z would take back a desktop file step ([S-13103]); no **Group by**. *(Until
   2026-11-19: "Undo is not offered".)* View › is complete as Explorer's ([S-5557]). What a command brings (a paste, a new folder or file) lands where the click was ([S-5591]).

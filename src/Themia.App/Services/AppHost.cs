@@ -378,6 +378,7 @@ internal sealed partial class AppHost : IDisposable
         // surfaces hidden instead of flashing every widget up and straight back down.
         StartGameMode();
         StartSight();
+        StartPeek();
 
         // [S-459] Screen time is recorded whether or not a screen-time widget is on the desktop, so
         // the history is there the day one is added. Only the app starts it — never a debug render.
@@ -544,6 +545,7 @@ internal sealed partial class AppHost : IDisposable
         StopOutsideWatch();
         StopPlacementKeys();
         Notices.Disconnect();
+        StopPeek();
         StopGameMode();
         StopSight();
         StopUpdates();

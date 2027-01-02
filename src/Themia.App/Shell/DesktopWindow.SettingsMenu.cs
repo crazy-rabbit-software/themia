@@ -164,6 +164,8 @@ internal sealed partial class DesktopWindow
 
         public bool WindowsOpensOnOneClick => Host.WindowsOpensOnOneClick;
 
+        public bool PeekKeyTaken => Host.PeekKeyTaken;
+
         public void Browse(bool folder, Action<string> chosen) => _ = folder ? FolderBrowse.PickAsync(chosen) : FolderBrowse.PickFileAsync(["*"], chosen);
 
         public void ReplayIntro(IntroMode mode) => Host.ReplayIntro(mode);

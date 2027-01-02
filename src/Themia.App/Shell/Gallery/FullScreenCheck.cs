@@ -413,6 +413,7 @@ internal static partial class FullScreenCheck
             // The desktop layer by its class, on this check's own desktop alone.
             Register("WorkerW");
             Register("Progman");
+            Register("Shell_TrayWnd");
             while (await Task.Run(Console.In.ReadLine).ConfigureAwait(true) is { } line)
             {
                 var words = line.Split(' ');
@@ -458,6 +459,10 @@ internal static partial class FullScreenCheck
                         throw new InvalidOperationException($"SetShellWindow failed (win32 {Marshal.GetLastWin32Error()})");
                     }
 
+                    break;
+                case "taskbar":
+                    // [S-25087] As the shell's own: over everything, at a display's edge.
+                    Win32.ShowWindow(Create(name, "Shell_TrayWnd", Win32.WsPopup, Win32.WsExTopmost, at), Win32.SwShowNoActivate);
                     break;
                 case "namesake":
                     // [S-24685] A window of the desktop's class that is not the desktop, over everything, shown or not (its fifth number).

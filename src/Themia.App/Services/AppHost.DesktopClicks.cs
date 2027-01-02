@@ -18,7 +18,7 @@ internal sealed partial class AppHost
     private bool _saidHidden;
 
     /// <summary>[S-24969] Whether a double-click hid everything on <paramref name="surface"/>'s display.</summary>
-    internal bool HidesEverything(DesktopWindow surface) => _hidden.Hides(surface.Monitor.Id, State.ViewForMonitor(surface.Monitor.Id).Id);
+    internal bool HidesEverything(DesktopWindow surface) => !_peek.Up && _hidden.Hides(surface.Monitor.Id, State.ViewForMonitor(surface.Monitor.Id).Id);
 
     /// <summary>
     /// [S-24967] A double-click on the empty desktop of <paramref name="surface"/>, outside edit mode. What a double-click hid comes

@@ -8,7 +8,8 @@ namespace Themia.App.Interop;
 
 /// <summary>
 /// Keeps the widget surfaces where they belong: on the desktop, under every application, and
-/// <b>visible</b> — including while Windows is showing the desktop.
+/// <b>visible</b> — including while Windows is showing the desktop. The one exception to "under every
+/// application" is asked for by the user and lasts while it is called up ([S-25087], <see cref="ShowOver"/>).
 /// <para>
 /// Three separate mechanisms are needed, because the shell has three separate ways of getting a
 /// window out of the way, and only one of them is z-order.
@@ -97,6 +98,12 @@ internal static unsafe class DesktopZOrder
     /// the <c>SetWindowPos</c> that causes it.
     /// </summary>
     private static bool _placing;
+
+    /// <summary>[S-25087] The surfaces called up over the open windows; empty nearly always. UI thread only.</summary>
+    private static readonly HashSet<nint> Over = [];
+
+    /// <summary>[S-25088] The windows on screen changed while surfaces are called up over them, as often as a check runs. UI thread.</summary>
+    public static event Action? CheckedOver;
 
     private static DispatcherQueue? _dispatcher;
     private static nint _foregroundHook;
@@ -221,6 +228,120 @@ internal static unsafe class DesktopZOrder
         Anchor(hwnd);
     }
 
+    /// <summary>
+    /// [S-25087] Put these surfaces over every window, until <see cref="ShowUnder"/>. The surfaces themselves, never a second set: what
+    /// the user sees and uses there is the desktop, and nothing is built for it. It lasts only while this process says so: the
+    /// always-on-top bit goes with its window.
+    /// </summary>
+    public static void ShowOver(IEnumerable<nint> surfaces)
+    {
+        foreach (var hwnd in surfaces)
+        {
+            bool tracked;
+            lock (Gate)
+            {
+                tracked = OriginalProcs.ContainsKey(hwnd);
+            }
+
+            if (tracked && Over.Add(hwnd))
+            {
+                PlaceOver(hwnd);
+            }
+        }
+    }
+
+    /// <summary>[S-25087] Every surface back where it belongs: on the desktop, or just above it while Windows shows the desktop.</summary>
+    public static void ShowUnder()
+    {
+        if (Over.Count == 0)
+        {
+            return;
+        }
+
+        nint[] surfaces = [.. Over];
+        Over.Clear();
+        foreach (var hwnd in surfaces)
+        {
+            if (_pinnedTopmost)
+            {
+                PlaceLifted(hwnd);
+            }
+            else
+            {
+                Anchor(hwnd);
+            }
+
+            if (!_pinnedTopmost && IsTopmost(hwnd))
+            {
+                // Never expected; the check below tries again, and the log says what the user may see.
+                Log.Warn(Scope, $"a surface is still always on top after it was put back (win32 {Marshal.GetLastWin32Error()})");
+            }
+        }
+
+        LowerOwned(surfaces);
+
+        // Show Desktop may have begun or ended meanwhile.
+        Reconcile();
+    }
+
+    /// <summary>
+    /// [S-25089] What a surface opened as a window of its own while it was up (a note's full screen, a text's tool bar) took the
+    /// always-on-top bit from it and does not lose it with it: each goes right above its surface.
+    /// </summary>
+    private static void LowerOwned(nint[] surfaces)
+    {
+        var next = Win32.GetWindow(surfaces[0], Win32.GwHwndFirst);
+        for (var hops = 0; next != 0 && IsTopmost(next) && hops < WalkLimit; hops++)
+        {
+            var at = next;
+            next = Win32.GetWindow(at, Win32.GwHwndNext);
+            var owner = Win32.GetWindow(at, Win32.GwOwner);
+            if (!surfaces.Contains(owner) || IsTopmost(owner) || !Win32.IsWindowVisible(at))
+            {
+                continue;
+            }
+
+            var above = Win32.GetWindow(owner, Win32.GwHwndPrev);
+            Put(at, above == 0 || IsTopmost(above) ? Win32.HwndNoTopmost : above);
+        }
+    }
+
+    /// <summary>[S-25087] The top of everything, but for a taskbar that hides itself on this display.</summary>
+    private static void PlaceOver(nint hwnd)
+    {
+        if (!Win32.IsWindow(hwnd))
+        {
+            return;
+        }
+
+        Placing(hwnd, PinToTopOfTopmost);
+        if (DisplayOf(hwnd) is not { } display)
+        {
+            return;
+        }
+
+        var stack = new List<PeekWindow>();
+        var handles = new List<nint>();
+        var next = Win32.GetWindow(hwnd, Win32.GwHwndNext);
+        for (var hops = 0; next != 0 && IsTopmost(next) && hops < WalkLimit; hops++)
+        {
+            if (Win32.IsWindowVisible(next) && Win32.GetWindowRect(next, out var rect))
+            {
+                stack.Add(new PeekWindow(DeviceRect.FromEdges(rect.Left, rect.Top, rect.Right, rect.Bottom), Topmost: true, ShellSignals.IsTaskbar(next)));
+                handles.Add(next);
+            }
+
+            next = Win32.GetWindow(next, Win32.GwHwndNext);
+        }
+
+        var work = display.Work;
+        var under = ZOrderPolicy.PeekUnder(DeviceRect.FromEdges(work.Left, work.Top, work.Right, work.Bottom), CollectionsMarshal.AsSpan(stack));
+        if (under >= 0)
+        {
+            Put(hwnd, handles[under]);
+        }
+    }
+
     /// <summary>Stop managing a surface and restore its original window procedure.</summary>
     public static void Forget(nint hwnd)
     {
@@ -237,6 +358,7 @@ internal static unsafe class DesktopZOrder
             }
         }
 
+        Over.Remove(hwnd);
         Uncloaks.Try(hwnd, cloaked: false);
         PauseLog.Shared.Ended(PauseReason.Cloaked, $"surface 0x{hwnd:X} is no longer shown", $"0x{hwnd:X}");
         PauseLog.Shared.Ended(PauseReason.StoodDown, $"surface 0x{hwnd:X} is no longer shown", $"0x{hwnd:X}");
@@ -313,6 +435,12 @@ internal static unsafe class DesktopZOrder
             // z-order, and nothing else in this app would ever notice.
             Uncloak();
 
+            // [S-25088] Whether it goes on is the host's to say; it may put them back from here.
+            if (Over.Count > 0)
+            {
+                CheckedOver?.Invoke();
+            }
+
             var pinned = _pinnedTopmost;
 
             // Cheap probe before the expensive one. A shell surface owning the foreground settles the
@@ -368,7 +496,13 @@ internal static unsafe class DesktopZOrder
                 if (SetPinned(true))
                 {
                     // The lift itself: every surface just above the desktop layer ([S-33f]).
-                    ForEachSurface(PlaceLifted);
+                    ForEachSurface(hwnd =>
+                    {
+                        if (!KeepsOver(hwnd, IsTopmost(hwnd)))
+                        {
+                            PlaceLifted(hwnd);
+                        }
+                    });
                 }
                 else
                 {
@@ -382,8 +516,11 @@ internal static unsafe class DesktopZOrder
                 SetPinned(false);
                 ForEachSurface(hwnd =>
                 {
-                    Anchor(hwnd);
-                    InPlace(hwnd);
+                    if (!KeepsOver(hwnd, IsTopmost(hwnd)))
+                    {
+                        Anchor(hwnd);
+                        InPlace(hwnd);
+                    }
                 });
                 break;
 
@@ -437,6 +574,11 @@ internal static unsafe class DesktopZOrder
         }
 
         var topmost = IsTopmost(hwnd);
+        if (KeepsOver(hwnd, topmost))
+        {
+            return;
+        }
+
         if (ZOrderPolicy.AnchorHolds(topmost, Stack(hwnd, Win32.GwHwndNext, StackWindow.Other)))
         {
             InPlace(hwnd);
@@ -454,7 +596,7 @@ internal static unsafe class DesktopZOrder
     /// <summary>[S-34b] Re-place a lifted surface only when it is out of its place: the desktop layer above it, or another program's window under it.</summary>
     private static void KeepPinned(nint hwnd)
     {
-        if (!Win32.IsWindow(hwnd))
+        if (!Win32.IsWindow(hwnd) || KeepsOver(hwnd, IsTopmost(hwnd)))
         {
             return;
         }
@@ -516,19 +658,37 @@ internal static unsafe class DesktopZOrder
                 return true;
 
             case LiftMove.Under when place.After < WalkHandles.Count:
-                var after = WalkHandles[place.After];
-                Placing(hwnd, surface =>
-                {
-                    if (!Win32.SetWindowPos(surface, after, 0, 0, 0, 0, Win32.SwpNoMove | Win32.SwpNoSize | Win32.SwpNoActivate | Win32.SwpNoOwnerZOrder))
-                    {
-                        Log.Debug(Scope, $"SetWindowPos under the window above the desktop layer failed (win32 {Marshal.GetLastWin32Error()})");
-                    }
-                });
+                Put(hwnd, WalkHandles[place.After]);
                 return true;
 
             default:
                 return false;
         }
+    }
+
+    /// <summary>Put a raised surface directly under <paramref name="after"/>.</summary>
+    private static void Put(nint hwnd, nint after) => Placing(hwnd, surface =>
+    {
+        if (!Win32.SetWindowPos(surface, after, 0, 0, 0, 0, Win32.SwpNoMove | Win32.SwpNoSize | Win32.SwpNoActivate | Win32.SwpNoOwnerZOrder))
+        {
+            Log.Debug(Scope, $"SetWindowPos under another window failed (win32 {Marshal.GetLastWin32Error()})");
+        }
+    });
+
+    /// <summary>[S-25087] A surface called up over the windows has no other place meanwhile; one that lost the always-on-top bit gets it back, within the repairs.</summary>
+    private static bool KeepsOver(nint hwnd, bool topmost)
+    {
+        if (!Over.Contains(hwnd))
+        {
+            return false;
+        }
+
+        if (!topmost && MayRepair(hwnd, 0))
+        {
+            PlaceOver(hwnd);
+        }
+
+        return true;
     }
 
     /// <summary>[S-33g] Run one of the controller's own placements: the only z-order move a lifted surface accepts.</summary>
@@ -833,6 +993,8 @@ internal static unsafe class DesktopZOrder
     /// success without the <c>WS_EX_TOPMOST</c> bit actually taking, and a window that merely thinks
     /// it is topmost stays under the elevated desktop layer. When the bit is missing it is set
     /// directly and the position re-applied with <c>SWP_FRAMECHANGED</c> so the new style is honoured.
+    /// [S-25087] And never with its owned windows: a surface that once had the keyboard owns a hidden IME window, and Windows then
+    /// put the surface behind that one, out of the band, whatever the call asked for.
     /// </para>
     /// </summary>
     private static void PinToTopOfTopmost(nint hwnd)
@@ -842,7 +1004,7 @@ internal static unsafe class DesktopZOrder
             return;
         }
 
-        const uint Flags = Win32.SwpNoMove | Win32.SwpNoSize | Win32.SwpNoActivate;
+        const uint Flags = Win32.SwpNoMove | Win32.SwpNoSize | Win32.SwpNoActivate | Win32.SwpNoOwnerZOrder;
 
         Win32.SetWindowPos(hwnd, Win32.HwndTopmost, 0, 0, 0, 0, Flags);
 
@@ -1034,7 +1196,7 @@ internal static unsafe class DesktopZOrder
             {
                 var position = (WindowPos*)lParam;
 
-                switch (ZOrderPolicy.Move(_pinnedTopmost, _placing))
+                switch (ZOrderPolicy.Move(_pinnedTopmost || Over.Contains(hwnd), _placing))
                 {
                     case ZMove.ToAnchor:
                         var desktop = ShellSignals.DesktopWindow();

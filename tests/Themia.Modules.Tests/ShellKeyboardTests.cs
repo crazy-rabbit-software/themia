@@ -84,7 +84,8 @@ public sealed class ShellKeyboardTests
     {
         var all = ShellHotkeys.All;
 
-        Assert.Equal(Enum.GetValues<ShellHotkey>().Length, all.Count);
+        // [S-25086] The third is the user's choice and stands in no fixed table.
+        Assert.Equal(Enum.GetValues<ShellHotkey>().Except([ShellHotkey.Peek]), all.Select(b => b.Hotkey));
         Assert.Equal(all.Count, all.Select(b => b.Hotkey).Distinct().Count());
         Assert.Equal(all.Count, all.Select(b => (b.Modifiers, b.VirtualKey)).Distinct().Count());
         Assert.All(all, b => Assert.True(b.Modifiers.HasFlag(HotkeyModifiers.NoRepeat)));
@@ -104,7 +105,8 @@ public sealed class ShellKeyboardTests
         Assert.Equal(ShellHotkey.ToggleEditMode, ShellHotkeys.FromId(1));
         Assert.Equal(ShellHotkey.AddWidget, ShellHotkeys.FromId(2));
         Assert.Null(ShellHotkeys.FromId(0));
-        Assert.Null(ShellHotkeys.FromId(3));
+        Assert.Equal(ShellHotkey.Peek, ShellHotkeys.FromId(3));
+        Assert.Null(ShellHotkeys.FromId(4));
         Assert.Null(ShellHotkeys.FromId(-1)); // IDHOT_SNAPDESKTOP and friends are negative
     }
 

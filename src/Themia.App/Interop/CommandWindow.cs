@@ -84,6 +84,9 @@ internal sealed unsafe class CommandWindow : IDisposable
     /// <summary>[S-1998] Raised on Ctrl+Alt+Shift+W: edit mode, with the add menu open.</summary>
     public event Action? AddWidgetRequested;
 
+    /// <summary>[S-25086] Raised on the key that shows the desktop over the open windows.</summary>
+    public event Action? PeekRequested;
+
     /// <summary>
     /// [S-848] A display was added, removed, re-arranged, re-sized or re-scaled, or the work area
     /// changed (the taskbar moved, was resized, or auto-hide was switched). Raised on the UI thread,
@@ -314,6 +317,33 @@ internal sealed unsafe class CommandWindow : IDisposable
         }
     }
 
+    /// <summary>
+    /// [S-25086] Hold <paramref name="binding"/>'s key for the desktop over the windows in place of the one held for it, or none (null).
+    /// False when another program holds it: nothing is taken from it, and it is asked for again when the settings open.
+    /// </summary>
+    public bool HoldPeekKey(HotkeyBinding? binding)
+    {
+        if (_hotkeys.Remove(ShellHotkey.Peek) && !Win32.UnregisterHotKey(_hwnd, (int)ShellHotkey.Peek))
+        {
+            Log.Warn(Scope, $"UnregisterHotKey({ShellHotkey.Peek}) failed (win32 {Marshal.GetLastWin32Error()})");
+        }
+
+        if (binding is not { } wanted || _hwnd == 0)
+        {
+            return true;
+        }
+
+        if (Win32.RegisterHotKey(_hwnd, (int)ShellHotkey.Peek, (uint)wanted.Modifiers, wanted.VirtualKey))
+        {
+            _hotkeys.Add(ShellHotkey.Peek);
+            Log.Info(Scope, $"{wanted.Keys}: {wanted.Hotkey}");
+            return true;
+        }
+
+        Log.Warn(Scope, $"{wanted.Keys} is taken by another program (win32 {Marshal.GetLastWin32Error()}); the desktop's menu still shows it over the windows");
+        return false;
+    }
+
     [UnmanagedCallersOnly]
     private static nint StaticWndProc(nint hwnd, uint msg, nint wParam, nint lParam)
     {
@@ -326,7 +356,12 @@ internal sealed unsafe class CommandWindow : IDisposable
             {
                 if (msg == Win32.WmHotkey && ShellHotkeys.FromId(wParam) is { } hotkey)
                 {
-                    (hotkey == ShellHotkey.AddWidget ? self.AddWidgetRequested : self.EditModeToggleRequested)?.Invoke();
+                    (hotkey switch
+                    {
+                        ShellHotkey.AddWidget => self.AddWidgetRequested,
+                        ShellHotkey.Peek => self.PeekRequested,
+                        _ => self.EditModeToggleRequested,
+                    })?.Invoke();
                     return 0;
                 }
 

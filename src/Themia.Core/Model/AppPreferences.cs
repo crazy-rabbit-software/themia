@@ -44,8 +44,12 @@ public sealed partial class AppPreferences
     /// <summary>[S-24971] How many clicks open an item.</summary>
     public OpenItemsWith OpenItems { get; set; } = OpenItemsWith.Windows;
 
+    /// <summary>[S-25086] The system-wide key that shows the desktop over the open windows.</summary>
+    public PeekKey PeekKey { get; set; } = PeekKey.WinShiftW;
+
     public AppPreferences Clone() => new()
     {
+        PeekKey = PeekKey,
         DesktopDoubleClick = DesktopDoubleClick,
         DesktopOpens = DesktopOpens,
         DesktopOpensWith = DesktopOpensWith,

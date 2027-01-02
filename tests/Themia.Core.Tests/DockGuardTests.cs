@@ -188,10 +188,12 @@ public sealed partial class DockGuardTests
         var controller = File.ReadAllText(Path.Combine(App, "Interop", "DesktopZOrder.cs"));
 
         Assert.DoesNotContain("ForEachSurface(PinToTopOfTopmost)", controller, StringComparison.Ordinal);
-        Assert.Equal(2, Regex.Matches(controller, @"Placing\(hwnd, PinToTopOfTopmost\)").Count);
+        // The third is the desktop the user called up over the windows ([S-25087]), and that alone.
+        Assert.Equal(3, Regex.Matches(controller, @"Placing\(hwnd, PinToTopOfTopmost\)").Count);
+        Assert.Single(Regex.Matches(controller, @"void PlaceOver\(nint hwnd\)\s*\{[^}]*\}\s*Placing\(hwnd, PinToTopOfTopmost\)"));
         Assert.Single(Regex.Matches(controller, @"\bPinToTopOfTopmost\("));
         Assert.Contains("ZOrderPolicy.Lift(", controller, StringComparison.Ordinal);
-        Assert.Contains("ZOrderPolicy.Move(_pinnedTopmost, _placing)", controller, StringComparison.Ordinal);
+        Assert.Contains("ZOrderPolicy.Move(_pinnedTopmost || Over.Contains(hwnd), _placing)", controller, StringComparison.Ordinal);
     }
 
     /// <summary>

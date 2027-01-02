@@ -98,6 +98,7 @@ internal static partial class EditBarRender
             Startup = new AutostartStatus(AutostartState.TurnedOffInWindows),
             Suspended = true,
             AnimationsEnabled = false,
+            PeekKeyTaken = true,
         };
         advice.State.Preferences.GameModeSuspend = true;
         await SettingsShot(screen, outDir, theme, "general-advice", advice, null).ConfigureAwait(true);
@@ -203,6 +204,8 @@ internal static partial class EditBarRender
         }
 
         public bool WindowsOpensOnOneClick { get; init; }
+
+        public bool PeekKeyTaken { get; init; }
 
         public void Browse(bool folder, Action<string> chosen)
         {

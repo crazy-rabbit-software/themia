@@ -148,6 +148,8 @@ python scripts/own-desktop.py <log> <timeout s> Themia.exe --check full-screen <
            # stand-in displays, another process's windows going full screen over them, PASS or FAIL [S-23644]
 python scripts/own-desktop.py <log> <timeout s> Themia.exe --check stay-behind <out.txt>   # the widgets stay behind an app's window through
            # waking, a display lost and back, Explorer restarting and Show Desktop, with the real z-order controller; PASS or FAIL [S-24685]
+python scripts/own-desktop.py <log> <timeout s> Themia.exe --check peek <out.txt> [--theme light|dark]   # the desktop called up over another program's windows and
+           # put back every way there is, with the time to its first frame; no key is registered; PASS or FAIL [S-25085]
 Themia.exe --check layout-cycle <out.txt> [--part known|kinds|mixed|gallery|switch|rescue] [--scale 1.5] [--seconds n] [--seed n] [--kinds a,b] [--shard i/n]
            # no layout goes round without end: cards at every size, state and scale, and the gallery in use; a finding names its seed [S-23861];
            # switch: from Add widget to Add icon and back, on a real surface too [S-23950]; rescue: one put

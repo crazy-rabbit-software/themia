@@ -285,6 +285,9 @@ internal sealed partial class AppHost
             return;
         }
 
+        // [S-25089] A presentation began, or every display is a full-screen app's: nothing stays over it, a paused display's sign included.
+        EndPeek(Core.Shell.PeekEnd.System);
+
         // [S-24261] A sign on the desktop is kept in its place there, as the widgets are.
         if (!_allPaused && !_windows.Exists(static w => w.PauseSign != PauseSign.None))
         {

@@ -130,6 +130,12 @@ internal sealed partial class DesktopWindow
 
         if (!ReferenceEquals(_host.KeyboardSurface, this) || _host.KeyboardHolder is not { } holder)
         {
+            // [S-25088] After a press on a widget that takes no keys nobody holds them, and Escape still puts the desktop back.
+            if (phase == KeyPhase.Bubble && args.Key == Windows.System.VirtualKey.Escape && _host.KeyboardHolder is null)
+            {
+                args.Handled = _host.EndPeek(PeekEnd.Escape);
+            }
+
             return;
         }
 
@@ -484,8 +490,13 @@ internal sealed partial class DesktopWindow
         {
             case LeaseKeyRoute.EndLease:
                 // [S-11877] Escape clears the desktop's one selection, of icons, and ends the hold.
+                // [S-25088] Called up over the windows, the desktop goes with the same key and says itself who gets the keyboard.
                 _host.ClearDeskSelection();
-                _host.DesktopKeysEnd(giveBack: true);
+                if (!_host.EndPeek(PeekEnd.Escape))
+                {
+                    _host.DesktopKeysEnd(giveBack: true);
+                }
+
                 args.Handled = true;
                 break;
 

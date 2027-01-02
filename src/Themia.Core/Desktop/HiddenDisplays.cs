@@ -26,6 +26,9 @@ public sealed class HiddenDisplays
         return hiding.Count > 0;
     }
 
+    /// <summary>Whether a display shows nothing.</summary>
+    public bool Any => _views.Count > 0;
+
     /// <summary>Every display shows everything again. Whether one did not.</summary>
     public bool ShowAll()
     {

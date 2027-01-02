@@ -11,6 +11,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Added
 
+- Show the desktop over your windows: press Win+Shift+W to see your widgets, fences and icons above everything that is open, and again to go back. Esc or a click beside them goes back too, and holding the key shows them only until you let go. Your windows stay where they are. Settings, General has other keys for it, or switches it off.
 - Backups: Themia saves your views, widgets and settings by itself once a day, and before an import, a reset or an update changes them. Settings, General lists them under Data: restore one with a click, or back up now.
 - Fences: more rules to sort by. Under More rules a fence sorts by name, by what a shortcut points to, by size or by date; any rule is enough or all have to match, and each can be reversed.
 - Fences: see on a fence's page how many icons match, sort what is on the desktop already with Sort the desktop now, and choose which fence comes first if several match.

@@ -539,12 +539,13 @@ edit bar's menus. Rules in Core `EditKeys`, `KeyboardNudge`, `SelectionRules.Cyc
 `TypeAhead` ([S-1980], one implementation for every list; tests `ShellKeyboardTests`); carried out by
 `DesktopWindow.Keys.cs` and `ViewBar.cs`. Widget views' keys are the lease's ([S-800]..[S-812]).
 The surface keeps `WS_EX_NOACTIVATE` outside edit mode ([S-20]) until the desktop is clicked: Themia never takes a
-key from the app the user is typing in.
+key from the app the user is typing in, but the global hotkeys below.
 
 | Where | Key | Does |
 |---|---|---|
 | Anywhere | Ctrl+Alt+W | Toggle edit mode ([S-65], global hotkey) |
 | Anywhere | Ctrl+Alt+Shift+W | Edit mode with the add menu open ([S-1998], global hotkey) |
+| Anywhere | Win+Shift+W | The desktop over the windows, and back; the user's to change ([S-25086], global hotkey) |
 | Edit mode | Ctrl+N | Open the add menu ([S-1998]) |
 | Edit mode | Arrows | Move the selection one grid cell ([S-1970]) |
 | Edit mode | Ctrl+Arrows | Move ten cells ([S-1972]) |

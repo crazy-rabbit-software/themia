@@ -63,4 +63,20 @@ public sealed partial class SettingsMenuTests
         arguments.Done("/acmd Go NEWTAB");
         Assert.Equal("/acmd Go NEWTAB", host.State.Preferences.DesktopOpensWith);
     }
+
+    [Fact]
+    public void S25086_the_key_for_the_desktop_over_the_windows_is_chosen_or_switched_off_and_says_when_another_program_has_it()
+    {
+        var host = new FakeHost();
+        var line = DesktopLine<SettingsChoice>(host, SettingsMenu.Keys.PeekKey);
+        Assert.Equal("Win+Shift+W", line.Value);
+        Assert.Equal(["Win+Shift+W", "Win+Shift+D", "Win+Ctrl+W", "Win+F9", "Ctrl+Alt+D", "Off"], line.Options.Select(o => o.Text));
+        Assert.DoesNotContain(SettingsMenu.General(host), l => l.Key == SettingsMenu.Keys.PeekKey + "/taken");
+
+        host.PeekKeyTaken = true;
+        Assert.True(DesktopLine<SettingsNote>(host, SettingsMenu.Keys.PeekKey + "/taken").Critical);
+
+        line.Options[^1].Pick();
+        Assert.Equal(PeekKey.Off, host.State.Preferences.PeekKey);
+    }
 }

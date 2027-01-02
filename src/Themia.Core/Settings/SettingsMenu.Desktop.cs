@@ -1,15 +1,16 @@
 using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 
 namespace Themia.Core.Settings;
 
-/// <summary>[S-24967] [S-24970] [S-24971] General's Desktop: what the clicks on the desktop do.</summary>
+/// <summary>[S-24967] [S-24970] [S-24971] [S-25086] General's Desktop: what the clicks on the desktop do, and the key that calls it up.</summary>
 public static partial class SettingsMenu
 {
-    /// <summary>The Desktop lines: how many clicks open an item, then the double-click on the empty desktop and, where it opens something, what.</summary>
+    /// <summary>The Desktop lines: how many clicks open an item, the key that shows the desktop over the windows, then the double-click on the empty desktop and, where it opens something, what.</summary>
     private static IEnumerable<SettingsLine> Desktop(ISettingsMenuHost host)
     {
         var preferences = host.State.Preferences;
@@ -29,6 +30,17 @@ public static partial class SettingsMenu
         {
             Look = ChoiceLook.List,
         };
+
+        SettingsRadio Calls(PeekKey key)
+            => new($"{Keys.PeekKey}/{key}", PeekKeys.Chord(key) is { } chord ? KeyChordText.Format(chord) : Str.Toggle_Off.Text(), preferences.PeekKey == key, () => Change(p => p.PeekKey = key));
+        yield return new SettingsChoice(Keys.PeekKey, Str.Peek_Key.Text(), Glyphs.Keyboard, [.. Enum.GetValues<PeekKey>().Select(Calls)])
+        {
+            Look = ChoiceLook.List,
+        };
+        if (host.PeekKeyTaken)
+        {
+            yield return new SettingsNote(Keys.PeekKey + "/taken", Str.Peek_Taken.Text()) { Critical = true };
+        }
 
         SettingsRadio Does(DesktopDoubleClick does, Str text)
             => new($"{Keys.DoubleClick}/{does}", text.Text(), preferences.DesktopDoubleClick == does, () => Change(p => p.DesktopDoubleClick = does));

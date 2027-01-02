@@ -70,6 +70,9 @@ internal sealed partial class AppHost
         _settingsMenus++;
         Backups.Forget();
         ReadStartup();
+
+        // [S-25086] The program that had the key may be gone.
+        SyncPeekKey(again: true);
         AccountsMenu.Opened();
         LicenceMenu.Opened();
     }

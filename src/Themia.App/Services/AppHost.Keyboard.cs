@@ -115,8 +115,15 @@ internal sealed partial class AppHost
     {
         // [S-11877] Escape clears the desktop's one selection too.
         ClearDeskSelection();
+        if (_peek.Up)
+        {
+            // [S-25088] The one Escape ends the peek as well, which says itself where the keyboard goes.
+            _keyboardReturn = 0;
+        }
+
         ApplyLease(null, _keyboard.Escape(), escaped: true);
         FinishSession();
+        EndPeek(Core.Shell.PeekEnd.Escape);
     }
 
     /// <summary>[S-802] A card left its surface (deleted, its view switched away, the surface rebuilt).</summary>

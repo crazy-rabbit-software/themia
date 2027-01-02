@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Shell;
 
 namespace Themia.Core.Storage;
 
@@ -473,6 +474,13 @@ public static class SettingsTransfer
         {
             changes.Add(Strings.Format(locale, Str.Shell_Transfer_Change,
                 ("label", Strings.Get(locale, Str.Items_OpenWith)), ("before", old.OpenItems.ToString()), ("after", @new.OpenItems.ToString())));
+        }
+
+        if (old.PeekKey != @new.PeekKey)
+        {
+            string Key(PeekKey key) => PeekKeys.Chord(key) is { } chord ? KeyChordText.Format(chord, locale) : Strings.Get(locale, Str.Toggle_Off);
+            changes.Add(Strings.Format(locale, Str.Shell_Transfer_Change,
+                ("label", Strings.Get(locale, Str.Peek_Key)), ("before", Key(old.PeekKey)), ("after", Key(@new.PeekKey))));
         }
 
         // [S-24970] One that opens something is not taken over (Apply).

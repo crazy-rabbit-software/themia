@@ -263,7 +263,7 @@ public static class ZOrderPolicy
     /// empty desktop, [S-5550]) would otherwise raise it to the top of the topmost band, over every
     /// dock, and it used to.
     /// </summary>
-    /// <param name="lifted">Whether the surfaces are lifted for Show Desktop.</param>
+    /// <param name="lifted">Whether the surface is lifted for Show Desktop, or [S-25087] called up over the windows.</param>
     /// <param name="ownPlacement">Whether the controller itself is placing the surface right now.</param>
     public static ZMove Move(bool lifted, bool ownPlacement)
         => !lifted ? ZMove.ToAnchor : ownPlacement ? ZMove.Allow : ZMove.KeepOrder;
@@ -330,6 +330,29 @@ public static class ZOrderPolicy
         return -1;
     }
 
+    /// <summary>
+    /// [S-25087] The taskbar a surface called up over the windows goes directly under, by its position in <paramref name="stack"/>, or -1:
+    /// the top of everything. Only one that stands within the surface (<paramref name="surface"/>, the work area): a taskbar that hides
+    /// itself has no strip of its own, and under the surface the pointer could not call it. One the shell took out of the always-on-top
+    /// band (a full-screen app in front) would take the surface out of it too.
+    /// </summary>
+    public static int PeekUnder(DeviceRect surface, ReadOnlySpan<PeekWindow> stack)
+    {
+        var under = -1;
+        for (var i = 0; i < stack.Length; i++)
+        {
+            var rect = stack[i].Rect;
+            if (stack[i].Taskbar && stack[i].Topmost
+                && rect.X < surface.X + surface.Width && rect.X + rect.Width > surface.X
+                && rect.Y < surface.Y + surface.Height && rect.Y + rect.Height > surface.Y)
+            {
+                under = i;
+            }
+        }
+
+        return under;
+    }
+
     private static bool CoversAll(AboveWindow window, DeviceRect display)
         => window.OnScreen && !window.Own && !window.MaximizedWithCaption && Covers(window.Rect, display);
 
@@ -354,6 +377,9 @@ public readonly record struct AboveWindow(DeviceRect Rect, bool OnScreen, bool O
     /// <summary>[S-23906] What lies under it may show through it.</summary>
     public bool SeeThrough { get; init; }
 }
+
+/// <summary>[S-25087] One window as <see cref="ZOrderPolicy.PeekUnder"/> sees it: where it is, whether it is always on top, and whether it is a shown taskbar.</summary>
+public readonly record struct PeekWindow(DeviceRect Rect, bool Topmost, bool Taskbar);
 
 /// <summary>[S-33g] What becomes of a z-order move asked of a surface.</summary>
 public enum ZMove

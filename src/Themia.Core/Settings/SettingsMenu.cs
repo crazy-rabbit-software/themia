@@ -27,6 +27,9 @@ public interface ISettingsMenuHost
     /// <summary>[S-24971] Windows opens folders' items with one click (File Explorer's options).</summary>
     bool WindowsOpensOnOneClick { get; }
 
+    /// <summary>[S-25086] Another program holds the key chosen for the desktop over the windows.</summary>
+    bool PeekKeyTaken { get; }
+
     /// <summary>[S-24970] Windows' picker over folders or files, handed what to do with what is picked.</summary>
     void Browse(bool folder, Action<string> chosen);
 
@@ -123,6 +126,9 @@ public static partial class SettingsMenu
         public const string DoubleClick = Desktop + "/doubleClick";
         public const string DoubleClickOpens = DoubleClick + "/opens";
         public const string DoubleClickArguments = DoubleClick + "/arguments";
+
+        /// <summary>[S-25086] The key that shows the desktop over the open windows.</summary>
+        public const string PeekKey = Desktop + "/peek";
         public const string Appearance = "appearance";
         public const string Motion = "motion";
         public const string Language = "language";

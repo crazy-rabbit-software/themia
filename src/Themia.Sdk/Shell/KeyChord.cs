@@ -10,6 +10,9 @@ public enum ChordModifiers
     Ctrl = 1,
     Alt = 2,
     Shift = 4,
+
+    /// <summary>[S-25086] The Windows key, of a system-wide key alone; written first, as Windows writes it.</summary>
+    Win = 8,
 }
 
 /// <summary>The key of a <see cref="KeyChord"/>: a letter, a function key, a digit, or one of the named keys a menu shows.</summary>
@@ -56,12 +59,18 @@ public static class KeyChordText
     /// <summary>The chord in <paramref name="locale"/>.</summary>
     public static string Format(KeyChord chord, Locale locale)
     {
-        if (!Enum.IsDefined(chord.Key) || ((int)chord.Modifiers & ~(int)(ChordModifiers.Ctrl | ChordModifiers.Alt | ChordModifiers.Shift)) != 0)
+        if (!Enum.IsDefined(chord.Key) || ((int)chord.Modifiers & ~(int)(ChordModifiers.Ctrl | ChordModifiers.Alt | ChordModifiers.Shift | ChordModifiers.Win)) != 0)
         {
             throw new ArgumentOutOfRangeException(nameof(chord), chord, "not a chord a menu shows");
         }
 
         var parts = new List<string>(4);
+
+        if (chord.Modifiers.HasFlag(ChordModifiers.Win))
+        {
+            // The same in every language, as the letters are.
+            parts.Add("Win");
+        }
 
         if (chord.Modifiers.HasFlag(ChordModifiers.Ctrl))
         {

@@ -115,7 +115,9 @@ internal sealed partial class AppHost
         else
         {
             // [S-921] [S-24773] The pause switch lays nothing out again, and applies at once all the same.
+            // [S-25086] So does the key for the desktop over the windows.
             SyncGameModeWatch();
+            SyncPeekKey();
         }
 
         return true;
@@ -511,6 +513,8 @@ internal sealed partial class AppHost
             return;
         }
 
+        // [S-25088] The desktop is arranged where it is, never over the windows.
+        EndPeek(Core.Shell.PeekEnd.EditMode);
         _editMode = enabled;
 
         // [S-11908] A card being arranged lights nothing in the others.

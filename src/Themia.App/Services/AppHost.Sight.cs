@@ -60,7 +60,8 @@ internal sealed partial class AppHost
         }
 #endif
 
-        if (_editMode)
+        // [S-25085] Called up over the windows, nothing covers it.
+        if (_editMode || (_peek.Up && !window.IsSuspended))
         {
             window.Cover = default;
             return true;

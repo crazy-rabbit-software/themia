@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.App.Widgets;
 using Windows.Foundation;
@@ -279,7 +280,12 @@ internal sealed partial class DesktopWindow
         _host.SyncHolds();
         if (!band.Gesture.Drawn)
         {
-            if (band is { Kind: BandKind.Desktop, InFence: false } && e is not null && _emptyTwice)
+            if (band is { Kind: BandKind.Desktop, InFence: false } && e is not null && _host.EndPeek(PeekEnd.Beside))
+            {
+                // [S-25088] A click beside the widgets puts the desktop back, and is no half of a double-click.
+                _emptyTwice = false;
+            }
+            else if (band is { Kind: BandKind.Desktop, InFence: false } && e is not null && _emptyTwice)
             {
                 _emptyTwice = false;
                 _host.DesktopDoubleClicked(this);
