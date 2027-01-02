@@ -355,7 +355,8 @@ for the role and knows nothing of it; what copies a colour out of a brush implem
 **One menu structure** ([S-23690]..[S-23697]; owner, 2026-12-25: "all should have a topbar", "similar actions in the similar
 places"): every right-click menu has a bar in the one slot order (`QuickCommand`: Cut, Copy, Paste, formats, Rename, Share,
 Duplicate, Delete, Refresh, Settings), then lines by `MenuSection` (Open, Act, Copy | Remove | Arrange | Themia), sorted by
-`ContextMenuLayout.Split`, never by a widget. A card's menu is `ShellMenus.ForCard` (a slot a widget has nothing for is greyed,
+`ContextMenuLayout.Split`, never by a widget. The bar holds five at most, by one order of importance, the others are lines of the list ([S-25160],
+[S-25161]), and each says one word on one line ([S-25162]); `--check menu-row` holds it in every language. A card's menu is `ShellMenus.ForCard` (a slot a widget has nothing for is greyed,
 never left out); a view gives `WidgetAction`s with a section (its Refresh, Rename, Copy and Paste are read from the glyph); an
 item's menu gets Refresh and Settings from its card (`IMenuHome`), so none lists a Refresh. No line repeats the bar, a click
 or a setting; Show more options is for real files alone. `--check menus` holds every kind to it.

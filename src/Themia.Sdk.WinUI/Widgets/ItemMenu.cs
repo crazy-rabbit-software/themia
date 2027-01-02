@@ -50,6 +50,7 @@ namespace Themia.App.Widgets;
 /// (Windows draws a dot, not a tick): the entries of one group sharing this name.
 /// </param>
 /// <param name="Detail">[S-21724] A few words about the entry at the line's end, where another has its key ("3h"); none on an entry with one.</param>
+/// <param name="Word">[S-25162] What a bar command says under its icon where <paramref name="Text"/> says more ("Cut" of "Cut 3 widgets").</param>
 public readonly record struct ItemMenuEntry(
     string? Glyph,
     string Text,
@@ -63,7 +64,8 @@ public readonly record struct ItemMenuEntry(
     string? IconFile = null,
     string? Group = null,
     string? Detail = null,
-    MenuSection? Section = null)
+    MenuSection? Section = null,
+    string? Word = null)
 {
     /// <summary>A divider between groups. Leading, trailing and doubled separators are dropped.</summary>
     public static ItemMenuEntry Separator => new(null, string.Empty, null);
@@ -230,15 +232,17 @@ public static partial class ItemMenu
 
     private static MenuSplit Split(IReadOnlyList<ItemMenuEntry> list) => ContextMenuLayout.Split([.. list.Select(e => e.Line)], Explorer().CommandsInList);
 
-    private static void Fill(CommandBarFlyout menu, List<ItemMenuEntry> list, MenuSplit split)
+    /// <param name="taken">What something else in the bar takes of its room.</param>
+    private static void Fill(CommandBarFlyout menu, List<ItemMenuEntry> list, MenuSplit split, double taken = 0)
     {
         menu.PrimaryCommands.Clear();
         menu.SecondaryCommands.Clear();
 
         var named = !ContextMenuLayout.HasFormats([.. list.Select(e => e.Line)]);
-        foreach (var index in split.Row)
+        IReadOnlyList<double> widths = named ? MenuRowWidths.Of([.. split.Row.Select(index => WordWidth(QuickName(list[index])))], MenuRowWidths.RoomAt(TextScale) - taken) : [];
+        for (var i = 0; i < split.Row.Count; i++)
         {
-            menu.PrimaryCommands.Add(CreateQuick(menu, list[index], named));
+            menu.PrimaryCommands.Add(CreateQuick(menu, list[split.Row[i]], named ? widths[i] : null));
         }
 
         foreach (var index in split.List)
@@ -291,7 +295,7 @@ public static partial class ItemMenu
                 Text = entry.Text,
                 IsEnabled = !entry.Disabled,
             };
-            item.Icon = entry.Checked is not null ? MarkIcon(entry) : IconFor(entry, icon => item.Icon = icon);
+            item.Icon = Marked(entry) ? MarkIcon(entry) : IconFor(entry, icon => item.Icon = icon);
 
             if (End(entry) is { } end)
             {
@@ -425,7 +429,7 @@ public static partial class ItemMenu
         List<ItemMenuEntry> list = [.. InWidget(anchor, entries)];
         // Its search box stands in the bar, so the bar stays.
         var split = ContextMenuLayout.Split([.. list.Select(e => e.Line)]);
-        Fill(menu, list, split);
+        Fill(menu, list, split, SearchWidth + FamilySpace.S3 + FamilySpace.S2);
 
         // What each line of the menu is: its entry, or the divider standing over the entry after it.
         var lines = new List<(UIElement Element, int Entry)>();
@@ -526,16 +530,68 @@ public static partial class ItemMenu
         return new Subscription(() => target.RightTapped -= OnRightTapped);
     }
 
+    /// <summary>[S-25162] Windows' text size (Settings, Accessibility), which a bar's words grow with.</summary>
+    private static double TextScale
+    {
+        get
+        {
+#if DEBUG
+            if (TextScaleForCheck is { } asked)
+            {
+                return asked;
+            }
+#endif
+            try
+            {
+                return (_ui ??= new Windows.UI.ViewManagement.UISettings()).TextScaleFactor;
+            }
+            catch (Exception ex)
+            {
+                Log.Warn(Scope, "Windows' text size could not be read", ex);
+                return 1;
+            }
+        }
+    }
+
+    private static Windows.UI.ViewManagement.UISettings? _ui;
+
+#if DEBUG
+    /// <summary>Debug checks only (<c>--check menu-row</c>): the bar's words drawn as at this text size of Windows.</summary>
+    internal static double? TextScaleForCheck { get; set; }
+#endif
+
+    /// <summary>[S-25162] How wide a bar's word is, in the face and size its button writes it in.</summary>
+    private static double WordWidth(string word)
+    {
+        var text = new TextBlock { Text = word, TextWrapping = TextWrapping.NoWrap };
+        Fluent.ApplyStyle(text, "CaptionTextBlockStyle");
+        ScaleForCheck(text);
+        text.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        return text.DesiredSize.Width;
+    }
+
+    [System.Diagnostics.Conditional("DEBUG")]
+    private static void ScaleForCheck(TextBlock text)
+    {
+#if DEBUG
+        if (TextScaleForCheck is { } scale)
+        {
+            text.IsTextScaleFactorEnabled = false;
+            text.FontSize *= scale;
+        }
+#endif
+    }
+
     /// <summary>
     /// [S-1740] An icon-row command: its icon over its name, as Explorer's; the whole label is the tooltip (with the shortcut,
-    /// when there is one) and the name a screen reader reads. Not <paramref name="named"/>, a text's bar, it is the icon alone.
+    /// when there is one) and the name a screen reader reads. With no <paramref name="width"/>, in a text's bar, it is the icon alone.
     /// </summary>
-    private static AppBarButton CreateQuick(CommandBarFlyout menu, ItemMenuEntry entry, bool named)
+    private static RowButton CreateQuick(CommandBarFlyout menu, ItemMenuEntry entry, double? width)
     {
-        var button = new AppBarButton
+        var button = new RowButton(width)
         {
             Label = QuickName(entry),
-            LabelPosition = named ? CommandBarLabelPosition.Default : CommandBarLabelPosition.Collapsed,
+            LabelPosition = width is not null ? CommandBarLabelPosition.Default : CommandBarLabelPosition.Collapsed,
             Icon = IconFor(entry with { Glyph = QuickGlyph(entry.Quick) ?? entry.Glyph }),
             IsEnabled = !entry.Disabled,
         };
@@ -566,9 +622,9 @@ public static partial class ItemMenu
 
     /// <summary>
     /// [S-1740] The word under a bar's icon: the command's own for the ones a caller words at length ("Widget settings", "Refresh · updated 5 min
-    /// ago", "Rename fence"), the caller's for the rest, which say what is copied or taken away ("Copy subject", "Dismiss").
+    /// ago", "Rename fence"), the caller's for the rest, which say what is copied or taken away ("Copy subject", "Dismiss"), or the one word it gives for it.
     /// </summary>
-    private static string QuickName(ItemMenuEntry entry) => entry.Quick switch
+    private static string QuickName(ItemMenuEntry entry) => entry.Word ?? entry.Quick switch
     {
         QuickCommand.Rename => Str.Common_Rename.Text(),
         QuickCommand.Refresh => Str.Common_Refresh.Text(),
@@ -595,7 +651,7 @@ public static partial class ItemMenu
         // AppBarToggleButton (the overflow then adds a check column beside the icons).
         var button = new AppBarButton { Label = entry.Text, IsEnabled = !entry.Disabled };
         StillParts.Watch(button);
-        if (entry.Checked is not null)
+        if (Marked(entry))
         {
             if (MarkIcon(entry) is { } mark)
             {
@@ -646,6 +702,9 @@ public static partial class ItemMenu
     /// where the menu's owner listens for keys, so registering real KeyboardAccelerators here would double-fire them.
     /// </summary>
     private static string? End(ItemMenuEntry entry) => entry.Shortcut is { } chord ? KeyChordText.Format(chord) : entry.Detail;
+
+    /// <summary>Whether a line's slot is its mark's: a toggle's, but for a bar command that stands in the list, which shows its icon while off ([S-25160]).</summary>
+    private static bool Marked(ItemMenuEntry entry) => entry.Checked is { } on && (on || entry.Quick is null);
 
     /// <summary>
     /// [S-12952] A toggle line's icon: its mark in the one leading slot (<see cref="MenuMarks.Slot"/>: the check while on,
@@ -805,6 +864,9 @@ public static partial class ItemMenu
     /// </summary>
     private sealed partial class BarMenu : CommandBarFlyout
     {
+        /// <summary>What Windows' bar has beside its buttons: their margin, the strip its "…" stands in, its outline.</summary>
+        private const double BarEdges = 12;
+
         protected override Control CreatePresenter()
         {
             var presenter = base.CreatePresenter();
@@ -813,6 +875,9 @@ public static partial class ItemMenu
                 // [S-24779] Its words are coloured as its template is made, before it stands under what it was opened on: told
                 // Themia's theme first, or they are Windows' app mode's (black on the dark theme's ground).
                 presenter.RequestedTheme = bar.RequestedTheme = ThemeBrush.Theme;
+
+                // [S-25162] A bar that is narrower than its buttons moves the last ones into the list: with its edges it has their room.
+                bar.MaxWidth = MenuRowWidths.RoomAt(TextScale) + BarEdges;
                 // Its template is made now, not as it comes on screen: by then the slide has begun.
                 bar.Style ??= Application.Current.Resources[typeof(CommandBarFlyoutCommandBar)] as Style;
                 _ = bar.ApplyTemplate(); // ignore: false where it is made already
@@ -837,6 +902,45 @@ public static partial class ItemMenu
             ContentControl { Content: DependencyObject content } => Under(content),
             _ => null,
         };
+    }
+
+    /// <summary>
+    /// [S-25162] A bar's button whose word stands on one line, an ellipsis where it is cut. Windows' own is 60 wide whatever its word and breaks it
+    /// onto a second and a third line, in the middle of a word where it must ("Ausschnei-den").
+    /// </summary>
+    private sealed partial class RowButton : AppBarButton
+    {
+        private readonly double? _width;
+
+        public RowButton(double? width)
+        {
+            _width = width;
+
+            // A bar styles Windows' own type alone: the same style, by its name.
+            Fluent.ApplyStyle(this, "CommandBarFlyoutAppBarButtonStyle");
+        }
+
+        protected override void OnApplyTemplate()
+        {
+            base.OnApplyTemplate();
+            if (_width is not { } width)
+            {
+                return;
+            }
+
+            if (GetTemplateChild("IconAndLabelPanel") is Grid panel && GetTemplateChild("TextLabel") is TextBlock word)
+            {
+                // Its state sets Width, which a least width goes before.
+                panel.MinWidth = width;
+                word.TextWrapping = TextWrapping.NoWrap;
+                word.TextTrimming = TextTrimming.CharacterEllipsis;
+                ScaleForCheck(word);
+            }
+            else
+            {
+                Log.Warn(Scope, "Windows' menu button has another template than known: a long word may take two lines");
+            }
+        }
     }
 
     private sealed class Subscription(Action dispose) : IDisposable

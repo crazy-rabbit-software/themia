@@ -539,20 +539,53 @@ internal sealed partial class AppHost : IDesktopFences
     private void CreateFenceFromSelection(IReadOnlyList<string> keys)
     {
         var surface = _windows.FirstOrDefault(w => w.IsAlive && w.Hwnd == _deskMenuAt.Owner) ?? KeyboardSurface ?? DesktopKeysSurface;
-        if (keys.Count == 0 || FenceKind is not { } kind || surface is null || !surface.Metrics.IsUsable)
+        _ = FenceOf(surface, keys, _desk.Focus, surface is null ? default : MenuPointIn(surface)); // ignore: outside edit mode nothing selects a fence
+    }
+
+    /// <summary>[S-25163] The desktop icons among edit mode's selection, as <paramref name="surface"/> shows them; none where no fence can be made.</summary>
+    internal IReadOnlyList<string> SelectedIcons(DesktopWindow surface)
+        => FenceKind is null ? [] : DesktopPicks.KeysOf(surface.Layout, Selection.Contains, DeskKey);
+
+    /// <summary>
+    /// [S-25163] The same in edit mode, of the icons among the selected, from the menu of <paramref name="opened"/> at <paramref name="at"/>
+    /// (DIPs of <paramref name="surface"/>). The fence is selected then, as whatever else is added there.
+    /// </summary>
+    internal void CreateFenceFromSelection(DesktopWindow surface, WidgetInstance opened, Point at)
+    {
+        ArgumentNullException.ThrowIfNull(surface);
+        ArgumentNullException.ThrowIfNull(opened);
+        if (!surface.Metrics.IsUsable)
         {
             return;
+        }
+
+        var point = Fraction(at, at, surface.Metrics);
+        if (FenceOf(surface, SelectedIcons(surface), DeskKey(opened), (point.X, point.Y)) is { } made)
+        {
+            Select(made);
+        }
+    }
+
+    /// <summary>A fence of <paramref name="keys"/> on what <paramref name="surface"/> shows, the menu opened on <paramref name="opened"/> at <paramref name="at"/> (fractions). Its id; null when none was made.</summary>
+    private string? FenceOf(DesktopWindow? surface, IReadOnlyList<string> keys, string? opened, (double X, double Y) at)
+    {
+        if (keys.Count == 0 || FenceKind is not { } kind || surface is null || !surface.Metrics.IsUsable)
+        {
+            return null;
         }
 
         var view = State.ViewForMonitor(surface.Monitor.Id);
         var layout = ShownArrangement(view, surface.Surface);
         var widget = WidgetInstance.Create(kind.Id, default);
         if (widget.Config is IHoldsDesktopItems fence
-            && DesktopFences.RoundSelection(layout, keys, _desk.Focus, MenuPointIn(surface), fence, FenceCells.GroundOf(widget), surface.Metrics, view.Arrangement.Grid == layout.Grid ? 0 : 1) is { } rect)
+            && DesktopFences.RoundSelection(layout, keys, opened, at, fence, FenceCells.GroundOf(widget), surface.Metrics, view.Arrangement.Grid == layout.Grid ? 0 : 1) is { } rect)
         {
             widget.Rect = rect;
             AddFence(surface, widget, DesktopFences.AsTheyStand(layout, keys));
+            return widget.Id;
         }
+
+        return null;
     }
 
     /// <summary>Where the last desktop menu opened, as fractions of <paramref name="surface"/>.</summary>

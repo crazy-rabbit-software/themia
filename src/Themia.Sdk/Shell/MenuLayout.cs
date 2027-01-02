@@ -91,11 +91,27 @@ public static class ContextMenuLayout
     /// </summary>
     public static bool IsFormat(QuickCommand quick) => quick is >= QuickCommand.Bold and <= QuickCommand.Quote;
 
+    /// <summary>[S-25160] The most commands a menu's bar holds, whatever the menu: what stays beside them is a line of the list.</summary>
+    public const int MostInRow = 5;
+
+    /// <summary>
+    /// [S-25161] Which commands keep their place in the bar when a menu has more than <see cref="MostInRow"/>, the first before all others: what
+    /// a file's bar has in Explorer, then the gear, then what has a key everybody knows or is done less often. Every command is in it; where each
+    /// stands is the order of <see cref="QuickCommand"/> alone.
+    /// </summary>
+    public static IReadOnlyList<QuickCommand> Importance { get; } =
+    [
+        QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Delete, QuickCommand.Rename, QuickCommand.Settings, QuickCommand.Paste,
+        QuickCommand.Bold, QuickCommand.Italic, QuickCommand.Share, QuickCommand.Refresh, QuickCommand.Duplicate,
+        QuickCommand.Strikethrough, QuickCommand.Heading, QuickCommand.BulletList, QuickCommand.Checklist, QuickCommand.NumberedList, QuickCommand.Code, QuickCommand.Quote,
+    ];
+
     /// <summary>
     /// [S-1740]..[S-1742] Split <paramref name="lines"/> into the icon bar and the list.
     /// <list type="bullet">
     /// <item>A bar command goes to the bar, in <see cref="QuickCommand"/> order whatever order the caller listed it in, one
     /// alone too ([S-23690]); a second entry claiming the same command stays in the list.</item>
+    /// <item>[S-25160] The bar holds <see cref="MostInRow"/> at most, the first by <see cref="Importance"/>; the others are lines of the list.</item>
     /// <item>[S-23691] Lines that say their section stand in <see cref="MenuSection"/> order (the caller's within one), a divider
     /// between the blocks. A menu none of whose lines says one (a file's, the desktop's: Windows' own menus) keeps its order.</item>
     /// <item>Separators collapse: none leading, trailing or doubled, so callers can add groups conditionally.</item>
@@ -116,11 +132,20 @@ public static class ContextMenuLayout
             }
         }
 
+        var inList = commandsInList && firstOf.Count > 0 && !HasFormats(lines);
+        if (!inList && firstOf.Count > MostInRow)
+        {
+            foreach (var quick in Importance.Where(firstOf.ContainsKey).Skip(MostInRow).ToList())
+            {
+                firstOf.Remove(quick);
+            }
+        }
+
         var row = firstOf.OrderBy(pair => pair.Key).Select(pair => pair.Value).ToList();
         var inRow = new HashSet<int>(row);
         var listed = Enumerable.Range(0, lines.Count).Where(i => !inRow.Contains(i)).ToList();
         var list = listed.Exists(i => lines[i].Section is not null) ? InSections(lines, listed) : AsGiven(lines, listed);
-        return commandsInList && row.Count > 0 && !HasFormats(lines)
+        return inList
             ? new MenuSplit([], list.Count == 0 ? row : [.. row, MenuSplit.SeparatorIndex, .. list])
             : new MenuSplit(row, list);
     }
@@ -179,4 +204,52 @@ public static class ContextMenuLayout
 
     /// <summary>[S-23691] The block a section stands in: opening, acting and copying are one.</summary>
     private static int Block(MenuSection section) => section <= MenuSection.Copy ? 0 : (int)section;
+}
+
+/// <summary>
+/// [S-25162] How wide each button of a menu's bar is, so that every word stands on one line: as wide as its word where all fit beside each other,
+/// Windows' own width at least. Where they do not, the longest give way first and end in an ellipsis, all short ones staying whole.
+/// </summary>
+public static class MenuRowWidths
+{
+    /// <summary>A button's width in Windows' own bar, whatever its word.</summary>
+    public const double Least = 60;
+
+    /// <summary>Between two words, half of it on each side.</summary>
+    public const double Gap = 8;
+
+    /// <summary>What the buttons of a bar share, at Windows' normal text size: five of the longest words of most languages.</summary>
+    public const double Room = 428;
+
+    /// <summary>The room at Windows' text size <paramref name="textScale"/> (1 to 2.25): it grows with the words, to half as much again.</summary>
+    public static double RoomAt(double textScale) => Room * Math.Clamp(double.IsFinite(textScale) ? textScale : 1, 1, 1.5);
+
+    /// <summary>The widths of buttons whose words are <paramref name="words"/> wide, at most <paramref name="room"/> together where <see cref="Least"/> each allows it.</summary>
+    public static IReadOnlyList<double> Of(IReadOnlyList<double> words, double room)
+    {
+        ArgumentNullException.ThrowIfNull(words);
+        var wanted = words.Select(word => Math.Max(Least, Math.Ceiling(word) + Gap)).ToList();
+        if (wanted.Sum() <= room)
+        {
+            return wanted;
+        }
+
+        // The widest any may be: what is left is shared by those that would take more.
+        var left = room;
+        var most = Least;
+        var open = wanted.Count;
+        foreach (var width in wanted.Order())
+        {
+            most = Math.Max(Least, left / open);
+            if (width > most)
+            {
+                break;
+            }
+
+            left -= width;
+            open--;
+        }
+
+        return [.. wanted.Select(width => Math.Min(width, Math.Floor(most)))];
+    }
 }

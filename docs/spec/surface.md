@@ -1034,7 +1034,8 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
   note text's) keeps its caller's order. Tests `S23691_`.
 - **[S-23692]** **A widget's menu is the same on every widget** (`ShellMenus.ForCard`). In use: the bar **Rename,
   Refresh, Settings**; the widget's own lines; **Edit mode, Add widget, Desktop ›**. In edit mode: the bar **Cut, Copy,
-  Paste, Rename, Delete, Refresh, Settings**; Bring to front, Send to back, Copy style, Paste style ([S-24994]); Edit mode (checked), Add widget; no line of the
+  Rename, Delete, Settings**; Paste and Refresh, which the bar has no room for ([S-25160]); Create fence from selection, where several desktop
+  icons are selected ([S-25163]); Bring to front, Send to back, Copy style, Paste style ([S-24994]); Edit mode (checked), Add widget; no line of the
   widget's own (they are for using it), so that menu is the same to the word everywhere. A slot a widget has nothing for is
   **greyed, never left out**, as Explorer greys Paste: the icons keep their places from one widget to the next. A widget's
   own Copy ("Copy quote", a person's "Copy name") or Paste (a fence's) joins the bar in its slot. **Desktop ›** holds what
@@ -1061,6 +1062,24 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
   its sample (the card in use, in edit mode with one and several selected, the first item, the file lists' own) and holds
   each to [S-23690]..[S-23694]: a bar, its order, the shared lines the same and last, nothing twice, one icon for one wording
   across all widgets, Show more options on files alone; PASS or FAIL. `--png` draws each.
+- **[S-25160]** **The bar holds five commands at most** (owner, 2027-01-02: "there should be a maximum of 6 entries in the context menu toprow,
+  optimally only 5"), in every menu: `ContextMenuLayout.MostInRow`, kept by `Split`, so no menu can have more. What does not stand in it is a line
+  of the list, in its place there with its icon and key: no command is lost. A menu with a search box has the box beside them. Moved by it: **Paste**
+  and **Refresh** of a widget's menu in edit mode (Paste stays in the bar of empty surface, of a folder and of a fence), **Strikethrough** and
+  **Code** of a note's text. Tests `ContextMenuTests.S25160_` (every set of commands there is), `--check menus` (every kind), `--check menu-row`.
+- **[S-25161]** **Which stay** is one order (`ContextMenuLayout.Importance`): Cut, Copy, Delete, Rename (a file's bar in Explorer), Settings, Paste, then
+  Bold, Italic, Share, Refresh, Duplicate, the other formats. Where each stands is [S-23690]'s order alone, so it keeps its place from menu to menu.
+  Tests `ContextMenuTests.S25161_`.
+- **[S-25162]** **One line of words** (owner, 2027-01-02: "the top row in the context menu should not show two lines, only one line"): Windows' own
+  button is 60 wide whatever its word, so "Cut 3 widgets" stood on two lines and German broke words apart ("Ausschnei-den"). A button is as wide as
+  its word, 60 at least (`MenuRowWidths`); the bar has 428 for them, and with Windows' text size up to half as much again. Where that is not enough the
+  longest words give way first and end in an ellipsis. With several widgets selected the bar says Cut, Copy and Delete by the one word (`ItemMenuEntry.Word`).
+  The whole words are the tooltip, as ever. Tests `ContextMenuTests.S25162_`; `--check menu-row` opens every menu of the shell in all forty languages at
+  the normal and the largest text size: one line of buttons, one line a word, none cut at the normal size.
+- **[S-25163]** **Create fence from selection in edit mode** (owner, 2027-01-02: "create fence from selection is not available in edit mode"): in the menu
+  of a selected widget while several desktop icons are among the selected, by the code and the rules of the locked desktop's ([S-13008], [S-24965],
+  [S-24966]). Other widgets selected with them stay where they are, as an area drawn over both takes the icons alone ([S-13018]). One undo step; the
+  fence is selected then. Tests `ContextMenuTests.S25163_`, `DesktopGridTests.S25163_`, `--check desk-select`.
 - **[S-1740]** One menu, Windows 11 File Explorer style: a `CommandBarFlyout`, always expanded, with
   the common commands as a **row of icons** on top and the labelled list below. The row's commands
   and order: Cut, Copy, Paste, a text's formats (Bold, Italic, Strikethrough, Code, Heading, the bulleted, numbered and
@@ -1070,7 +1089,7 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
   "1.", in the text's face) stands over its name, as Explorer's
   (owner, 2026-12-30: "the right click on the desktop topbar does not follow how it would look on the vanilla desktop"; WinUI's own labelled
   bar): Rename, Refresh and Settings by that one word, however long the caller's ("Widget settings"), the others by the caller's ("Copy
-  subject"). A text's bar, the one with formats, is icons alone, as Windows' text menus. The whole label is the tooltip
+  subject") unless they only count what is selected ([S-25162]). A text's bar, the one with formats, is icons alone, as Windows' text menus. The whole label is the tooltip
   (with the shortcut, "Copy (Ctrl+C)", [S-1753]) and the accessible name. A disabled command stays in its
   place, greyed, so the row never shifts. A second entry claiming the same command, a toggle and a
   submenu stay in the list; a text format alone may say it is in force, lit as Windows lights a checked command of its

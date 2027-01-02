@@ -201,9 +201,9 @@ store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
 - **[S-14772]** **The text's menus**: letting go of the left button over text it selected (a drag, a double-click; not a click, which places the
   caret or ticks a box, [S-1358]; not in a note that cannot be typed in) opens the selection's bar ([S-24591], [S-24592]). It takes no focus, so
   typing goes on in the text and closes it; so do a press in the text, Escape (which does nothing else) and the focus leaving for anything but a
-  menu. A right-click in the text, Shift+F10 or the Menu key opens the text's menu (`NoteMenus.Text`, Context, [S-24593]): Cut, Copy, Paste and the
-  marks (Bold, Italic, Strikethrough, Code) in its row, as Windows' text menus are; a paragraph's kinds (checked while in force), Undo, Redo and
-  Select all in its list, each with its key; twelve icons were more than the row holds. The keys stay (Ctrl+B, Ctrl+I, Tab, the list
+  menu. A right-click in the text, Shift+F10 or the Menu key opens the text's menu (`NoteMenus.Text`, Context, [S-24593]): Cut, Copy, Paste,
+  Bold and Italic in its row, as Windows' text menus are, which holds five ([S-25160]); the other formats (each under its icon, checked while in force),
+  Undo, Redo and Select all in its list, each with its key. The keys stay (Ctrl+B, Ctrl+I, Tab, the list
   continuations). The formats in the menu's row are `QuickCommand`s after Paste ([S-1740], `ContextMenuLayout.IsFormat`). Renders `--state
   selection|context` draw the sample with "Coffee beans" selected and each open (`<png>-popup<n>.png`). (Tests `NoteMenusTests`, Core's
   `ContextMenuTests`.)

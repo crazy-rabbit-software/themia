@@ -101,7 +101,7 @@ internal static class MenuRender
         await RenderHarness.SettleAsync(root, "the drive card").ConfigureAwait(true);
         await RenderAsync(root, withActions.CardMenu(menuAt), System.IO.Path.Combine(outDir, "card-desktop-actions.png")).ConfigureAwait(true);
 
-        // [S-15830] Edit mode, one widget with a Refresh: Cut, Copy, Paste, Rename (greyed), Delete, Refresh, Settings.
+        // [S-15830] [S-25160] Edit mode, one widget with a Refresh: Cut, Copy, Rename (greyed), Delete, Settings; Paste and Refresh under them.
         host.Set(editMode: true, selection: 1, canPaste: true);
         await RenderAsync(root, withActions.CardMenu(menuAt), System.IO.Path.Combine(outDir, "card-edit-actions.png")).ConfigureAwait(true);
         host.Set(editMode: false, selection: 1, canPaste: true);
@@ -141,6 +141,10 @@ internal static class MenuRender
         await RenderHarness.SettleAsync(root, "the desktop item's card").ConfigureAwait(true);
         host.Set(editMode: true, selection: 1, canPaste: true);
         await RenderAsync(root, itemCard.CardMenu(menuAt), System.IO.Path.Combine(outDir, "card-edit-desktopitem.png")).ConfigureAwait(true);
+
+        // [S-25163] Three desktop icons selected there: Create fence from selection, and one word under each icon of the bar ([S-25162]).
+        host.Set(editMode: true, selection: 3, canPaste: true, icons: 3);
+        await RenderAsync(root, itemCard.CardMenu(menuAt), System.IO.Path.Combine(outDir, "card-edit-icons.png")).ConfigureAwait(true);
 
         // An item menu in File Explorer's shape: the row on top, a submenu and a danger entry below.
         List<ItemMenuEntry> item =
@@ -362,14 +366,15 @@ internal static class MenuRender
     }
 
     /// <summary>A card host whose mode, selection and clipboard the render sets.</summary>
-    private sealed class MenuRenderHost(Ticker ticker, ViewState view, IReadOnlyList<Themia.App.Services.Files.ShellNewTemplate> templates) : IWidgetCardHost
+    internal sealed class MenuRenderHost(Ticker ticker, ViewState view, IReadOnlyList<Themia.App.Services.Files.ShellNewTemplate> templates) : IWidgetCardHost
     {
         private bool _editMode;
         private int _selection = 1;
         private bool _canPaste;
 
-        public void Set(bool editMode, int selection, bool canPaste)
+        public void Set(bool editMode, int selection, bool canPaste, int icons = 0)
         {
+            SelectedIcons = icons;
             _editMode = editMode;
             _selection = selection;
             _canPaste = canPaste;
@@ -396,6 +401,8 @@ internal static class MenuRender
         public bool CanPaste => _canPaste;
 
         public int SelectionCount => _selection;
+
+        public int SelectedIcons { get; private set; }
 
         public bool IsPreview => true;
 

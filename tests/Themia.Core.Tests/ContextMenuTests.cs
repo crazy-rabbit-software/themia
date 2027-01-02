@@ -105,17 +105,90 @@ public sealed class ContextMenuTests
             QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Paste, QuickCommand.Rename, QuickCommand.Share, QuickCommand.Duplicate,
             QuickCommand.Delete, QuickCommand.Refresh, QuickCommand.Settings,
         ];
-        var listed = order.Reverse().ToList();
-        var split = ContextMenuLayout.Split([.. listed.Select(Q)]);
 
-        Assert.Equal(order, split.Row.Select(i => listed[i]));
-        Assert.Empty(split.List);
+        // Any two of them, listed the other way round.
+        for (var i = 0; i < order.Length; i++)
+        {
+            for (var j = i + 1; j < order.Length; j++)
+            {
+                Assert.Equal([1, 0], ContextMenuLayout.Split([Q(order[j]), Q(order[i])]).Row);
+            }
+        }
+    }
+
+    // ---- [S-25160] [S-25161] how many the bar holds --------------------------------------------------
+
+    [Fact]
+    public void S25160_no_menu_has_more_commands_in_its_bar_than_it_holds_and_none_is_lost()
+    {
+        // Every set of commands a menu could ask for, each with none of a text's formats, the first of them, and so on to all.
+        var formats = Enum.GetValues<QuickCommand>().Where(ContextMenuLayout.IsFormat).ToList();
+        var all = Enum.GetValues<QuickCommand>().Except(formats).ToList();
+        foreach (var (set, more) in Enumerable.Range(0, 1 << all.Count).SelectMany(_ => Enumerable.Range(0, formats.Count + 1), (set, more) => (set, more)))
+        {
+            List<QuickCommand> asked = [.. all.Where((_, i) => (set & (1 << i)) != 0), .. formats.Take(more)];
+            var split = ContextMenuLayout.Split([.. asked.Select(Q)]);
+            if (split.Row.Count != Math.Min(asked.Count, ContextMenuLayout.MostInRow) || split.Row.Count + split.List.Count != asked.Count)
+            {
+                Assert.Fail($"{string.Join(", ", asked)}: {split.Row.Count} in the bar, {split.List.Count} in the list");
+            }
+        }
     }
 
     [Fact]
-    public void S14772_a_texts_formats_stand_after_paste_in_the_row_marks_before_paragraphs()
+    public void S25161_every_command_has_its_importance_once()
+        => Assert.Equal(Enum.GetValues<QuickCommand>(), ContextMenuLayout.Importance.Order());
+
+    [Fact]
+    public void S25161_what_a_files_bar_has_and_the_gear_stay_the_others_are_the_lists_first_lines_in_their_order()
     {
-        // Listed out of order: the row still reads Cut, Copy, Paste, Bold, Italic, Strikethrough, Code, Heading, the lists, Quote.
+        QuickCommand[] edit =
+        [
+            QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Paste, QuickCommand.Rename, QuickCommand.Delete, QuickCommand.Refresh, QuickCommand.Settings,
+        ];
+        var split = ContextMenuLayout.Split([.. edit.Select(Q), MenuLine.Entry(section: MenuSection.Arrange)]);
+
+        Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Delete, QuickCommand.Settings], split.Row.Select(i => edit[i]));
+        Assert.Equal([2, 5, MenuSplit.SeparatorIndex, 7], split.List);
+    }
+
+    [Fact]
+    public void S25160_windows_commands_in_the_list_are_all_of_them()
+    {
+        QuickCommand[] edit = [QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Paste, QuickCommand.Rename, QuickCommand.Delete, QuickCommand.Refresh, QuickCommand.Settings];
+
+        Assert.Equal(Enumerable.Range(0, edit.Length), ContextMenuLayout.Split([.. edit.Select(Q)], commandsInList: true).List);
+    }
+
+    // ---- [S-25162] every word on one line ------------------------------------------------------------
+
+    [Fact]
+    public void S25162_a_button_is_as_wide_as_its_word_and_windows_width_at_least()
+        => Assert.Equal([60, 60, 85], MenuRowWidths.Of([20, 52, 76.4], MenuRowWidths.Room));
+
+    [Fact]
+    public void S25162_where_they_do_not_fit_the_longest_give_way_alike_and_the_short_ones_stay_whole()
+    {
+        Assert.Equal([60, 90, 125, 125], MenuRowWidths.Of([20, 82, 300, 200], 400));
+
+        // No room for even the least: the least it is, a word is never nothing.
+        Assert.Equal([60, 60], MenuRowWidths.Of([100, 100], 50));
+        Assert.Empty(MenuRowWidths.Of([], 400));
+    }
+
+    [Theory]
+    [InlineData(1, 1)]
+    [InlineData(1.25, 1.25)]
+    [InlineData(2.25, 1.5)]
+    [InlineData(0, 1)]
+    [InlineData(double.NaN, 1)]
+    public void S25162_the_room_grows_with_windows_text_size_to_half_as_much_again(double text, double room)
+        => Assert.Equal(MenuRowWidths.Room * room, MenuRowWidths.RoomAt(text), 6);
+
+    [Fact]
+    public void S14772_a_texts_bar_is_cut_copy_paste_bold_and_italic_its_other_formats_the_lists()
+    {
+        // Listed out of order: the row still reads Cut, Copy, Paste, Bold, Italic, as Windows' text menus do.
         QuickCommand[] listed =
         [
             QuickCommand.Quote, QuickCommand.Checklist, QuickCommand.Bold, QuickCommand.Paste, QuickCommand.Heading, QuickCommand.Cut,
@@ -123,13 +196,8 @@ public sealed class ContextMenuTests
         ];
         var split = ContextMenuLayout.Split([.. listed.Select(Q)]);
 
-        Assert.Equal(
-            [
-                QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Paste, QuickCommand.Bold, QuickCommand.Italic, QuickCommand.Strikethrough,
-                QuickCommand.Code, QuickCommand.Heading, QuickCommand.BulletList, QuickCommand.NumberedList, QuickCommand.Checklist, QuickCommand.Quote,
-            ],
-            split.Row.Select(i => listed[i]));
-        Assert.Empty(split.List);
+        Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Paste, QuickCommand.Bold, QuickCommand.Italic], split.Row.Select(i => listed[i]));
+        Assert.Equal(listed.Length - 5, split.List.Count);
     }
 
     [Fact]
@@ -232,8 +300,8 @@ public sealed class ContextMenuTests
         bool back = true,
         int count = 1,
         bool paste = false,
-        bool refresh = false, bool rename = false)
-        => new(edit, front, back, count, paste, CanRefresh: refresh, CanRename: rename);
+        bool refresh = false, bool rename = false, int icons = 0)
+        => new(edit, front, back, count, paste, CanRefresh: refresh, CanRename: rename, SelectedIcons: icons);
 
     private static List<ShellCommand> Commands(IReadOnlyList<ShellMenuItem> items) => [.. items.Select(i => i.Command)];
 
@@ -241,7 +309,7 @@ public sealed class ContextMenuTests
 
     private static readonly ShellCommand[] InEditMode =
     [
-        ShellCommand.Cut, ShellCommand.Copy, ShellCommand.Paste, ShellCommand.Rename, ShellCommand.Delete, ShellCommand.Refresh, ShellCommand.WidgetSettings,
+        ShellCommand.Cut, ShellCommand.Copy, ShellCommand.Rename, ShellCommand.Delete, ShellCommand.WidgetSettings,
     ];
 
     /// <summary>[S-23692] Every widget's bar has the same icons in the same places, whatever it can do; what it cannot is greyed.</summary>
@@ -270,7 +338,24 @@ public sealed class ContextMenuTests
     public void S23692_the_shared_lines_are_the_same_and_last()
     {
         Assert.Equal([ShellCommand.WidgetActions, ShellCommand.ToggleEditMode, ShellCommand.AddWidget, ShellCommand.DesktopMenu], List(Card(edit: false)));
-        Assert.Equal([ShellCommand.BringToFront, ShellCommand.SendToBack, ShellCommand.CopyStyle, ShellCommand.PasteStyle, ShellCommand.ToggleEditMode, ShellCommand.AddWidget], List(Card(edit: true)));
+        Assert.Equal(
+            [ShellCommand.Paste, ShellCommand.Refresh, ShellCommand.BringToFront, ShellCommand.SendToBack, ShellCommand.CopyStyle, ShellCommand.PasteStyle, ShellCommand.ToggleEditMode, ShellCommand.AddWidget],
+            List(Card(edit: true)));
+    }
+
+    /// <summary>[S-25163] Regression (owner, 2027-01-02: "create fence from selection is not available in edit mode"): for several icons, as on the locked desktop ([S-24966]), whatever else is selected.</summary>
+    [Theory]
+    [InlineData(1, 1, false)]
+    [InlineData(3, 0, false)]
+    [InlineData(3, 1, false)]
+    [InlineData(2, 2, true)]
+    [InlineData(5, 2, true)]
+    public void S25163_edit_mode_offers_a_fence_of_the_selected_icons(int selected, int icons, bool offered)
+    {
+        Assert.Equal(offered, List(Card(count: selected, icons: icons)).Contains(ShellCommand.CreateFence));
+
+        // Outside edit mode a card's menu is its widget's: the icons have their own.
+        Assert.DoesNotContain(ShellCommand.CreateFence, List(Card(edit: false, icons: icons)));
     }
 
     [Fact]

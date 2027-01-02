@@ -33,7 +33,9 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - The edit bar and everything that opens from it have no outline any more: a soft shadow all round sets them apart from the desktop.
 - Draw an area on the empty desktop and move the pointer away from its menu: menu and area fade out together.
 - Fences that show matching desktop items: their items can't be dragged onto the empty desktop any more, where they only jumped back. The pointer says so while you drag, with the reason.
+- Right-click menus: the top row has five commands at most, each with its name on one line, in every language. In edit mode Paste and Refresh of a widget moved into the list below. In a note's text, Strikethrough and Code did.
 - Fences: an item you drag into another fence stays there, even if a fence with matching rules would take it.
+- Create fence from selection is in edit mode's right-click menu too, when several desktop icons are selected.
 
 ### Removed
 

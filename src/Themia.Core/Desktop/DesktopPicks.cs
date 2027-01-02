@@ -40,6 +40,15 @@ public static class DesktopPicks
         return [.. layout.Widgets.Where(w => keyOf(w) is { } key && selection.IsSelected(key)).Select(w => w.Id)];
     }
 
+    /// <summary>[S-25163] The keys of the desktop icons of <paramref name="layout"/> whose widget ids are <paramref name="selected"/> (edit mode's selection, which holds widgets of every kind).</summary>
+    public static List<string> KeysOf(Arrangement layout, Func<string, bool> selected, Func<WidgetInstance, string?> keyOf)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        ArgumentNullException.ThrowIfNull(selected);
+        ArgumentNullException.ThrowIfNull(keyOf);
+        return [.. layout.Widgets.Where(w => selected(w.Id)).Select(keyOf).OfType<string>()];
+    }
+
     /// <summary>
     /// [S-11877] Whether <paramref name="widget"/> is drawn selected outside edit mode: the selection holds its key.
     /// </summary>

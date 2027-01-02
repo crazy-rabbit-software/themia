@@ -107,6 +107,8 @@ Themia.exe --render recipe <id> <out.png> [--states kind=state,..] [--scale <n>]
            # group placed, as a scene; --edit: edit mode, the placed widgets selected; no state: its "sample" preview [S-2475]
 Themia.exe --check menus <out.json> [--kinds a,b] [--png <dir>]   # every kind's right-click menus (card in use and in edit mode, one and
            # several selected, its items'), read as data and held to the one structure, PASS or FAIL; --png draws each [S-23697]
+Themia.exe --check menu-row <out.txt> [--lang <code>]   # the bar of every menu of the shell in every language, at the normal and the largest text size: five commands
+           # at most, in one line, each word on one line; PASS or FAIL [S-25160] [S-25162]
 Themia.exe --check colours <out.txt> [--theme light|dark] [--kinds a,b]   # every kind in every style and state with each of its own colours changed: one nothing draws,
            # or a part that kept the theme's, is a finding, PASS or FAIL [S-24920]; on its card and Transparent, and after each change on its Layout tab [S-25137]
 Themia.exe --check levels <out.txt> [--theme light|dark] [--kinds a,b]   # every kind in every style and state on Card and on Transparent, normal, caution and critical:

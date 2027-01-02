@@ -1479,7 +1479,7 @@ module's `FenceTests`.
   (`DesktopFences.FromRect`), one undo step. A plain right-click still opens the background menu. Add widget's tile
   (Files) places one as any widget. Tests `DesktopFencesTests.S13007_`.
 - **[S-13008]** **Create fence from selection**: the icon menu of several desktop icons ([S-5582], [S-24966]) makes a fence of
-  the icons the menu was opened for, on the view it opened on. One undo step; no file is touched. Tests `DesktopFencesTests.S24965_`,
+  the icons the menu was opened for, on the view it opened on; in edit mode a widget's menu has it too ([S-25163]). One undo step; no file is touched. Tests `DesktopFencesTests.S24965_`,
   `DesktopCommandsTests`, `--check desk-files --part clicks`.
 - **[S-24965]** **Where that fence stands** (owner, 2027-01-02: "this does not work properly though": it was laid round the box of all
   the icons, so two far apart made one over most of the screen and everything on it, one of packed icons lay on their

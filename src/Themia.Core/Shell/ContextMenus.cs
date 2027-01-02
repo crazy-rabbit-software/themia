@@ -9,6 +9,9 @@ public enum ShellCommand
     /// <summary>Where the widget view's own commands go (refresh, pause); the view supplies them.</summary>
     WidgetActions,
 
+    /// <summary>[S-25163] Create fence from selection, in edit mode: of the desktop icons among the selected.</summary>
+    CreateFence,
+
     BringToFront,
     SendToBack,
 
@@ -72,7 +75,7 @@ public readonly record struct ShellMenuItem(ShellCommand Command, bool Enabled =
     /// <summary>[S-23691] Where the line stands under the bar, on a card's menu.</summary>
     public MenuSection? Section => Command switch
     {
-        ShellCommand.BringToFront or ShellCommand.SendToBack or ShellCommand.CopyStyle or ShellCommand.PasteStyle => MenuSection.Arrange,
+        ShellCommand.CreateFence or ShellCommand.BringToFront or ShellCommand.SendToBack or ShellCommand.CopyStyle or ShellCommand.PasteStyle => MenuSection.Arrange,
         ShellCommand.ToggleEditMode or ShellCommand.AddWidget or ShellCommand.DesktopMenu => MenuSection.Themia,
         _ => null,
     };
@@ -104,6 +107,7 @@ public readonly record struct ShellMenuItem(ShellCommand Command, bool Enabled =
 /// <param name="CanRefresh">[S-15830] The widget's view offers a Refresh now (a line with the refresh glyph among its commands).</param>
 /// <param name="CanRename">[S-23420] The widget's view offers a Rename now (a line with the rename glyph among its commands).</param>
 /// <param name="HoldsStyle">[S-24994] A style was taken in this session.</param>
+/// <param name="SelectedIcons">[S-25163] How many of the selected are desktop icons a fence can hold.</param>
 public readonly record struct CardMenuFacts(
     bool EditMode,
     bool CanBringToFront,
@@ -112,7 +116,8 @@ public readonly record struct CardMenuFacts(
     bool CanPaste,
     bool CanRefresh = false,
     bool CanRename = false,
-    bool HoldsStyle = false);
+    bool HoldsStyle = false,
+    int SelectedIcons = 0);
 
 /// <summary>What the empty-surface menu depends on.</summary>
 /// <param name="EditMode">Whether the desktop is in edit mode; outside it empty surface is the desktop, whose own background menu opens ([S-5548]).</param>
@@ -132,8 +137,9 @@ public static class ShellMenus
     /// greyed. Then the view's own commands, then Edit mode, Add widget and Desktop.
     /// </para>
     /// <para>
-    /// **In edit mode** it is arranged ([S-1743]): the bar is Cut, Copy, Paste, Rename, Delete, Refresh, Settings, acting on the
-    /// selection; with several selected Rename and Refresh, one widget's each, are greyed ([S-15833]). Then Bring to front and
+    /// **In edit mode** it is arranged ([S-1743]): the bar is Cut, Copy, Rename, Delete, Settings, acting on the
+    /// selection, with Paste and Refresh the list's first lines ([S-25160]); with several selected Rename and Refresh, one widget's each, are
+    /// greyed ([S-15833]). Then, with several desktop icons selected, Create fence from selection ([S-25163]), Bring to front and
     /// Send to back, [S-24994] Copy style (one widget's) and Paste style (greyed until one was taken), then Edit mode and Add widget. The view's own commands are for using it: not here.
     /// </para>
     /// </summary>
@@ -152,6 +158,7 @@ public static class ShellMenus
                 new(ShellCommand.Delete),
                 refresh,
                 new(ShellCommand.WidgetSettings),
+                .. facts.SelectedIcons > 1 ? [new ShellMenuItem(ShellCommand.CreateFence)] : Array.Empty<ShellMenuItem>(),
                 new(ShellCommand.BringToFront, Enabled: many || facts.CanBringToFront),
                 new(ShellCommand.SendToBack, Enabled: many || facts.CanSendToBack),
                 new(ShellCommand.CopyStyle, Enabled: !many),

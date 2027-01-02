@@ -30,17 +30,17 @@ public sealed class NoteMenusTests
     }
 
     [Fact]
-    public void S14772_the_texts_menu_is_cut_copy_paste_and_the_marks_in_its_row_a_paragraphs_kinds_undo_redo_select_all_in_its_list()
+    public void S14772_the_texts_menu_is_cut_copy_paste_bold_italic_in_its_row_the_other_formats_undo_redo_select_all_in_its_list()
     {
         var lines = NoteMenus.Text(NoteMenuOpening.Context, selected: true, readOnly: false, link: false, canUndo: true, canRedo: true, None);
         var split = ContextMenuLayout.Split([.. lines.Select(l => l.Divider ? MenuLine.Separator : MenuLine.Entry(l.Quick))]);
 
         Assert.Equal(
-            [NoteMenuItem.Cut, NoteMenuItem.Copy, NoteMenuItem.Paste, NoteMenuItem.Format, NoteMenuItem.Format, NoteMenuItem.Format, NoteMenuItem.Format],
+            [NoteMenuItem.Cut, NoteMenuItem.Copy, NoteMenuItem.Paste, NoteMenuItem.Format, NoteMenuItem.Format],
             split.Row.Select(i => lines[i].Item));
-        Assert.Equal([NoteCommand.Bold, NoteCommand.Italic, NoteCommand.Strike, NoteCommand.Code], split.Row.Skip(3).Select(i => lines[i].Format!.Value));
+        Assert.Equal([NoteCommand.Bold, NoteCommand.Italic], split.Row.Skip(3).Select(i => lines[i].Format!.Value));
         Assert.Equal(
-            [NoteCommand.Heading, NoteCommand.Bullet, NoteCommand.Ordered, NoteCommand.Task, NoteCommand.Quote],
+            [NoteCommand.Strike, NoteCommand.Code, NoteCommand.Heading, NoteCommand.Bullet, NoteCommand.Ordered, NoteCommand.Task, NoteCommand.Quote],
             split.List.Where(i => i != MenuSplit.SeparatorIndex && lines[i].Item == NoteMenuItem.Format).Select(i => lines[i].Format!.Value));
         Assert.Equal(
             [NoteMenuItem.Undo, NoteMenuItem.Redo, NoteMenuItem.SelectAll],

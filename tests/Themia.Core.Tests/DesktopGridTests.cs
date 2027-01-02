@@ -109,6 +109,20 @@ public sealed class DesktopGridTests
         public List<string> Moving(string held) => DesktopPicks.Moving(view.Design, Selection, held, KeyOf);
     }
 
+    /// <summary>[S-25163] Edit mode selects widgets of every kind: a fence of the selection takes the icons among them.</summary>
+    [Fact]
+    public void S25163_of_edit_modes_selection_a_fence_takes_the_icons_alone()
+    {
+        var view = ViewState.Create("Home");
+        view.Add(Card("clock", new FracRect(0, 0, 0.2, 0.1)));
+        view.Add(Icon("a", @"C:\d\a.txt", new FracRect(0.8, 0, 0.1, 0.1)));
+        view.Add(Icon("b", @"C:\d\b.txt", new FracRect(0.8, 0.1, 0.1, 0.1)));
+        view.Add(new WidgetInstance { Id = "own", Config = new DeskIconFake { ItemId = "own" }, Rect = new FracRect(0.8, 0.2, 0.1, 0.1) });
+        string[] selected = ["own", "clock", "a"];
+
+        Assert.Equal([@"C:\d\a.txt", DesktopItemKeys.Own("own")], DesktopPicks.KeysOf(view.Design, selected.Contains, Desk.KeyOf));
+    }
+
     [Fact]
     public void S12954_icons_are_selected_by_every_gesture_and_no_other_widget_by_any()
     {

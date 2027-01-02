@@ -493,6 +493,12 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
 
     public int SelectionCount => _host.Selection.Count;
 
+    /// <inheritdoc />
+    public int SelectedIcons => _closed ? 0 : _host.SelectedIcons(this).Count;
+
+    /// <inheritdoc />
+    public void RequestFence(WidgetCard card, Point at) => _host.CreateFenceFromSelection(this, card.Model, at);
+
     public void RequestSelect(WidgetCard card)
     {
         _host.Select(card.Model.Id);

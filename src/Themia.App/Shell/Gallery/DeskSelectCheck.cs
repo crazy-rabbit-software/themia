@@ -584,6 +584,24 @@ internal static partial class DeskSelectCheck
                 ExpectEdit("notes added", ["clock", "notes"]);
                 host.Select(CardOf("clock").Model.Id);
                 ExpectEdit("narrowed to clock", []);
+
+                // [S-25163] Create fence from selection there: for two icons and a clock, of the two icons; one undo step; the fence selected.
+                var fenceLine = Str.Desktop_Fence_FromSelection.Text();
+                bool Offers(string name) => CardOf(name).CardMenu(surface.CentreOf(CardOf(name))).Exists(e => e.Text == fenceLine);
+                host.SelectMany(viewId, [CardOf("iconB").Model.Id, CardOf("clock").Model.Id]);
+                report.Expect(!Offers("iconB"), "edit mode: one icon and a clock selected, no fence of a selection");
+                host.SelectMany(viewId, [CardOf("iconA").Model.Id, CardOf("iconB").Model.Id, CardOf("clock").Model.Id]);
+                var shapesBefore = new[] { "iconA", "iconB", "clock" }.ToDictionary(n => n, n => Model(Index(n)).Rect);
+                var fencesBefore = surface.Layout.Widgets.Where(w => w.Config is IHoldsDesktopItems).Select(w => w.Id).ToHashSet();
+                var offered = Offers("iconB");
+                CardOf("iconB").CardMenu(surface.CentreOf(CardOf("iconB"))).Find(e => e.Text == fenceLine).Action?.Invoke();
+                var madeFences = surface.Layout.Widgets.Where(w => w.Config is IHoldsDesktopItems && !fencesBefore.Contains(w.Id)).ToList();
+                var heldNow = new[] { "iconA", "iconB" }.All(n => Themia.Core.Desktop.DesktopFences.Holding(surface.Layout, KeyOf(n)) is { } on && madeFences.Exists(f => f.Id == on.Widget.Id));
+                report.Expect(offered && madeFences.Count == 1 && heldNow && host.Selection.Count == 1 && host.Selection.Contains(madeFences[0].Id) && Model(Index("clock")).Rect == shapesBefore["clock"],
+                    $"edit mode: two icons and a clock selected, offered {offered}, {madeFences.Count} fence made, both icons in it {heldNow}, the fence selected {madeFences.Count == 1 && host.Selection.Contains(madeFences[0].Id)}");
+                host.Undo();
+                report.Expect(surface.Layout.Widgets.Count(w => w.Config is IHoldsDesktopItems) == fencesBefore.Count && shapesBefore.All(p => Model(Index(p.Key)).Rect == p.Value),
+                    "edit mode: one undo takes the fence away and puts both icons back");
                 host.Select(null);
                 host.SetEditMode(false);
 

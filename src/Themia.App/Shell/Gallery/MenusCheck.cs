@@ -154,9 +154,10 @@ internal static class MenusCheck
         var findings = new List<string>();
         var glyphs = new Dictionary<string, (string? Glyph, string Where)>(StringComparer.Ordinal);
         string[] shared = [Str.Shell_Menu_EditMode.Text(), Str.Shell_Toolbar_AddWidget.Text(), Str.Shell_Card_Desktop.Text()];
+        string[] moved = [Str.CtxMenu_Paste.Text(), Str.Common_Refresh.Text()];
         string[] arranging = [Str.Shell_Card_BringToFront.Text(), Str.Shell_Card_SendToBack.Text(), Str.PaintStyle_Copy.Text(), Str.PaintStyle_Paste.Text(), Str.Common_Done.Text(), shared[1]];
         QuickCommand[] inUse = [QuickCommand.Rename, QuickCommand.Refresh, QuickCommand.Settings];
-        QuickCommand[] inEditMode = [QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Paste, QuickCommand.Rename, QuickCommand.Delete, QuickCommand.Refresh, QuickCommand.Settings];
+        QuickCommand[] inEditMode = [QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Delete, QuickCommand.Settings];
         foreach (var menu in menus)
         {
             var where = $"{menu.Kind} {menu.Where}";
@@ -173,6 +174,12 @@ internal static class MenusCheck
             if (bar.Count == 0)
             {
                 Wrong("no bar");
+            }
+
+            // [S-25160] No more than it holds, in every menu.
+            if (slots.Count > ContextMenuLayout.MostInRow)
+            {
+                Wrong($"the bar holds {slots.Count} commands");
             }
 
             if (!slots.SequenceEqual(slots.Order()))
@@ -202,7 +209,7 @@ internal static class MenusCheck
                 Wrong($"'{twice.Key}' stands twice");
             }
 
-            foreach (var claimed in lines.Where(e => e.Quick is not null))
+            foreach (var claimed in lines.Where(e => e.Quick is { } quick && slots.Contains(quick)))
             {
                 Wrong($"'{claimed.Text}' is a second {claimed.Quick}");
             }
@@ -215,7 +222,7 @@ internal static class MenusCheck
             // [S-23691] [S-23692] The groups, and the shared lines the same and last.
             if (!file && menu.Where != "background")
             {
-                foreach (var loose in lines.Where(e => e.Section is null))
+                foreach (var loose in lines.Where(e => e.Section is null && e.Quick is null))
                 {
                     Wrong($"'{loose.Text}' says no section");
                 }
@@ -223,8 +230,9 @@ internal static class MenusCheck
 
             if (card)
             {
-                var texts = lines.ConvertAll(e => e.Text);
-                if (menu.Where == "card" ? !texts.TakeLast(shared.Length).SequenceEqual(shared) : !texts.SequenceEqual(arranging))
+                // [S-25160] What the bar has no room for in edit mode: Paste, and the widget's Refresh in its own words.
+                var texts = lines.ConvertAll(e => e.Quick == QuickCommand.Refresh ? Str.Common_Refresh.Text() : e.Text);
+                if (menu.Where == "card" ? !texts.TakeLast(shared.Length).SequenceEqual(shared) : !texts.SequenceEqual([.. moved, .. arranging]))
                 {
                     Wrong($"the shared lines are {string.Join(", ", texts)}");
                 }

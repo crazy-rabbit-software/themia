@@ -185,6 +185,15 @@ internal interface IWidgetCardHost
     /// <summary>How many widgets are selected, so the card menu can say what its commands act on.</summary>
     int SelectionCount => 1;
 
+    /// <summary>[S-25163] How many of the selected are desktop icons, which a fence can hold.</summary>
+    int SelectedIcons => 0;
+
+    /// <summary>[S-25163] The menu of <paramref name="card"/>, opened at <paramref name="at"/> (surface DIPs): a fence of the selected desktop icons.</summary>
+    void RequestFence(WidgetCard card, Point at)
+    {
+        // ignore: a debug render's cards are on no desktop
+    }
+
     /// <summary>
     /// [S-15832] The menu's Widget settings: edit mode entered where it is off, and the page of the card, or of the selection it is in, opened.
     /// </summary>
@@ -1512,7 +1521,8 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
             CanPaste: _host.CanPaste,
             CanRefresh: actions.Any(action => action.Quick == QuickCommand.Refresh),
             CanRename: actions.Any(action => action.Quick == QuickCommand.Rename),
-            HoldsStyle: _host.HoldsStyle);
+            HoldsStyle: _host.HoldsStyle,
+            SelectedIcons: _host.EditMode ? _host.SelectedIcons : 0);
 
         var entries = new List<ItemMenuEntry>();
         foreach (var item in ShellMenus.ForCard(facts))
@@ -1536,6 +1546,10 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
                         entries.Add(new ItemMenuEntry(Glyphs.Display, Str.Shell_Card_Desktop.Text(), null, Children: desktop, Section: item.Section));
                     }
 
+                    break;
+
+                case ShellCommand.CreateFence:
+                    entries.Add(new ItemMenuEntry(Glyphs.Group, Str.Desktop_Fence_FromSelection.Text(), () => _host.RequestFence(this, at), Section: item.Section));
                     break;
 
                 default:
@@ -1576,10 +1590,10 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         var disabled = !item.Enabled;
         return item.Command switch
         {
-            ShellCommand.Cut => new(Glyphs.Cut, Verb(Str.CtxMenu_Cut, Str.Shell_Card_CutMany), () => _host.RequestCut(this), Quick: item.Quick, Shortcut: KeyChord.Ctrl(ChordKey.X)),
-            ShellCommand.Copy => new(Glyphs.Copy, Verb(Str.CtxMenu_Copy, Str.Shell_Card_CopyMany), () => _host.RequestCopy(this), Quick: item.Quick, Shortcut: KeyChord.Ctrl(ChordKey.C)),
+            ShellCommand.Cut => new(Glyphs.Cut, Verb(Str.CtxMenu_Cut, Str.Shell_Card_CutMany), () => _host.RequestCut(this), Quick: item.Quick, Word: Str.CtxMenu_Cut.Text(), Shortcut: KeyChord.Ctrl(ChordKey.X)),
+            ShellCommand.Copy => new(Glyphs.Copy, Verb(Str.CtxMenu_Copy, Str.Shell_Card_CopyMany), () => _host.RequestCopy(this), Quick: item.Quick, Word: Str.CtxMenu_Copy.Text(), Shortcut: KeyChord.Ctrl(ChordKey.C)),
             ShellCommand.Paste => new(Glyphs.Paste, Str.CtxMenu_Paste.Text(), _host.RequestPaste, Disabled: disabled, Quick: item.Quick, Shortcut: KeyChord.Ctrl(ChordKey.V)),
-            ShellCommand.Delete => new(Glyphs.Delete, Verb(Str.Common_Delete, Str.Shell_Card_DeleteMany), () => _host.RequestDelete(this), Danger: true, Quick: item.Quick, Shortcut: KeyChord.Plain(ChordKey.Delete)),
+            ShellCommand.Delete => new(Glyphs.Delete, Verb(Str.Common_Delete, Str.Shell_Card_DeleteMany), () => _host.RequestDelete(this), Danger: true, Quick: item.Quick, Word: Str.Common_Delete.Text(), Shortcut: KeyChord.Plain(ChordKey.Delete)),
             ShellCommand.BringToFront => new(Glyphs.MoveUp, Str.Shell_Card_BringToFront.Text(), () => _host.RequestZOrder(this, front: true), Disabled: disabled, Section: item.Section),
             ShellCommand.SendToBack => new(Glyphs.MoveDown, Str.Shell_Card_SendToBack.Text(), () => _host.RequestZOrder(this, front: false), Disabled: disabled, Section: item.Section),
             ShellCommand.CopyStyle => new(Glyphs.Personalize, Str.PaintStyle_Copy.Text(), _host.RequestCopyStyle, Disabled: disabled, Section: item.Section, Shortcut: KeyChord.CtrlShift(ChordKey.C)),
