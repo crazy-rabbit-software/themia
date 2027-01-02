@@ -12,11 +12,11 @@ public static partial class DesktopFences
     /// <summary>Whether <paramref name="fence"/> takes <paramref name="item"/> in by itself where it is free: a collecting one whose rules match it. One that routes new items only ([S-13004]) holds on to none.</summary>
     private static bool Collects(IHoldsDesktopItems fence, DesktopItem item) => fence.Source == FenceSource.Desktop && FenceRules.Matches(fence.Rules, item);
 
-    /// <summary>[S-24960] The fences of every view but <paramref name="view"/>, in the views' order.</summary>
+    /// <summary>[S-24960] The fences of every view but <paramref name="view"/>, in the views' order, each view's in turn.</summary>
     public static IEnumerable<FenceOn> Elsewhere(AppState state, ViewState view)
     {
         ArgumentNullException.ThrowIfNull(state);
-        return state.Views.Where(v => !ReferenceEquals(v, view)).SelectMany(v => On(v.Arrangement));
+        return state.Views.Where(v => !ReferenceEquals(v, view)).SelectMany(v => InTurn(On(v.Arrangement)));
     }
 
     /// <summary>
@@ -31,7 +31,7 @@ public static partial class DesktopFences
         ArgumentNullException.ThrowIfNull(elsewhere);
         ArgumentNullException.ThrowIfNull(keys);
         ArgumentNullException.ThrowIfNull(listed);
-        var collecting = fences.Fences.Where(on => on.Fence.Source == FenceSource.Desktop).ToList();
+        var collecting = InTurn(fences.Fences.Where(on => on.Fence.Source == FenceSource.Desktop)).ToList();
         var naming = elsewhere.Where(on => on.Fence is { Source: FenceSource.Desktop, Rules.Everything: false }).ToList();
         if (collecting.Count == 0 && naming.Count == 0)
         {

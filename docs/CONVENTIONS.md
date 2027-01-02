@@ -483,7 +483,9 @@ paste, new folder) is asked of `IDesktopItems.Fences`, carried out by Core's `De
 `AppHost.PlaceInFence` puts items into one from elsewhere. Membership is the arrangement: the undo snapshot copies it
 (`WidgetShape.Held`). Removing a fence never deletes a file (its icons stay where it showed them). Made by a right-drag rectangle on empty
 desktop ("Create fence here"), "Create fence from selection" in the icon menu, or Add widget. Rules route new items
-(`FenceRules`; first matching fence, its own view's before the others').
+(`FenceRules`; first matching fence in the order the user gave them, `FenceRuleSet.Place`, its own view's before the others'). Further rules are `FenceRule`s
+([S-25000]..[S-25008]): a new kind is a row in `FenceRules.Judge`, and what it asks beyond the name a field of `FenceFacts`, read off the UI thread by
+`FenceFactsReader` and only while a rule asks; null there is "not known", which neither takes nor lets go.
 
 ## Item selection and desktop icons
 

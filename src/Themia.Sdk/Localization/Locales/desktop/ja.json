@@ -35,6 +35,7 @@
   "desktop.fence.fromSelection": "選択した項目からフェンスを作成",
   "desktop.fence.collectsThis": "このフェンスに集まる項目: {what}",
   "desktop.fence.collects": "「{name}」に集まる項目: {what}",
+  "desktop.fence.sorted": "「{name}」に移動: {count} ({from})",
   "desktop.fence.removed": {
     "other": "フェンスを削除し、{count} 個の項目を元に戻しました"
   },

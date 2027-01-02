@@ -36,6 +36,7 @@
   "desktop.fence.fromSelection": "Crea riquadro dalla selezione",
   "desktop.fence.collectsThis": "Questo riquadro raccoglie: {what}",
   "desktop.fence.collects": "“{name}” raccoglie: {what}",
+  "desktop.fence.sorted": "Spostati in “{name}”: {count} ({from})",
   "desktop.fence.removed": {
     "one": "Riquadro rimosso, {count} elemento rimesso a posto",
     "other": "Riquadro rimosso, {count} elementi rimessi a posto"

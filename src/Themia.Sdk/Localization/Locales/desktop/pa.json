@@ -36,6 +36,7 @@
   "desktop.fence.fromSelection": "ਚੋਣ ਤੋਂ ਵਾੜ ਬਣਾਓ",
   "desktop.fence.collectsThis": "ਇਹ ਵਾੜ ਇਕੱਠਾ ਕਰਦੀ ਹੈ: {what}",
   "desktop.fence.collects": "“{name}” ਇਕੱਠਾ ਕਰਦੀ ਹੈ: {what}",
+  "desktop.fence.sorted": "“{name}” ਵਿੱਚ ਭੇਜਿਆ: {count} ({from})",
   "desktop.fence.removed": {
     "one": "ਵਾੜ ਹਟਾਈ, ਇਸਦੀ {count} ਆਈਟਮ ਵਾਪਸ ਰੱਖੀ",
     "other": "ਵਾੜ ਹਟਾਈ, ਇਸਦੀਆਂ {count} ਆਈਟਮਾਂ ਵਾਪਸ ਰੱਖੀਆਂ"

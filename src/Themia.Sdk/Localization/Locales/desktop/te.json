@@ -36,6 +36,7 @@
   "desktop.fence.fromSelection": "ఎంపిక నుండి కంచెను సృష్టించు",
   "desktop.fence.collectsThis": "ఈ కంచె సేకరించేవి: {what}",
   "desktop.fence.collects": "“{name}” సేకరించేవి: {what}",
+  "desktop.fence.sorted": "“{name}” కు తరలించబడింది: {count} ({from})",
   "desktop.fence.removed": {
     "one": "కంచె తీసివేయబడింది, దానిలోని {count} అంశం తిరిగి ఉంచబడింది",
     "other": "కంచె తీసివేయబడింది, దానిలోని {count} అంశాలు తిరిగి ఉంచబడ్డాయి"

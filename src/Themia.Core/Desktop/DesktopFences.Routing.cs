@@ -12,7 +12,7 @@ public static partial class DesktopFences
 {
     /// <summary>
     /// [S-13004] [S-19610] The id of the fence of <paramref name="view"/> a new <paramref name="item"/> arrives in by its rules:
-    /// the first, in the view's order (<see cref="Holders"/>: the same whatever layout comes first or how each draws them),
+    /// the first in turn (<see cref="InTurn"/>),
     /// whose rules it matches (<see cref="FenceRules.Matches"/>); null when none takes it. [S-13023] A search fence holds no
     /// desktop item: never.
     /// </summary>
@@ -20,7 +20,7 @@ public static partial class DesktopFences
     {
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(item);
-        foreach (var (id, fence) in Holders(view))
+        foreach (var (id, fence) in InTurn(view))
         {
             if (fence.Source != FenceSource.Search && FenceRules.Matches(fence.Rules, item))
             {
@@ -46,7 +46,7 @@ public static partial class DesktopFences
 
         foreach (var view in state.Views.Where(view => !ReferenceEquals(view, first)))
         {
-            foreach (var (id, fence) in Holders(view))
+            foreach (var (id, fence) in InTurn(view))
             {
                 if (fence.Source != FenceSource.Search && Names(fence, item))
                 {
@@ -83,12 +83,8 @@ public static partial class DesktopFences
             stamp.Append(view.Id).Append('\u001e');
             foreach (var on in fences)
             {
-                var rules = on.Fence.Rules;
                 stamp.Append(on.Id).Append('\u001f').Append(on.Fence.Source).Append('\u001f')
-                    .AppendJoin(',', rules?.Types ?? []).Append('\u001f')
-                    .AppendJoin(',', rules?.Extensions ?? []).Append('\u001f')
-                    .Append(rules?.NameContains).Append('\u001f')
-                    .Append(rules?.Everything).Append('\u001f')
+                    .Append(FenceRules.Stamp(on.Fence.Rules)).Append('\u001f')
                     .AppendJoin('\u001f', on.Fence.Items).Append('\u001e');
             }
 
@@ -122,13 +118,7 @@ public static partial class DesktopFences
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(listing);
-        var listed = new Dictionary<string, DesktopItem>(DesktopItemKeys.Comparer);
-        foreach (var item in listing)
-        {
-            listed.TryAdd(item.Key, item);
-        }
-
-        DesktopItem? Known(string key) => listed.TryGetValue(key, out var item) ? item : DesktopItemKeys.IsOwn(key) ? own?.Invoke(key) : null;
+        var listed = ByKey(listing);
 
         // Let go first, on every view: what one fence has no more another may take.
         var letGo = new List<(Arrangement Layout, List<string> Keys)>();
@@ -137,12 +127,7 @@ public static partial class DesktopFences
             var gone = new List<string>();
             foreach (var (_, fence) in On(layout))
             {
-                var stale = fence.Source switch
-                {
-                    FenceSource.Search => [.. fence.Items],
-                    FenceSource.Desktop => fence.Items.Where(key => Known(key) is { } item && !Collects(fence, item)).ToList(),
-                    _ => [],
-                };
+                var stale = Stale(fence, listed, own);
                 fence.Items.RemoveAll(stale.Contains);
                 gone.AddRange(stale);
             }
@@ -152,13 +137,9 @@ public static partial class DesktopFences
 
         foreach (var layout in state.Views.Select(v => v.Arrangement))
         {
-            var here = DesktopViews.Shown(layout.View);
-            foreach (var on in On(layout).Where(on => on.Fence.Source == FenceSource.Desktop).ToList())
+            foreach (var on in InTurn(On(layout).Where(on => on.Fence.Source == FenceSource.Desktop)).ToList())
             {
-                // [S-25126] [S-24953] Free items alone: what a fence holds, on this view or another, is that fence's.
-                var taken = new HashSet<string>(AllHeld(state), DesktopItemKeys.Comparer);
-                var wanted = DesktopItemOrder.Sort(listed.Values.Where(item => !taken.Contains(item.Key)
-                    && (here.Contains(item.Key) ? Collects(on.Fence, item) : Names(on.Fence, item))));
+                var wanted = Loose(state, layout.View, on.Fence, listed.Values);
                 if (wanted.Count > 0)
                 {
                     MoveIn(layout, on.Widget.Id, [.. wanted.Select(item => item.Key)], on.Fence.Items.Count, icon);

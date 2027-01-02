@@ -37,6 +37,7 @@
   "desktop.fence.fromSelection": "Creează un chenar din selecție",
   "desktop.fence.collectsThis": "Acest chenar adună: {what}",
   "desktop.fence.collects": "„{name}” adună: {what}",
+  "desktop.fence.sorted": "Mutate în „{name}”: {count} ({from})",
   "desktop.fence.removed": {
     "one": "Chenar eliminat, {count} element pus înapoi",
     "few": "Chenar eliminat, {count} elemente puse înapoi",

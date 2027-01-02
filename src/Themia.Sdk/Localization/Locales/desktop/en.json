@@ -38,6 +38,7 @@
   "desktop.fence.fromSelection": "Create fence from selection",
   "desktop.fence.collectsThis": "This fence collects: {what}",
   "desktop.fence.collects": "“{name}” collects: {what}",
+  "desktop.fence.sorted": "Moved to “{name}”: {count} ({from})",
   "desktop.fence.removed": {
     "one": "Fence removed, its {count} item put back",
     "other": "Fence removed, its {count} items put back"

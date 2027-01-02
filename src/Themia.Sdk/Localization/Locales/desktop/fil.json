@@ -36,6 +36,7 @@
   "desktop.fence.fromSelection": "Gumawa ng fence mula sa napili",
   "desktop.fence.collectsThis": "Tinitipon ng fence na ito: {what}",
   "desktop.fence.collects": "Tinitipon ng “{name}”: {what}",
+  "desktop.fence.sorted": "Inilipat sa “{name}”: {count} ({from})",
   "desktop.fence.removed": {
     "one": "Inalis ang fence, ibinalik ang {count} item nito",
     "other": "Inalis ang fence, ibinalik ang {count} item nito"

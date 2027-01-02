@@ -36,6 +36,7 @@
   "desktop.fence.fromSelection": "ከተመረጡት አጥር ፍጠር",
   "desktop.fence.collectsThis": "ይህ አጥር የሚሰበስበው፦ {what}",
   "desktop.fence.collects": "“{name}” የሚሰበስበው፦ {what}",
+  "desktop.fence.sorted": "ወደ “{name}” ተዛውሯል፦ {count} ({from})",
   "desktop.fence.removed": {
     "one": "አጥሩ ተወግዷል፣ {count} ንጥሉ ተመልሷል",
     "other": "አጥሩ ተወግዷል፣ {count} ንጥሎቹ ተመልሰዋል"

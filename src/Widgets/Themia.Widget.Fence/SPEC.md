@@ -103,7 +103,9 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
   ([S-13004]): All items (root [S-24808]; on, the only line; not for a search), a switch per file type (Images, Documents, Installers, Archives, Videos, Music, Shortcuts, Folders), Other
   extensions ("pdf, docx") and Name contains (typed in their boxes, each empty one with an example), under a note saying new desktop items that match arrive here (a
   collecting fence: that every match stands here; a search fence: that every matching file of its place is shown, the
-  files staying where they are; the page is then "Which items").
+  files staying where they are; the page is then "Which items"). After it, for what is put in and for desktop items: More rules › (root [S-25000]: a card per rule, named by what it
+  says, its condition, its text, size or days, and "Reverse this rule"; the five kinds to add under them; from the second rule on "Items must match": Any rule or All rules, root [S-25004]; not with All items), and once
+  there is a rule Matching now (root [S-25007]), Sort the desktop now for a fence of what is put in, with how many it would take (root [S-25006]) and, where the view has more than one fence with rules, If several fences match › their order (root [S-25005]).
 - **[S-20389]** **Found files have no sort line** (WR-136): they come newest first whatever the sort says ([S-13023]), so Sort by is there only
   for what is put in and for desktop items (`FenceConfig.OffersSort`). Look in is the one folder row (root [S-20374]). Changed
   stays a choice: its first stop, "Any time", is no amount. Test `FenceTests.S20389_`.

@@ -36,6 +36,7 @@
   "desktop.fence.fromSelection": "ایجاد حصار از موارد انتخاب‌شده",
   "desktop.fence.collectsThis": "این حصار جمع می‌کند: {what}",
   "desktop.fence.collects": "«{name}» جمع می‌کند: {what}",
+  "desktop.fence.sorted": "به «{name}» منتقل شد: {count} ({from})",
   "desktop.fence.removed": {
     "one": "حصار برداشته شد و {count} مورد آن برگردانده شد",
     "other": "حصار برداشته شد و {count} مورد آن برگردانده شد"

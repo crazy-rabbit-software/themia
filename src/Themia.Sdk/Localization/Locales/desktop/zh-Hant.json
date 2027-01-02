@@ -35,6 +35,7 @@
   "desktop.fence.fromSelection": "從選取項目建立柵欄",
   "desktop.fence.collectsThis": "此柵欄收集：{what}",
   "desktop.fence.collects": "「{name}」收集：{what}",
+  "desktop.fence.sorted": "已移到「{name}」：{count}（{from}）",
   "desktop.fence.removed": {
     "other": "已移除柵欄，並放回其中的 {count} 個項目"
   },

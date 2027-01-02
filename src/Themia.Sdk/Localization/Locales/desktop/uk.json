@@ -38,6 +38,7 @@
   "desktop.fence.fromSelection": "Створити огорожу з вибраного",
   "desktop.fence.collectsThis": "Ця огорожа збирає: {what}",
   "desktop.fence.collects": "«{name}» збирає: {what}",
+  "desktop.fence.sorted": "Переміщено до «{name}»: {count} ({from})",
   "desktop.fence.removed": {
     "one": "Огорожу прибрано, {count} елемент повернуто",
     "few": "Огорожу прибрано, {count} елементи повернуто",

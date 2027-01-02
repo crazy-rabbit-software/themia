@@ -36,6 +36,7 @@
   "desktop.fence.fromSelection": "Cipta pagar daripada pilihan",
   "desktop.fence.collectsThis": "Pagar ini mengumpulkan: {what}",
   "desktop.fence.collects": "“{name}” mengumpulkan: {what}",
+  "desktop.fence.sorted": "Dialihkan ke “{name}”: {count} ({from})",
   "desktop.fence.removed": {
     "other": "Pagar dialih keluar, {count} itemnya dikembalikan"
   },

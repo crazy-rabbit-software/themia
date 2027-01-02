@@ -36,6 +36,7 @@
   "desktop.fence.fromSelection": "निवडीतून कुंपण तयार करा",
   "desktop.fence.collectsThis": "हे कुंपण गोळा करते: {what}",
   "desktop.fence.collects": "“{name}” गोळा करते: {what}",
+  "desktop.fence.sorted": "“{name}” मध्ये हलवले: {count} ({from})",
   "desktop.fence.removed": {
     "one": "कुंपण काढले, त्यातील {count} आयटम परत ठेवला",
     "other": "कुंपण काढले, त्यातील {count} आयटम परत ठेवले"

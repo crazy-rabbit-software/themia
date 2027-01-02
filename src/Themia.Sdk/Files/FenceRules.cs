@@ -39,15 +39,33 @@ public sealed class FenceRuleSet
     /// <summary>[S-24808] It takes every desktop item, the shell's own (This PC, the Recycle Bin) too, whatever the rules above say.</summary>
     public bool Everything { get; set; }
 
+    /// <summary>[S-25000] Its further rules: by name, a shortcut's target, size or date.</summary>
+    public List<FenceRule> More { get; set; } = [];
+
+    /// <summary>[S-25004] Whether one rule is enough or all have to match.</summary>
+    public FenceCombine Combine { get; set; }
+
+    /// <summary>[S-25005] Its fence's place among those of its view that an item is offered to, 1 the first; 0: not placed, after those that are.</summary>
+    public int Place { get; set; }
+
     /// <summary>Whether any rule is set.</summary>
     [JsonIgnore]
-    public bool Any => Everything || Types.Count > 0 || Extensions.Count > 0 || NameContains.Length > 0;
+    public bool Any => Everything || FenceRules.Count(this) > 0;
 
-    public FenceRuleSet Clone() => new() { Types = [.. Types], Extensions = [.. Extensions], NameContains = NameContains, Everything = Everything };
+    public FenceRuleSet Clone() => new()
+    {
+        Types = [.. Types],
+        Extensions = [.. Extensions],
+        NameContains = NameContains,
+        Everything = Everything,
+        More = [.. More.Select(r => r.Clone())],
+        Combine = Combine,
+        Place = Place,
+    };
 }
 
 /// <summary>[S-13004] The fence rules as pure functions: what matches, and a stored set made whole.</summary>
-public static class FenceRules
+public static partial class FenceRules
 {
     /// <summary>The longest name text a rule keeps.</summary>
     public const int MaxText = 100;
@@ -75,9 +93,16 @@ public static class FenceRules
     /// [S-13004] Whether <paramref name="item"/> matches <paramref name="rules"/>: a folder for Folders, a shortcut for
     /// Shortcuts, a file whose extension is one of a chosen type's or the user's own, or a name holding the text (case
     /// aside). A shell item (This PC, the Recycle Bin) matches nothing; a shortcut matches by its kind and its name,
-    /// never by the <c>.lnk</c> it is stored as. [S-24808] A set that takes everything matches all of them.
+    /// never by the <c>.lnk</c> it is stored as. [S-24808] A set that takes everything matches all of them. One that is not known to match
+    /// does not (<see cref="Judge(FenceRuleSet?, DesktopItem)"/>).
     /// </summary>
-    public static bool Matches(FenceRuleSet? rules, DesktopItem item)
+    public static bool Matches(FenceRuleSet? rules, DesktopItem item) => Judge(rules, item) == true;
+
+    /// <summary>
+    /// [S-25001] <see cref="Matches"/> with a third answer: null where it hangs on something not known of the item (its size before it was
+    /// read). Such an item stays where it is: no fence takes it, and none that has it lets go of it.
+    /// </summary>
+    public static bool? Judge(FenceRuleSet? rules, DesktopItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
         if (rules is { Everything: true })
@@ -90,11 +115,43 @@ public static class FenceRules
             return false;
         }
 
-        if (rules.NameContains.Length > 0 && item.Name.Contains(rules.NameContains, StringComparison.OrdinalIgnoreCase))
+        // [S-25004] One that says it settles it: yes where any is enough, no where all have to.
+        var all = rules.Combine == FenceCombine.All;
+        bool? said = all;
+        foreach (var says in Says(rules, item))
         {
-            return true;
+            if (says == !all)
+            {
+                return !all;
+            }
+
+            said = says is null ? null : said;
         }
 
+        return said;
+    }
+
+    private static IEnumerable<bool?> Says(FenceRuleSet rules, DesktopItem item)
+    {
+        if (rules.NameContains.Length > 0)
+        {
+            yield return Compares(FenceRuleTest.Contains, item.Name, rules.NameContains);
+        }
+
+        if (rules.Types.Count + rules.Extensions.Count > 0)
+        {
+            yield return IsOfType(rules, item);
+        }
+
+        foreach (var rule in rules.More.Where(r => r.IsSet))
+        {
+            yield return Judge(rule, item);
+        }
+    }
+
+    /// <summary>Whether <paramref name="item"/> is of a chosen type or has one of the user's own extensions.</summary>
+    private static bool IsOfType(FenceRuleSet rules, DesktopItem item)
+    {
         switch (item.Kind)
         {
             case DesktopItemKind.Folder:
@@ -115,10 +172,10 @@ public static class FenceRules
 
     /// <summary>
     /// [S-24898] Whether a fence of <paramref name="source"/> keeps <paramref name="item"/> let go on it: one that holds what is put in it anything, one that
-    /// collects only what its rules match, a search's nothing.
+    /// collects only what its rules match ([S-25001] or what is not known yet: it lands, and is let go of once it is known), a search's nothing.
     /// </summary>
     public static bool Takes(FenceSource source, FenceRuleSet? rules, DesktopItem item)
-        => source switch { FenceSource.Held => true, FenceSource.Desktop => Matches(rules, item), _ => false };
+        => source switch { FenceSource.Held => true, FenceSource.Desktop => Judge(rules, item) != false, _ => false };
 
     /// <summary>The item the file or folder at <paramref name="path"/> is on a desktop, by its name: a shortcut by its extension.</summary>
     public static DesktopItem ItemAt(string path, string name, bool isFolder)
@@ -206,12 +263,9 @@ public static class FenceRules
             rules.Extensions = extensions;
         }
 
-        var text = new string([.. rules.NameContains.Where(c => !char.IsControl(c))]).Trim();
-        if (text.Length > MaxText)
-        {
-            text = text[..MaxText];
-        }
+        RepairMore(rules, repairs);
 
+        var text = CleanText(rules.NameContains);
         if (!string.Equals(text, rules.NameContains, StringComparison.Ordinal))
         {
             repairs.Add("a fence's name rule was trimmed");

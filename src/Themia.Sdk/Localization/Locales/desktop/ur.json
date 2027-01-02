@@ -36,6 +36,7 @@
   "desktop.fence.fromSelection": "انتخاب سے باڑ بنائیں",
   "desktop.fence.collectsThis": "یہ باڑ جمع کرتی ہے: {what}",
   "desktop.fence.collects": "“{name}” جمع کرتی ہے: {what}",
+  "desktop.fence.sorted": "“{name}” میں منتقل: {count} ({from})",
   "desktop.fence.removed": {
     "one": "باڑ ہٹا دی گئی، اس کا {count} آئٹم واپس رکھ دیا گیا",
     "other": "باڑ ہٹا دی گئی، اس کے {count} آئٹمز واپس رکھ دیے گئے"

@@ -36,6 +36,7 @@
   "desktop.fence.fromSelection": "নির্বাচন থেকে ফেন্স তৈরি করুন",
   "desktop.fence.collectsThis": "এই ফেন্স সংগ্রহ করে: {what}",
   "desktop.fence.collects": "“{name}” সংগ্রহ করে: {what}",
+  "desktop.fence.sorted": "“{name}”-এ সরানো হয়েছে: {count} ({from})",
   "desktop.fence.removed": {
     "one": "ফেন্স সরানো হয়েছে, এর {count}টি আইটেম ফেরানো হয়েছে",
     "other": "ফেন্স সরানো হয়েছে, এর {count}টি আইটেম ফেরানো হয়েছে"

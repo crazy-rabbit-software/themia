@@ -45,6 +45,9 @@ public sealed class WidgetMenuLines
     /// </summary>
     public DeviceLocation Device { get; init; } = DeviceLocation.Off;
 
+    /// <summary>[S-25005] The desktop's side of a fence's rules; null where the host has none (a test).</summary>
+    public IFenceSorting? FenceSorting { get; init; }
+
     /// <summary>
     /// [S-2851] Opens Windows' location privacy page, where location is turned on for the device and
     /// for Themia. Null where the host has none (a render, a test): the line is greyed.

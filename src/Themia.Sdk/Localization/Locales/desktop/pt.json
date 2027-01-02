@@ -36,6 +36,7 @@
   "desktop.fence.fromSelection": "Criar cerca com a seleção",
   "desktop.fence.collectsThis": "Esta cerca reúne: {what}",
   "desktop.fence.collects": "“{name}” reúne: {what}",
+  "desktop.fence.sorted": "Movido para “{name}”: {count} ({from})",
   "desktop.fence.removed": {
     "one": "Cerca removida, {count} item devolvido",
     "other": "Cerca removida, {count} itens devolvidos"

@@ -38,6 +38,169 @@ public sealed class FenceTests
         Assert.Equal("Images +3", Said(FenceSource.Search, all).Item2);
     }
 
+    [Fact]
+    public void S25008_further_rules_are_said_in_the_title_bar_and_beside_a_held_icon()
+    {
+        var rules = new FenceRuleSet
+        {
+            Types = [FenceFileType.Documents],
+            Combine = FenceCombine.All,
+            More =
+            [
+                new FenceRule { Kind = FenceRuleKind.Name, Test = FenceRuleTest.Contains, Text = "draft", Not = true },
+                FenceRules.New(FenceRuleKind.Name),
+                new FenceRule { Kind = FenceRuleKind.Size, Test = FenceRuleTest.Larger, Amount = 10 * 1024 * 1024 },
+                new FenceRule { Kind = FenceRuleKind.Target, Test = FenceRuleTest.StartsWith, Text = "steam://" },
+                new FenceRule { Kind = FenceRuleKind.Changed, Test = FenceRuleTest.Newer, Amount = 7, Not = true },
+            ],
+        };
+
+        // The one that says nothing yet is left out.
+        string[] said = ["Documents", "Does not contain \u201Cdraft\u201D", "Larger than 10 MB", "Shortcut target: Starts with \u201Csteam://\u201D", "Not: Date modified: Newer than 7 days"];
+        var (whole, brief) = FenceFilter.Words(FenceSource.Desktop, rules);
+        Assert.Equal(("All of: " + string.Join(", ", said), "All of: Documents +4"), (whole?.Text, brief?.Text));
+        Assert.Equal("All of: " + string.Join(", ", said.Take(3)) + " +2", ((IHoldsDesktopItems)new FenceConfig { Source = FenceSource.Desktop, Rules = rules }).Takes);
+
+        // One rule alone is not "all of" anything; a fence that holds what is put in it says nothing.
+        rules.More.Clear();
+        Assert.Equal("Documents", FenceFilter.Brief(rules));
+        Assert.Empty(((IHoldsDesktopItems)new FenceConfig { Rules = rules }).Takes);
+        Assert.Null(FenceFilter.Say(FenceRules.New(FenceRuleKind.Target)));
+    }
+
+    [Fact]
+    public void S25000_further_rules_are_stored_and_read_back_and_an_old_fence_has_none()
+    {
+        var config = Full();
+        config.Rules.More = [new FenceRule { Kind = FenceRuleKind.Changed, Test = FenceRuleTest.Older, Amount = 30, Not = true }];
+        (config.Rules.Combine, config.Rules.Place) = (FenceCombine.All, 2);
+
+        var back = Assert.IsType<FenceConfig>(JsonSerializer.Deserialize(JsonSerializer.Serialize<WidgetConfig>(config, StateJson.WidgetConfig), StateJson.WidgetConfig));
+        Assert.Empty(back.Repair());
+        Assert.Equal(FenceRules.Stamp(config.Rules), FenceRules.Stamp(back.Rules));
+        Assert.Equal(FenceRules.Stamp(config.Rules), FenceRules.Stamp(((FenceConfig)config.Clone()).Rules));
+
+        // As one was stored before it had any.
+        var json = System.Text.Json.Nodes.JsonNode.Parse(JsonSerializer.Serialize<WidgetConfig>(Full(), StateJson.WidgetConfig))!.AsObject();
+        var stored = json["rules"]!.AsObject();
+        Assert.True(stored.Remove("more") && stored.Remove("combine") && stored.Remove("place"));
+        var old = Assert.IsType<FenceConfig>(JsonSerializer.Deserialize<WidgetConfig>(json.ToJsonString(), StateJson.WidgetConfig));
+        Assert.Empty(old.Repair());
+        Assert.Empty(old.Rules.More);
+        Assert.Equal(FenceCombine.Any, old.Rules.Combine);
+    }
+
+    /// <summary>A desktop of made-up counts that notes what it was asked.</summary>
+    private sealed class Desktop(IHoldsDesktopItems? other = null) : IFenceSorting
+    {
+        public List<string> Asked { get; } = [];
+
+        public (int Matching, int Loose) Now { get; set; } = (7, 3);
+
+        public (int Matching, int Loose) Count(IHoldsDesktopItems fence) => Now;
+
+        public IReadOnlyList<IHoldsDesktopItems> Order(IHoldsDesktopItems fence) => other is null ? [fence] : [other, fence];
+
+        public void Reorder(IHoldsDesktopItems fence, int from, int to) => Asked.Add($"{from}>{to}");
+
+        public void SortNow(IHoldsDesktopItems fence) => Asked.Add("sort");
+
+        public IDisposable Watch(Action read) => new MemoryStream();
+    }
+
+    private static WidgetMenuLines Page(FenceConfig fence, IFenceSorting? desktop, Action? saved = null)
+    {
+        var menu = new WidgetMenuLines(saved ?? (() => { })) { FenceSorting = desktop };
+        new FenceModule().MenuLines(menu, fence);
+        return menu;
+    }
+
+    [Fact]
+    public void S25000_a_new_fences_page_shows_one_more_line_and_the_rest_once_it_has_rules()
+    {
+        string[] further = [FenceStr.Fence_More.Text(), FenceStr.Fence_Matching.Text(), FenceStr.Fence_SortNow.Text(), FenceStr.Fence_Order.Text()];
+        string[] Shown(FenceConfig fence, IFenceSorting? desktop) => [.. further.Where(f => Page(fence, desktop).Lines.Any(l => l.Text?.StartsWith(f, StringComparison.Ordinal) == true))];
+        var images = new FenceRuleSet { Types = [FenceFileType.Images] };
+        var two = new Desktop(new FenceConfig { Rules = images });
+
+        Assert.Equal(further[..1], Shown(new FenceConfig(), two));
+        Assert.Equal(further, Shown(new FenceConfig { Rules = images }, two));
+        Assert.Equal(further[..3], Shown(new FenceConfig { Rules = images }, new Desktop()));
+        Assert.Equal(further[..1], Shown(new FenceConfig { Rules = images }, null));
+
+        // A collecting fence sorts by itself; all items has no further rules; a search looks elsewhere.
+        Assert.Equal([further[0], further[1], further[3]], Shown(new FenceConfig { Source = FenceSource.Desktop, Rules = images }, two));
+        Assert.Equal(further[1..], Shown(new FenceConfig { Rules = new FenceRuleSet { Everything = true } }, two));
+        Assert.Empty(Shown(new FenceConfig { Source = FenceSource.Search, Rules = images }, two));
+    }
+
+    [Fact]
+    public void S25006_sort_now_asks_the_desktop_once_and_is_off_with_nothing_loose()
+    {
+        var desktop = new Desktop();
+        var fence = new FenceConfig { Rules = new FenceRuleSet { Types = [FenceFileType.Images] } };
+        SettingsCommand Line() => Page(fence, desktop).Lines.OfType<SettingsCommand>().Single(l => l.Key == "sortNow");
+
+        Assert.Equal((false, FenceStr.Fence_SortNow.Text() + " (3)"), (Line().Disabled, Line().Text));
+        Line().Run();
+        Assert.Equal(["sort"], desktop.Asked);
+        desktop.Now = (7, 0);
+        Assert.True(Line().Disabled);
+    }
+
+    [Fact]
+    public void S25004_how_rules_count_together_is_asked_from_the_second_on()
+    {
+        var fence = new FenceConfig { Rules = new FenceRuleSet { More = [FenceRules.New(FenceRuleKind.Size)] } };
+        IReadOnlyList<SettingsLine> Inside() => Page(fence, null).Lines.OfType<SettingsSubmenu>().Single(l => l.Text == FenceStr.Fence_More.Text()).Lines;
+
+        Assert.DoesNotContain(Inside(), l => l.Text == FenceStr.Fence_Combine.Text());
+        fence.Rules.Types.Add(FenceFileType.Images);
+        var asked = Assert.IsType<SettingsChoice>(Inside()[0]);
+        asked.Options.Single(o => o.Text == FenceStr.Fence_Combine_All.Text()).Pick();
+        Assert.Equal(FenceCombine.All, fence.Rules.Combine);
+    }
+
+    [Fact]
+    public void S25000_does_not_contain_is_a_condition_and_the_others_are_turned_round()
+    {
+        var rule = new FenceRule { Kind = FenceRuleKind.Name, Text = "draft" };
+        var fence = new FenceConfig { Rules = new FenceRuleSet { More = [rule] } };
+        SettingsSubmenu Card() => Page(fence, null).Lines.OfType<SettingsSubmenu>().Single(l => l.Text == FenceStr.Fence_More.Text());
+        IReadOnlyList<SettingsLine> Lines() => Card().Lines.OfType<SettingsSubmenu>().Single(l => l.Text == FenceFilter.Say(rule)).Lines;
+        void Pick(string condition) => Lines().OfType<SettingsChoice>().First().Options.Single(o => o.Text == condition).Pick();
+        bool Turns() => Lines().Any(l => l.Text == FenceStr.Fence_Rule_Reverse.Text());
+
+        Assert.False(Turns());
+        Pick(FenceStr.Fence_Test_NotContains.Text());
+        Assert.Equal((FenceRuleTest.Contains, true), (rule.Test, rule.Not));
+        Assert.Equal("Does not contain \u201Cdraft\u201D", FenceFilter.Say(rule));
+
+        // To another condition: not turned round by the way.
+        Pick(FenceStr.Fence_Test_EndsWith.Text());
+        Assert.Equal((FenceRuleTest.EndsWith, false), (rule.Test, rule.Not));
+        Assert.True(Turns());
+
+        // One that is stays so from condition to condition.
+        rule.Not = true;
+        Pick(FenceStr.Fence_Test_StartsWith.Text());
+        Assert.Equal((FenceRuleTest.StartsWith, true), (rule.Test, rule.Not));
+        Pick(FenceStr.Fence_Test_Contains.Text());
+        Assert.Equal((FenceRuleTest.Contains, false), (rule.Test, rule.Not));
+    }
+
+    [Theory]
+    [InlineData(FenceSource.Desktop, true)]
+    [InlineData(FenceSource.Held, false)]
+    public void S25003_only_a_collecting_fence_says_its_days_are_checked_at_midnight(FenceSource source, bool says)
+    {
+        var rule = FenceRules.New(FenceRuleKind.Changed);
+        var fence = new FenceConfig { Source = source, Rules = new FenceRuleSet { More = [rule] } };
+        var card = Page(fence, null).Lines.OfType<SettingsSubmenu>().Single(l => l.Text == FenceStr.Fence_More.Text());
+        var lines = card.Lines.OfType<SettingsSubmenu>().Single(l => l.Text == FenceFilter.Say(rule)).Lines;
+        Assert.Equal(says, lines.Any(l => l.Text == FenceStr.Fence_Rule_DayNote.Text()));
+    }
+
     private static FenceConfig Full() => new()
     {
         Name = "Work",

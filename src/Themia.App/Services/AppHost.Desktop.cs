@@ -29,6 +29,7 @@ internal sealed partial class AppHost
         _command.DesktopChanged += Files.HostDesktopItems.Instance.OnNotification;
         HostDesktopItems.Instance.Listed += OnDesktopListed;
         StartDesk();
+        StartFenceSorting();
         DesktopIcons.Hold();
 
         // [S-5506] [S-5511] The desktop's namespace read and watched (the read reconciles as a first read
@@ -45,6 +46,7 @@ internal sealed partial class AppHost
         _command.ShellRestarted -= OnDesktopShellRestarted;
         _command.DesktopChanged -= Files.HostDesktopItems.Instance.OnNotification;
         HostDesktopItems.Instance.Listed -= OnDesktopListed;
+        StopFenceSorting();
         StopDesk();
         Files.HostDesktopItems.Instance.Stop();
         DesktopIcons.Release();
@@ -187,6 +189,8 @@ internal sealed partial class AppHost
             Mutate(state => ReconcileDesktop(state, plan, spots, drops: true), undo: step, effect: effect);
             _returns.Done(plan);
         }
+
+        CollectByFacts(listing);
 
         // [S-5552] What New › made is on the desktop now: its rename box opens, the item selected.
         if (_renameArrival is { } arrival)

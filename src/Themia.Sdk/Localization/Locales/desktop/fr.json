@@ -36,6 +36,7 @@
   "desktop.fence.fromSelection": "Créer un cadre à partir de la sélection",
   "desktop.fence.collectsThis": "Ce cadre rassemble : {what}",
   "desktop.fence.collects": "« {name} » rassemble : {what}",
+  "desktop.fence.sorted": "Déplacé vers « {name} » : {count} ({from})",
   "desktop.fence.removed": {
     "one": "Cadre supprimé, son {count} élément est remis en place",
     "other": "Cadre supprimé, ses {count} éléments sont remis en place"

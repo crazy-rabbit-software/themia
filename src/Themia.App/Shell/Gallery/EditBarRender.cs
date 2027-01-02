@@ -429,6 +429,9 @@ internal static partial class EditBarRender
         // [S-2351] A fence: its name and its rules' texts asked in place, in their own cards.
         PropsCard[] fence = [new(new WidgetId("fence"), 140, 160, 300, 240, true, Config: """{"name":"Work"}""")];
 
+        // [S-25000] One with further rules, all of which have to match.
+        PropsCard[] fenceRuled = [fence[0] with { Config = FenceSample.Ruled }];
+
         PropsCard[] fenceFound = [new(new WidgetId("fence"), 140, 160, 300, 240, true, Config: """{ "name": "Slides", "source": "search", "query": { "folder": "D:\\Northwind" } }""")];
 
         // [S-20376] The gallery over a folder and over one picture (its card the sample pictures); [S-20382] the batteries; [S-20387] the agenda.
@@ -506,6 +509,7 @@ internal static partial class EditBarRender
         SymbolRender.UseFixture();
         AppServices.ScreenTime ??= new SampleScreenTime();
         AppServices.Gallery ??= new GalleryService(ticker, screen.DispatcherQueue);
+        AppServices.FenceSorting ??= new FenceSample();
         UseSamplePools();
 
         // [S-1931] The cards read, and their pages offer, the sample PC's drives, devices and adapters, never this PC's.
@@ -679,6 +683,12 @@ internal static partial class EditBarRender
             // [S-2351] What a line asks, asked in place in its own card: a list's Add… refused and given, a list item's Rename….
             (fence, "fence", null, null, null),
             (fence, "fence-rules", "w/" + FenceRules, null, null),
+            (fenceRuled, "fence-ruled", null, null, null),
+            (fenceRuled, "fence-more", "w/" + FenceSample.More, null, null),
+            (fenceRuled, "fence-more-name", "w/" + FenceSample.More + "/" + FenceSample.NameRule, null, null),
+            (fenceRuled, "fence-more-size", "w/" + FenceSample.More + "/" + FenceSample.SizeRule, null, null),
+            (fenceRuled, "fence-more-date", "w/" + FenceSample.More + "/" + FenceSample.DateRule, null, null),
+            (fenceRuled, "fence-order", "w/" + FenceSample.Several, null, null),
             (fenceFound, "fence-found", null, null, null),
             (countdown, "vocabulary-add", "w/Feeds/" + Str.Menu_Add.Text(), null, Vocabulary),
             (countdown, "vocabulary-add-refused", "w/Feeds/" + Str.Menu_Add.Text(), "feed", Vocabulary),

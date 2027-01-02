@@ -36,6 +36,7 @@
   "desktop.fence.fromSelection": "Seçimden çerçeve oluştur",
   "desktop.fence.collectsThis": "Bu çerçevenin topladıkları: {what}",
   "desktop.fence.collects": "“{name}” çerçevesinin topladıkları: {what}",
+  "desktop.fence.sorted": "“{name}” çerçevesine taşındı: {count} ({from})",
   "desktop.fence.removed": {
     "one": "Çerçeve kaldırıldı, içindeki {count} öğe geri kondu",
     "other": "Çerçeve kaldırıldı, içindeki {count} öğe geri kondu"

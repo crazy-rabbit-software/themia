@@ -48,7 +48,7 @@ public static class SmallIcons
     {
         ArgumentNullException.ThrowIfNull(kept);
         return own is null ? new DesktopItem(key, DesktopItemKeys.FallbackName(key), DesktopItemKind.File)
-            : new DesktopItem(key, own.OwnName, DesktopItemKind.File) { Emoji = own.IconEmoji, Glyph = own.Thing is { } thing ? DeskThings.Remembered(thing).Glyph : null, Look = $"{Look(own)}|{kept.Stamp(key, own)}" };
+            : new DesktopItem(key, own.OwnName, DesktopItemKind.File) { Emoji = own.IconEmoji, Glyph = own.Thing is { } thing ? DeskThings.Remembered(thing).Glyph : null, Look = $"{Look(own)}|{kept.Stamp(key, own)}", Facts = new FenceFacts(FenceFacts.None, FenceFacts.None, FenceFacts.None, own.Target) };
     }
 }
 

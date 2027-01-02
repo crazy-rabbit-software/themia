@@ -36,6 +36,7 @@
   "desktop.fence.fromSelection": "தேர்ந்தெடுத்தவற்றிலிருந்து வேலியை உருவாக்கு",
   "desktop.fence.collectsThis": "இந்த வேலி சேகரிப்பவை: {what}",
   "desktop.fence.collects": "“{name}” சேகரிப்பவை: {what}",
+  "desktop.fence.sorted": "“{name}” க்கு நகர்த்தப்பட்டது: {count} ({from})",
   "desktop.fence.removed": {
     "one": "வேலி அகற்றப்பட்டது, அதன் {count} உருப்படி மீண்டும் வைக்கப்பட்டது",
     "other": "வேலி அகற்றப்பட்டது, அதன் {count} உருப்படிகள் மீண்டும் வைக்கப்பட்டன"

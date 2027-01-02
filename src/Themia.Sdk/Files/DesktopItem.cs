@@ -37,6 +37,9 @@ public sealed record DesktopItem(string Key, string Name, DesktopItemKind Kind, 
     /// <summary>[S-21778] What its icon is drawn from beyond its key; another is another icon. Never shown nor logged.</summary>
     public string Look { get; init; } = string.Empty;
 
+    /// <summary>[S-25001] Its size, age and target for the fences' rules; null while no fence asks for them, or they could not be read.</summary>
+    public FenceFacts? Facts { get; init; }
+
     /// <summary>[S-21778] What a small icon of it was drawn for: the same again is the same icon.</summary>
     public string Drawn => Look.Length == 0 ? Key : $"{Key}\t{Look}";
 }

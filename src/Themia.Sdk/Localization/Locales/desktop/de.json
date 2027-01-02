@@ -36,6 +36,7 @@
   "desktop.fence.fromSelection": "Symbolrahmen aus Auswahl erstellen",
   "desktop.fence.collectsThis": "Dieser Symbolrahmen sammelt: {what}",
   "desktop.fence.collects": "„{name}“ sammelt: {what}",
+  "desktop.fence.sorted": "Nach „{name}“ verschoben: {count} ({from})",
   "desktop.fence.removed": {
     "one": "Symbolrahmen entfernt, {count} Element zurückgelegt",
     "other": "Symbolrahmen entfernt, {count} Elemente zurückgelegt"

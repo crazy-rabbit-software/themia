@@ -135,8 +135,8 @@ public static class FenceSearch
         ArgumentNullException.ThrowIfNull(rules);
         ArgumentNullException.ThrowIfNull(query);
         ArgumentNullException.ThrowIfNull(file);
-        // [S-24808] "All items" is about the desktop's: a search shows what its other rules name.
-        var named = rules.Everything ? new FenceRuleSet { Types = rules.Types, Extensions = rules.Extensions, NameContains = rules.NameContains } : rules;
+        // [S-24808] [S-25000] "All items" and the further rules are about the desktop's: a search shows what its types, extensions and name text name.
+        var named = new FenceRuleSet { Types = rules.Types, Extensions = rules.Extensions, NameContains = rules.NameContains };
         if (!FenceRules.Matches(named, FenceRules.ItemAt(file.Path, file.Name, file.IsFolder)))
         {
             return false;

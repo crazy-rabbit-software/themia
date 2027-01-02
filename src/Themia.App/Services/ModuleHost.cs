@@ -40,6 +40,7 @@ internal static class ModuleHost
         {
             OpenSetting = openSetting,
             Device = AppServices.DeviceLocationNow,
+            FenceSorting = AppServices.FenceSorting,
             OpenLocationSettings = AppServices.DeviceLocation is null ? null : DeviceLocationService.OpenSettings,
         };
         try

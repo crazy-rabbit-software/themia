@@ -43,6 +43,7 @@ internal static partial class SettingsCheck
         new(["gallery"], "Shuffle", "the order they come in; the sample keeps one (ImageFilesTests.S304, GalleryMemoryTests.S3412)"),
         new(["gallery"], "Slide time", "how long one stays (GalleryLayoutTests.S1620)"),
         new(["fence"], "New items", "which new files it takes from the desktop (DesktopFencesTests, FenceRulesTests)"),
+        new(["fence"], "More rules", "which files it takes from the desktop (FenceRuleTests, FenceSortingTests)"),
         new(["fence"], "Sort by", "the order of the desktop's own icons in it (DesktopSortTests)"),
         new(["fence"], "Shows", "what of this PC's files it holds; the sample's are given (FenceSourceTests)"),
         new(["fence"], "Which items", "what of this PC's files it holds (FenceSourceTests, FenceRulesTests)"),

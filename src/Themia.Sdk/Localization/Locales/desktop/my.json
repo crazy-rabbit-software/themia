@@ -35,6 +35,7 @@
   "desktop.fence.fromSelection": "ရွေးထားသည်များမှ ခြံဝင်း ဖန်တီးရန်",
   "desktop.fence.collectsThis": "ဤခြံဝင်းက စုစည်းသည်: {what}",
   "desktop.fence.collects": "“{name}” က စုစည်းသည်: {what}",
+  "desktop.fence.sorted": "“{name}” သို့ ရွှေ့ပြီး: {count} ({from})",
   "desktop.fence.removed": {
     "other": "ခြံဝင်းကို ဖယ်ရှားပြီး ၎င်းထဲရှိ အရာ {count} ခုကို ပြန်ထားခဲ့သည်"
   },

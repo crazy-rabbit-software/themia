@@ -286,6 +286,24 @@ internal sealed class HostDesktopItems : IDesktopItems
         }
     }
 
+    private readonly FenceFactsReader _facts = new();
+    private bool _readsFacts;
+
+    /// <summary>[S-25001] A fence's rules ask for sizes, days or targets: every read from here on brings them, and one is made now. False: none does any more.</summary>
+    public void ReadFacts(bool on)
+    {
+        if (_readsFacts == on)
+        {
+            return;
+        }
+
+        _readsFacts = on;
+        if (on)
+        {
+            Refresh();
+        }
+    }
+
     /// <summary>[S-5545] [S-5547] F5, or Explorer's view settings changed: the desktop is read again (coalesced as any read).</summary>
     public void Refresh()
     {
@@ -605,12 +623,14 @@ internal sealed class HostDesktopItems : IDesktopItems
         _reading = true;
         _renames.Begin();
         var generation = _generation;
+        var facts = _readsFacts;
         _ = Task.Run(() =>
         {
             IReadOnlyList<DesktopItem>? read;
             try
             {
                 read = DesktopNamespace.Read();
+                read = facts && read is not null ? _facts.Read(read) : read;
             }
             catch (Exception ex)
             {

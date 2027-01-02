@@ -432,21 +432,26 @@ internal sealed partial class AppHost : IDesktopFences
             return false;
         }
 
-        // [S-20895] On what the display showing the fence's view shows (the one under the pointer first); with no display, on
-        // the view's design.
-        var view = at.Layout.View;
-        var surface = SurfaceUnderCursor() is { } under && string.Equals(under.CurrentViewId, view.Id, StringComparison.Ordinal)
-            ? under
-            : _windows.FirstOrDefault(w => w.IsAlive && string.Equals(w.CurrentViewId, view.Id, StringComparison.Ordinal));
         Mutate(_ =>
         {
-            var layout = surface is null ? view.Arrangement : EditArrangement(view, surface.Surface);
-            if (layout is not null)
+            if (FenceLayout(at.Layout.View) is { } layout)
             {
                 DesktopFences.MoveIn(layout, fenceId, listed, at.Fence.Fence.Items.Count, FenceIcon);
             }
         }, undo: UndoAction.Move);
         return true;
+    }
+
+    /// <summary>
+    /// [S-20895] Inside a change that puts items into a fence of <paramref name="view"/>: what the display showing the view shows (the one under
+    /// the pointer first), or the view's design with no display; null where it may not be written.
+    /// </summary>
+    private Arrangement? FenceLayout(ViewState view)
+    {
+        var surface = SurfaceUnderCursor() is { } under && string.Equals(under.CurrentViewId, view.Id, StringComparison.Ordinal)
+            ? under
+            : _windows.FirstOrDefault(w => w.IsAlive && string.Equals(w.CurrentViewId, view.Id, StringComparison.Ordinal));
+        return surface is null ? view.Arrangement : EditArrangement(view, surface.Surface);
     }
 
     /// <inheritdoc />

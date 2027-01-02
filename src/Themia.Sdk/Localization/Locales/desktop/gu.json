@@ -36,6 +36,7 @@
   "desktop.fence.fromSelection": "પસંદગીમાંથી વાડ બનાવો",
   "desktop.fence.collectsThis": "આ વાડ એકત્ર કરે છે: {what}",
   "desktop.fence.collects": "“{name}” એકત્ર કરે છે: {what}",
+  "desktop.fence.sorted": "“{name}” માં ખસેડ્યું: {count} ({from})",
   "desktop.fence.removed": {
     "one": "વાડ દૂર કરી, તેની {count} આઇટમ પાછી મૂકી",
     "other": "વાડ દૂર કરી, તેની {count} આઇટમ્સ પાછી મૂકી"

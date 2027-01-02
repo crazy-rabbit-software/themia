@@ -35,6 +35,7 @@
   "desktop.fence.fromSelection": "Ṣẹ̀dá ọgbà láti inú ohun tí a yàn",
   "desktop.fence.collectsThis": "Ọgbà yìí ń kó jọ: {what}",
   "desktop.fence.collects": "“{name}” ń kó jọ: {what}",
+  "desktop.fence.sorted": "A gbé e lọ sí “{name}”: {count} ({from})",
   "desktop.fence.removed": {
     "other": "A ti yọ ọgbà kúrò, a sì dá nǹkan {count} rẹ̀ padà"
   },

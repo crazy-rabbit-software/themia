@@ -35,6 +35,7 @@
   "desktop.fence.fromSelection": "선택 항목으로 펜스 만들기",
   "desktop.fence.collectsThis": "이 펜스가 모으는 항목: {what}",
   "desktop.fence.collects": "“{name}”에 모이는 항목: {what}",
+  "desktop.fence.sorted": "“{name}”(으)로 이동: {count} ({from})",
   "desktop.fence.removed": {
     "other": "펜스 제거됨, 항목 {count}개를 되돌려 놓음"
   },

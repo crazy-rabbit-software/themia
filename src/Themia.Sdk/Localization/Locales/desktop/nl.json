@@ -36,6 +36,7 @@
   "desktop.fence.fromSelection": "Kader maken van selectie",
   "desktop.fence.collectsThis": "Dit kader verzamelt: {what}",
   "desktop.fence.collects": "‘{name}’ verzamelt: {what}",
+  "desktop.fence.sorted": "Verplaatst naar ‘{name}’: {count} ({from})",
   "desktop.fence.removed": {
     "one": "Kader verwijderd, het {count} item erin is teruggezet",
     "other": "Kader verwijderd, de {count} items erin zijn teruggezet"

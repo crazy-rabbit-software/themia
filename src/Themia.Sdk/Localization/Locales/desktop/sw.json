@@ -36,6 +36,7 @@
   "desktop.fence.fromSelection": "Unda uzio kutoka kwa ulivyochagua",
   "desktop.fence.collectsThis": "Uzio huu hukusanya: {what}",
   "desktop.fence.collects": "“{name}” hukusanya: {what}",
+  "desktop.fence.sorted": "Imehamishiwa “{name}”: {count} ({from})",
   "desktop.fence.removed": {
     "one": "Uzio umeondolewa, kipengee chake {count} kimerudishwa",
     "other": "Uzio umeondolewa, vipengee vyake {count} vimerudishwa"

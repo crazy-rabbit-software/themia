@@ -38,6 +38,7 @@
   "desktop.fence.fromSelection": "Utwórz ramkę z zaznaczenia",
   "desktop.fence.collectsThis": "Ta ramka zbiera: {what}",
   "desktop.fence.collects": "„{name}” zbiera: {what}",
+  "desktop.fence.sorted": "Przeniesiono do „{name}”: {count} ({from})",
   "desktop.fence.removed": {
     "one": "Usunięto ramkę, {count} element wrócił na pulpit",
     "few": "Usunięto ramkę, {count} elementy wróciły na pulpit",

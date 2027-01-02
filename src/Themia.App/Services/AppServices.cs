@@ -130,6 +130,9 @@ internal static class AppServices
     internal static Themia.Core.Model.DeviceLocation? DebugDeviceLocation { get; set; }
 #endif
 
+    /// <summary>[S-25005] What a fence's page asks of the desktop about its rules: the host's; null where there is none (a render without a stand-in).</summary>
+    public static Themia.Sdk.WinUI.IFenceSorting? FenceSorting { get; internal set; }
+
     /// <summary>[S-2853] The device location as the widgets see it now: the service's, Off where there is none.</summary>
     public static Themia.Core.Model.DeviceLocation DeviceLocationNow
 #if DEBUG

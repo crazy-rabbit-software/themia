@@ -36,6 +36,7 @@
   "desktop.fence.fromSelection": "चयन से फ़ेंस बनाएँ",
   "desktop.fence.collectsThis": "यह फ़ेंस इकट्ठा करता है: {what}",
   "desktop.fence.collects": "“{name}” इकट्ठा करता है: {what}",
+  "desktop.fence.sorted": "“{name}” में ले जाया गया: {count} ({from})",
   "desktop.fence.removed": {
     "one": "फ़ेंस हटाया गया, उसका {count} आइटम वापस रखा गया",
     "other": "फ़ेंस हटाया गया, उसके {count} आइटम वापस रखे गए"

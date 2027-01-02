@@ -36,6 +36,7 @@
   "desktop.fence.fromSelection": "ಆಯ್ಕೆಯಿಂದ ಬೇಲಿ ರಚಿಸು",
   "desktop.fence.collectsThis": "ಈ ಬೇಲಿ ಸಂಗ್ರಹಿಸುತ್ತದೆ: {what}",
   "desktop.fence.collects": "“{name}” ಸಂಗ್ರಹಿಸುತ್ತದೆ: {what}",
+  "desktop.fence.sorted": "“{name}” ಗೆ ಸರಿಸಲಾಗಿದೆ: {count} ({from})",
   "desktop.fence.removed": {
     "one": "ಬೇಲಿ ತೆಗೆದುಹಾಕಲಾಗಿದೆ, ಅದರ {count} ಐಟಂ ಮರಳಿ ಇರಿಸಲಾಗಿದೆ",
     "other": "ಬೇಲಿ ತೆಗೆದುಹಾಕಲಾಗಿದೆ, ಅದರ {count} ಐಟಂಗಳನ್ನು ಮರಳಿ ಇರಿಸಲಾಗಿದೆ"

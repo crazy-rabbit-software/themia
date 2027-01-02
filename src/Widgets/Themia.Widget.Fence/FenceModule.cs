@@ -98,7 +98,7 @@ public sealed class FenceModule : IWidgetModule
 
     /// <summary>
     /// [S-10914] Its page: the title (asked), what it shows ([S-13022]: what is put in, the desktop items that match, or files
-    /// that match from a folder or drive, [S-13023]: where, how recent, how many), the standing sort and the rules ([S-13004]: file types, other extensions, a name's text). [S-19955] Its Layout tab:
+    /// that match from a folder or drive, [S-13023]: where, how recent, how many), the standing sort and the rules ([S-13004]: file types, other extensions, a name's text), then the further ones ([S-25000], <see cref="FenceRuleLines"/>). [S-19955] Its Layout tab:
     /// under the page's "List type" the kind's lines, as every list's.
     /// </summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
@@ -165,6 +165,7 @@ public sealed class FenceModule : IWidgetModule
 
         menu.Lines.Add(SettingsLine.Separator);
         menu.Lines.Add(WidgetMenuLines.Submenu(Glyphs.Folder, (fence.Source == FenceSource.Held ? FenceStr.Fence_Rules : FenceStr.Fence_Rules_Which).Text(), RuleLines(menu, fence)));
+        FenceRuleLines.Add(menu, fence);
     }
 
     /// <summary>

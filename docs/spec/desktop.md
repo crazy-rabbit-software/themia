@@ -1488,7 +1488,7 @@ module's `FenceTests`.
 - **[S-13002]** **Load** (`DesktopFences.Repair`, after every config's own repair): in each fence an invalid key and a
   repeat go; an item in two fences of one view stays in the first (the view's order) and leaves the others; an unusable
   negative scroll or an unknown sort is dropped; its rules are made whole (`FenceRules.Repair`: unknown
-  or repeated types go, an extension is made `.ext` or goes, at most 32; the name text trimmed, at most 100 characters); a
+  or repeated types go, an extension is made `.ext` or goes, at most 32; the name text trimmed, at most 100 characters; a further rule of an unknown kind goes, [S-25000]); a
   held item with no icon on its view gets one ([S-13044]). Each repair is said. Items no longer on the desktop are the
   reconcile's ([S-13003]): load has no listing. Tests `DesktopFencesTests.S13002_`, `FenceRulesTests.S13002_`.
 - **[S-13003]** **The reconcile keeps fences current** ([S-5520]): an item renamed in Explorer keeps its place in its fence
@@ -1497,13 +1497,41 @@ module's `FenceTests`.
   disk changed. Tests `DesktopFencesTests.S13003_`.
 - **[S-13004]** **Rules** (Fences' own, kept small; `FenceRuleSet`, `FenceRules.Matches`): **New items of type…** (Images,
   Documents, Installers, Archives, Videos, Music by their extensions, Shortcuts and Folders by the item's kind, and the
-  user's own extensions) and **Name contains…** (case aside). A new desktop item with no landing spot arrives in the first fence (its view's widgets' order) whose rules it
+  user's own extensions) and **Name contains…** (case aside). A new desktop item with no landing spot arrives in the first fence ([S-25005]) whose rules it
   matches, of its own view and then of the others ([S-24953]); with none it lands free ([S-5521]). A drop, a paste or New › at a point of the free desktop lands
   there, never routed. A shell item matches nothing but a fence of all items ([S-24808]). Tests `DesktopFencesTests.S13004_`, `FenceRulesTests.S13004_`.
 - **[S-24808]** **All items** (`FenceRuleSet.Everything`; its own view's alone, [S-24953]; owner, 2026-12-30: "the desktop icons should get placed into a fence as well in the
   default view"): the first line of a fence's rules. On, the fence takes every new desktop item, This PC and the Recycle Bin too,
   whatever the other rules say, and their lines are not there. Not for a search, which has no such line. The first-run Home has
   one, named "Desktop", so the first read of the desktop puts every icon in it. Tests `FenceRulesTests.S24808_`, `NoticesBootTests.S24808_`.
+- **[S-25000]** **Further rules** (owner's Fences list, 2027-01-02: "build better sorting rules"; `FenceRuleSet.More`, `FenceRule`): beside the file types, the
+  extensions and "Name contains", a fence sorts by the **name** as the desktop shows it (contains, does not contain, starts with, ends with, is exactly; case aside,
+  a letter written with its accent apart the same letter), by what a **shortcut** points to (contains, starts with), by a file's **size** (larger, smaller than; at the line
+  neither) and by the day it was **made** or **changed** (newer, older than a number of days). Each can be turned round ("not"). A folder and a shortcut have no size: no size
+  rule matches them, and one turned round does. Windows' own icons match none of them, turned round or not. A rule with no text yet does not count. At most 16. A fence stored
+  before has none and takes what it took. A search ([S-13023]) has none: it asks Windows' index. Tests `FenceRuleTests.S25000_`, `FenceTests.S25000_`.
+- **[S-25001]** **Size, days and target are read with the desktop, and only while a rule asks for them** (`FenceFactsReader`, `DesktopItem.Facts`): off the UI thread, in the same
+  read as the names. Not read: anything on a network path or a drive that is not in this PC (a desktop Windows keeps on a server), and the target of a shortcut that is in
+  the cloud alone (reading it would download it). What is not read is **not known** (`FenceRules.Judge`: a third answer): such an item is not taken, and a fence that has it
+  keeps it, unless another rule settles it. What the rules take can't be let go free either ([S-25127]). Tests `FenceRuleTests.S25001_`, `FenceSortingTests.S25001_`.
+- **[S-25002]** **A shortcut's target is what its own file says** (`ShortcutTargets`): the `.lnk` is read as bytes, a `.url` as text; the target is never started, resolved or looked
+  for, so one on a server that is gone costs nothing. A path with variables is spelled out; a Store app's shortcut names no path and has no target.
+  Kept by the shortcut's own time and size, so it is read once. Tests `ShortcutTargetsTests.S25002_`, `FenceRuleTests.S25002_`.
+- **[S-25003]** **Days are the calendar's, and change at midnight**: today is the first ("newer than 7 days": today and the six before), a date still to come is today. While a collecting
+  fence asks for days, one timer waits for the next midnight; then, and when the clock or the zone is changed or the PC wakes, the desktop is read once and the fences take and let go.
+  Any read of the desktop (a file came, was saved or went) does the same for sizes and targets (`DesktopFences.WouldCollect`: nothing changes, nothing is done). No step of undo: the
+  desktop changed. A fence for new items judges a file once, as it arrives. Tests `FenceRuleTests.S25003_`, `FenceSortingTests.S25003_`, `FenceTests.S25003_`.
+- **[S-25004]** **Any rule or all rules** (`FenceRuleSet.Combine`): asked once there are two. The chosen file types and extensions are one rule together, the name's text one, each further rule one.
+  All items is above them all. Tests `FenceRuleTests.S25004_`, `FenceTests.S25004_`.
+- **[S-25005]** **Which fence comes first** (`FenceRuleSet.Place`, `DesktopFences.Sorting`): the fences of a view with rules, in one list on each one's page ("If several fences match"), moved there as every list's
+  rows are; a fence never placed comes after those that are, in the view's order. The first that matches takes the item, new or loose. Fences of other views come after them ([S-24953]), and
+  what a fence has it keeps ([S-25126]). Tests `FenceSortingTests.S25005_`.
+- **[S-25006]** **Sort the desktop now** (`DesktopFences.SortNow`): a fence for new items takes what is there already, once: the loose icons its rules match, of its view and, as for a new file, of the
+  others ([S-24953]), never one another fence holds. One undo step, with a notice that takes it back and says how many came from which view. Tests `FenceSortingTests.S25006_`, `FenceTests.S25006_`.
+- **[S-25007]** **How many match now** stands on the page and follows the desktop while it is open (`IFenceSorting.Count`, over the listing in memory: nothing is read for it); beside Sort the desktop now, how many
+  it would take. Tests `FenceSortingTests.S25006_`.
+- **[S-25008]** **Said in words** (`FenceFilter.Say`): "Starts with “Northwind”", "Larger than 10 MB", "Not: Date modified: Newer than 7 days", and "All of: …" before several that all have to match: in the
+  title bar ([S-24899]), in the fences' list, as each rule's own name on the page, and beside an icon that can't be dragged out ([S-25128]; there the first three and how many more). Test `FenceTests.S25008_`.
 - **[S-13005]** **Into a fence**: an icon (or several) moved onto a fence's body lands on the cell under it and is the
   fence's at the place that cell stands for ([S-13041]: the desktop's one move and drop computation; several all of them,
   by where the pointer drops, [S-16461]); `DesktopFences.MoveIn`

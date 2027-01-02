@@ -38,6 +38,7 @@
   "desktop.fence.fromSelection": "Создать ограждение из выделенного",
   "desktop.fence.collectsThis": "Это ограждение собирает: {what}",
   "desktop.fence.collects": "«{name}» собирает: {what}",
+  "desktop.fence.sorted": "Перемещено в «{name}»: {count} ({from})",
   "desktop.fence.removed": {
     "one": "Ограждение удалено, {count} элемент возвращен",
     "few": "Ограждение удалено, {count} элемента возвращены",

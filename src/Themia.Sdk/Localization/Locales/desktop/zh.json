@@ -35,6 +35,7 @@
   "desktop.fence.fromSelection": "用所选内容创建栅栏",
   "desktop.fence.collectsThis": "此栅栏收集：{what}",
   "desktop.fence.collects": "“{name}”收集：{what}",
+  "desktop.fence.sorted": "已移到“{name}”：{count}（{from}）",
   "desktop.fence.removed": {
     "other": "已移除栅栏，其中的 {count} 个项目已放回"
   },

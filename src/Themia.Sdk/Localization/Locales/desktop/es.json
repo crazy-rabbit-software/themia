@@ -36,6 +36,7 @@
   "desktop.fence.fromSelection": "Crear marco con la selección",
   "desktop.fence.collectsThis": "Este marco reúne: {what}",
   "desktop.fence.collects": "“{name}” reúne: {what}",
+  "desktop.fence.sorted": "Movido a “{name}”: {count} ({from})",
   "desktop.fence.removed": {
     "one": "Marco quitado; su {count} elemento ha vuelto al escritorio",
     "other": "Marco quitado; sus {count} elementos han vuelto al escritorio"

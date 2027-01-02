@@ -40,6 +40,7 @@
   "desktop.fence.fromSelection": "إنشاء إطار من التحديد",
   "desktop.fence.collectsThis": "يجمع هذا الإطار: {what}",
   "desktop.fence.collects": "يجمع “{name}”: {what}",
+  "desktop.fence.sorted": "نُقل إلى “{name}”: {count} ({from})",
   "desktop.fence.removed": {
     "zero": "أُزيل الإطار وأُعيد {count} عنصر منه",
     "one": "أُزيل الإطار وأُعيد {count} عنصر منه",
