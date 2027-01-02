@@ -7,6 +7,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Widget.Scratchpad;
 using Xunit;
 
 namespace Themia.Modules.Tests;
@@ -91,6 +92,17 @@ public sealed class WidgetColoursTests
 
         ((IListDensity)list.Config).Density = ItemDensity.Compact;
         Assert.Equal([ColourRole.Critical], Slots(list).Select(s => s.Role));
+    }
+
+    /// <summary>[S-25137] Found by --check colours: the pad's only colour marks the selected tool.</summary>
+    [Fact]
+    public void S24915_a_scratchpad_without_its_tools_has_no_colour_for_the_selected_one()
+    {
+        var pad = Widget("scratchpad", "a");
+        Assert.Equal([ColourRole.Accent], Slots(pad).Select(s => s.Role));
+
+        ((ScratchpadConfig)pad.Config).HiddenParts = [ScratchpadPart.Tools];
+        Assert.Empty(Slots(pad));
     }
 
     [Fact]

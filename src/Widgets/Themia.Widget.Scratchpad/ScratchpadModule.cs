@@ -8,6 +8,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Parts;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Scratchpad;
 
@@ -34,7 +35,8 @@ public sealed class ScratchpadModule : IWidgetModule
         Glyph = Glyph,
         Sizing = c => ScratchpadLayout.Sizing((ScratchpadConfig)c),
         Traits = WidgetTraits.None,
-        Colours = static _ => [CommonSlots.Main(Str.Widget_Colours_Selected)],
+        // Only the tools mark what is selected.
+        Colours = static c => PartRules.Shows((ScratchpadConfig)c, ScratchpadPart.Tools) ? [CommonSlots.Main(Str.Widget_Colours_Selected)] : [],
         Add = new(AddFolderId.Notes, 0, 1),
     };
 
