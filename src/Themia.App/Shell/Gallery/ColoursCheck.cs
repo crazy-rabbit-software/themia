@@ -17,7 +17,8 @@ namespace Themia.App.Shell.Gallery;
 /// <summary>
 /// [S-24920] Debug only: the colours a widget says it has against those it draws. Every kind in every style, at its min, natural and max, in its default and each
 /// preview state, on the sample machine, with a colour of its own in every slot: a slot no state draws is a finding, and so is a part that kept the theme's colour for
-/// a slot. What a kind draws in a role it has no slot for is listed beside it (a status mark, a failure), no finding.
+/// a slot. [S-25137] On its card and Transparent, and after each change on its Layout tab: a slot offered then that is not drawn where it was before is a
+/// finding too. What a kind draws in a role it has no slot for is listed beside it (a status mark, a failure), no finding.
 /// </summary>
 internal static class ColoursCheck
 {
@@ -45,8 +46,8 @@ internal static class ColoursCheck
         "colours",
         "<out.txt> [--theme light|dark] [--kinds a,b]",
         """
-        every kind (or those named) in every style and state, each of its colours changed: one it never draws, or a part that kept the theme's,
-        is a finding, PASS or FAIL [S-24920]; beside each kind the roles it draws without a slot
+        every kind (or those named) in every style and state, on its card and Transparent, each of its colours changed: one it never draws, or a part that kept the theme's,
+        is a finding, PASS or FAIL [S-24920], and one still offered after a change of its layout took it away [S-25137]; beside each kind the roles it draws without a slot
         """,
         RunAsync,
         Theme: args => string.Equals(RenderCommandLine.Option(args, "--theme"), "light", StringComparison.OrdinalIgnoreCase) ? AppTheme.Light : AppTheme.Dark);
@@ -77,15 +78,17 @@ internal static class ColoursCheck
             var styles = WidgetStyles.For(kind).Select(s => ((int?)s.Value, s.Name)).DefaultIfEmpty(((int?)null, "-"));
             foreach (var (style, name) in styles)
             {
-                var (drawn, kept, failed) = await DrawnAsync(page, host, kind, style).ConfigureAwait(true);
-                var config = Styled(kind, style);
-                var slots = ModuleCatalog.Of(kind).Colours(config);
-                List<string> wrong =
-                [
-                    .. slots.Where(s => !drawn.ContainsKey(s.Role) && !Unseen.ContainsKey((kind.Value, s.Role))).Select(s => $"{ColourSlots.Key(s.Role)} '{s.Label.Text()}' is never drawn"),
-                    .. kept.Select(k => $"{ColourSlots.Key(k)} keeps the theme's colour somewhere"),
-                    .. failed,
-                ];
+                var model = Styled(kind, style);
+                var slots = SlotsOf(model);
+                var (drawn, kept, failed) = await DrawnAsync(page, host, kind, style, null).ConfigureAwait(true);
+                List<string> wrong = [.. Wrong(kind, slots, drawn, kept, failed)];
+                if (slots.Count > 0)
+                {
+                    var bare = await DrawnAsync(page, host, kind, style, Bare).ConfigureAwait(true);
+                    wrong.AddRange(Wrong(kind, slots, bare.Drawn, bare.Kept, bare.Failed).Select(w => $"Transparent: {w}"));
+                    wrong.AddRange(await ChangedAsync(page, host, model, style, drawn).ConfigureAwait(true));
+                }
+
                 findings += wrong.Count;
                 var others = drawn.Where(d => slots.All(s => s.Role != d.Key)).Select(d => $"{ColourSlots.Key(d.Key)} ({d.Value})");
                 lines.Add($"{(wrong.Count == 0 ? "ok" : "FINDING")}\t{kind.Value}\t{name}\tslots: {string.Join(", ", slots.Select(s => $"{ColourSlots.Key(s.Role)}={s.Label.Text()}"))}\tno slot: {string.Join(", ", others)}\t{string.Join("; ", wrong)}");
@@ -99,19 +102,71 @@ internal static class ColoursCheck
         return findings == 0 ? RenderCommandLine.Passed : RenderCommandLine.Failed;
     }
 
-    private static WidgetConfig Styled(WidgetId kind, int? style)
+    private static WidgetInstance Styled(WidgetId kind, int? style)
     {
-        var config = WidgetConfig.CreateDefault(kind);
+        var model = WidgetInstance.Create(kind, new FracRect(0, 0, 0.1, 0.1));
         if (style is { } value)
         {
-            WidgetStyles.Set(config, value);
+            WidgetStyles.Set(model.Config, value);
         }
 
-        return config;
+        return model;
     }
 
-    /// <summary>What one face draws over all its states, which stand side by side: each role with the first state it was seen in, and the slots a part kept the theme's colour for.</summary>
-    private static async Task<(SortedDictionary<ColourRole, string> Drawn, SortedSet<ColourRole> Kept, List<string> Failed)> DrawnAsync(Canvas page, NoticeRender.RenderCardHost host, WidgetId kind, int? style)
+    private static IReadOnlyList<ColourSlot> SlotsOf(WidgetInstance model) => ModuleCatalog.Of(model.Kind).Colours(model.Config);
+
+    private static void Bare(WidgetInstance model) => model.Background = WidgetGrounds.On(WidgetGround.Transparent, WidgetGrounds.AppWide, model.Background);
+
+    private static IEnumerable<string> Wrong(WidgetId kind, IReadOnlyList<ColourSlot> slots, SortedDictionary<ColourRole, string> drawn, SortedSet<ColourRole> kept, List<string> failed) =>
+    [
+        .. slots.Where(s => !drawn.ContainsKey(s.Role) && !Unseen.ContainsKey((kind.Value, s.Role))).Select(s => $"{ColourSlots.Key(s.Role)} '{s.Label.Text()}' is never drawn"),
+        .. kept.Select(k => $"{ColourSlots.Key(k)} keeps the theme's colour somewhere"),
+        .. failed,
+    ];
+
+    /// <summary>
+    /// [S-25137] The slots <paramref name="model"/> still offers after each change on its Layout tab and no longer draws, looked for in the states that
+    /// drew them before (<paramref name="before"/>); one the change brings is looked for in every state.
+    /// </summary>
+    private static async Task<List<string>> ChangedAsync(Canvas page, NoticeRender.RenderCardHost host, WidgetInstance model, int? style, SortedDictionary<ColourRole, string> before)
+    {
+        var wrong = new List<string>();
+        foreach (var change in SettingsTries.Layout(model).DistinctBy(t => t.Id))
+        {
+            var changed = model.Clone();
+            change.Do(changed);
+            var slots = SlotsOf(changed).Where(s => !Unseen.ContainsKey((model.Kind.Value, s.Role))).ToList();
+            if (slots.Count == 0)
+            {
+                continue;
+            }
+
+            HashSet<string>? states = slots.TrueForAll(s => before.ContainsKey(s.Role)) ? [.. slots.Select(s => before[s.Role])] : null;
+            List<string> missed = [];
+
+            // At its natural size first, where nearly all show; what does not is looked for at the others, then in every state.
+            foreach (var (among, naturalAlone) in new[] { (states, true), (states, false), (null, false) })
+            {
+                var (drawn, _, failed) = await DrawnAsync(page, host, model.Kind, style, change.Do, among, naturalAlone).ConfigureAwait(true);
+                missed = [.. Wrong(model.Kind, slots, drawn, [], failed)];
+                if (missed.Count == 0)
+                {
+                    break;
+                }
+            }
+
+            wrong.AddRange(missed.Select(w => $"{change.Id}: {w}"));
+        }
+
+        return wrong;
+    }
+
+    /// <summary>
+    /// What one face draws over all its states (or <paramref name="only"/> those), which stand side by side: each role with the first state it was seen in, and the
+    /// slots a part kept the theme's colour for. <paramref name="change"/> is made on each widget first.
+    /// </summary>
+    private static async Task<(SortedDictionary<ColourRole, string> Drawn, SortedSet<ColourRole> Kept, List<string> Failed)> DrawnAsync(
+        Canvas page, NoticeRender.RenderCardHost host, WidgetId kind, int? style, Action<WidgetInstance>? change, HashSet<string>? only = null, bool naturalAlone = false)
     {
         var drawn = new SortedDictionary<ColourRole, string>();
         var kept = new SortedSet<ColourRole>();
@@ -122,9 +177,9 @@ internal static class ColoursCheck
             var roles = ColourSlots.Roles.ToList();
             void Put(string? state)
             {
-                List<CheckedSize> tiers = [.. SizeFit.CheckedAt(SizeFit.Of(kind, style))];
+                List<CheckedSize> tiers = [.. SizeFit.CheckedAt(SizeFit.Of(kind, style)).Where(t => !naturalAlone || t.Name == CheckedSize.Natural)];
                 var cards = new List<WidgetCard>();
-                faces.Add((state, cards, WidgetRender.Place(page, host, kind, style, tiers, cards), tiers));
+                faces.Add((state, cards, WidgetRender.Place(page, host, kind, style, tiers, cards, change), tiers));
                 foreach (var card in cards)
                 {
                     card.Model.Colours = ModuleCatalog.Of(kind).Colours(card.Model.Config)
@@ -137,7 +192,7 @@ internal static class ColoursCheck
             await RenderHarness.SettleAsync(page, kind.Value).ConfigureAwait(true);
             if (faces[0].Cards[0].View is IWidgetPreviewState offered)
             {
-                foreach (var state in offered.PreviewStates.Where(s => !FamilyCheckRender.Skip.Contains(s)))
+                foreach (var state in offered.PreviewStates.Where(s => !FamilyCheckRender.Skip.Contains(s) && only?.Contains(s) != false))
                 {
                     Put(state);
                 }

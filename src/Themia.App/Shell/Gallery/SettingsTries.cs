@@ -34,23 +34,32 @@ internal static partial class SettingsTries
     public static List<SettingsTry> Of(WidgetInstance model, FillChoice appWide, string picture)
     {
         // None there: the card holds that value already (one of its view's states sets it).
-        List<SettingsTry> tries = [.. Own(model)];
+        List<SettingsTry> tries = [.. Lines(model).Select(Try)];
         tries.AddRange(Look(model, appWide, picture));
         return [.. tries.DistinctBy(t => t.Id)];
     }
 
-    /// <summary>[S-25137] Every change of the module's own lines, each made on a model it is handed.</summary>
-    public static IEnumerable<SettingsTry> Own(WidgetInstance model)
-        => Lines(model).Select(l => new SettingsTry(l.Path, l.To, m => Lines(m).FirstOrDefault(o => o.Path == l.Path && o.To == l.To).Do?.Invoke()));
+    /// <summary>
+    /// [S-25137] The changes of what the module has on the Layout tab, each made on a model it is handed: how the widget is drawn. What it shows
+    /// (a place, a device) is not among them, as another one may have nothing to draw on the sample machine.
+    /// </summary>
+    public static IEnumerable<SettingsTry> Layout(WidgetInstance model) => Lines(model, layoutAlone: true).Select(Try);
+
+    private static SettingsTry Try((string Path, string To, Action Do) line)
+        => new(line.Path, line.To, m => Lines(m).FirstOrDefault(o => o.Path == line.Path && o.To == line.To).Do?.Invoke());
 
     // ---- the module's lines ----------------------------------------------------------------------------------
 
-    private static List<(string Path, string To, Action Do)> Lines(WidgetInstance model)
+    private static List<(string Path, string To, Action Do)> Lines(WidgetInstance model, bool layoutAlone = false)
     {
         var found = new List<(string, string, Action)>();
         if (ModuleHost.MenuLines(model.Kind, model.Config, () => { }) is { } menu)
         {
-            Walk(menu.Lines, string.Empty, found);
+            if (!layoutAlone)
+            {
+                Walk(menu.Lines, string.Empty, found);
+            }
+
             Walk(menu.StyleLines, string.Empty, found);
         }
 

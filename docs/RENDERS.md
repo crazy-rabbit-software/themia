@@ -108,7 +108,7 @@ Themia.exe --render recipe <id> <out.png> [--states kind=state,..] [--scale <n>]
 Themia.exe --check menus <out.json> [--kinds a,b] [--png <dir>]   # every kind's right-click menus (card in use and in edit mode, one and
            # several selected, its items'), read as data and held to the one structure, PASS or FAIL; --png draws each [S-23697]
 Themia.exe --check colours <out.txt> [--theme light|dark] [--kinds a,b]   # every kind in every style and state with each of its own colours changed: one nothing draws,
-           # or a part that kept the theme's, is a finding, PASS or FAIL [S-24920]
+           # or a part that kept the theme's, is a finding, PASS or FAIL [S-24920]; on its card and Transparent, and after each change on its Layout tab [S-25137]
 Themia.exe --check levels <out.txt> [--theme light|dark] [--kinds a,b]   # every kind in every style and state on Card and on Transparent, normal, caution and critical:
            # a background or an edge that changes with the level, or a part that moves or changes size, is a finding, PASS or FAIL [S-25147]
 Themia.exe --check menu-ground <outDir> [--theme light|dark]   # every way a menu is built, opened three times: its ground is there and opaque as it opens [S-24260],
@@ -121,7 +121,7 @@ Themia.exe --check kept-types <out.txt>   # on a published build: WinUI's types 
 Themia.exe --check icon-picker <out.txt>   # the open icon picker makes the squares near those seen, not hundreds more; PASS or FAIL [S-24823]
 Themia.exe --check type-tokens <out.txt> [--kinds a,b]   # a live card of every kind while the type settings change: nothing thrown, every text as the design has it, none cut in another font [S-24821], PASS or FAIL [S-24180]
 Themia.exe --check settings <out.txt> [--kinds a,b,look] [--pictures dir]   # every setting of every kind in every style changed to each other value on a live card: one
-           # that changes nothing is a finding (look: the Appearance page and the formats); --pictures: before over after; PASS or FAIL [S-24285]
+           # that changes nothing is a finding, its Appearance tab on both grounds [S-25137] (look: the Appearance page and the formats); --pictures: before over after; PASS or FAIL [S-24285]
 Themia.exe --check inline <out.txt> [--kinds a,b]   # every widget's inline box (add row, rename, title, search) open over its rest
            # state at min, natural and max: a finding per part that moved, grew or went; FAIL on any [S-13950]
 Themia.exe --check full-view <outDir> --wallpaper <picture>   # a note and a scratchpad full screen: the ground against the card's, PNGs, the text there and back; PASS or FAIL [S-23717]

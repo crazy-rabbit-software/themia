@@ -1062,7 +1062,7 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
 - **[S-25136]** **No Layout tab with nothing on it**: a widget with one look that has no lines of its own and no alignment, and several
   widgets of different kinds of which none aligns, have none (`SelectionPage.LayoutLines`). Tests `EditBarLayoutTests.S2378_`, `S2379_`.
 - **[S-25137]** Debug: `--check settings` tries every row of Appearance, the widget's own colours too, on both grounds;
-  `--check colours` draws both, and draws again after each change of the widget's own settings: a colour still offered there that
+  `--check colours` draws both, and draws again after each change on the widget's Layout tab: a colour still offered there that
   nothing is drawn in any more is a finding.
 - **[S-20052]** **A card under the Transparent style**: Card, and Default picked as a card's colour, are stored as `FillKind.Card`
   where the app-wide fill is Transparent (`WidgetGrounds.CardFill`): Themia's own card then, the app-wide one as soon as that is
