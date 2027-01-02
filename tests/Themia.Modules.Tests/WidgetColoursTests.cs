@@ -8,6 +8,7 @@ using Themia.Sdk;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Widget.Scratchpad;
+using Themia.Widget.Tasks;
 using Xunit;
 
 namespace Themia.Modules.Tests;
@@ -103,6 +104,17 @@ public sealed class WidgetColoursTests
 
         ((ScratchpadConfig)pad.Config).HiddenParts = [ScratchpadPart.Tools];
         Assert.Empty(Slots(pad));
+    }
+
+    /// <summary>[S-25137] Found by --check colours: a task list without due dates marks none as overdue.</summary>
+    [Fact]
+    public void S24915_tasks_without_their_due_dates_have_no_colour_for_the_overdue_ones()
+    {
+        var tasks = Widget("tasks", "a");
+        Assert.Contains(ColourRole.Critical, Slots(tasks).Select(s => s.Role));
+
+        ((TasksConfig)tasks.Config).HiddenParts = [TasksPart.DueDate];
+        Assert.Equal([ColourRole.Accent], Slots(tasks).Select(s => s.Role));
     }
 
     [Fact]

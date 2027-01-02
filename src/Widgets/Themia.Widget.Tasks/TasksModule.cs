@@ -11,6 +11,7 @@ using Themia.Core.Tasks;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Parts;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Tasks;
 
@@ -35,7 +36,8 @@ public sealed class TasksModule : IWidgetModule
         Glyph = Glyphs.Task,
         Sizing = c => Sizing((TasksConfig)c),
         Traits = WidgetTraits.HasItems | WidgetTraits.TitleButtons,
-        Colours = static _ => [CommonSlots.Done, new(ColourRole.Critical, Str.WidgetsC_Tasks_Overdue.Local())],
+        // Only a due date shown says what is overdue.
+        Colours = static c => PartRules.Shows((TasksConfig)c, TasksPart.DueDate) ? [CommonSlots.Done, new(ColourRole.Critical, Str.WidgetsC_Tasks_Overdue.Local())] : [CommonSlots.Done],
         Links = LinkUse.Both(LinkTopicId.HoveredTask, LinkTopicId.HoveredDate),
         Add = new(AddFolderId.CalendarMail, 1, 1, Popular: 5),
     };
