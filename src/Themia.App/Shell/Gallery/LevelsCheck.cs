@@ -221,6 +221,10 @@ internal static class LevelsCheck
             }
 
             done++;
+
+            // Once beforehand: what the first new words lay out again for any reason is no colour's.
+            show(ColourRole.Caution);
+            card.UpdateLayout();
             List<string>? plain = null;
             foreach (var role in roles)
             {

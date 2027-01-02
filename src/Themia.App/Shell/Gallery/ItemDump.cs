@@ -657,10 +657,18 @@ internal static class ItemDump
         w.WriteNumber("h", Math.Round(box.Height, 2));
     }
 
+    private static bool IsShadow(Brush ink) => DesignApplier.ResourceOf(ink) == "ThemiaInkShadowBrush";
+
     /// <summary>The items and the free ink under <paramref name="node"/>, each as it shows inside <paramref name="clip"/> (card coordinates).</summary>
     private static void Walk(UIElement card, DependencyObject node, Rect clip, bool insideItem, List<(FrameworkElement, Rect, bool)> items, List<(FrameworkElement, Rect)> ink, List<(FrameworkElement, Rect)> texts, List<Rect> plots, List<Rect> pictures, List<Rect> fields, List<Rect> marks, List<Rect> cuts, List<Rect> heads, List<(FrameworkElement, Rect)> holds, List<(MessageView, Rect)> messages, bool inRow = false)
     {
         if (node is UIElement { Visibility: not Visibility.Visible } || node is UIElement { Opacity: <= 0 })
+        {
+            return;
+        }
+
+        // [S-25146] The shadow of a text or a glyph is no second one over it.
+        if ((node is TextBlock { Foreground: { } cast } && IsShadow(cast)) || (node is IconElement { Foreground: { } thrown } && IsShadow(thrown)))
         {
             return;
         }
