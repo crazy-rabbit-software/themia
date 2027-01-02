@@ -17,10 +17,13 @@ namespace Themia.App.Shell.Gallery;
 
 internal static partial class SettingsCheck
 {
-    /// <summary>What stands on the page while the app's own settings change: words, figures, lists, graphs, tracks, days, hours and temperatures.</summary>
+    /// <summary>Two drawings of one page that differ in this much hide a change under it: a card not drawn yet. The glass alone moves a few hundred.</summary>
+    private const int Restless = 2000;
+
+    /// <summary>What stands on the page while the app's own settings change: words, figures, lists, graphs, tracks, days, hours and file icons.</summary>
     private static readonly string[] Looked =
     [
-        "clock", "date", "text", "header", "cpu", "drives", "weatherNow", "weatherForecast", "calendar", "calendarDay", "tasks", "notes", "habitTracker", "stock", "music", "volume", "topProcesses",
+        "clock", "date", "text", "header", "cpu", "drives", "weatherNow", "weatherForecast", "calendar", "calendarDay", "tasks", "notes", "habitTracker", "stock", "music", "volume", "topProcesses", "fence",
     ];
 
     /// <summary>
@@ -113,7 +116,7 @@ internal static partial class SettingsCheck
 
                 static int Unlike((Shot Still, Shot Again) two) => Differs(two.Still.Pixels, two.Still.Pixels, two.Again.Pixels);
 
-                static bool Hides((Shot Still, Shot Again) two) => Unlike(two) >= Many;
+                static bool Hides((Shot Still, Shot Again) two) => Unlike(two) >= Restless;
 
                 async Task<(bool Moved, Shot Last)> DrawsAsync(IReadOnlyList<(string Path, string To)> with, AppTheme theme)
                 {

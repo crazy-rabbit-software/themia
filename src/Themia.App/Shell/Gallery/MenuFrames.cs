@@ -26,14 +26,25 @@ internal static class MenuFrames
     public static async Task<Seen> OpenAsync(UIElement root, FlyoutBase menu, FlyoutShowOptions options, string pictures)
     {
         var watch = Stopwatch.StartNew();
+        var drawn = 0;
+        void Drawing(object? sender, object args) => drawn += Open(root).Any() ? 1 : 0;
+        CompositionTarget.Rendering += Drawing;
         menu.ShowAt(root, options);
         var frames = new List<(double At, List<Part> Parts)>();
+
+        // The bar's window and the list's are made one frame after the other, and the picture of the first takes longer than that frame: the first
+        // picture is of what stands a frame after the first window. What comes later than that is not in it.
+        while (watch.Elapsed < TimeSpan.FromSeconds(6) && drawn < 2)
+        {
+            await NextFrameAsync().ConfigureAwait(true);
+        }
+
         var changed = watch.Elapsed;
         while (frames.Count < 400 && (frames.Count == 0 || watch.Elapsed - changed < Rest || frames[^1].Parts.Count == 0) && watch.Elapsed < TimeSpan.FromSeconds(6))
         {
             var parts = new List<Part>();
             var at = watch.Elapsed;
-            foreach (var popup in VisualTreeHelper.GetOpenPopupsForXamlRoot(root.XamlRoot).Where(static p => p.Child is FrameworkElement { ActualWidth: >= 1, ActualHeight: >= 1 }))
+            foreach (var popup in Open(root))
             {
                 var bitmap = new RenderTargetBitmap();
                 await bitmap.RenderAsync(popup.Child);
@@ -56,6 +67,7 @@ internal static class MenuFrames
             }
         }
 
+        CompositionTarget.Rendering -= Drawing;
         var last = frames[^1].Parts;
         var first = frames.FindIndex(static f => f.Parts.Count > 0);
         var whole = frames.FindIndex(f => Same(f.Parts, last));
@@ -74,6 +86,9 @@ internal static class MenuFrames
         var steps = frames.Skip(Math.Max(0, first)).Take(Math.Max(1, whole - first + 1)).Select(f => $"{f.At:0} ms: {f.Parts.Count} parts, {Lacks(f.Parts, last):0.0%} missing").ToList();
         return new Seen(frames[Math.Max(0, first)].At, frames[whole].At, frames.Max(static f => f.Parts.Count), Lacks(frames[Math.Max(0, first)].Parts, last), steps);
     }
+
+    private static IEnumerable<Popup> Open(UIElement root)
+        => VisualTreeHelper.GetOpenPopupsForXamlRoot(root.XamlRoot).Where(static p => p.Child is FrameworkElement { ActualWidth: >= 1, ActualHeight: >= 1 });
 
     /// <summary>One popup's picture, BGRA.</summary>
     private readonly record struct Part(int Width, byte[] Pixels);

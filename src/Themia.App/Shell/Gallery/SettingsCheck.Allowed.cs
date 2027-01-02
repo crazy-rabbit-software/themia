@@ -64,6 +64,8 @@ internal static partial class SettingsCheck
         ("motion/startup", "the cards' way in (MotionTests, --render motion)"),
         ("motion/unlock", "the cards' way in (MotionTests, --render motion)"),
         ("motion/transition", "the way from view to view (--check switch)"),
+        (FormatLines.Temperature, "which scale the service is asked in; the sample's degrees are given (SyncHousekeepingTests, FormatLinesTests)"),
+        ("appearance/more/fade", "how a widget nobody uses fades, after seconds, and these are used (IdleFadeTests, --check fade)"),
     ];
 }
 #endif
