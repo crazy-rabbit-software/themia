@@ -17,7 +17,7 @@ namespace Themia.App.Shell.Gallery;
 /// </summary>
 internal static class FadeCheck
 {
-    private static readonly string[] Kinds = ["clock", "cpu", "fence", "calendarAgenda"];
+    private static readonly string[] Kinds = ["clock", "date", "fence", "calendarAgenda"];
 
     public static RenderCommand Command { get; } = new(
         RenderVerb.Check,
@@ -76,12 +76,12 @@ internal static class FadeCheck
             report.Expect(At(clock, 1) && surface.FadeDueForCheck, "the pointer gone, its time starts");
 
             // What asks for attention.
-            IWidgetSurface cpu = cards[1];
-            cpu.AskAttention(true);
+            IWidgetSurface date = cards[1];
+            date.AskAttention(true);
             report.Expect(At(cards[1], 1) && At(cards[2], faded), $"a widget that warns comes back by itself ({Seen()})");
             await Task.Delay(wait).ConfigureAwait(true);
             report.Expect(Only(cards[1], faded), $"and stays while it warns, the clock fades again ({Seen()})");
-            cpu.AskAttention(false);
+            date.AskAttention(false);
             report.Expect(surface.FadeDueForCheck, "it no longer warns: its time starts");
 
             host.SetEditMode(true);

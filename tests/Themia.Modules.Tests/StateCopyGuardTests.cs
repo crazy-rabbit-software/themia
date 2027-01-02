@@ -70,6 +70,11 @@ public sealed class StateCopyGuardTests
         widget.BackgroundImageOpacity = 0.4;
         widget.ItemBackground = FillChoice.Of("#405060", 0.7);
         widget.ItemTextColours = ColourPair.Of("#708090");
+        widget.IconTint = FillChoice.Of("#3366AA", 0.6);
+        widget.NeverFades = true;
+        widget.TitleFont = "Georgia";
+        widget.TitleColours = ColourPair.Of("#5060A0");
+        widget.TitleButtonsOnHover = true;
         widget.Colours = WidgetColours.None.With(Themia.Sdk.Kit.ColourRole.Accent, ColourPair.Of("#A0B0C0"));
         widget.Scale = 1.5;
         widget.Align = ContentAlign.Center;
@@ -89,6 +94,10 @@ public sealed class StateCopyGuardTests
         Tokens = new LookTokens { FrostBlur = 12, Rendering = RenderingMode.Monochrome },
         ItemBackground = FillChoice.Of("#445566", 0.4),
         ItemTextColours = ColourPair.Of("#778899"),
+        IconTint = FillChoice.Of("#3366AA", 0.6),
+        FadeUnused = true,
+        FadeAfterSeconds = 30,
+        FadeStrength = 0.25,
         AccentColours = ColourPair.Of("#AA0000"),
         BorderStyle = WidgetBorderStyle.Dashed,
         BorderWidthPx = 3,
@@ -295,6 +304,7 @@ public sealed class StateCopyGuardTests
         source.Icon = "";
         source.Color = "#336699";
         source.IconLook = new DesktopLook(DesktopIconSize.Large, DesktopIconLayout.Beside);
+        source.IconGrid = new(On: true, IconSpacing.Wide, FromRight: true);
         source.BackgroundImage = @"C:\Pictures\Sea.jpg";
         source.Design.MadeOn(GridBoxes.Of(new SizeDip(2560, 1440)));
         source.Add(VariedWidget());

@@ -95,7 +95,7 @@ internal sealed partial class AppHost
         }
 
         _edge = (surface!, side);
-        (_edgeWait ??= new HeldTimer(_dispatcher, OnEdgeWaited)).Start(ViewEdge.First);
+        (_edgeWait ??= new HeldTimer(_dispatcher, OnEdgeWaited)).Start(EdgeTime(ViewEdge.First));
     }
 
     private void OnEdgeWaited()
@@ -114,11 +114,22 @@ internal sealed partial class AppHost
         TurnDisplay(surface, viewId, from: null);
         if (_edge == edge && source.HoldsWidgets)
         {
-            _edgeWait!.Start(ViewEdge.Next);
+            _edgeWait!.Start(EdgeTime(ViewEdge.Next));
         }
     }
 
+    /// <summary>How long a wait at the edge takes.</summary>
+    private static TimeSpan EdgeTime(TimeSpan time)
 #if DEBUG
+        => EdgeStillForCheck ? TimeSpan.FromHours(1) : time;
+#else
+        => time;
+#endif
+
+#if DEBUG
+    /// <summary>Debug checks only: a wait ends by <see cref="EdgeWaitedForCheck"/> alone, so a busy PC turns no view more than asked.</summary>
+    internal static bool EdgeStillForCheck { get; set; }
+
     /// <summary>Debug checks only: the wait at the edge is over. False when there was none.</summary>
     internal bool EdgeWaitedForCheck()
     {

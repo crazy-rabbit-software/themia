@@ -47,6 +47,7 @@ internal static class HoldOnCheck
             desk.Show();
             await stand.ReadyAsync("the surfaces", looks: false).ConfigureAwait(true);
             host.StartHistoryForCheck();
+            AppHost.EdgeStillForCheck = true;
             var surface = desk.Surfaces[0];
 
             string Shown(int display = 0) => stand.Surfaces[display].Layout.View.Name;

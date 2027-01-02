@@ -135,6 +135,11 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
   [S-16640]), so the inset a card with no ground takes back ([S-20062]) is not taken here. In a form without icon
   boxes (root [S-20844]) the fence is one card, and its title bar has that card's insets. Rolled up, there is no card.
 - **[S-19959]** *(retired 2026-12-22: the title bar has no count, root [S-20168]; what gives way in a rolled-up one is root [S-20165].)*
+- **[S-25008]** **The further rules said in words** (root [S-25000]; `FenceFilter.Say`): "Starts with “Northwind”", "Larger than 10 MB", "Not: Date modified: Newer than 7 days", and "All of: …" before several that all have to match: in the
+  title bar ([S-24899]), in the fences' list, as each rule's own name on the page, and beside an icon that can't be dragged out ([S-25128]; there the first three and how many more). Test `FenceTests.S25008_`.
+- **[S-25009]** **The further rules on its page** (root [S-25000], [S-25003], [S-25004], [S-25006]; `FenceRuleLines`): a new fence has one more line, More rules, and the rest once it has some; "does not
+  contain" is a condition of its own, and every other one can be turned round; how they count together is asked from the second on; only a collecting fence says that its days are checked at midnight;
+  Sort the desktop now asks the desktop once and is off while nothing is loose. An old fence has none, and they are stored and read back. Tests `FenceTests.S25009_`.
 - **[S-10915]** **Pictures** ([S-11850]): the sample is a fence named "Work" with six of the sample desk's items (names on
   no disk, so the shell draws their type's icons, the same on every machine), drawn in its cells as the desktop's icons are.
   Debug renders' states (`--render widget Fence --state …`): `sample`, `empty`, `selected`, `inactive`, `title`, `rolledUp`,

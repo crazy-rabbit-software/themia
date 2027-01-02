@@ -69,7 +69,7 @@ public sealed class FenceTests
     }
 
     [Fact]
-    public void S25000_further_rules_are_stored_and_read_back_and_an_old_fence_has_none()
+    public void S25009_further_rules_are_stored_and_read_back_and_an_old_fence_has_none()
     {
         var config = Full();
         config.Rules.More = [new FenceRule { Kind = FenceRuleKind.Changed, Test = FenceRuleTest.Older, Amount = 30, Not = true }];
@@ -116,7 +116,7 @@ public sealed class FenceTests
     }
 
     [Fact]
-    public void S25000_a_new_fences_page_shows_one_more_line_and_the_rest_once_it_has_rules()
+    public void S25009_a_new_fences_page_shows_one_more_line_and_the_rest_once_it_has_rules()
     {
         string[] further = [FenceStr.Fence_More.Text(), FenceStr.Fence_Matching.Text(), FenceStr.Fence_SortNow.Text(), FenceStr.Fence_Order.Text()];
         string[] Shown(FenceConfig fence, IFenceSorting? desktop) => [.. further.Where(f => Page(fence, desktop).Lines.Any(l => l.Text?.StartsWith(f, StringComparison.Ordinal) == true))];
@@ -135,7 +135,7 @@ public sealed class FenceTests
     }
 
     [Fact]
-    public void S25006_sort_now_asks_the_desktop_once_and_is_off_with_nothing_loose()
+    public void S25009_sort_now_asks_the_desktop_once_and_is_off_with_nothing_loose()
     {
         var desktop = new Desktop();
         var fence = new FenceConfig { Rules = new FenceRuleSet { Types = [FenceFileType.Images] } };
@@ -149,7 +149,7 @@ public sealed class FenceTests
     }
 
     [Fact]
-    public void S25004_how_rules_count_together_is_asked_from_the_second_on()
+    public void S25009_how_rules_count_together_is_asked_from_the_second_on()
     {
         var fence = new FenceConfig { Rules = new FenceRuleSet { More = [FenceRules.New(FenceRuleKind.Size)] } };
         IReadOnlyList<SettingsLine> Inside() => Page(fence, null).Lines.OfType<SettingsSubmenu>().Single(l => l.Text == FenceStr.Fence_More.Text()).Lines;
@@ -162,7 +162,7 @@ public sealed class FenceTests
     }
 
     [Fact]
-    public void S25000_does_not_contain_is_a_condition_and_the_others_are_turned_round()
+    public void S25009_does_not_contain_is_a_condition_and_the_others_are_turned_round()
     {
         var rule = new FenceRule { Kind = FenceRuleKind.Name, Text = "draft" };
         var fence = new FenceConfig { Rules = new FenceRuleSet { More = [rule] } };
@@ -192,7 +192,7 @@ public sealed class FenceTests
     [Theory]
     [InlineData(FenceSource.Desktop, true)]
     [InlineData(FenceSource.Held, false)]
-    public void S25003_only_a_collecting_fence_says_its_days_are_checked_at_midnight(FenceSource source, bool says)
+    public void S25009_only_a_collecting_fence_says_its_days_are_checked_at_midnight(FenceSource source, bool says)
     {
         var rule = FenceRules.New(FenceRuleKind.Changed);
         var fence = new FenceConfig { Source = source, Rules = new FenceRuleSet { More = [rule] } };

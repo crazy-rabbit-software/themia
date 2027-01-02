@@ -24,6 +24,7 @@ public sealed partial class AnimationGuardTests
         "src/Themia.App/Shell/Pages/ConfettiOverlay.cs", // PageFlyout asks before it is thrown
         "src/Themia.App/Shell/Pages/UsageGauges.cs", // asks its page (PageFlyout.Glides)
         "src/Themia.Sdk.WinUI/Shell/ColorChoice.cs", // the eyedropper follows the pointer
+        "src/Themia.Sdk.WinUI/Shell/FlyoutShow.cs", // waits one frame before a menu's second try ([S-25165])
     ];
 
     [GeneratedRegex(@"\bnew (Storyboard|(Double|Color|Point)Animation|\w+AnimationUsingKeyFrames)\b|\bStartAnimation\(|KeyFrameAnimation\(|\bnew \w*(ThemeTransition|ScalarTransition|Vector3Transition|BrushTransition|ColorTransition)\b|ImplicitAnimations|CompositionTarget\.Rendering \+=|StartBringIntoView\((?!new BringIntoViewOptions \{ AnimationDesired = false \})|\bnew ProgressRing\b|\bProgressRing \w+ = new\b|IsIndeterminate = true")]
