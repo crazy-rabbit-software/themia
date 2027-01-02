@@ -58,11 +58,12 @@ internal static class DesktopRender
     public static RenderCommand Command { get; } = new(
         RenderVerb.Render,
         "desktop",
-        "<outDir> [--icon-size small|medium|large] [--icon-layout below|beside|icononly] [--things]",
+        "<outDir> [--icon-size small|medium|large] [--icon-layout below|beside|icononly] [--things] [--tint #RRGGBB[@percent]]",
         """
         a stand-in desktop of icons of both sources, their states, the band and the tips, both themes over a dark, a light and
         a busy wallpaper (desktop-<theme>-<wall>.png), and a drag's ghost of 1, 2, 3 and 12 icons (desktop-ghost-*) [S-5605] [S-5564]
         --icon-size: the desktop's icon size [S-5593] (desktop-<size>-*); --icon-layout: its icon layout [S-13970] (desktop-<layout>-<size>-*)
+        --tint: every icon in this tone [S-25015] (desktop-tint-*)
         --things: icons of drives and devices instead [S-21770] (desktop-things-*)
         """,
         RunAsync);
@@ -91,16 +92,20 @@ internal static class DesktopRender
             : size == DesktopIconSize.Medium ? "desktop" : $"desktop-{size.ToString().ToLowerInvariant()}";
         prefix = things ? prefix.Replace("desktop", "desktop-things", StringComparison.Ordinal) : prefix;
 
+        var tint = DesignText.Fill(run.Option("--tint") ?? string.Empty) ?? new FillChoice();
+        prefix = tint.Kind == FillKind.Colour ? prefix.Replace("desktop", "desktop-tint", StringComparison.Ordinal) : prefix;
+
         System.IO.Directory.CreateDirectory(outDir);
         var screen = new Grid { Width = ScreenWidth, Height = ScreenHeight, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
         using var harness = RenderHarness.Open(run);
         harness.MakeWindow("Themia desktop render", new Grid { Children = { screen } }).Show(ScreenWidth, ScreenHeight);
         var scale = harness.Window.Scale;
-        var host = new NoticeRender.RenderCardHost(harness.Ticker);
         var kind = ModuleCatalog.Widgets.First(d => typeof(IDesktopItemConfig).IsAssignableFrom(d.ConfigType));
         foreach (var theme in new[] { AppTheme.Dark, AppTheme.Light })
         {
-            DesignApplier.Apply(new DesignState { Theme = theme });
+            var design = new DesignState { Theme = theme, IconTint = tint };
+            var host = new NoticeRender.RenderCardHost(harness.Ticker) { Design = design };
+            DesignApplier.Apply(design);
             screen.RequestedTheme = DesignApplier.Theme;
             foreach (var (wallName, wall) in Wallpapers())
             {

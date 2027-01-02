@@ -64,7 +64,7 @@ public sealed class KeptIcons
     {
         var look = SmallIcons.Look(own);
         if (!picture.Drawable || (_kept.TryGetValue(key, out var kept) && string.Equals(kept.Look, look, StringComparison.Ordinal)
-            && (kept.Picture.Width, kept.Picture.Height) == (picture.Width, picture.Height) && kept.Picture.Bgra.AsSpan().SequenceEqual(picture.Bgra)))
+            && (kept.Picture.Width, kept.Picture.Height, kept.Picture.KeepsColours) == (picture.Width, picture.Height, picture.KeepsColours) && kept.Picture.Bgra.AsSpan().SequenceEqual(picture.Bgra)))
         {
             return false;
         }

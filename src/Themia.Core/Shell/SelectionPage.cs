@@ -41,6 +41,12 @@ public enum AppearanceLine
     /// <summary>[S-6544] Item text.</summary>
     ItemText,
 
+    /// <summary>[S-25016] The tone of the file icons.</summary>
+    IconTint,
+
+    /// <summary>[S-25016] How strong that tone is.</summary>
+    IconTintStrength,
+
     /// <summary>[S-6593] Background image.</summary>
     Image,
 
@@ -371,6 +377,16 @@ public static class SelectionPage
         {
             lines.Add(AppearanceLine.Items);
             lines.Add(AppearanceLine.ItemText);
+        }
+
+        // [S-25016] Whatever it stands on: the icons are there.
+        if (offer.HasFileIcons)
+        {
+            lines.Add(AppearanceLine.IconTint);
+            if (offer.IconTint is { Kind: FillKind.Colour })
+            {
+                lines.Add(AppearanceLine.IconTintStrength);
+            }
         }
 
         // [S-24886] None under a colour that covers it.

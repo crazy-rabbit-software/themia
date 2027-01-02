@@ -50,6 +50,9 @@ internal sealed record SelectionCommands(
     /// <summary>[S-24994] Take the widget's style and begin painting; null with several selected.</summary>
     public Action? CopyStyle { get; init; }
 
+    /// <summary>[S-25016] The tone of the widgets' file icons: Default the app's, Transparent none.</summary>
+    public Action<FillChoice>? SetIconTint { get; init; }
+
     /// <summary>[S-24919] One colour of the widgets' own, or none for the theme's.</summary>
     public Action<Themia.Sdk.Kit.ColourRole, ColourPair>? SetColour { get; init; }
 
@@ -279,6 +282,8 @@ internal static class SelectionRows
             AppearanceLine.Background => BackgroundRow(offer, commands),
             AppearanceLine.Items => ItemsRow(offer, commands),
             AppearanceLine.ItemText => ItemTextRow(offer, commands),
+            AppearanceLine.IconTint => IconTintRow(offer, commands),
+            AppearanceLine.IconTintStrength => IconTintStrengthRow(offer, commands),
             AppearanceLine.Image => ImageRow(offer, commands),
             AppearanceLine.ImageOpacity => ImageOpacityRow(offer, commands),
             AppearanceLine.Scale => ScaleRow(offer, commands),
@@ -318,6 +323,40 @@ internal static class SelectionRows
         Colour = MenuColour.OfPair(offer.ItemText, DesignApplier.IsDark, commands.SetItemText,
             new ColorChoiceOptions { Use = ColourUse.ItemText, DefaultLabel = Str.Common_Default.Text(), Presets = ColorPresets.Surfaces, DefaultColor = AppItemTextColour }),
     };
+
+    /// <summary>[S-25016] The tone of the widgets' file icons: the app's, none, or a colour, the same in light and dark.</summary>
+    private static PageRow IconTintRow(QuickSetOffer offer, SelectionCommands commands) => new("iconTint", SettingsRowKind.Colour)
+    {
+        Text = Str.IconTint_Label.Text(),
+        Icon = PageRows.IconOf(Glyphs.Eyedropper, null),
+        IconKey = Glyphs.Eyedropper,
+        Caption = offer.IconTint is null ? Mixed : null,
+        Colour = MenuColour.OfFill(offer.IconTint, tint => commands.SetIconTint?.Invoke(tint.Kind == FillKind.Colour ? FillChoice.Of(tint.Colours.Own(DesignApplier.IsDark), tint.Opacity) : tint),
+            new FillChoiceOptions
+            {
+                Use = ColourUse.IconTint,
+                DefaultLabel = Str.Common_Default.Text(),
+                DefaultColor = () => AppColour(DesignApplier.Current?.IconTint),
+                ClearLabel = Str.Settings_Style_None.Text(),
+                HasOpacity = false,
+                Presets = ColorPresets.Windows,
+                Dark = DesignApplier.IsDark,
+            }),
+    };
+
+    /// <summary>[S-25016] How strong that tone is.</summary>
+    private static PageRow IconTintStrengthRow(QuickSetOffer offer, SelectionCommands commands)
+    {
+        var tint = offer.IconTint ?? new FillChoice();
+        return new("iconTintStrength", SettingsRowKind.Range)
+        {
+            Text = Str.IconTint_Strength.Text(),
+            Value = ScaleText(tint.Opacity),
+            Icon = PageRows.IconOf(Glyphs.Opacity, null),
+            IconKey = Glyphs.Opacity,
+            Number = new MenuSlider(tint.Opacity, IconTint.StrengthMin, 1, IconTint.StrengthStep, ScaleText, strength => commands.SetIconTint?.Invoke(FillChoice.Of(tint.Colours, strength))),
+        };
+    }
 
     /// <summary>
     /// [S-24919] The widgets' own colours, a row a slot as it names it, each with Default (the theme's colour as it is now); under them the way back for all of

@@ -119,7 +119,7 @@ public sealed record WidgetDescriptor(
     AddPlacement Add,                          // the add menu shelf (closed SDK enum) and an order key
     IReadOnlyList<LocalText> Keywords,         // search ([S-943])
     IReadOnlyList<ProviderId> Providers,       // search by service name, the provider-gone screen
-    WidgetTraits Traits,                       // HasItems, OneReadout, StartsTransparent, NeverJoins, Experimental (flags)
+    WidgetTraits Traits,                       // HasItems, OneReadout, StartsTransparent, NeverJoins, Experimental, FileIcons (flags)
     Func<WidgetConfig, IReadOnlyList<ColourSlot>> Colours, // the colours the user can change for this widget alone ([S-24915])
     StringTable Strings);                      // its own table: completeness tests, settings search
 

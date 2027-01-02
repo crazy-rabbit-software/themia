@@ -388,6 +388,9 @@ public static class SettingsTransfer
             FillKind.Colour => Strings.Format(locale, Str.Shell_Fill_WithOpacity, ("colour", Said(fill.Colours, ground: true)), ("percent", Percent(fill.Opacity))),
             _ => Strings.Get(locale, Str.Shell_Transfer_ThemeColour),
         };
+
+        // [S-25015] The icons' tone in words: none, or its colour and how strong it is.
+        string Tint(FillChoice tint) => tint.Kind == FillKind.Colour ? Fill(tint) : Strings.Get(locale, Str.Settings_Style_None);
         string Theme(AppTheme theme) => Strings.Get(locale, theme switch
         {
             AppTheme.Light => Str.Settings_Theme_Light,
@@ -424,6 +427,7 @@ public static class SettingsTransfer
             : Str.SettingsPages_Appearance_Plain));
         Line(Str.Shell_Items_Background, Fill(old.ItemBackground), Fill(@new.ItemBackground), text => text);
         Line(Str.Shell_Items_Text, old.ItemTextColours, @new.ItemTextColours, Colour);
+        Line(Str.IconTint_Label, Tint(old.IconTint), Tint(@new.IconTint), text => text);
         Line(Str.Settings_Style_CornerRadius_Label, old.CornerRadiusPx, @new.CornerRadiusPx, Px);
         Line(Str.Settings_Style_Border, old.BorderStyle, @new.BorderStyle, Border);
         Line(Str.Settings_Style_BorderWidth_Label, old.BorderWidthPx, @new.BorderWidthPx, Px);

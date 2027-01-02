@@ -38,4 +38,7 @@ public enum WidgetTraits
     /// Nothing else differs: it is added, kept and synced as every kind is.
     /// </summary>
     Experimental = 64,
+
+    /// <summary>[S-25016] It shows files by the icons Windows gives them (a fence, a folder, the apps): those may be drawn in a tone of its own.</summary>
+    FileIcons = 128,
 }

@@ -85,12 +85,15 @@ public sealed class MenuColour
 
         // ignore: what Repair reports was logged when the state loaded; here it only keeps the line total.
         _ = fill?.Repair("menu fill");
-        var colour = new ColorChoiceOptions { DefaultLabel = options.DefaultLabel, DefaultColor = options.DefaultColor, Presets = options.Presets, Use = options.Use };
-        return new MenuColour(null, fill, true, options.AllowTransparent, options.Dark, colour, null, set, preview);
+        var colour = new ColorChoiceOptions { DefaultLabel = options.DefaultLabel, DefaultColor = options.DefaultColor, Presets = options.Presets, Use = options.Use, ClearLabel = options.ClearLabel };
+        return new MenuColour(null, fill, true, options.AllowTransparent, options.Dark, colour, null, set, preview) { HasOpacity = options.HasOpacity };
     }
 
     /// <summary>A fill (Default, Transparent, Opacity), not a plain colour.</summary>
     public bool IsFill { get; }
+
+    /// <summary>[S-25016] The picker has the slider of the fill's opacity.</summary>
+    public bool HasOpacity { get; private init; }
 
     /// <summary>[S-20053] A fill that offers Transparent among its choices (<see cref="FillChoiceOptions.AllowTransparent"/>).</summary>
     public bool AllowTransparent { get; }
@@ -168,7 +171,7 @@ public sealed class MenuColour
     {
         if (IsFill)
         {
-            Store((Fill ?? FillChoice.Default()).With(Dark, hex, alpha));
+            Store((Fill ?? FillChoice.Default()).With(Dark, hex, HasOpacity ? alpha : Opacity));
         }
         else
         {
@@ -200,6 +203,9 @@ public sealed class MenuColour
             Options,
             _setColour is null ? null : hex => live()?._setColour?.Invoke(hex),
             _setFill is null ? null : fill => live()?._setFill?.Invoke(fill),
-            _previewFill is null ? null : fill => live()?._previewFill?.Invoke(fill));
+            _previewFill is null ? null : fill => live()?._previewFill?.Invoke(fill))
+        {
+            HasOpacity = HasOpacity,
+        };
     }
 }

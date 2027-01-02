@@ -17,12 +17,13 @@ public sealed class FileIconCell
     /// <param name="root">The item's box: the chrome and the stack go into it, in that order, over what it holds already.</param>
     /// <param name="look">The selection's palette (<c>SelectionLook.DesktopIcon</c>, a fence's over its card).</param>
     /// <param name="side">The icon's side: the desktop's icon size in force.</param>
+    /// <param name="tint">[S-25017] The tone of the widget's file icons now.</param>
     /// <param name="placeholder">What the icon slot shows until, or instead of, the picture; null: nothing.</param>
-    public FileIconCell(Panel root, SelectionPalette look, double side, FrameworkElement? placeholder = null)
+    public FileIconCell(Panel root, SelectionPalette look, double side, Func<IconTint?> tint, FrameworkElement? placeholder = null)
     {
         Root = root ?? throw new ArgumentNullException(nameof(root));
         Chrome = SelectionChrome.Wrap(null, look);
-        Icon = new IconSlot(side, placeholder) { HorizontalAlignment = HorizontalAlignment.Center };
+        Icon = new IconSlot(side, tint, placeholder) { HorizontalAlignment = HorizontalAlignment.Center };
         Stack.Children.Add(Icon);
         root.Children.Add(Chrome);
         root.Children.Add(Stack);

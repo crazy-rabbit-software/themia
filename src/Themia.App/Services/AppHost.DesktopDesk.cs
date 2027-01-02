@@ -173,6 +173,15 @@ internal sealed partial class AppHost : IDesktopDesk
         {
             RepaintDesk();
         }
+
+        // [S-25016] A fence's icons are drawn in its tone: one that came or went, or whose fence's changed.
+        if (moved)
+        {
+            foreach (var surface in _windows.Where(w => w.IsAlive))
+            {
+                surface.RetintIcons();
+            }
+        }
     }
 
     /// <summary>

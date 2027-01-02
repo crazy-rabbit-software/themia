@@ -8,6 +8,7 @@ using Themia.Core.Diagnostics;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Kit;
+using Windows.Graphics.Imaging;
 using Windows.Storage.Streams;
 
 namespace Themia.Sdk.WinUI;
@@ -87,6 +88,40 @@ public static class IconPictures
             Log.Warn(Scope, $"a desktop icon's picture would not load ({ex.GetType().Name}); its automatic icon is drawn");
             return null;
         }
+    }
+
+    /// <summary>
+    /// [S-25017] An icon's file (a site's) as a bitmap whose pixels can be read, so it is tinted and dragged as the shell's icons are: its
+    /// largest picture, no side over <paramref name="most"/>. Throws what the decoder does for bytes that are no picture.
+    /// </summary>
+    public static async Task<WriteableBitmap> DecodeAsync(byte[] bytes, int most)
+    {
+        ArgumentNullException.ThrowIfNull(bytes);
+        using var stream = new InMemoryRandomAccessStream();
+        await stream.WriteAsync(bytes.AsBuffer());
+        stream.Seek(0);
+
+        var decoder = await BitmapDecoder.CreateAsync(stream);
+        var frame = await decoder.GetFrameAsync(0);
+        for (uint i = 1; i < decoder.FrameCount && decoder.DecoderInformation.CodecId == BitmapDecoder.IcoDecoderId; i++)
+        {
+            var other = await decoder.GetFrameAsync(i);
+            frame = other.PixelWidth > frame.PixelWidth ? other : frame;
+        }
+
+        var fit = Math.Min(1, (double)most / Math.Max(frame.PixelWidth, frame.PixelHeight));
+        var (width, height) = ((int)Math.Max(1, Math.Round(frame.PixelWidth * fit)), (int)Math.Max(1, Math.Round(frame.PixelHeight * fit)));
+        var data = await frame.GetPixelDataAsync(
+            BitmapPixelFormat.Bgra8,
+            BitmapAlphaMode.Premultiplied,
+            new BitmapTransform { ScaledWidth = (uint)width, ScaledHeight = (uint)height, InterpolationMode = BitmapInterpolationMode.Fant },
+            ExifOrientationMode.IgnoreExifOrientation,
+            ColorManagementMode.DoNotColorManage);
+
+        var bitmap = new WriteableBitmap(width, height);
+        data.DetachPixelData().CopyTo(bitmap.PixelBuffer);
+        bitmap.Invalidate();
+        return bitmap;
     }
 
     /// <summary>One emoji as an icon <paramref name="side"/> square; a colour glyph draws its own colours, a monochrome fallback <paramref name="role"/>.</summary>

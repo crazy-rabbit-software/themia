@@ -30,7 +30,7 @@ public sealed class AppsModule : IWidgetModule
         Description = FolderStr.Apps_Desc.Local(),
         Glyph = Glyphs.Apps,
         Sizing = c => FolderLayout.Sizing((AppsConfig)c),
-        Traits = WidgetTraits.HasItems,
+        Traits = WidgetTraits.HasItems | WidgetTraits.FileIcons,
         Add = new(AddFolderId.Files, 0, 7),
     };
 

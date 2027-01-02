@@ -91,7 +91,7 @@ internal static partial class AppIcons
                 picture = new Pixels(side, side, DesktopIconOverlay.OnThumbnail(picture.Bgra, picture.Width, picture.Height, overlay.Bgra, overlay.Width));
             }
 
-            return ToBitmap(picture);
+            return Contents(picture);
         }
         catch (Exception ex)
         {
@@ -199,14 +199,14 @@ internal static partial class AppIcons
 
             // [S-5563] [S-13016] The list that has the pixels: extra-large up to its side, jumbo above. The side is the
             // one the shell gave this process (48 at 100 %, 72 in a per-monitor aware process at 150 %), so it is measured.
-            var extraLarge = FromList(ShilExtraLarge, index, overlay, ref list, ref icon);
+            var extraLarge = Marked(ShilExtraLarge, index, overlay, ref list, ref icon);
             var side = extraLarge?.Width ?? DesktopIconPixels.ExtraLarge;
             if (extraLarge is not null && DesktopIconPixels.ListFor(size, side) == DesktopIconList.ExtraLarge)
             {
                 return extraLarge;
             }
 
-            var jumbo = FromList(ShilJumbo, index, overlay, ref list, ref icon);
+            var jumbo = Marked(ShilJumbo, index, overlay, ref list, ref icon);
 
             // An item with no large image comes back from the jumbo list as its extra-large image in a
             // corner of an empty square: the extra-large image, drawn up, is the icon then.
@@ -224,6 +224,15 @@ internal static partial class AppIcons
             list.Dispose();
             ComApi.Free(pidl);
         }
+    }
+
+    /// <summary>[S-25017] One image with its overlay, and where the overlay is: what the same image without it has otherwise.</summary>
+    private static Pixels? Marked(int which, int index, int overlay, ref ComPtr list, ref nint icon)
+    {
+        var whole = FromList(which, index, overlay, ref list, ref icon);
+        return whole is null || overlay == 0 || FromList(which, index, 0, ref list, ref icon) is not { } bare || (bare.Width, bare.Height) != (whole.Width, whole.Height)
+            ? whole
+            : whole with { Mark = Themia.Core.Widgets.IconTint.MarkOf(whole.Bgra, bare.Bgra) };
     }
 
     private const int ShilLarge = 0;

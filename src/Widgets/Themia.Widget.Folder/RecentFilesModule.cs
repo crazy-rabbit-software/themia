@@ -30,7 +30,7 @@ public sealed class RecentFilesModule : IWidgetModule
         Description = FolderStr.RecentFiles_Desc.Local(),
         Glyph = Glyphs.History,
         Sizing = c => FolderLayout.Sizing((RecentFilesConfig)c),
-        Traits = WidgetTraits.HasItems,
+        Traits = WidgetTraits.HasItems | WidgetTraits.FileIcons,
         Links = LinkUse.Of([LinkTopicId.HoveredFile], [LinkTopicId.HoveredFile]),
         Add = new(AddFolderId.Files, 0, 2),
     };

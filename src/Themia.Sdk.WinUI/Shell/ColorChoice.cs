@@ -41,6 +41,9 @@ public sealed class ColorChoiceOptions
     /// </summary>
     public Func<Windows.UI.Color?>? DefaultColor { get; init; }
 
+    /// <summary>[S-25016] What a fill's Transparent is called where it is no see-through fill ("None", a tint that is off); null: Transparent.</summary>
+    public string? ClearLabel { get; init; }
+
     /// <summary>Whether "Custom colour" opens the full picker. On everywhere unless a setting is a fixed set.</summary>
     public bool AllowCustom { get; init; } = true;
 }
@@ -65,6 +68,12 @@ public sealed class FillChoiceOptions
     /// Background choice on its page ([S-20051]), and the colour here is that card's.
     /// </summary>
     public bool AllowTransparent { get; init; } = true;
+
+    /// <summary>[S-25016] As <see cref="ColorChoiceOptions.ClearLabel"/>.</summary>
+    public string? ClearLabel { get; init; }
+
+    /// <summary>[S-25016] Whether the picker has the opacity's slider; off where the page has a row for it.</summary>
+    public bool HasOpacity { get; init; } = true;
 
     /// <summary>[S-24341] The mode in sight: the picker shows that mode's colour and a pick sets it.</summary>
     public required bool Dark { get; init; }
@@ -145,7 +154,7 @@ public static class ColorChoice
         switch (fill.Kind)
         {
             case FillKind.Transparent:
-                return Str.Shell_Fill_Transparent.Text();
+                return options.ClearLabel ?? Str.Shell_Fill_Transparent.Text();
             case FillKind.Colour:
                 var name = Describe(HexColor.Normalise(fill.Colours.Ground(dark)), options);
                 return fill.Opacity >= 0.995 ? name

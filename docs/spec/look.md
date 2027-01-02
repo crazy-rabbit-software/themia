@@ -1160,6 +1160,27 @@ radius, font scope). Nothing is rebuilt: no card is re-created, no tick restarts
   as a control that is switched off. A habit's open dot and an empty heat cell are the family's
   track role ([S-6717], since G6).
 
+## File icons in one tone (ICON-TINT)
+
+- **[S-25015]** **All file icons in one colour** (owner's list of 2027-01-02, piece 7): Appearance, More, Icons: **Icon tint**, None by
+  default, and under it while there is one **Tint strength**, 10 to 100 % (`DesignState.IconTint`, a `FillChoice`; its opacity is the strength). The
+  rule is `IconTint.Apply`, pure: a pixel keeps its brightness and its transparency and goes on a line from black through the colour to
+  white, so what was dark stays dark and the shape reads; the strength mixes that with the icon's own colours. One colour for light
+  and dark. The user's own choice: no style sets or clears it. Tests `IconTintTests.S25015_`.
+- **[S-25016]** **One widget's own**: a fence, a folder, recent files, a file query and the apps (`WidgetTraits.FileIcons`) have Icon tint on
+  their Appearance tab: Default follows the app, None keeps the icons' own colours there, a colour is theirs. A fence's reaches the
+  icons it holds (`FenceItemInk.Tint`), and one dragged out has the desktop's again. A desktop icon has no row of its own. Copy style
+  carries it between widgets that show file icons. Tests `S25016_`.
+- **[S-25017]** **Where it is drawn**: in the one icon slot (`IconSlot`), so on the desktop, in fences, file lists, a rolled-up title bar's icons, an
+  app layout's small icons and the picture of a drag; and in Find icon's list. Icons of sites are decoded to pixels for it. **Never tinted**:
+  a picture of what is in a file (a photo's or a video's thumbnail: its colours are what it is known by), a picture or an emoji the user gave an icon, the
+  glyphs and tiles of drives and devices, and the mark a sync engine draws over an icon, whose colour is its meaning (the same icon
+  asked with and without its overlay says which pixels they are, `IconTint.MarkOf`). The Recycle Bin is full or empty by its shape, which
+  stays. Icons of apps in other widgets (the mixer, top processes) and in menus keep their colours. The plain icon is kept; the tinted copy is
+  shared and held only while a slot shows it (`TintedIcons`), and a selection never asks for one. Tests `S25017_`. Renders
+  `--render desktop --tint`, `drag-fence-looks-tint-dark|light`.
+- **[S-25018]** Not in the file while it is off; one that is no colour is off. Test `S25018_`.
+
 ## Blur behind widgets (FROSTED)
 
 A translucent card over a busy wallpaper is hard to read. Themia's surface is on the desktop layer,

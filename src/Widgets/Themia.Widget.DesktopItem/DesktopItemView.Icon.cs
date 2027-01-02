@@ -13,7 +13,6 @@ using Themia.Sdk.Devices;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
-using Windows.Storage.Streams;
 
 namespace Themia.Widget.DesktopItem;
 
@@ -60,7 +59,7 @@ internal sealed partial class DesktopItemView
         _dragIconOld = false;
         if (_cell.Icon.Ghost is { } pixels)
         {
-            Keep(pixels);
+            Keep(pixels, _cell.Icon.Plain ?? pixels);
             return;
         }
 
@@ -71,10 +70,12 @@ internal sealed partial class DesktopItemView
     private GhostIcon Seen(GhostIcon icon) => _face?.Faded == true ? icon.At(SelectionLook.Faded) : icon;
 
     /// <summary>The icon as drawn now, for a drag and, [S-21778] an own icon's, for the fence that draws it small.</summary>
-    private void Keep(GhostIcon drawn)
+    /// <param name="drawn">As the icon is seen, [S-25017] in its tone.</param>
+    /// <param name="plain">In its own colours, or as it is to stay: the fence tints what it draws small itself.</param>
+    private void Keep(GhostIcon drawn, GhostIcon plain)
     {
-        var seen = Seen(drawn);
-        _dragIcon = seen;
+        _dragIcon = Seen(drawn);
+        var seen = Seen(plain);
         // [S-21777] A thing's is its glyph there: a tile drawn that small is a blur.
         if (_config is { Item.Length: 0, Thing: null } own && seen.Drawable)
         {
@@ -101,7 +102,7 @@ internal sealed partial class DesktopItemView
             var rendered = new GhostIcon(bitmap.PixelWidth, bitmap.PixelHeight, (await bitmap.GetPixelsAsync()).ToArray());
             if (request == _dragIconRequest && rendered.Drawable)
             {
-                Keep(rendered);
+                Keep(rendered, rendered with { KeepsColours = true });
             }
         }
         catch (Exception ex)
@@ -255,7 +256,7 @@ internal sealed partial class DesktopItemView
                 // [S-23741] The icon at once, the thumbnail in its place when it is there (a video's takes a moment).
                 foreach (var load in (IEnumerable<Func<Task<ImageSource?>>>)[() => _host.DesktopItems.IconAsync(item, pixels), () => _host.DesktopItems.PictureAsync(item, pixels)])
                 {
-                    if (await load().ConfigureAwait(true) is { } shell && _cell.Icon.Answers(request) && !ReferenceEquals(_cell.Icon.Image.Source, shell))
+                    if (await load().ConfigureAwait(true) is { } shell && _cell.Icon.Answers(request) && !ReferenceEquals(_cell.Icon.Source, shell))
                     {
                         _cell.Icon.Show(shell);
                         KeepDragIcon();
@@ -332,7 +333,7 @@ internal sealed partial class DesktopItemView
     }
 
     /// <summary>A site's own icon, decoded: the bytes are shared app-wide by the host's cache (<see cref="IWidgetHost.Favicons"/>).</summary>
-    private async Task<BitmapImage?> FaviconAsync(string url)
+    private async Task<ImageSource?> FaviconAsync(string url)
     {
         if (SiteIcons.FaviconOf(url) is null || await _host.Favicons.GetAsync(url).ConfigureAwait(true) is not { } bytes)
         {
@@ -341,13 +342,7 @@ internal sealed partial class DesktopItemView
 
         try
         {
-            using var stream = new InMemoryRandomAccessStream();
-            await stream.WriteAsync(bytes.AsBuffer());
-            stream.Seek(0);
-
-            var bitmap = new BitmapImage { DecodePixelWidth = DesktopIconPixels.Jumbo };
-            await bitmap.SetSourceAsync(stream);
-            return bitmap;
+            return await IconPictures.DecodeAsync(bytes, DesktopIconPixels.Jumbo).ConfigureAwait(true);
         }
         catch (Exception ex) when (ex is COMException or ArgumentException or InvalidOperationException)
         {
@@ -401,16 +396,15 @@ internal sealed partial class DesktopItemView
 
         for (var i = 0; i < sources.Count; i++)
         {
-            _cell.Icon.Children.Add(new Image
+            var pane = new IconSlot(each, () => _host.IconTint)
             {
-                Source = sources[i],
-                Width = each,
-                Height = each,
-                Stretch = Stretch.Uniform,
                 HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Top,
                 RenderTransform = new TranslateTransform { X = step * i, Y = step * i },
-            });
+            };
+            pane.Show(sources[i]);
+            pane.Retinted += KeepDragIcon;
+            _cell.Icon.Children.Add(pane);
         }
 
         if (_cell.Icon.Placeholder is { } placeholder)

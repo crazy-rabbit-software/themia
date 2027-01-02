@@ -38,7 +38,7 @@ public sealed partial class ItemLeadSlot : Grid
         _host = host ?? throw new ArgumentNullException(nameof(host));
         _side = side;
         _listed = listed;
-        _slot = new IconSlot(side);
+        _slot = new IconSlot(side, tint: null);
         _glyph = Family.Glyph(string.Empty, glyph);
         _glyph.HorizontalAlignment = HorizontalAlignment.Center;
         _glyph.VerticalAlignment = VerticalAlignment.Center;

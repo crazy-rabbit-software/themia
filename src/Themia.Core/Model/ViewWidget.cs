@@ -31,6 +31,15 @@ public sealed class ViewWidget
     /// <summary>[S-6540] The widget's own item text colours, or none; see <see cref="WidgetInstance.ItemTextColours"/>.</summary>
     public ColourPair ItemTextColours { get; set; } = ColourPair.None;
 
+    /// <summary>[S-25016] The tone the widget's file icons are drawn in; see <see cref="WidgetInstance.IconTint"/>.</summary>
+    [JsonIgnore]
+    public FillChoice IconTint { get; set; } = new();
+
+    /// <summary>[S-25016] <see cref="IconTint"/> as the file has it: not written while it follows the app.</summary>
+    [JsonInclude]
+    [JsonPropertyName("iconTint")]
+    internal FillChoice? StoredIconTint { get => IconTint.Kind == FillKind.Default ? null : IconTint; set => IconTint = value ?? new FillChoice(); }
+
     /// <summary>[S-24916] The colours the widget was given of its own; see <see cref="WidgetInstance.Colours"/>.</summary>
     [JsonIgnore]
     public WidgetColours Colours { get; set; } = WidgetColours.None;
@@ -62,6 +71,7 @@ public sealed class ViewWidget
         BackgroundImageOpacity = source.BackgroundImageOpacity;
         ItemBackground = source.ItemBackground.Clone();
         ItemTextColours = source.ItemTextColours;
+        IconTint = source.IconTint.Clone();
         Colours = source.Colours;
         Scale = source.Scale;
         Align = source.Align;
@@ -77,6 +87,7 @@ public sealed class ViewWidget
             && BackgroundImageOpacity.Equals(other.BackgroundImageOpacity)
             && ItemBackground.SameAs(other.ItemBackground)
             && ItemTextColours.SameAs(other.ItemTextColours)
+            && IconTint.SameAs(other.IconTint)
             && Colours.SameAs(other.Colours)
             && Scale.Equals(other.Scale)
             && Align == other.Align;

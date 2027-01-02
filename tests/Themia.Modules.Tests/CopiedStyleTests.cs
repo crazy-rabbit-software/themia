@@ -21,6 +21,7 @@ public sealed class CopiedStyleTests
         widget.BackgroundImageOpacity = 0.4;
         widget.ItemBackground = FillChoice.Of("#405060", 0.7);
         widget.ItemTextColours = ColourPair.Of("#708090");
+        widget.IconTint = FillChoice.Of("#CA5010", 0.6);
         widget.Scale = 1.5;
         foreach (var slot in ModuleCatalog.Of(widget.Kind).Colours(widget.Config))
         {
@@ -189,6 +190,7 @@ public sealed class CopiedStyleTests
                     Assert.True(to.ItemTextColours.SameAs(was.ItemTextColours));
                 }
 
+                Assert.Equal(Themia.Core.Widgets.ItemKinds.ShowsFileIcons(from.Kind) && Themia.Core.Widgets.ItemKinds.ShowsFileIcons(to.Kind), to.IconTint.SameAs(from.IconTint));
                 if (to.Config is IHeaded now)
                 {
                     now.Head.Place = place!.Value;

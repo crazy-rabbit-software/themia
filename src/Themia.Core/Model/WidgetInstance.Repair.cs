@@ -43,7 +43,8 @@ public sealed partial class WidgetInstance
         // [S-6561] A widget's own fill choices: repaired like the app-wide ones; absent follows them.
         Background ??= new FillChoice();
         ItemBackground ??= new FillChoice();
-        foreach (var repair in Background.Repair("background").Concat(ItemBackground.Repair("item background")))
+        IconTint ??= new FillChoice();
+        foreach (var repair in Background.Repair("background").Concat(ItemBackground.Repair("item background")).Concat(IconTint.Repair("icon tint")))
         {
             repairs.Add($"widget '{Id}': {repair}");
         }

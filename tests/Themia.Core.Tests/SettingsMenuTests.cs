@@ -268,12 +268,12 @@ public sealed partial class SettingsMenuTests
     }
 
     [Fact]
-    public void S24355_more_is_a_page_of_text_cards_lists_and_motion()
+    public void S24355_more_is_a_page_of_text_cards_lists_icons_and_motion()
     {
         var more = At<SettingsSubmenu>(new FakeHost(), "appearance", SettingsMenu.Keys.MoreLook);
 
         Assert.True(more.Page);
-        Assert.Equal(["Text", "Cards", "Lists", "Motion"], more.Lines.OfType<SettingsHeading>().Select(h => h.Text));
+        Assert.Equal(["Text", "Cards", "Lists", "Icons", "Motion"], more.Lines.OfType<SettingsHeading>().Select(h => h.Text));
         Assert.IsType<SettingsHeading>(more.Lines[0]);
     }
 
@@ -295,6 +295,7 @@ public sealed partial class SettingsMenuTests
     [InlineData("font", "FontFamily")]
     [InlineData("material", "Material")]
     [InlineData("accentTint", "Tokens")]
+    [InlineData("iconTint", "IconTint")]
     public void S3526_each_line_writes_its_pages_field_and_nothing_else(string path, string field)
     {
         var host = new FakeHost();

@@ -66,7 +66,8 @@ internal static partial class AppIcons
     /// <summary>[S-24769] The same for the thumbnails, on a thread of their own ([S-23741]).</summary>
     private static readonly StaWorker PictureThread = new("Themia thumbnails");
 
-    private sealed record Pixels(int Width, int Height, byte[] Bgra);
+    /// <param name="Mark">[S-25017] Where the shell drew a mark over the icon, one byte a pixel; null for none.</param>
+    private sealed record Pixels(int Width, int Height, byte[] Bgra, byte[]? Mark = null);
 
     /// <summary>The icon for <paramref name="path"/> at the default size, or null when it has none.</summary>
     public static Task<ImageSource?> GetAsync(string path, LogoTheme theme) => GetAsync(path, DefaultSize, theme);
@@ -163,7 +164,7 @@ internal static partial class AppIcons
         {
             var pixels = await ExtractSerialisedAsync(path, Math.Clamp(size, 16, 256), thumbnail ? ThumbnailOnly : IconOnly)
                 .ConfigureAwait(true);
-            return pixels is null ? null : ToBitmap(pixels);
+            return pixels is null ? null : thumbnail ? Contents(pixels) : ToBitmap(pixels);
         }
         catch (Exception ex)
         {
@@ -347,11 +348,24 @@ internal static partial class AppIcons
         return bitmap;
     }
 
+    /// <summary>[S-25017] A picture of what is in a file: no icon, so never tinted.</summary>
+    private static WriteableBitmap Contents(Pixels pixels)
+    {
+        var bitmap = ToBitmap(pixels);
+        TintedIcons.KeepColours(bitmap);
+        return bitmap;
+    }
+
     private static WriteableBitmap ToBitmap(Pixels pixels)
     {
         var bitmap = new WriteableBitmap(pixels.Width, pixels.Height);
         pixels.Bgra.CopyTo(bitmap.PixelBuffer);
         bitmap.Invalidate();
+        if (pixels.Mark is { } mark)
+        {
+            TintedIcons.HasMark(bitmap, mark);
+        }
+
         return bitmap;
     }
 

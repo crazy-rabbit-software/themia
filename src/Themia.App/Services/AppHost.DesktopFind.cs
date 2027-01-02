@@ -31,7 +31,7 @@ internal sealed partial class AppHost
                 icon.Name,
                 () => GoToIcon(surface, icon.View.Id, icon.Key),
                 IconFile: icon.Config.Item.Length > 0 ? DesktopItemKeys.LaunchTarget(icon.Key) : icon.Config.Target.Length > 0 ? icon.Config.Target : null,
-                Detail: icon.View.Name)),
+                Detail: icon.View.Name) { IconTint = HostDesktopItems.Instance.TintOf(icon.WidgetId, State.Design) }),
             new ItemMenuEntry(null, Str.Desktop_Find_None.Text(), static () => { }, Disabled: true),
         ];
         if (!surface.OpenSearchedMenu(dip, entries, query => DesktopFind.Kept(icons, query), query => DesktopFind.First(icons, query), Str.Desktop_Find_Prompt.Text(), typed))

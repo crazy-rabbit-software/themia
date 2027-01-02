@@ -86,7 +86,7 @@ internal static class ColourField
         {
             var clear = new Border();
             ColorChoice.PaintFill(clear, FillChoice.Transparent(), colour.Dark, options);
-            first.Add(Pick(Slashed(Framed(clear)), Str.Shell_Fill_Transparent.Text(), colour.TransparentHolds, colour.ChooseTransparent));
+            first.Add(Pick(Slashed(Framed(clear)), options.ClearLabel ?? Str.Shell_Fill_Transparent.Text(), colour.TransparentHolds, colour.ChooseTransparent));
         }
 
         var holding = !colour.Mixed && !colour.DefaultHolds && !colour.TransparentHolds ? colour.Chosen : string.Empty;
@@ -180,7 +180,7 @@ internal static class ColourField
         hue.Background = rainbow;
 
         Slider? opacity = null;
-        if (colour.IsFill)
+        if (colour.HasOpacity)
         {
             opacity = Track(width, MenuColour.OpacityMin * 100, MenuColour.OpacityMax * 100, colour.Opacity * 100, key + "#opacity", Str.Shell_Fill_Opacity.Text());
         }

@@ -38,6 +38,10 @@ public static class CopiedStyle
         new(["ViewWidget.itemTextColours"], (from, to) => ItemKinds.Draws(from) && ItemKinds.Draws(to)
             && !to.ItemTextColours.SameAs(from.ItemTextColours) && Set(() => to.ItemTextColours = from.ItemTextColours)),
 
+        // [S-25016] The tone of its file icons, between widgets that show some.
+        new(["ViewWidget.iconTint"], (from, to) => ItemKinds.ShowsFileIcons(from.Kind) && ItemKinds.ShowsFileIcons(to.Kind)
+            && !to.IconTint.SameAs(from.IconTint) && Set(() => to.IconTint = from.IconTint.Clone())),
+
         // [S-24915] The colours of its own parts, role by role.
         new(["ViewWidget.colours"], CopyColours),
 

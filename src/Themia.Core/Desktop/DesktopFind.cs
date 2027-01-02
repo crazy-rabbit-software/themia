@@ -4,7 +4,11 @@ using Themia.Sdk;
 namespace Themia.Core.Desktop;
 
 /// <summary>[S-24959] An icon as Find icon lists it: its key, its name and the view it is on.</summary>
-public sealed record DesktopFound(string Key, string Name, ViewState View, IDesktopItemConfig Config);
+public sealed record DesktopFound(string Key, string Name, ViewState View, IDesktopItemConfig Config)
+{
+    /// <summary>[S-25017] The widget it is, for what its fence draws it in.</summary>
+    public string WidgetId { get; init; } = string.Empty;
+}
 
 /// <summary>[S-24959] Find icon, as pure rules: every icon of every view by its name, and which of them what is typed finds.</summary>
 public static class DesktopFind
@@ -17,8 +21,8 @@ public static class DesktopFind
         return
         [
             .. state.Views
-                .SelectMany(view => view.Widgets.Select(w => w.Config).OfType<IDesktopItemConfig>()
-                    .Select(config => nameOf(config) is { Length: > 0 } name ? new DesktopFound(DesktopItemKeys.Of(config), name, view, config) : null))
+                .SelectMany(view => view.Widgets.Select(w => w.Config is IDesktopItemConfig config && nameOf(config) is { Length: > 0 } name
+                    ? new DesktopFound(DesktopItemKeys.Of(config), name, view, config) { WidgetId = w.Id } : null))
                 .OfType<DesktopFound>()
                 .OrderBy(found => found.Name, StringComparer.CurrentCultureIgnoreCase)
                 .ThenBy(found => found.Key, StringComparer.OrdinalIgnoreCase),

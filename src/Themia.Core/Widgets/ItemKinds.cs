@@ -18,6 +18,9 @@ public static class ItemKinds
 {
     public static bool Has(WidgetId kind) => ModuleCatalog.Of(kind).Traits.HasFlag(WidgetTraits.HasItems);
 
+    /// <summary>[S-25016] Whether a widget of the kind shows files by their icons, so a tone of its own reaches some.</summary>
+    public static bool ShowsFileIcons(WidgetId kind) => ModuleCatalog.Of(kind).Traits.HasFlag(WidgetTraits.FileIcons);
+
     /// <summary>[S-6573] Whether <paramref name="widget"/> paints items in the style and state it has now.</summary>
     public static bool Draws(WidgetInstance widget)
     {

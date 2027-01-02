@@ -32,7 +32,7 @@ internal static class DotsField
 
         if (colour.AllowTransparent)
         {
-            line.Children.Add(One(row, "transparent", Str.Shell_Fill_Transparent.Text(), colour.TransparentHolds, colour.ChooseTransparent, dot =>
+            line.Children.Add(One(row, "transparent", colour.Options.ClearLabel ?? Str.Shell_Fill_Transparent.Text(), colour.TransparentHolds, colour.ChooseTransparent, dot =>
             {
                 dot.BorderBrush = Family.Brush(ColourRole.TextTertiary);
                 dot.BorderThickness = new Thickness(FamilyShape.Hairline);

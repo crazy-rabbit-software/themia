@@ -78,6 +78,13 @@ public sealed partial class WidgetInstance
     public ColourPair ItemTextColours { get => Widget.ItemTextColours; set => Widget.ItemTextColours = value; }
 
     /// <summary>
+    /// [S-25016] The tone this widget's file icons are drawn in: Default follows the app-wide one, Transparent is none (their own colours), a
+    /// colour that tone, its opacity how strongly. A fence's reaches the icons it holds.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public FillChoice IconTint { get => Widget.IconTint; set => Widget.IconTint = value; }
+
+    /// <summary>
     /// [S-24916] The colours this widget alone draws its own parts in (its graph, its levels), by the slots its kind has
     /// (<see cref="WidgetDescriptor.Colours"/>); a slot not in it follows the theme and the accent. Set on the selection's page.
     /// </summary>
@@ -575,6 +582,22 @@ public sealed partial class DesignState
     /// </summary>
     public ColourPair ItemTextColours { get; set; } = ColourPair.None;
 
+    /// <summary>
+    /// [S-25015] The one tone every file icon is drawn in, its opacity how strongly; Default (and Transparent) is off: each icon keeps its
+    /// own colours. The user's own choice, never a style preset's.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public FillChoice IconTint { get; set; } = new();
+
+    /// <summary>[S-25015] <see cref="IconTint"/> as the file holds it: left out while it is off.</summary>
+    [System.Text.Json.Serialization.JsonInclude]
+    [System.Text.Json.Serialization.JsonPropertyName("iconTint")]
+    internal FillChoice? StoredIconTint
+    {
+        get => IconTint is null || IconTint.Kind == FillKind.Default ? null : IconTint;
+        set => IconTint = value ?? new FillChoice();
+    }
+
     /// <summary>Accent override. None follows the Windows accent colour.</summary>
     public ColourPair AccentColours { get; set; } = ColourPair.None;
 
@@ -628,6 +651,7 @@ public sealed partial class DesignState
         Tokens = Tokens.Clone(),
         ItemBackground = ItemBackground.Clone(),
         ItemTextColours = ItemTextColours,
+        IconTint = IconTint.Clone(),
         AccentColours = AccentColours,
         BorderStyle = BorderStyle,
         BorderWidthPx = BorderWidthPx,

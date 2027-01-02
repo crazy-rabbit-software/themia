@@ -8,6 +8,9 @@ public readonly record struct GhostIcon(int Width, int Height, byte[] Bgra)
     /// <summary>Whether there is anything to draw: a size, and exactly its pixels.</summary>
     public bool Drawable => Width > 0 && Height > 0 && Bgra is not null && Bgra.Length == (long)Width * Height * 4;
 
+    /// <summary>[S-25017] It was drawn in its colours as they are to stay (a render of the icon, an emoji): never tinted again.</summary>
+    public bool KeepsColours { get; init; }
+
     /// <summary>[S-21773] The same icon drawn at <paramref name="opacity"/>: the picture of a thing that is away.</summary>
     public GhostIcon At(double opacity)
         => this with { Bgra = Array.ConvertAll(Bgra, channel => (byte)Math.Round(channel * Math.Clamp(opacity, 0, 1))) };

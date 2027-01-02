@@ -211,6 +211,10 @@ internal sealed class HostDesktopItems : IDesktopItems
     /// </summary>
     public IReadOnlyDictionary<string, FenceItemInk> Fenced { get; set; } = new Dictionary<string, FenceItemInk>(StringComparer.Ordinal);
 
+    /// <summary>[S-25016] The tone the icon <paramref name="widgetId"/> is drawn in: its fence's, or the app's for a free one.</summary>
+    internal IconTint? TintOf(string widgetId, DesignState design)
+        => Fenced.TryGetValue(widgetId, out var ink) ? ink.Tint : IconTint.Of(design.IconTint, null, Shell.DesignApplier.IsDark);
+
     /// <inheritdoc />
     public IDesktopFences Fences => Desk?.Fences ?? NoFences.Instance;
 
@@ -442,7 +446,13 @@ internal sealed class HostDesktopItems : IDesktopItems
 
         if (_kept.Of(key, own) is { } kept)
         {
-            return AppIcons.ToBitmap(kept);
+            var drawn = AppIcons.ToBitmap(kept);
+            if (kept.KeepsColours)
+            {
+                TintedIcons.KeepColours(drawn);
+            }
+
+            return drawn;
         }
 
         if (SmallIcons.Choose(own, pictureReadable: true) == SmallIconSource.Picture

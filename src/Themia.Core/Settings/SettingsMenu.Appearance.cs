@@ -219,6 +219,8 @@ public static partial class SettingsMenu
             .. CardLines(host, reach, key),
             new SettingsHeading(key + "/ofLists", Str.SettingsPages_Appearance_Lists.Text()),
             .. ListLines(host, reach, key),
+            new SettingsHeading(key + "/ofIcons", Str.IconTint_Section.Text()),
+            .. IconLines(host, key),
             new SettingsHeading(motion.Key, motion.Text),
             .. motion.Lines,
         ])
@@ -319,6 +321,24 @@ public static partial class SettingsMenu
         }
 
         return lines;
+    }
+
+    /// <summary>[S-25015] The file icons: the one tone they are all drawn in, none by default, and while there is one how strong it is.</summary>
+    private static IEnumerable<SettingsLine> IconLines(ISettingsMenuHost host, string key)
+    {
+        var tint = host.State.Design.IconTint;
+        var on = tint.Kind == FillKind.Colour;
+        yield return new SettingsColour(key + "/iconTint", Str.IconTint_Label.Text(), on ? tint.Colours.Shared(InDark(host)) : string.Empty,
+            v => host.Mutate(s => s.Design.IconTint = v.Length == 0 ? new FillChoice() : FillChoice.Of(v, s.Design.IconTint.Kind == FillKind.Colour ? s.Design.IconTint.Opacity : 1)),
+            Str.Settings_Style_None.Text(), ColorPresets.Windows)
+        {
+            Use = ColourUse.IconTint,
+        };
+        if (on)
+        {
+            yield return new SettingsSlider(key + "/iconTintStrength", Str.IconTint_Strength.Text(), Glyphs.Opacity, tint.Opacity, IconTint.StrengthMin, 1, IconTint.StrengthStep, Percent,
+                v => host.Mutate(s => s.Design.IconTint.Opacity = v));
+        }
     }
 
     /// <summary>[S-826] The four font presets, under their names in the UI's language, before the installed families.</summary>

@@ -67,6 +67,9 @@ public readonly record struct ItemMenuEntry(
     MenuSection? Section = null,
     string? Word = null)
 {
+    /// <summary>[S-25017] The tone <see cref="IconFile"/>'s icon is drawn in: a desktop icon the line stands for; null for a menu's own.</summary>
+    public IconTint? IconTint { get; init; }
+
     /// <summary>A divider between groups. Leading, trailing and doubled separators are dropped.</summary>
     public static ItemMenuEntry Separator => new(null, string.Empty, null);
 
@@ -780,17 +783,17 @@ public static partial class ItemMenu
 
         if (load.IsCompletedSuccessfully)
         {
-            return load.Result is { } held ? FileIcon(held) : glyph;
+            return load.Result is { } held ? FileIcon(TintedIcons.Of(held, entry.IconTint)) : glyph;
         }
 
         if (glyph is null || replace is null)
         {
             var image = FileIcon(null);
-            _ = LoadIconAsync(load, source => image.Source = source);
+            _ = LoadIconAsync(load, source => image.Source = TintedIcons.Of(source, entry.IconTint));
             return image;
         }
 
-        _ = LoadIconAsync(load, source => replace(FileIcon(source)));
+        _ = LoadIconAsync(load, source => replace(FileIcon(TintedIcons.Of(source, entry.IconTint))));
         return glyph;
     }
 

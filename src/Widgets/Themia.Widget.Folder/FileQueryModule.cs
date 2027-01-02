@@ -35,7 +35,7 @@ public sealed class FileQueryModule : IWidgetModule
         Description = FolderStr.FileQuery_Desc.Local(),
         Glyph = Glyphs.Search,
         Sizing = c => FolderLayout.Sizing((FileQueryConfig)c),
-        Traits = WidgetTraits.HasItems | WidgetTraits.Experimental,
+        Traits = WidgetTraits.HasItems | WidgetTraits.Experimental | WidgetTraits.FileIcons,
         Links = LinkUse.Of([LinkTopicId.HoveredFile], [LinkTopicId.HoveredFile]),
         Add = new(AddFolderId.Files, 0, 5),
     };

@@ -1054,11 +1054,11 @@ internal partial class FolderView
     }
 
     /// <summary>[S-6631] The icon slot: the kind's glyph at once (secondary, the lead's role), the shell's icon (or a thumbnail) over it when it arrives.</summary>
-    private static IconSlot IconBox(FolderEntry entry, double size)
+    private IconSlot IconBox(FolderEntry entry, double size)
     {
         var glyph = Family.Glyph(entry.IsDirectory ? Glyphs.Folder : Glyphs.File, size, ColourRole.TextSecondary);
         glyph.HorizontalAlignment = HorizontalAlignment.Center;
-        return new IconSlot(size, glyph) { VerticalAlignment = VerticalAlignment.Center };
+        return new IconSlot(size, () => _widgetHost.IconTint, glyph) { VerticalAlignment = VerticalAlignment.Center };
     }
 
     /// <summary>[S-20166] An item's icon in the rolled-up head's overview, as its row leads with it.</summary>

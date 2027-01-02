@@ -21,6 +21,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - A folder on the desktop can show its contents: right-click it and choose Show as widget.
 - Copy style: give one widget's look to others. In edit mode, right-click a widget and choose Copy style, or press Ctrl+Shift+C, then click the widgets that should look like it. Esc stops.
 - Clock: give it a name, like Mum or Office New York. It stands in the city's place, and under a clock on your own time. Point at it to see the city.
+- Icon tint: show all your desktop icons in one colour. Settings, Appearance, More has it under Icons, with its strength. A fence or a file list can have its own, or none, under its Appearance. Photos keep their colours.
 - Settings from Themia 1 bring the labels of your clocks with them.
 - Align icons to grid: right-click the desktop and open View to have your icons stand in even rows and columns, as on the Windows desktop. Choose compact, normal or wide spacing. Each view has its own setting, and it is off until you turn it on.
 - Weather summary: choose its alignment under Layout. With Right the icon is rightmost and the text stands left of it; with Centre all of it is in the middle.

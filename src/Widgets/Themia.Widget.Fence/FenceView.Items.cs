@@ -116,7 +116,7 @@ internal sealed partial class FenceView
 
         // [S-14263] A cell of the body is one of the fence's items (its box on the icon grid), reported as one.
         ItemMark.Mark(root);
-        var tile = new FileIconCell(root, SelectionLook.DesktopIcon, ItemLook.IconSide);
+        var tile = new FileIconCell(root, SelectionLook.DesktopIcon, ItemLook.IconSide, () => _host.IconTint);
         tile.Stack.Children.Add(name);
         var cell = new Cell { Key = key, Tile = tile, Name = name };
 
@@ -197,7 +197,7 @@ internal sealed partial class FenceView
     /// <summary>[S-20166] An item's icon in the rolled-up title bar's overview, as the desktop draws it.</summary>
     private IconSlot OverviewIcon(DesktopItem item, double side)
     {
-        var icon = new IconSlot(side, item.Emoji is { } emoji ? IconPictures.Emoji(emoji, side, ColourRole.TextPrimary)
+        var icon = new IconSlot(side, () => _host.IconTint, item.Emoji is { } emoji ? IconPictures.Emoji(emoji, side, ColourRole.TextPrimary)
             : DesktopItemKeys.IsOwn(item.Key) ? Family.Glyph(item.Glyph ?? Glyphs.File, side) : null);
         var pixels = DesktopIconPixels.For(side, XamlRoot?.RasterizationScale ?? 1.0);
         if (_host.DesktopItems.TryIcon(item, pixels, out var cached) && cached is not null)

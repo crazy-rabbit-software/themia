@@ -10,7 +10,8 @@ namespace Themia.Core.Widgets;
 /// the ground the highlight is seen on.
 /// </summary>
 /// <param name="Radius">[S-20219] The corners of the card each item stands on, on a Transparent fence: its fill and its highlight take them. Null on the fence's card: the desktop icon's own.</param>
-public readonly record struct FenceItemInk(string Fill, double Opacity, string Text, double? Radius = null)
+/// <param name="Tint">[S-25016] The tone its icons are drawn in, the fence's own or the app's; null for none.</param>
+public readonly record struct FenceItemInk(string Fill, double Opacity, string Text, double? Radius = null, IconTint? Tint = null)
 {
     public bool Covers => Fill.Length > 0 && Opacity >= SelectionLook.CoversFrom;
 }
@@ -225,7 +226,8 @@ public static class ItemLook
         var fill = Effective(design, fence, previewed);
         var colour = fill.Kind == FillKind.Colour ? HexColor.Normalise(fill.Colours.Ground(dark)) : string.Empty;
         var apart = fence.Config is IHoldsDesktopItems held && ItemLayout.Apart(held.Style, WidgetGrounds.Of(design.Background, fence));
-        return new(colour, colour.Length > 0 ? FillChoice.ClampOpacity(fill.Opacity) : 0, TextColour(design, fence, dark, previewed), apart ? DesignLook.CornerRadius(design.CornerRadiusPx) : null);
+        return new(colour, colour.Length > 0 ? FillChoice.ClampOpacity(fill.Opacity) : 0, TextColour(design, fence, dark, previewed), apart ? DesignLook.CornerRadius(design.CornerRadiusPx) : null,
+            IconTint.Of(design.IconTint, fence.IconTint, dark));
     }
 
     /// <summary>[S-6542] The Fluent text colour each tier is without an item text colour.</summary>

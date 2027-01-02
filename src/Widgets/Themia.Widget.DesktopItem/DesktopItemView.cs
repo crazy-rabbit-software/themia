@@ -120,10 +120,11 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
     public DesktopItemView(IWidgetHost host)
     {
         _host = host;
-        _cell = new FileIconCell(this, SelectionLook.DesktopIcon, _look.IconSide);
+        _cell = new FileIconCell(this, SelectionLook.DesktopIcon, _look.IconSide, () => _host.IconTint);
 
         // [S-5564] A picture decoded after it was set (a file, a site's icon) is drawn only now: the ghost's copy follows.
         _cell.Icon.Image.ImageOpened += (_, _) => KeepDragIcon();
+        _cell.Icon.Retinted += KeepDragIcon;
         BuildOverhang();
 
         // [S-5612] The highlight is the whole card box (the view owns the card's top edge, [S-5700], so its box is the card's).

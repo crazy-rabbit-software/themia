@@ -118,5 +118,7 @@ internal sealed class IconPreviewHost(IWidgetHost inner, IDesktopItems desk, Thi
 
     public IInstalledApps InstalledApps => inner.InstalledApps;
 
+    public IconTint? IconTint => inner.IconTint;
+
     public IFavicons Favicons => inner.Favicons;
 }

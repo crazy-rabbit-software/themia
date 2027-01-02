@@ -367,7 +367,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     public WidgetCard(IWidgetCardHost host, WidgetInstance model)
     {
         _host = host;
-        _widgetHost = new CardWidgetHost(host);
+        _widgetHost = new CardWidgetHost(host) { CardTint = TintNow };
         Model = model;
 #if DEBUG
         Gallery.LiveCensus.CardBuilt(this);
@@ -687,6 +687,8 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
 
         // [S-23545] What a view draws with values, not with the design's brushes.
         (_view as IWidgetLookAware)?.ApplyLook(DesignApplier.ContentFont);
+
+        RetintIcons();
 
         // [S-23711] Its full screen stands on the same.
         _fullScreen?.Paint();

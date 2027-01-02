@@ -21,6 +21,9 @@ public enum ColourUse
     /// <summary>[S-24915] A part a widget draws (a graph, a level), changed for that widget alone.</summary>
     Part,
     Calendar,
+
+    /// <summary>[S-25015] The tone of the file icons.</summary>
+    IconTint,
 }
 
 /// <summary>[S-24848] A config with colours of its own, beside those every widget has.</summary>

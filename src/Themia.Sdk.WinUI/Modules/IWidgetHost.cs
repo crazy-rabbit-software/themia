@@ -154,6 +154,9 @@ public interface IWidgetHost
     /// <summary>[S-1324] A file's shell icon, thumbnail, type name and a folder's count: the host's one cache.</summary>
     IFileIcons FileIcons { get; }
 
+    /// <summary>[S-25016] The tone this widget's file icons are drawn in now: its own, its fence's for an icon in one, else the app's; null: their own colours.</summary>
+    IconTint? IconTint { get; }
+
     /// <summary>[S-5510] The desktop's items, their overlaid icons and the one item selection: the host's one listing.</summary>
     IDesktopItems DesktopItems { get; }
 

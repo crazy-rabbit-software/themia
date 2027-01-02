@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Themia.Core.Geometry;
 using Themia.Core.Model;
+using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Tests;
@@ -160,5 +161,26 @@ public sealed class ItemKindsHostTests
         Assert.Equal(1, QuickSet.SetItemText(view, ["w0", "w1"], ColourPair.Of("#FFFFFF")));
         Assert.Equal(string.Empty, view.Widgets[0].ItemTextColours.Dark);
         Assert.Equal("#FFFFFF", view.Widgets[1].ItemTextColours.Dark);
+    }
+
+    /// <summary>[S-25016] A tone of its own is offered where file icons are drawn, its strength while there is a colour, and reaches those widgets alone.</summary>
+    [Fact]
+    public void S25016_a_fence_and_the_file_lists_offer_an_icon_tint_and_nothing_else_does()
+    {
+        Assert.Equal(
+            ["apps", "fence", "fileQuery", "folder", "recentFiles"],
+            ModuleCatalog.Widgets.Select(d => d.Id).Where(ItemKinds.ShowsFileIcons).Select(id => id.Value).Order(StringComparer.Ordinal));
+
+        var (state, view, selection) = Selected(new WidgetId("fence"), new WidgetId("clock"));
+        IReadOnlyList<AppearanceLine> Lines() => SelectionPage.AppearanceLines(QuickSet.For(state, selection, view.Id));
+        Assert.Contains(AppearanceLine.IconTint, Lines());
+        Assert.DoesNotContain(AppearanceLine.IconTintStrength, Lines());
+
+        Assert.Equal(1, QuickSet.SetIconTint(view, ["w0", "w1"], FillChoice.Of("#0099BC", 0.5)));
+        Assert.Contains(AppearanceLine.IconTintStrength, Lines());
+        Assert.Equal(FillKind.Default, view.Widgets[1].IconTint.Kind);
+
+        selection.Replace(view.Id, ["w1"]);
+        Assert.DoesNotContain(AppearanceLine.IconTint, Lines());
     }
 }

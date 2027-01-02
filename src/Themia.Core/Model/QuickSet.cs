@@ -53,6 +53,12 @@ public sealed record QuickSetOffer(
     /// <summary>[S-24839] How much of their pictures shows, of the widgets that have one; null when they differ.</summary>
     public double? ImageOpacity { get; init; } = 1.0;
 
+    /// <summary>[S-25016] The tone of their own the widgets that show file icons share (Default: the app's), or null when they differ.</summary>
+    public FillChoice? IconTint { get; init; } = new();
+
+    /// <summary>[S-25016] Whether any selected widget shows file icons; the tone's lines are not shown without.</summary>
+    public bool HasFileIcons { get; init; }
+
     /// <summary>[S-24886] Some selected widget's picture could be seen: false where a colour of its own covers every one's.</summary>
     public bool ShowsImage { get; init; } = true;
 
@@ -164,16 +170,21 @@ public static class QuickSet
         var canAlign = aligned.Count > 0;
         var align = canAlign ? Common(aligned.Select(ContentAlignment.Shown)) : null;
 
+        // [S-25016] The tone of the widgets that show file icons.
+        var withIcons = widgets.Where(w => ItemKinds.ShowsFileIcons(w.Kind)).ToList();
+        var hasIcons = withIcons.Count > 0;
+        var tint = hasIcons ? CommonFill(withIcons.Select(w => w.IconTint)) : new FillChoice();
+
         // [S-16684] A preset's widgets are named as the preset: two Wi-Fi toggles "2 × Wi-Fi", a Wi-Fi and a Bluetooth "2 widgets".
         var pick = WidgetPick.Of(widgets[0].Config);
         var samePick = widgets.TrueForAll(w => WidgetPick.Of(w.Config) == pick) ? pick : (WidgetPick?)null;
         if (widgets.Count == 1)
         {
             var only = widgets[0];
-            return new QuickSetOffer(1, background, only.Id, only.Kind, styleKind, style, items, hasItems, scale, itemText, canAlign, align, image, kind, canScale) { ShowsImage = showsImage, Ground = ground, PaintsCard = painting.Count > 0, ImageOpacity = imageOpacity, CommonPick = pick, IsList = isList, Colours = ColoursOf(widgets) };
+            return new QuickSetOffer(1, background, only.Id, only.Kind, styleKind, style, items, hasItems, scale, itemText, canAlign, align, image, kind, canScale) { IconTint = tint, HasFileIcons = hasIcons, ShowsImage = showsImage, Ground = ground, PaintsCard = painting.Count > 0, ImageOpacity = imageOpacity, CommonPick = pick, IsList = isList, Colours = ColoursOf(widgets) };
         }
 
-        return new QuickSetOffer(widgets.Count, background, null, null, styleKind, style, items, hasItems, scale, itemText, canAlign, align, image, samePick is not null ? kind : null, canScale) { ShowsImage = showsImage, Ground = ground, PaintsCard = painting.Count > 0, ImageOpacity = imageOpacity, CommonPick = samePick, IsList = isList, Colours = ColoursOf(widgets) };
+        return new QuickSetOffer(widgets.Count, background, null, null, styleKind, style, items, hasItems, scale, itemText, canAlign, align, image, samePick is not null ? kind : null, canScale) { IconTint = tint, HasFileIcons = hasIcons, ShowsImage = showsImage, Ground = ground, PaintsCard = painting.Count > 0, ImageOpacity = imageOpacity, CommonPick = samePick, IsList = isList, Colours = ColoursOf(widgets) };
     }
 
     /// <summary>
@@ -364,6 +375,17 @@ public static class QuickSet
         return Apply(view, ids, w => ItemKinds.Draws(w)
             && !w.ItemTextColours.SameAs(colours)
             && Set(() => w.ItemTextColours = colours));
+    }
+
+    /// <summary>
+    /// [S-25016] Set the tone of the file icons of every selected widget of <paramref name="view"/> that shows some: Default follows the app-wide
+    /// one again, Transparent is none. Returns how many changed.
+    /// </summary>
+    public static int SetIconTint(ViewState view, IEnumerable<string> ids, FillChoice tint)
+    {
+        ArgumentNullException.ThrowIfNull(tint);
+        return Apply(view, ids, w => ItemKinds.ShowsFileIcons(w.Kind) && !w.IconTint.SameAs(tint)
+            && Set(() => w.IconTint = tint.Clone()));
     }
 
     /// <summary>

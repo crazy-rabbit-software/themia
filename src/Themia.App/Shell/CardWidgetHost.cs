@@ -89,6 +89,11 @@ internal sealed class CardWidgetHost(IWidgetCardHost card) : IWidgetHost
 
     public IFileIcons FileIcons => Themia.App.Services.Files.HostFileIcons.Instance;
 
+    /// <summary>[S-25016] The card's own answer, set by the card; a view with none (a page's, a picture's) has the app's.</summary>
+    public Func<IconTint?>? CardTint { get; set; }
+
+    public IconTint? IconTint => CardTint is { } own ? own() : Themia.Core.Widgets.IconTint.Of((DesignApplier.Current ?? card.Design).IconTint, null, DesignApplier.IsDark);
+
     /// <summary>[S-19345] The host's one listing; a card on a display reads a fence's cells on that display.</summary>
     public IDesktopItems DesktopItems => card is DesktopWindow surface ? surface.DeskItems : Themia.App.Services.Files.HostDesktopItems.Instance;
 

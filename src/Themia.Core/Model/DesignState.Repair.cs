@@ -34,6 +34,10 @@ public sealed partial class DesignState
         ItemBackground ??= new FillChoice();
         repairs.AddRange(ItemBackground.Repair("item background"));
 
+        // [S-25015] The icons' tone, a fill choice too.
+        IconTint ??= new FillChoice();
+        repairs.AddRange(IconTint.Repair("icon tint"));
+
         // [S-6543] The item text colours, on the same terms.
         ItemTextColours = Colours(ItemTextColours, "item text colour");
 

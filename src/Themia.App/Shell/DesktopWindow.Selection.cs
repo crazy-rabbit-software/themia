@@ -113,6 +113,15 @@ internal sealed partial class DesktopWindow
         }
     }
 
+    /// <summary>[S-25016] Every card whose file icons have another tone now draws them in it.</summary>
+    internal void RetintIcons()
+    {
+        foreach (var card in _closed ? [] : _cards)
+        {
+            card.RetintIcons();
+        }
+    }
+
     /// <summary>The ids of the cards on this surface that are collapsed, so draw nothing.</summary>
     private HashSet<string> HiddenIds()
     {

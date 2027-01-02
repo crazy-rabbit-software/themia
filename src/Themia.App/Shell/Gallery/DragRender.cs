@@ -399,17 +399,22 @@ internal static class DragRender
             ("transparent-light", AppTheme.Light, FillChoice.Transparent(), FillChoice.Default(), string.Empty),
             ("card-colours", AppTheme.Dark, FillChoice.Default(), FillChoice.Of("#2D6A4F", 1), "#FFD166"),
             ("transparent-colours", AppTheme.Dark, FillChoice.Transparent(), FillChoice.Of("#F1E3C8", 1), string.Empty),
+
+            // [S-25016] The app's tone on the free icons, and a fence with that, one with none, one with its own.
+            ("tint-dark", AppTheme.Dark, FillChoice.Default(), FillChoice.Default(), string.Empty),
+            ("tint-light", AppTheme.Light, FillChoice.Default(), FillChoice.Default(), string.Empty),
         };
         string[] looks = ["document", "selected", "hover", "twoWords", "link", "folder"];
         foreach (var (name, theme, ground, items, text) in cases)
         {
-            var design = new DesignState { Theme = theme };
+            var tinted = name.StartsWith("tint", StringComparison.Ordinal);
+            var design = new DesignState { Theme = theme, IconTint = tinted ? FillChoice.Of("#0099BC", 1) : new FillChoice() };
             DesignApplier.Apply(design);
             screen.RequestedTheme = DesignApplier.Theme;
             screen.Background = walls[theme == AppTheme.Light ? 1 : 0].Item2;
             screen.Children.Clear();
-            var host = new NoticeRender.RenderCardHost(ticker);
-            var icons = new HeldIconHost(ticker);
+            var host = new NoticeRender.RenderCardHost(ticker) { Design = design };
+            var icons = new HeldIconHost(ticker) { Design = design };
             var layer = new Canvas { Width = ScreenWidth, Height = ScreenHeight };
             screen.Children.Add(layer);
 
@@ -436,6 +441,7 @@ internal static class DragRender
             {
                 var fence = WidgetInstance.Create(new WidgetId("fence"), grid.Frac(box));
                 (fence.Background, fence.ItemBackground, fence.ItemTextColours) = (ground, items, ColourPair.Of(text));
+                fence.IconTint = !tinted || kind == ItemStyle.Grid ? new FillChoice() : kind == ItemStyle.List ? FillChoice.Transparent() : FillChoice.Of("#CA5010", 0.7);
                 var held = (IHoldsDesktopItems)fence.Config;
                 (held.Name, held.Style) = ("Work", kind);
                 ScratchViews.Place(view, fence);

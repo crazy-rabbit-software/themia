@@ -152,6 +152,12 @@ public static class DesignText
             case "itemtext" or "itemtextcolor" or "itemtextcolour" when Colours(value) is { } text:
                 d.ItemTextColours = text;
                 return true;
+            case "icontint" when Fill(value, d.IconTint.Kind == FillKind.Colour ? d.IconTint.Opacity : 1) is { } tint:
+                d.IconTint = tint;
+                return true;
+            case "icontintstrength" when Fraction(value) is { } o:
+                d.IconTint.Opacity = o;
+                return true;
             case "blur" when OnOff(value) is { } on:
                 d.BlurBehind = on;
                 return true;
