@@ -37,7 +37,7 @@ internal static partial class DeskFilesCheck
     public static RenderCommand Command { get; } = new(
         RenderVerb.Check,
         "desk-files",
-        "<out.txt> [--part rename|files|parity|drags] [--displays 1|2]",
+        "<out.txt> [--part rename|files|parity|drags|clicks] [--displays 1|2]",
         """
         the desktop's file work through the real host and the shell, on a folder and a clipboard of the check's own, PASS or
         FAIL [S-23200]: every way into a rename and out of it, new, delete, copy, cut, paste and their undo, the keys
@@ -56,9 +56,9 @@ internal static partial class DeskFilesCheck
             var other => throw run.Usage($"--displays {other}: 1 or 2"),
         };
         var part = run.Option("--part");
-        if (part is not (null or "rename" or "files" or "parity" or "drags"))
+        if (part is not (null or "rename" or "files" or "parity" or "drags" or "clicks"))
         {
-            throw run.Usage($"--part {part}: rename, files, parity or drags");
+            throw run.Usage($"--part {part}: rename, files, parity, drags or clicks");
         }
 
         var report = new CheckReport(Scope, outPath);
@@ -95,6 +95,20 @@ internal static partial class DeskFilesCheck
             {
                 desk = await Desk.OpenAsync(folder, twice, report).ConfigureAwait(true);
                 await DragsAsync(desk).ConfigureAwait(true);
+                desk.Dispose();
+                desk = null;
+            }
+
+            if (part is null or "clicks")
+            {
+                // On the view's own screen, then on a coarser one, where what is made is shown scaled.
+                foreach (var unscaled in new[] { true, false })
+                {
+                    desk = await Desk.OpenAsync(folder, twice, report, unscaled).ConfigureAwait(true);
+                    await ClicksAsync(desk).ConfigureAwait(true);
+                    desk.Dispose();
+                    desk = null;
+                }
             }
         }
         catch (Exception ex)
@@ -136,7 +150,8 @@ internal static partial class DeskFilesCheck
         /// <summary>The view every surface shows.</summary>
         public ViewState View => Host.State.Views[0];
 
-        public static async Task<Desk> OpenAsync(string root, bool twice, CheckReport report)
+        /// <param name="unscaled">The view is made on the displays' own screen, both at 100 %; otherwise on a finer one, shown scaled.</param>
+        public static async Task<Desk> OpenAsync(string root, bool twice, CheckReport report, bool unscaled = false)
         {
             var folder = Path.Combine(root, "Desktop");
             Directory.CreateDirectory(folder);
@@ -155,6 +170,12 @@ internal static partial class DeskFilesCheck
             FileClipboard.StandIn = true;
 
             var state = AppState.CreateDefault();
+            if (unscaled)
+            {
+                state.Views[0] = ViewState.Create("Home", new GridSpace(192, 108));
+                state.ActiveViewId = state.Views[0].Id;
+            }
+
             var view = state.Views[0];
             view.RemoveAll(_ => true);
             var fence = WidgetInstance.Create(new WidgetId("fence"), new FracRect(0.55, 0.32, 0.30, 0.40));
@@ -172,7 +193,8 @@ internal static partial class DeskFilesCheck
             stand.UseCheckButton(static () => false);
             for (var i = 0; i < (twice ? 2 : 1); i++)
             {
-                stand.Add(StandInDesktop.Display($"{Scope}-{i + 1}", StandInDesktop.OffScreen(1920, 1080, left: 2000 * i))).CheckActivates = true;
+                var display = StandInDesktop.Display($"{Scope}-{i + 1}", StandInDesktop.OffScreen(1920, 1080, left: 2000 * i));
+                (unscaled ? stand.AddAtHundred(display) : stand.Add(display)).CheckActivates = true;
             }
 
             stand.Show();

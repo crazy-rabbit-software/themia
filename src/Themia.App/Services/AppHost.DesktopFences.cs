@@ -521,32 +521,25 @@ internal sealed partial class AppHost : IDesktopFences
     internal static List<ItemMenuEntry> FenceCreateEntries(Action create) => [new(Glyphs.Group, Str.Desktop_Fence_CreateHere.Text(), create)];
 
     /// <summary>
-    /// [S-13008] "Create fence from selection": a fence made round the selected desktop icons of the view the menu opened
-    /// on (their free icons' box with the title bar above, at least what shows them all), the items moved into it in the
-    /// selection's order.
+    /// [S-13008] [S-24965] "Create fence from selection": a fence of <paramref name="keys"/>, the icons the menu was opened for, on
+    /// the view it opened on, near them where it covers nothing (<see cref="DesktopFences.RoundSelection"/>), holding them in their order.
     /// </summary>
-    private void CreateFenceFromSelection()
+    private void CreateFenceFromSelection(IReadOnlyList<string> keys)
     {
-        var keys = _desk.Selected.Where(key => DeskIconOf(key) is not null).ToList();
         var surface = _windows.FirstOrDefault(w => w.IsAlive && w.Hwnd == _deskMenuAt.Owner) ?? KeyboardSurface ?? DesktopKeysSurface;
-        if (keys.Count == 0 || surface is null || !surface.Metrics.IsUsable)
+        if (keys.Count == 0 || FenceKind is not { } kind || surface is null || !surface.Metrics.IsUsable)
         {
             return;
         }
 
         var view = State.ViewForMonitor(surface.Monitor.Id);
-        var set = new HashSet<string>(keys, DesktopItemKeys.Comparer);
-        var rects = DesktopFences.FreeIcons(ShownArrangement(view, surface.Surface)).Where(w => set.Contains(DesktopItemKeys.Of((IDesktopItemConfig)w.Config))).Select(w => w.Rect).ToList();
-        if (rects.Count == 0)
+        var layout = ShownArrangement(view, surface.Surface);
+        var widget = WidgetInstance.Create(kind.Id, default);
+        if (widget.Config is IHoldsDesktopItems fence
+            && DesktopFences.RoundSelection(layout, keys, _desk.Focus, MenuPointIn(surface), fence, FenceCells.GroundOf(widget), surface.Metrics, view.Arrangement.Grid == layout.Grid ? 0 : 1) is { } rect)
         {
-            // Every one is in a fence already: the new one stands at the menu's place.
-            var (x, y) = MenuPointIn(surface);
-            rects = [new FracRect(x, y, 0, 0)];
-        }
-
-        if (DesktopFences.AroundIcons(rects, keys.Count, NewFenceBox(surface.Metrics), surface.Metrics) is { } rect)
-        {
-            CreateFence(surface, rect, keys);
+            widget.Rect = rect;
+            AddFence(surface, widget, DesktopFences.AsTheyStand(layout, keys));
         }
     }
 
@@ -559,7 +552,7 @@ internal sealed partial class AppHost : IDesktopFences
             : (0, 0);
     }
 
-    /// <summary>[S-13007] [S-13008] A new fence on <paramref name="surface"/>'s view at <paramref name="rect"/> (snapped), holding <paramref name="keys"/>. One undo step.</summary>
+    /// <summary>[S-13007] A new fence on <paramref name="surface"/>'s view at <paramref name="rect"/>, snapped, holding <paramref name="keys"/>. One undo step.</summary>
     private void CreateFence(DesktopWindow surface, FracRect rect, IReadOnlyList<string> keys)
     {
         if (FenceKind is not { } kind || !surface.Metrics.IsUsable)
@@ -573,7 +566,6 @@ internal sealed partial class AppHost : IDesktopFences
             return;
         }
 
-        var view = State.ViewForMonitor(surface.Monitor.Id);
         var widget = WidgetInstance.Create(kind.Id, snapped);
 
         // [S-20845] A new one on whole icon boxes; every size after that is the user's.
@@ -582,6 +574,13 @@ internal sealed partial class AppHost : IDesktopFences
             widget.Rect = FenceCells.Boxed(snapped, surface.Metrics, made, FenceCells.GroundOf(widget));
         }
 
+        AddFence(surface, widget, keys);
+    }
+
+    /// <summary>[S-13007] [S-13008] The new fence <paramref name="widget"/> put on <paramref name="surface"/>'s view, holding <paramref name="keys"/>. One undo step.</summary>
+    private void AddFence(DesktopWindow surface, WidgetInstance widget, IReadOnlyList<string> keys)
+    {
+        var view = State.ViewForMonitor(surface.Monitor.Id);
         Mutate(_ =>
         {
             // [S-20895] Made on what the display shows.
@@ -594,6 +593,9 @@ internal sealed partial class AppHost : IDesktopFences
             if (keys.Count > 0)
             {
                 DesktopFences.MoveIn(layout, widget.Id, keys, 0, FenceIcon);
+
+                // [S-24965] Made with no room for it, it stands over none of the free icons all the same.
+                DesktopFences.StepAside(layout, widget.Id, surface.Metrics);
             }
 
             // [S-24804] Made here, it is seen here.
@@ -622,20 +624,6 @@ internal sealed partial class AppHost : IDesktopFences
 
         var (title, box) = FenceCells.InContent(screen, at.Fence.Fence);
         return new FenceCellsDip(title, box, FenceCells.GapInContent(screen, at.Fence.Fence, FenceCells.GroundOf(at.Fence.Widget)));
-    }
-
-    /// <summary>[S-13008] [S-19950] A new fence's icon box on the widget grid of <paramref name="screen"/>, in the layout's DIPs: its own item size, not the desktop's.</summary>
-    private static SizeDip NewFenceBox(ScreenMetrics screen)
-    {
-        if (FenceKind?.CreateDefault() is not IHoldsDesktopItems fence)
-        {
-            return NoFences.NewFenceCells.Box;
-        }
-
-        // [S-20210] With the block each stands from the next where a new fence is Transparent (the app-wide look).
-        var box = FenceCells.InContent(screen, fence).Box;
-        var gap = FenceCells.GapInContent(screen, fence, WidgetGrounds.Of(WidgetGrounds.AppWide, new FillChoice(), null));
-        return new SizeDip(box.Width + gap.Width, box.Height + gap.Height);
     }
 
     /// <inheritdoc />

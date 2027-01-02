@@ -1210,7 +1210,7 @@ module's own.
   icon focused does. **Several own icons**: Open (off when none opens), Copy path where every one has a path to
   say, Delete in the bar. **A selection of both sources**: Open
   and, where every one has a path to say, Copy path; Rename and Delete greyed. **Every menu** then holds, after a separator,
-  **Create fence from selection** ([S-13008], [S-21750]), then
+  for several icons **Create fence from selection** ([S-13008], [S-21750], [S-24966]), then
   **Edit mode** ([S-65]), and last, after another, **Show more options** where the shell
   has a classic menu for the selection: for desktop items theirs, for one own icon whose path is there that
   path's (the shell's own lines for the target, its Rename and Delete the target's), for any other own icon
@@ -1390,11 +1390,21 @@ module's `FenceTests`.
   an empty fence on that rectangle snapped out to whole grid cells and at least the kind's minimum
   (`DesktopFences.FromRect`), one undo step. A plain right-click still opens the background menu. Add widget's tile
   (Files) places one as any widget. Tests `DesktopFencesTests.S13007_`.
-- **[S-13008]** **Create fence from selection**: the icon menu of a selection of desktop icons ([S-5582], before Hide from
-  this view) makes a fence round their free icons on the view the menu opened on: their box with the title bar above, at
-  least the size that shows them all without scrolling (`FenceGrid.Around`, near square), snapped to the grid
-  (`DesktopFences.AroundIcons`); the items move in, in the selection's order. One undo step. Tests
-  `DesktopFencesTests.S13008_`, `DesktopCommandsTests`.
+- **[S-13008]** **Create fence from selection**: the icon menu of several desktop icons ([S-5582], [S-24966]) makes a fence of
+  the icons the menu was opened for, on the view it opened on. One undo step; no file is touched. Tests `DesktopFencesTests.S24965_`,
+  `DesktopCommandsTests`, `--check desk-files --part clicks`.
+- **[S-24965]** **Where that fence stands** (owner, 2027-01-02: "this does not work properly though": it was laid round the box of all
+  the icons, so two far apart made one over most of the screen and everything on it, one of packed icons lay on their
+  neighbours, and icons of another fence made one of a single box that hid the rest; `DesktopFences.RoundSelection`):
+  always large enough to show them all, and **covering nothing**, on the free place nearest to where the icons were (their own
+  places count as free). Icons that stand together (their box at most two and a half times what they fill) keep their shape and place, the
+  title bar above them; icons far apart gather at the one the menu was opened on; icons of other fences alone at the menu. A
+  narrower or wider fence is taken where that stands nearer. It holds them as they stood, row by row (`AsTheyStand`). Where no
+  whole one fits, one of one row that scrolls; with no free place at all it stands where the icons were and the free icons
+  under it step to the nearest free places (`StepAside`). On a display that shows the view scaled it is a cell larger each way, for its
+  box may come back a cell smaller there ([S-20900]).
+- **[S-24966]** **For several icons only**: one icon alone is offered no fence of its own; an empty one is drawn with the right button ([S-13007]). Test
+  `DesktopCommandsTests.S24966_`.
 - **[S-13009]** **Removing a fence never deletes a file**: its Remove fence asks first ("Put the 3 items back on the
   desktop?", Put back the default, [S-10911]); edit mode's Delete removes it with no question, as any widget ([S-881]); both
   leave its items on its view's free desktop where it stood (`DesktopFences.PutBack`: the icons it showed stay on their cells,

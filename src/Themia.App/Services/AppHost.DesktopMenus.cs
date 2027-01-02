@@ -221,7 +221,7 @@ internal sealed partial class AppHost
                 break;
             case FileCommand.CreateFence:
                 // [S-13008] A fence round the selected desktop items, which move into it.
-                CreateFenceFromSelection();
+                CreateFenceFromSelection([.. icons.Select(icon => icon.Key)]);
                 break;
             case FileCommand.ShowMoreOptions:
                 // After the click's own menu has closed: the classic menu is tracked in a loop of its own.

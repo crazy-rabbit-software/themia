@@ -206,24 +206,136 @@ public sealed class DesktopFencesTests
         Assert.Null(DesktopFences.FromRect(drawn, new SizeDip(120, 140), new ScreenMetrics(0, 0)));
     }
 
-    [Fact]
-    public void S13008_a_fence_round_a_selection_holds_its_icons_box_with_the_title_bar_above()
+    /// <summary>A view of <see cref="Screen"/> with an icon of <see cref="Box"/> at each grid place (its corner in boxes).</summary>
+    private static ViewState Desktop(params (string Name, double Col, double Row)[] icons)
     {
-        var cell = new SizeDip(76, 100);
-        FracRect[] icons = [new(0.10, 0.25, 0.08, 0.125), new(0.18, 0.25, 0.08, 0.125), new(0.10, 0.375, 0.08, 0.125)];
+        var view = ViewState.Create("Home", GridGeometry.GridDims(Screen));
+        foreach (var (name, col, row) in icons)
+        {
+            view.Add(Icon(name, GridBoxes.OnLines(new FracRect(Edge.X + (col * Box.W), Edge.Y + (row * Box.H), Box.W, Box.H), view.Arrangement.Grid)));
+        }
 
-        var rect = DesktopFences.AroundIcons(icons, 3, cell, Screen)!.Value;
+        return view;
+    }
 
-        Assert.True(rect.X <= 0.10 + 1e-9);
-        Assert.True(rect.Y * Screen.Height <= (0.25 * Screen.Height) - (FenceCells.TitleHeight(Screen) * Screen.Height) + 1e-6);
-        Assert.True((rect.X + rect.W) >= 0.26 - 1e-9);
-        Assert.True((rect.Y + rect.H) >= 0.5 - 1e-9);
+    private static readonly (double W, double H) Box = FenceCells.Box(new FenceFake(), Screen);
 
-        // At least what shows the three without scrolling.
-        var need = FenceGrid.Around(3, cell);
-        Assert.True(rect.W * Screen.Width >= need.Width - 1e-6);
-        Assert.True(rect.H * Screen.Height >= need.Height - FenceGrid.TitleDip + (FenceCells.TitleHeight(Screen) * Screen.Height) - 1e-6);
-        Assert.Null(DesktopFences.AroundIcons([], 0, cell, Screen));
+    private static readonly (double X, double Y) Edge = (1.0 / GridGeometry.GridDims(Screen).Cols, 1.0 / GridGeometry.GridDims(Screen).Rows);
+
+    /// <summary>The fence the menu makes of <paramref name="names"/>, opened on the first: put on the view and laid, as the host does.</summary>
+    private static WidgetInstance MakeOf(ViewState view, params string[] names)
+    {
+        var keys = names.Select(n => Desk + n).ToList();
+        var fence = new WidgetInstance { Id = "made", Config = new FenceFake(), Rect = default };
+        fence.Rect = DesktopFences.RoundSelection(view.Arrangement, keys, keys[0], (0.5, 0.5), F(fence), WidgetGround.Card, Screen)!.Value;
+        var ordered = DesktopFences.AsTheyStand(view.Arrangement, keys);
+        view.Add(fence);
+        DesktopFences.MoveIn(view.Arrangement, fence.Id, ordered, 0);
+        DesktopFences.StepAside(view.Arrangement, fence.Id, Screen);
+        DesktopFences.Lay(view.Arrangement, Screen);
+        return view.Arrangement.Find("made")!;
+    }
+
+    private static IEnumerable<string> Under(ViewState view, WidgetInstance fence)
+        => DesktopFences.FreeIcons(view.Arrangement).Where(w => Lattice.Overlaps(w.Rect, fence.Rect)).Select(w => ((DeskIconFake)w.Config).Item);
+
+    private static int Hidden(WidgetInstance fence) => FenceCells.Of(fence.Rect, F(fence), Screen).MaxScroll(F(fence).Items.Count);
+
+    [Fact]
+    public void S24965_a_fence_of_icons_far_apart_stands_by_the_one_clicked_and_covers_none_of_the_others()
+    {
+        var view = Desktop(("a", 0, 0), ("b", 1, 0), ("c", 2, 0), ("d", 0, 1), ("e", 4, 3), ("far", 9, 5));
+
+        var fence = MakeOf(view, "far", "a");
+
+        Assert.Equal(["a", "far"], Names(fence));
+        Assert.Empty(Under(view, fence));
+        Assert.Equal(0, Hidden(fence));
+        Assert.True(fence.Rect.X > 0.5 && fence.Rect.Y > 0.4, $"{fence.Rect}");
+        Assert.Equal(["b", "c", "d", "e"], FreeKeys(view));
+    }
+
+    [Fact]
+    public void S24965_a_fence_of_a_column_in_a_full_row_of_columns_stands_clear_of_its_neighbours()
+    {
+        var view = Desktop(("a", 0, 0), ("b", 0, 1), ("c", 0, 2), ("x", 1, 0), ("y", 1, 1), ("z", 1, 2));
+
+        var fence = MakeOf(view, "a", "b", "c");
+
+        Assert.Equal(["a", "b", "c"], Names(fence));
+        Assert.Empty(Under(view, fence));
+        Assert.Equal(0, Hidden(fence));
+    }
+
+    [Fact]
+    public void S24965_a_block_of_icons_keeps_its_picture_and_its_place()
+    {
+        var view = Desktop(("a", 3, 2), ("b", 4, 2), ("c", 3, 3), ("d", 4, 3));
+        var was = view.Arrangement.Widgets.ToDictionary(w => ((DeskIconFake)w.Config).Item, w => w.Rect);
+
+        // The desktop's own order runs down the columns.
+        var fence = MakeOf(view, "a", "c", "b", "d");
+
+        Assert.Equal(["a", "b", "c", "d"], Names(fence));
+        foreach (var icon in view.Arrangement.Widgets.Where(w => w.Config is DeskIconFake))
+        {
+            var before = was[((DeskIconFake)icon.Config).Item];
+            Assert.True(Math.Abs(icon.Rect.X - before.X) < 0.02 && Math.Abs(icon.Rect.Y - before.Y) < 0.03, $"{before} -> {icon.Rect}");
+        }
+    }
+
+    [Fact]
+    public void S24965_icons_of_another_fence_make_one_large_enough_for_them()
+    {
+        var view = Desktop(("free", 0, 0));
+        view.Add(Fence("old", "a", "b", "c"));
+        view.AddRange([Icon("a", default), Icon("b", default), Icon("c", default)]);
+        DesktopFences.Lay(view.Arrangement, Screen);
+
+        var fence = MakeOf(view, "a", "b");
+
+        Assert.Equal(["a", "b"], Names(fence));
+        Assert.Equal(["c"], Names(view.Arrangement.Find("old")!));
+        Assert.Equal(0, Hidden(fence));
+        Assert.False(Overlaps(fence.Rect, view.Arrangement.Find("old")!.Rect));
+    }
+
+    [Fact]
+    public void S24965_a_cell_to_spare_keeps_every_icon_in_view_where_a_scaled_view_takes_one_back()
+    {
+        var view = Desktop(("a", 0, 0), ("b", 1, 0), ("c", 2, 0));
+        var keys = new[] { Desk + "a", Desk + "b", Desk + "c" };
+        var config = new FenceFake();
+        var (cols, rows) = (view.Arrangement.Grid.Cols, view.Arrangement.Grid.Rows);
+
+        var rect = DesktopFences.RoundSelection(view.Arrangement, keys, keys[0], (0.5, 0.5), config, WidgetGround.Card, Screen, spare: 1)!.Value;
+        var smaller = rect with { W = rect.W - (1.0 / cols), H = rect.H - (1.0 / rows) };
+
+        Assert.Equal(0, FenceCells.Of(smaller, config, Screen).MaxScroll(3));
+    }
+
+    [Fact]
+    public void S24965_on_a_full_desktop_the_icons_under_the_fence_take_the_places_left()
+    {
+        var (across, down) = ((int)((1 - (2 * Edge.X)) / Box.W), (int)((1 - (2 * Edge.Y)) / Box.H));
+        var names = Enumerable.Range(0, across * down).Select(i => ($"i{i}", (double)(i % across), (double)(i / across))).ToArray();
+        var view = Desktop(names);
+
+        var fence = MakeOf(view, [.. names.Take(across * 2).Select(n => n.Item1)]);
+
+        Assert.Equal(across * 2, F(fence).Items.Count);
+        Assert.Empty(Under(view, fence));
+        var free = DesktopFences.FreeIcons(view.Arrangement);
+        Assert.Equal(names.Length - (across * 2), free.Count);
+        Assert.DoesNotContain(free, a => free.Any(b => !ReferenceEquals(a, b) && Overlaps(a.Rect, b.Rect)));
+    }
+
+    [Fact]
+    public void S24965_no_icon_or_no_screen_makes_no_fence()
+    {
+        var view = Desktop(("a", 0, 0));
+        Assert.Null(DesktopFences.RoundSelection(view.Arrangement, [], null, (0, 0), new FenceFake(), WidgetGround.Card, Screen));
+        Assert.Null(DesktopFences.RoundSelection(view.Arrangement, [Desk + "a"], null, (0, 0), new FenceFake(), WidgetGround.Card, default));
     }
 
     // ---- rules ([S-13004]) ------------------------------------------------------------------------------------------

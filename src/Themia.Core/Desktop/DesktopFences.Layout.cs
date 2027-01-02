@@ -7,35 +7,143 @@ namespace Themia.Core.Desktop;
 
 /// <summary>
 /// [S-13007] [S-13008] [S-13040]..[S-13043] The fences' layout on the desktop icon grid: a fence's rect from a drawn
-/// rectangle or round icons, every fence and its icons laid on its cells, what it does not show, the paint order, and the
+/// rectangle or near the selected icons, every fence and its icons laid on its cells, what it does not show, the paint order, and the
 /// one drop computation with a move let go landing icons in a fence or out of one.
 /// </summary>
 public static partial class DesktopFences
 {
     /// <summary>
-    /// [S-13008] The rect of a fence made round <paramref name="icons"/> (the selected free icons' rects on a display of
-    /// <paramref name="screen"/>): their bounding box with the title bar added above it, at least the size that shows all
-    /// <paramref name="count"/> items without scrolling (<see cref="FenceGrid.Around"/>; <paramref name="cell"/> the icon's
-    /// box in DIPs), snapped out to whole grid cells and kept on the display. Null with no icon or no usable screen.
+    /// [S-13008] [S-24965] Where a fence made of <paramref name="keys"/> stands on <paramref name="layout"/>: as large as shows them all,
+    /// in the shape they stand in where they stand together (a fence of a column is a tall one) and near square otherwise, at the
+    /// place nearest to them where it covers nothing. Icons far apart gather at <paramref name="opened"/>, the one the menu was opened on;
+    /// icons of other fences alone at <paramref name="at"/>, the menu's place. The selected icons' own places are free: they go in.
+    /// With no room for it whole, one that scrolls; with none at all, over the icons' place, and the free icons under it step aside (<see cref="StepAside"/>). Null on an
+    /// unusable screen or with no key.
     /// </summary>
-    public static FracRect? AroundIcons(IReadOnlyList<FracRect> icons, int count, SizeDip cell, ScreenMetrics screen)
+    /// <param name="fence">The new fence's config: its item size and its head.</param>
+    /// <param name="ground">What it stands on: on no card its items stand apart.</param>
+    /// <param name="spare">Cells more than it needs, each way: where the view is shown scaled its box may come back a cell smaller ([S-20900]), which would hide a whole column.</param>
+    public static FracRect? RoundSelection(Arrangement layout, IReadOnlyList<string> keys, string? opened, (double X, double Y) at, IHoldsDesktopItems fence, WidgetGround ground, ScreenMetrics screen, int spare = 0)
     {
-        ArgumentNullException.ThrowIfNull(icons);
-        if (icons.Count == 0 || !screen.IsUsable)
+        ArgumentNullException.ThrowIfNull(layout);
+        ArgumentNullException.ThrowIfNull(keys);
+        ArgumentNullException.ThrowIfNull(fence);
+        var count = keys.Distinct(DesktopItemKeys.Comparer).Count();
+        if (count == 0 || !screen.IsUsable)
         {
             return null;
         }
 
-        var title = FenceCells.TitleHeight(screen) * screen.Height;
-        var left = icons.Min(r => r.X) * screen.Width;
-        var top = icons.Min(r => r.Y) * screen.Height;
-        var right = icons.Max(r => r.X + r.W) * screen.Width;
-        var bottom = icons.Max(r => r.Y + r.H) * screen.Height;
-        var need = FenceGrid.Around(count, cell);
-        var width = Math.Max(right - left, need.Width);
-        var height = Math.Max(bottom - top + title, need.Height - FenceGrid.TitleDip + title);
-        var y = Math.Max(0, top - title);
-        return Snap(new FracRect(left / screen.Width, y / screen.Height, width / screen.Width, height / screen.Height), screen);
+        var (box, gap, title) = (FenceCells.Box(fence, screen), FenceCells.Gap(fence, screen, ground), FenceCells.TitleHeight(fence, screen));
+        var chosen = new HashSet<string>(keys, DesktopItemKeys.Comparer);
+        var free = FreeIcons(layout).Where(w => chosen.Contains(KeyOf(w))).ToList();
+        var occupied = Occupancy.Of(DesktopGrid.Occupied(layout, free.Select(w => w.Id).ToHashSet(StringComparer.Ordinal)), screen);
+
+        // Together: their box is at most about twice what they fill.
+        var (x, y) = at;
+        var columns = Math.Clamp((int)Math.Ceiling(Math.Sqrt(count)), 1, FenceGrid.MaxColumns);
+        if (free.Count > 0)
+        {
+            var (left, top) = (free.Min(w => w.Rect.X), free.Min(w => w.Rect.Y));
+            var (wide, high) = (free.Max(w => w.Rect.Right) - left, free.Max(w => w.Rect.Bottom) - top);
+            if (wide * high <= (2.5 * free.Sum(w => w.Rect.W * w.Rect.H)) + Lattice.Epsilon)
+            {
+                (x, y) = (left, top);
+                columns = Math.Clamp((int)Math.Round(wide / free.Max(w => w.Rect.W)), 1, FenceGrid.MaxColumns);
+            }
+            else
+            {
+                var held = free.Find(w => DesktopItemKeys.Comparer.Equals(KeyOf(w), opened)) ?? free[0];
+                (x, y) = (held.Rect.X, held.Rect.Y);
+            }
+        }
+
+        // The title stands above the icons, which stay where they were as far as there is room.
+        if (fence.Head.Place != HeadPlace.Bottom)
+        {
+            y -= title;
+        }
+
+        var least = FenceGrid.MinAcross(new SizeDip(box.W * screen.Width, box.H * screen.Height));
+        columns = Math.Max(least, columns);
+        var whole = Size(columns, FenceGrid.RowsOf(count, columns));
+        return Nearest(static (count, across) => FenceGrid.RowsOf(count, across))
+            ?? Nearest(static (_, _) => 1)
+            ?? Snap(new FracRect(Math.Max(0, x), Math.Max(0, y), whole.W, whole.H), screen);
+
+        (double W, double H) Size(int across, int down)
+            => ((across * box.W) + ((across - 1) * gap.W) + (spare / (double)layout.Grid.Cols), title + (down * box.H) + ((down - 1) * gap.H) + (spare / (double)layout.Grid.Rows));
+
+        FracRect? Nearest(Func<int, int, int> rows)
+        {
+            FracRect? best = null;
+            var closest = double.MaxValue;
+            for (var across = least; across <= Math.Clamp(count, least, FenceGrid.MaxColumns); across++)
+            {
+                if (DesktopGrid.NearestFree(Size(across, rows(count, across)), x, y, occupied, screen) is not { } spot)
+                {
+                    continue;
+                }
+
+                var away = Math.Sqrt(Math.Pow((spot.X - x) * screen.Width, 2) + Math.Pow((spot.Y - y) * screen.Height, 2)) + (Math.Abs(across - columns) * box.W * screen.Width / 2);
+                if (away < closest)
+                {
+                    (best, closest) = (spot, away);
+                }
+            }
+
+            return best;
+        }
+    }
+
+    /// <summary>
+    /// [S-24965] <paramref name="keys"/> as their icons stand on <paramref name="layout"/>, row by row: the order a fence fills its rows in,
+    /// so a block of icons keeps its picture. One with no icon there comes last.
+    /// </summary>
+    public static IReadOnlyList<string> AsTheyStand(Arrangement layout, IReadOnlyList<string> keys)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        ArgumentNullException.ThrowIfNull(keys);
+        var icons = IconsByKey(layout);
+        return [.. keys.Distinct(DesktopItemKeys.Comparer)
+            .OrderBy(key => icons.TryGetValue(key, out var icon) ? layout.Grid.Row(icon.Rect.Y) : int.MaxValue)
+            .ThenBy(key => icons.TryGetValue(key, out var icon) ? Math.Round(icon.Rect.X, 6) : double.MaxValue)];
+    }
+
+    /// <summary>
+    /// [S-24965] The free icons <paramref name="fenceId"/> of <paramref name="layout"/> stands over step to the nearest free place, those
+    /// its own icons left among them: what a fence made with no room for it does. An icon with none stays. Returns how many stepped.
+    /// </summary>
+    public static int StepAside(Arrangement layout, string fenceId, ScreenMetrics screen)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        if (!screen.IsUsable || layout.Find(fenceId) is not { } fence)
+        {
+            return 0;
+        }
+
+        var under = FreeIcons(layout).Where(w => Lattice.Overlaps(w.Rect, fence.Rect)).ToList();
+        if (under.Count == 0)
+        {
+            return 0;
+        }
+
+        // What the fences hold stands on them: their places are the fences'.
+        var away = Members(layout).Keys.Concat(under.Select(w => w.Id)).ToHashSet(StringComparer.Ordinal);
+        var occupied = Occupancy.Of(DesktopGrid.Occupied(layout, away), screen);
+        var stepped = 0;
+        foreach (var icon in under)
+        {
+            if (DesktopGrid.NearestFree((icon.Rect.W, icon.Rect.H), icon.Rect.X, icon.Rect.Y, occupied, screen) is { } spot)
+            {
+                icon.Rect = spot;
+                stepped++;
+            }
+
+            occupied.Add(icon.Rect);
+        }
+
+        return stepped;
     }
 
     /// <summary>

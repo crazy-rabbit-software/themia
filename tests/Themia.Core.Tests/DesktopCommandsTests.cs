@@ -300,7 +300,7 @@ public sealed class DesktopCommandsTests
 
         Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Share, QuickCommand.Delete], Row(menu));
         Assert.Equal(
-            [FileCommand.Open, FileCommand.OpenWith, FileCommand.CompressToZip, FileCommand.CopyAsPath, FileCommand.Properties, Sep, FileCommand.CreateFence, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions],
+            [FileCommand.Open, FileCommand.OpenWith, FileCommand.CompressToZip, FileCommand.CopyAsPath, FileCommand.Properties, Sep, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions],
             List(menu));
         Assert.All(menu.Lines, line => Assert.True(line.Enabled));
         Assert.Equal([Desk + "a.txt"], menu.Classic);
@@ -315,7 +315,7 @@ public sealed class DesktopCommandsTests
         Assert.Equal(
             [
                 FileCommand.Open, FileCommand.OpenWith, FileCommand.OpenFileLocation, FileCommand.PinToStart, FileCommand.CompressToZip,
-                FileCommand.CopyAsPath, FileCommand.Properties, Sep, FileCommand.CreateFence, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions,
+                FileCommand.CopyAsPath, FileCommand.Properties, Sep, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions,
             ],
             List(menu));
     }
@@ -332,12 +332,20 @@ public sealed class DesktopCommandsTests
         Assert.Equal(
             [
                 FileCommand.Open, FileCommand.PinToQuickAccess, FileCommand.PinToStart, FileCommand.CompressToZip, FileCommand.CopyAsPath,
-                FileCommand.Properties, Sep, FileCommand.CreateFence, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions,
+                FileCommand.Properties, Sep, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions,
             ],
             List(menu));
 
         // Open stays Explorer's on the desktop: there is no "Open in new window" beside it.
         Assert.DoesNotContain(menu.Lines, line => line.Command == FileCommand.OpenInNewWindow);
+    }
+
+    [Fact]
+    public void S24966_only_several_icons_offer_a_fence_of_them()
+    {
+        Assert.DoesNotContain(FileCommand.CreateFence, List(Menu([Item("Docs")], null, "Docs")));
+        Assert.DoesNotContain(FileCommand.CreateFence, List(Menu([Own(App)])));
+        Assert.Contains(FileCommand.CreateFence, List(Menu([Item("Docs"), Own(App)], null, "Docs")));
     }
 
     [Fact]
@@ -365,12 +373,12 @@ public sealed class DesktopCommandsTests
 
         Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Delete], Row(pc));
         Assert.Equal([], On(pc));
-        Assert.Equal([FileCommand.Open, FileCommand.Properties, Sep, FileCommand.CreateFence, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions], List(pc));
+        Assert.Equal([FileCommand.Open, FileCommand.Properties, Sep, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions], List(pc));
         Assert.Equal([ThisPcItem], pc.Classic);
 
         Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Delete], Row(bin));
         Assert.Equal([], On(bin));
-        Assert.Equal([FileCommand.Open, FileCommand.EmptyRecycleBin, FileCommand.Properties, Sep, FileCommand.CreateFence, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions], List(bin));
+        Assert.Equal([FileCommand.Open, FileCommand.EmptyRecycleBin, FileCommand.Properties, Sep, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions], List(bin));
         Assert.Equal(canEmpty, Enabled(bin, FileCommand.EmptyRecycleBin));
 
         // With a file beside it the bin's own line goes, and still nothing cuts, renames or deletes.
@@ -389,7 +397,7 @@ public sealed class DesktopCommandsTests
 
         Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Delete], Row(menu));
         Assert.Equal(there ? [QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Delete] : new[] { QuickCommand.Rename, QuickCommand.Delete }, On(menu));
-        FileCommand[] expected = [FileCommand.Open, FileCommand.OpenFileLocation, FileCommand.CopyPath, FileCommand.IconProperties, Sep, FileCommand.CreateFence, FileCommand.EditMode];
+        FileCommand[] expected = [FileCommand.Open, FileCommand.OpenFileLocation, FileCommand.CopyPath, FileCommand.IconProperties, Sep, FileCommand.EditMode];
         Assert.Equal(there ? [.. expected, Sep, FileCommand.ShowMoreOptions] : expected, List(menu));
         Assert.Equal(there ? new[] { App } : [], menu.Classic);
     }
@@ -403,14 +411,14 @@ public sealed class DesktopCommandsTests
 
         Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Delete], Row(menu));
         Assert.Equal([QuickCommand.Rename, QuickCommand.Delete], On(menu));
-        Assert.Equal([FileCommand.Open, FileCommand.CopyUrl, FileCommand.IconProperties, Sep, FileCommand.CreateFence, FileCommand.EditMode], List(menu));
+        Assert.Equal([FileCommand.Open, FileCommand.CopyUrl, FileCommand.IconProperties, Sep, FileCommand.EditMode], List(menu));
         Assert.Empty(menu.Classic);
     }
 
     [Fact]
     public void S5582_one_own_location_offers_its_path()
         => Assert.Equal(
-            [FileCommand.Open, FileCommand.CopyPath, FileCommand.IconProperties, Sep, FileCommand.CreateFence, FileCommand.EditMode],
+            [FileCommand.Open, FileCommand.CopyPath, FileCommand.IconProperties, Sep, FileCommand.EditMode],
             List(Menu([Own("shell:Downloads")])));
 
     [Theory]
@@ -420,7 +428,7 @@ public sealed class DesktopCommandsTests
     {
         var menu = Menu([Own("shell:RecycleBinFolder")], new DeskMenuFacts(canEmpty, !canEmpty, false));
 
-        Assert.Equal([FileCommand.Open, FileCommand.EmptyRecycleBin, FileCommand.CopyPath, FileCommand.IconProperties, Sep, FileCommand.CreateFence, FileCommand.EditMode], List(menu));
+        Assert.Equal([FileCommand.Open, FileCommand.EmptyRecycleBin, FileCommand.CopyPath, FileCommand.IconProperties, Sep, FileCommand.EditMode], List(menu));
         Assert.Equal(canEmpty, Enabled(menu, FileCommand.EmptyRecycleBin));
         Assert.Empty(menu.Classic);
     }
@@ -436,7 +444,7 @@ public sealed class DesktopCommandsTests
 
         Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Delete], Row(menu));
         Assert.Equal([QuickCommand.Rename, QuickCommand.Delete], On(menu));
-        Assert.Equal([FileCommand.OpenLayout, FileCommand.EditLayout, FileCommand.IconProperties, Sep, FileCommand.CreateFence, FileCommand.EditMode], List(menu));
+        Assert.Equal([FileCommand.OpenLayout, FileCommand.EditLayout, FileCommand.IconProperties, Sep, FileCommand.EditMode], List(menu));
         Assert.Equal(assigned, Enabled(menu, FileCommand.OpenLayout));
         Assert.Equal(canEdit, Enabled(menu, FileCommand.EditLayout));
     }
@@ -450,7 +458,7 @@ public sealed class DesktopCommandsTests
 
         Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Delete], Row(menu));
         Assert.Equal([QuickCommand.Rename, QuickCommand.Delete], On(menu));
-        Assert.Equal([FileCommand.Open, FileCommand.IconProperties, Sep, FileCommand.CreateFence, FileCommand.EditMode], List(menu));
+        Assert.Equal([FileCommand.Open, FileCommand.IconProperties, Sep, FileCommand.EditMode], List(menu));
         Assert.False(Enabled(menu, FileCommand.Open));
     }
 

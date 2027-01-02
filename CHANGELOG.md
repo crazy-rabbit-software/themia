@@ -20,6 +20,10 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - System widgets: a value in the title bar takes only the room it needs.
 - The edit bar and everything that opens from it have no outline any more: a soft shadow all round sets them apart from the desktop.
 
+### Fixed
+
+- Create fence from selection: the fence stands where the icons were, shows all of them and covers nothing else. Icons far apart no longer make a fence over most of the screen. One icon alone no longer offers it.
+
 ## [2.5.0] - 2027-01-01
 
 All your apps in one widget, system widgets that show what you choose, and settings you reach with fewer clicks.
