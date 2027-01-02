@@ -1,0 +1,186 @@
+#if DEBUG
+using Microsoft.UI.Xaml;
+using Themia.App.Interop;
+using Themia.App.Services;
+using Themia.Core.Geometry;
+using Themia.Core.Model;
+using Themia.Core.Shell;
+using Themia.Core.Widgets;
+using Themia.Sdk;
+using Windows.Foundation;
+
+namespace Themia.App.Shell.Gallery;
+
+/// <summary>
+/// [S-25035] [S-25039] [S-25040] Debug only: <c>--check switch 1 &lt;out.txt&gt; --hold</c>. On a real host with two displays side by
+/// side, off-screen: what is held at a side edge goes on to another view with the display, lands there as one undo step, goes back
+/// with Escape and goes round to where it began; the edge beside the other display is none. The wait is skipped, not waited for.
+/// </summary>
+internal static class HoldOnCheck
+{
+    private const string Scope = "hold-on-check";
+
+    public static async Task<int> RunAsync(string? outPath)
+    {
+        var report = new CheckReport(Scope, outPath);
+        StandInDesktop? desk = null;
+        try
+        {
+            List<ViewState> views = [ViewState.Create("Home"), ViewState.Create("Work"), ViewState.Create("Music")];
+            var clock = WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.40, 0.40, 0.15, 0.15));
+            var icon = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(0.60, 0.20, 0.05, 0.09));
+            var fence = WidgetInstance.Create(new WidgetId("fence"), new FracRect(0.60, 0.50, 0.25, 0.30));
+            ((IDesktopItemConfig)icon.Config).Item = @"C:\Sample\Held.txt";
+            views[0].AddRange([clock, icon]);
+            views[1].AddRange([WidgetInstance.Create(new WidgetId("notes"), new FracRect(0.05, 0.05, 0.2, 0.2)), fence]);
+            views[2].AddRange([WidgetInstance.Create(new WidgetId("weatherNow"), new FracRect(0.05, 0.05, 0.2, 0.2))]);
+            var state = new AppState { Views = views, ActiveViewId = views[0].Id };
+            var (left, right) = (Scope + "-left", Scope + "-right");
+            state.ShowViewOn(left, views[0].Id);
+            state.ShowViewOn(right, views[0].Id);
+            desk = StandInDesktop.Create(Scope + Environment.ProcessId, state);
+            var (stand, host) = (desk, desk.Host);
+            desk.UseCheckButton(static () => false);
+            _ = desk.Add(StandInDesktop.Display(left, StandInDesktop.OffScreen(1920, 1080)));
+            _ = desk.Add(StandInDesktop.Display(right, StandInDesktop.OffScreen(1920, 1080, 1920)));
+            desk.Show();
+            await stand.ReadyAsync("the surfaces", looks: false).ConfigureAwait(true);
+            host.StartHistoryForCheck();
+            var surface = desk.Surfaces[0];
+
+            string Shown(int display = 0) => stand.Surfaces[display].Layout.View.Name;
+            string On(string id) => string.Join("+", host.State.Views.Where(v => v.Find(id) is not null).Select(v => v.Name));
+            Task Ready(string what) => stand.ReadyAsync(what, looks: false);
+            Point press = default;
+            WidgetCard held = null!;
+            void Hold(string id)
+            {
+                held = surface.CardFor(id)!;
+                press = held.TransformToVisual((UIElement)held.Parent).TransformPoint(new Point(held.ActualWidth / 2, held.ActualHeight / 2));
+                surface.BeginMove(held, press);
+            }
+
+            // In pixels of the stand-in display, whatever scale the PC draws it at.
+            void To(double x, double y)
+            {
+                (x, y) = (x / surface.BandScale, y / surface.BandScale);
+                surface.PreviewMove(held, (x - press.X) / surface.Metrics.Width, (y - press.Y) / surface.Metrics.Height);
+                surface.FlushMove();
+            }
+
+            async Task<bool> OnAsync()
+            {
+                var waited = host.EdgeWaitedForCheck();
+                await Ready("the view that came").ConfigureAwait(true);
+                return waited;
+            }
+
+            // A widget in edit mode, round the left edge to the last view.
+            host.SetEditMode(true);
+            await Ready("edit mode").ConfigureAwait(true);
+            var steps = host.UndoStepsForCheck;
+            Hold(clock.Id);
+            To(900, 500);
+            To(1915, 500);
+            report.Expect(!host.EdgeWaitedForCheck(), "the edge beside the other display is the way there, no view's");
+            To(900, 500);
+            To(4, 500);
+            report.Expect(await OnAsync().ConfigureAwait(true) && Shown() == "Music" && Shown(1) == "Home",
+                $"held at the left edge the display shows {Shown()}, the other one still {Shown(1)}");
+            var card = surface.ShownCards.Contains(held);
+            report.Expect(surface.Moves && surface.HoldsFromAway && !card && held is { Opacity: 0, Parent: not null } && surface.Aimed,
+                $"the widget is still held {surface.Moves}, no card of that view {!card}, and its ghost stands there {surface.Aimed}");
+            report.Expect(On(clock.Id) == "Home" && host.UndoStepsForCheck == steps, $"nothing is stored yet: it is on {On(clock.Id)}");
+            To(1000, 600);
+            if (outPath is not null)
+            {
+                await RenderHarness.SaveAsync(surface.DebugRoot, Path.ChangeExtension(outPath, ".held.png"), Scope).ConfigureAwait(true);
+            }
+
+            surface.CommitMove(held);
+            await Ready("let go").ConfigureAwait(true);
+            var at = surface.CardFor(clock.Id)?.LiveRect;
+            report.Expect(On(clock.Id) == "Music" && Shown() == "Music" && at is { } box && Math.Abs(box.X + (box.W / 2) - (1000.0 / 1920)) < 0.02,
+                $"let go it is on {On(clock.Id)} at {at}, the display on {Shown()}");
+            report.Expect(host.UndoStepsForCheck == steps + 1 && held.Parent is null && !host.HoldsWidgets && !surface.Aimed, $"one undo step ({steps} before, {host.UndoStepsForCheck} now), and nothing of the drag is left");
+            host.Undo();
+            await Ready("undone").ConfigureAwait(true);
+            report.Expect(On(clock.Id) == "Home", $"one undo brings it back to {On(clock.Id)}");
+
+            // Given up.
+            host.ShowView(left, views[0].Id);
+            await Ready("the first view").ConfigureAwait(true);
+            steps = host.UndoStepsForCheck;
+            Hold(clock.Id);
+            To(900, 500);
+            To(4, 500);
+            _ = await OnAsync().ConfigureAwait(true);
+            _ = await OnAsync().ConfigureAwait(true);
+            var two = Shown();
+            DeskSelectCheck.PressKey(surface, Windows.System.VirtualKey.Escape);
+            await Ready("Escape").ConfigureAwait(true);
+            await Ready("the view it began on").ConfigureAwait(true);
+            report.Expect(two == "Work" && Shown() == "Home" && On(clock.Id) == "Home" && !host.HoldsWidgets && host.UndoStepsForCheck == steps && surface.CardFor(clock.Id) is { Opacity: 1 },
+                $"held on it went to {two}; Escape: the display shows {Shown()}, the widget is on {On(clock.Id)}, held {host.HoldsWidgets}");
+
+            // All the way round: an ordinary move again.
+            Hold(clock.Id);
+            To(900, 500);
+            To(4, 500);
+            for (var i = 0; i < 3; i++)
+            {
+                _ = await OnAsync().ConfigureAwait(true);
+            }
+
+            var round = (Shown(), surface.HoldsFromAway, surface.ShownCards.Contains(held), held.Opacity);
+            To(700, 300);
+            surface.CommitMove(held);
+            await Ready("let go at home").ConfigureAwait(true);
+            report.Expect(round is ("Home", false, true, 1) && On(clock.Id) == "Home" && host.UndoStepsForCheck == steps + 1 && surface.CardFor(clock.Id) is { Opacity: 1 } there && there.LiveRect.X < 0.35,
+                $"round to where it began: {round}; let go it is on {On(clock.Id)} at {surface.CardFor(clock.Id)?.LiveRect}");
+
+            // An icon on the locked desktop, into a fence of the next view.
+            host.SetEditMode(false);
+            await Ready("edit mode off").ConfigureAwait(true);
+            host.ShowView(right, views[1].Id);
+            await Ready("the other display on Work").ConfigureAwait(true);
+            steps = host.UndoStepsForCheck;
+            Hold(icon.Id);
+            To(900, 300);
+            To(4, 300);
+            _ = await OnAsync().ConfigureAwait(true);
+            _ = await OnAsync().ConfigureAwait(true);
+            To((0.60 + 0.12) * 1920, (0.50 + 0.15) * 1032);
+            surface.CommitMove(held);
+            await Ready("the icon let go").ConfigureAwait(true);
+            var holds = Themia.Core.Desktop.DesktopFences.FenceAt(surface.Layout, icon.Id) is not null;
+            report.Expect(Shown() == "Work" && On(icon.Id) == "Work" && holds && host.UndoStepsForCheck == steps + 1, $"an icon held on to {Shown()} and let go over a fence: on {On(icon.Id)}, in the fence {holds}");
+            host.Undo();
+            await Ready("the icon undone").ConfigureAwait(true);
+            report.Expect(On(icon.Id) == "Home", $"one undo brings it back to {On(icon.Id)}");
+
+            // The keys: they stay where they are, view after view.
+            host.DesktopTakeKeys(surface);
+            var seen = new List<string>();
+            foreach (var key in new ViewKey[] { new(3, 0), new(0, 1), new(0, -1), new(2, 0) })
+            {
+                var done = host.SwitchByKey(surface, key);
+                await Ready("the view asked for by key").ConfigureAwait(true);
+                seen.Add(done && ReferenceEquals(host.DesktopKeysSurface, surface) ? Shown() : "lost");
+            }
+
+            report.Expect(seen.SequenceEqual(["Music", "Home", "Music", "Work"]) && !host.SwitchByKey(surface, new ViewKey(7, 0)), $"Ctrl+3, Alt+Right, Alt+Left, Ctrl+2: {string.Join(", ", seen)}; the keys stay on the display, and there is no seventh view");
+        }
+        catch (Exception ex)
+        {
+            report.Crash(ex);
+        }
+        finally
+        {
+            desk?.Dispose();
+        }
+
+        return await report.FinishAsync().ConfigureAwait(true);
+    }
+}
+#endif

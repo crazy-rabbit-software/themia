@@ -62,7 +62,7 @@ internal sealed partial class DesktopWindow
     internal void ShowHandOffRefused(string? words, Interop.Win32.Point cursor)
     {
         // The move's own surface says its own reason.
-        if (_move is null)
+        if (_move is null || HoldsFromAway)
         {
             ShowReason(words, words is null ? default : ToContent(cursor.X, cursor.Y));
         }

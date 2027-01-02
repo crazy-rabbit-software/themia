@@ -113,7 +113,11 @@ internal sealed partial class DesktopWindow
                 return true;
 
             case EditCommand.ShowView:
-                ShowViewByNumber(action.ViewNumber);
+                _ = _host.SwitchByKey(this, new ViewKey(action.ViewNumber, 0)); // ignore: there is no such view
+                return true;
+
+            case EditCommand.StepView:
+                _ = _host.SwitchByKey(this, new ViewKey(0, action.Backwards ? -1 : 1)); // ignore: there is no other view
                 return true;
 
             case EditCommand.Back:

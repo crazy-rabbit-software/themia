@@ -1,3 +1,5 @@
+using Themia.Core.Localization;
+using Themia.Core.Shell;
 using Themia.Sdk.Kit;
 
 namespace Themia.Core.Model;
@@ -191,10 +193,21 @@ public static class ViewSwitchRules
 
     /// <summary>
     /// [S-5405] A chip's tooltip outside edit mode: the name where the chip does not say it (icon
-    /// only), the default view's note where there is one; none where the name is on the chip already.
+    /// only), the default view's note where there is one, [S-25041] the view's key where it has one; none where the name is
+    /// on the chip already and there is no more to say.
     /// </summary>
-    public static string? ChipTip(ViewBarLabels labels, string name, string? defaultNote)
-        => defaultNote ?? (ShowsName(labels) ? null : name);
+    public static string? ChipTip(ViewBarLabels labels, string name, string? defaultNote, int number = 0)
+        => NumberKey(number) is null && defaultNote is null && ShowsName(labels) ? null : WithKey(defaultNote ?? name, NumberKey(number));
+
+    /// <summary>[S-25041] The key that shows the <paramref name="number"/>-th view (Ctrl+1 to Ctrl+9); null for none.</summary>
+    public static KeyChord? NumberKey(int number) => number is >= 1 and <= 9 ? KeyChord.Ctrl(ChordKey.D1 + (number - 1)) : null;
+
+    /// <summary>[S-25041] The key of the view before (negative) or after the one shown.</summary>
+    public static KeyChord StepKey(int step) => KeyChord.Alt(step < 0 ? ChordKey.Left : ChordKey.Right);
+
+    /// <summary>[S-25041] <paramref name="words"/> with the key that does the same, as every tooltip writes it: "Work (Ctrl+2)".</summary>
+    public static string WithKey(string words, KeyChord? key)
+        => key is { } chord ? Str.Shell_Menu_LabelWithShortcut.Format(("label", words), ("shortcut", KeyChordText.Format(chord))) : words;
 
     /// <summary>
     /// [S-917] Which chips the bar draws when they do not all fit in <paramref name="room"/>, the way a

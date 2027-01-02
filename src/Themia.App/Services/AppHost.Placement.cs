@@ -118,9 +118,10 @@ internal sealed partial class AppHost
     /// <summary>
     /// Apply a plan to the view <paramref name="target"/> shows in one mutation, on the layout it edits, and select what
     /// landed. Shared by a placement click and a drag handed to another display ([S-1591]), so both land by exactly the same
-    /// rules.
+    /// rules. [S-25040] With a <paramref name="held"/> widget and where the pointer let it go (fractions of the display), the icons a
+    /// drag brought land in the fence there, as those of a drag on one view do.
     /// </summary>
-    public bool Land(PastePlan plan, DesktopWindow target, UndoAction undo = UndoAction.Move)
+    public bool Land(PastePlan plan, DesktopWindow target, UndoAction undo = UndoAction.Move, string? held = null, (double X, double Y)? pointer = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(target);
@@ -133,7 +134,18 @@ internal sealed partial class AppHost
             return false;
         }
 
-        Mutate(state => Place(state, plan, viewId, target), undo: undo);
+        Mutate(
+            state =>
+            {
+                Place(state, plan, viewId, target);
+                if (held is not null && target.Metrics is { IsUsable: true } screen && state.FindView(viewId) is { } view
+                    && EditArrangement(view, target.Surface) is { } layout && layout.Widgets.Any(w => w.Config is IHoldsDesktopItems))
+                {
+                    // ignore: how many
+                    _ = Themia.Core.Desktop.DesktopFences.Land(layout, plan.Roots, held, screen, DeskIconSize(view, screen), ClosedFences(Themia.Core.Desktop.FenceIndex.Of(layout), plan.Roots), pointer);
+                }
+            },
+            undo: undo);
 
         var landedIn = State.FindView(viewId)?.Id ?? State.ActiveView().Id;
         SelectMany(landedIn, plan.Roots);

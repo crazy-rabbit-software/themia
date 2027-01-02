@@ -354,20 +354,21 @@ internal sealed partial class DesktopWindow
         // [S-23502] A change of the view shown builds its cards in slices, in the order its wave reaches them, so the press is
         // answered by the next frame; so does a pass that comes before the last slice.
         var intro = ArmedIntro(view);
-        var inSlices = intro == Themia.Core.Motion.IntroMode.Transition || (CardBuild.Busy && intro is null && _move is null && _blockResize is null);
+        var inSlices = intro == Themia.Core.Motion.IntroMode.Transition || (CardBuild.Busy && intro is null && (_move is null || HoldsFromAway) && _blockResize is null);
         DropBuild();
-        var cards = WidgetLiveness.Reconcile(_cards, c => c.Model, wanted);
+        var cards = WidgetLiveness.Reconcile([.. _cards, .. _aloft], c => c.Model, wanted);
 
         // [S-24581] The widget the pointer holds is gone (deleted, its view switched): the gesture with it, while its card still stands.
-        GiveUpGone([.. cards.Release]);
-        foreach (var stale in cards.Release)
+        // [S-25040] Its view switched under it: it goes on over the view that comes.
+        var aloft = KeepAloft(cards.Release);
+        GiveUpGone([.. cards.Release.Where(c => !aloft.Contains(c))]);
+        foreach (var stale in cards.Release.Where(c => !aloft.Contains(c)).ToList())
         {
-            // [S-802] A card holding the keyboard and now gone must not keep the surface focusable
-            // forever. Before Detach, so its view hears the Escape while it is still whole.
-            _host.KeyboardRemoved(stale);
-
-            stale.Detach();
-            _widgetLayer.Children.Remove(stale);
+            // One given up above is gone already.
+            if (_widgetLayer.Children.Contains(stale))
+            {
+                ReleaseCard(stale);
+            }
         }
 
         SwitchProfile.Lap("old cards released");
@@ -409,6 +410,7 @@ internal sealed partial class DesktopWindow
 
         _cards.Clear();
         _cards.AddRange(kept);
+        SetAloft(aloft);
 
         ApplyPaintOrder(layout);
 
@@ -501,6 +503,16 @@ internal sealed partial class DesktopWindow
         {
             ReleaseSweep.Request(queue);
         }
+    }
+
+    /// <summary>A card leaves the surface.</summary>
+    private void ReleaseCard(WidgetCard card)
+    {
+        // [S-802] A card holding the keyboard and now gone must not keep the surface focusable
+        // forever. Before Detach, so its view hears the Escape while it is still whole.
+        _host.KeyboardRemoved(card);
+        card.Detach();
+        _ = _widgetLayer.Children.Remove(card); // ignore: it was there
     }
 
     /// <summary>A card for <paramref name="model"/>, on the surface with its marks.</summary>

@@ -2680,9 +2680,43 @@ toolbar's snap switch. Rules in Core `ViewOps` and `ViewBarRules` (tests `ViewsT
   (`IconPicker`, [S-3542]), whose default cell shows the view's initials — what a view without an
   icon shows. The icon is drawn by the view bar and the edit bar's View and Display menus (a view
   without one shows the shared view glyph there), in the view's colour ([S-3810]).
-- **[S-904]** In edit mode only, Ctrl+1..Ctrl+9 (and the keypad digits) show the n-th view on the
-  display under the pointer (the one a paste lands on, [S-74]), or this one. Outside edit mode
-  Themia takes no digits: there is no global hotkey (audit B6).
+- **[S-904]** **Ctrl+1..Ctrl+9** (and the keypad digits) show the n-th view of all views, in edit mode and outside it, on the display
+  that has the keyboard ([S-25035]; until 2027-01-02 in edit mode alone, on the display under the pointer). A number no view has does nothing.
+- **[S-25035]** **Another view by key** (owner, 2027-01-02): **Alt+Left** and **Alt+Right** show the view before and after, **Ctrl+1..9** one by
+  number ([S-904]): one map, Core `ViewKeys`, read by `EditKeys` in edit mode and by `DesktopWindow.RouteViewKey` outside it, while the
+  desktop has the keyboard: its empty part, an icon, or a widget that was clicked. They act on the display that has it, and it keeps it: the
+  next key goes on from there, though the icon or widget that held it went with its view. A key a widget or text box uses is its own
+  (Ctrl+Left in a text box, [S-804]; no widget key is one of these, tested); nothing switches under a widget that is full screen or behind
+  the open gallery. A key held down is one view. Ctrl+Alt is AltGr, never one.
+  **No hotkey for the whole system**, not even one to switch on: the combinations free everywhere are ones nobody presses for this, each
+  shared with some program, and the desktop itself is one Win+D away.
+- **[S-25036]** **Alt + wheel** over the empty desktop or a free desktop icon: a notch a view, up the one before ([S-13404]: `ViewSwitchRules.Wheel`,
+  a part of a notch kept). Ctrl + wheel stays the icons' size ([S-5593]), and over a fence the wheel is the fence's ([S-13043]). Wheel, swipes,
+  Alt+arrows and the edge ([S-25039]) step as the view bar's own wheel does: through the views on that display's bar ([S-908]), **round at the
+  ends**; with the bar hidden through all (`ViewBarRules.StepOn`). In edit mode as outside it, on the display under the pointer. The switch is
+  the bar's: its transition from the pointer ([S-23500]; by key from no place), none with animations off.
+- **[S-25037]** **A sideways swipe with two fingers on a touchpad** over the empty desktop or a free icon, or a wheel that tilts: to the right the
+  next view, **one swipe, one view** (Core `ViewSwipe`). It counts once it went a notch (120) and more than twice as far sideways as up or
+  down; what the touchpad sends after it, the fingers' run-out included, is the same swipe until a pause of 250 ms, the other direction, or a
+  new push after it had died down to a quarter. A tilt held over is one view too.
+- **[S-25038]** **Two fingers on a touch screen**, moved sideways together over the empty desktop: to the left the next view, as a page is turned
+  (Core `TouchSwipe`: both 48 DIPs, more than twice as far as up or down; once until both are lifted; a third finger makes it none). **One finger
+  draws the selection rectangle** there as the mouse does ([S-5544]), so it does not switch; a second finger takes that rectangle away.
+- **[S-25039]** **Held at a side edge while dragging**: an icon or a widget held within 12 DIPs of the left or right edge of the work area for
+  650 ms shows the view before or after on that display, and held on, the next every 1200 ms (Core `ViewEdge`). **An edge another display stands
+  beside at the pointer's height is the way there**, never a view's, whether Themia is on that display or not. One picked up at an edge has to leave it first. After
+  a drag went to another display its edges count as well, and the keys and the wheel switch during a drag too.
+- **[S-25040]** **What is held goes on over the view that came**: its card is not drawn, its ghost stands where it would land, as on another
+  display ([S-78]), with the same refusals ([S-25130]). Let go it is **on that view, in one undo step**, the display stays there
+  (`AppHost.Land`, [S-1591]); an icon let go over a fence is in it, from now on also when it comes from another display.
+  Round to the view it began on it is an ordinary move again. **Escape**, or a place that refuses it, and every display shows
+  the view it showed before the drag, nothing changed. Nothing is stored while it is held. What is left out: a file dragged in from Explorer, an
+  icon that became Windows' own drag (over a window), and a folder's icon as the target on the view that came.
+  Checked by `--check switch 1 <out.txt> --hold`.
+- **[S-25041]** **The keys are shown** where a view is chosen: in the tooltips of the bar's chips, its arrows and the one-view button, as "Work (Ctrl+2)" and
+  "Next view: Music (Alt+→)", and in the key column of the list a one-view bar and the View switcher's right-click menu open. A chip whose name is
+  on it has the tooltip for its key. The number is the view's place among all views, so one missing on this bar leaves a gap; from the
+  tenth on there is none. (`ViewSwitchRules.NumberKey`, `StepKey`; Core `ViewSwitchingTests`.)
 - **[S-906]** Each display has its own view bar settings (`AppState.ViewBars`, keyed like
   `MonitorViews`): anchor (default bottom left), size M/L/XL, type ([S-5400]), labels ([S-5405]),
   hidden, and a whitelist of views. A display without an entry uses the defaults and nothing is stored until it

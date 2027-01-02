@@ -63,13 +63,15 @@ internal static class SwitchCheck
     public static RenderCommand Command { get; } = new(
         RenderVerb.Check,
         "switch",
-        "<rounds> [<out.txt>] [--widget] [--ordinary | --show <view>] [--per-view] [--dwell ms] [--state <state.json>] [--times] [--edit-menus] [--busy <pictures> [--stream <url>] [--soak s]]",
+        "<rounds> [<out.txt>] [--widget | --hold] [--ordinary | --show <view>] [--per-view] [--dwell ms] [--state <state.json>] [--times] [--edit-menus] [--busy <pictures> [--stream <url>] [--soak s]]",
         """
         what switching views costs and whether it leaks, on a real host and surface off-screen: every showcase view and an
         empty one, <rounds> times, then working set, private bytes, the managed heap, the cards still alive [S-1884], the views
         attached against the live widgets [S-1880], the ticker's subscriptions, threads, handles; a breach is LEAK and fails [S-1883]
         --widget               instead: a View switcher on a real host and surface switches the views in every style, stands on
                                every view as one, moved, set, deleted, let go and undone, PASS or FAIL [S-24620]
+        --hold                 instead: a widget and an icon held at a display's side edge go on to another view and land there, one undo
+                               step, Escape goes back; the keys stay on the surface; PASS or FAIL, drawn mid-hold to <out>.held.png [S-25039] [S-25040]
         --dwell ms             how long each view is shown (250)
         --per-view             what each view costs while it is shown
         --show <view>          that view alone, measured, drawn to <out>.png and, every list scrolled to its end, <out>.scrolled.png [S-1887]
@@ -95,6 +97,7 @@ internal static class SwitchCheck
         var dwell = Whole(run, "--dwell", 250);
         var options = new Options(run.Option("--state"), run.Option("--busy"), run.Option("--stream"), Whole(run, "--soak", 0));
         return run.Has("--widget") ? SwitcherCheck.RunAsync(outPath)
+            : run.Has("--hold") ? HoldOnCheck.RunAsync(outPath)
             : run.Has("--times") ? SwitchTimes.RunAsync(rounds, outPath, dwell, run.Option("--state"))
             : editMenus
             ? EditMenusAsync(outPath)

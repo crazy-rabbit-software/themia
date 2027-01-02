@@ -43,7 +43,8 @@ internal sealed partial class DesktopWindow
 
     private bool ReadyToBuild()
     {
-        if (_move is not null || _blockResize is not null)
+        // [S-25040] One held from another view reads none of them: this view comes as ever.
+        if ((_move is not null && !HoldsFromAway) || _blockResize is not null)
         {
             // The gesture reads every card of the view: the rest is built now.
             Relayout(Themia.Core.Storage.StateChange.None);

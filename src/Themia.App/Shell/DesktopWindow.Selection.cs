@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
+using Themia.App.Interop;
 using Themia.App.Services;
 using Themia.Core.Diagnostics;
 using Themia.Core.Geometry;
@@ -27,6 +28,18 @@ internal sealed partial class DesktopWindow
     /// <summary>A move of one or more cards that started on this surface.</summary>
     private sealed class MoveSession(WidgetCard anchor, List<(WidgetCard Card, FracRect Start)> cards, PlacementPayload? payload, BlockMove block)
     {
+        /// <summary>[S-25040] The view it began on.</summary>
+        public required string ViewId { get; init; }
+
+        /// <summary>The last step: how far the pointer is from its press, as fractions of the layout, and where it is, in the root's DIPs.</summary>
+        public double Dx { get; set; }
+
+        /// <inheritdoc cref="Dx"/>
+        public double Dy { get; set; }
+
+        /// <inheritdoc cref="Dx"/>
+        public Point At { get; set; }
+
         /// <summary>The card the pointer holds.</summary>
         public WidgetCard Anchor { get; } = anchor;
 
@@ -184,6 +197,7 @@ internal sealed partial class DesktopWindow
         GripRows(cards, card, press);
         _move = new MoveSession(card, cards, PlacementPayload.FromView(layout, ids, PlacementMode.Move, card.Model.Id), Block(cards, cards.FindIndex(c => ReferenceEquals(c.Card, card)), cell))
         {
+            ViewId = view.Id,
             HeldByIcon = heldByIcon,
             Picture = heldByIcon ? DeskDragPicture(card, cards.Count(c => c.Card.View is IDesktopIconView), pressAt) : null,
             Press = pressAt,
@@ -283,6 +297,8 @@ internal sealed partial class DesktopWindow
         // [S-2343] [S-3710] [S-23581] Nothing hangs over the selection while it is dragged: the bar with its page and the whole grid step aside.
         var first = !move.Moved;
         move.Moved = true;
+        (move.Dx, move.Dy) = (dxFrac, dyFrac);
+        move.At = new Point(move.Press.X + (dxFrac * metrics.Width), move.Press.Y + (dyFrac * metrics.Height));
         _host.SyncHolds();
 
         DragProfile.Start();
@@ -292,10 +308,17 @@ internal sealed partial class DesktopWindow
             // [S-20461] On or off the title bar of a rolled-up fence it lands elsewhere without another cell.
             var (fromX, fromY) = GridGeometry.FractionAt(new DipPoint(move.PressOnLayer.X, move.PressOnLayer.Y), metrics);
             move.Pointer = (fromX + dxFrac, fromY + dyFrac);
-            landed |= HoldOver(move.Pointer);
+            landed |= !HoldsFromAway && HoldOver(move.Pointer);
         }
 
         DragProfile.Lap(DragStage.Geometry);
+
+        if (HoldsFromAway)
+        {
+            StepAway(move);
+            _host.HoldAtEdge(this, ToScreen(move.At));
+            return;
+        }
 
         if (first)
         {
@@ -356,6 +379,7 @@ internal sealed partial class DesktopWindow
         }
 
         ShowRefusal(move, dxFrac, dyFrac);
+        _host.HoldAtEdge(this, ToScreen(move.At));
     }
 
     /// <summary>
@@ -421,11 +445,20 @@ internal sealed partial class DesktopWindow
     /// <summary>[S-20220] A layout pass put every card where the state has it: the held move's cards and the fences under it stand as the move has them.</summary>
     private void RestandMove()
     {
-        if (_move is { Moved: true } move && Metrics.IsUsable)
+        if (_move is not { Moved: true } move || !Metrics.IsUsable)
         {
-            StandMove(move, move.Leaving);
-            LiftMoving(move);
+            return;
         }
+
+        // [S-25040] Over another view its ghost is drawn again on what that shows now.
+        if (HoldsFromAway)
+        {
+            StepAway(move);
+            return;
+        }
+
+        StandMove(move, move.Leaving);
+        LiftMoving(move);
     }
 
     /// <summary>[S-13046] Every moving card over every other card while it moves, in the order they had among themselves (a fence's icons over it).</summary>
@@ -479,7 +512,7 @@ internal sealed partial class DesktopWindow
     /// </summary>
     public bool DragsOut(WidgetCard card)
     {
-        if (_move is not { Moved: true } move || !ReferenceEquals(move.Anchor, card) || EditMode || card.View is not IDesktopIconView
+        if (_move is not { Moved: true } move || !ReferenceEquals(move.Anchor, card) || EditMode || HoldsFromAway || card.View is not IDesktopIconView
             || !Interop.Win32.GetCursorPos(out var at))
         {
             return false;
@@ -548,7 +581,9 @@ internal sealed partial class DesktopWindow
         }
 
         EndMoveLook(move);
+        DropAloft();
         JoinCards();
+        _host.EndEdgeHold();
         _host.SyncHolds();
     }
 
@@ -587,34 +622,41 @@ internal sealed partial class DesktopWindow
         // [S-11890] The pointer's last place counts: a step still waiting for its frame is taken first.
         FlushMove();
 
+        // [S-25040] The views a drag given up goes back to; one that lands stays where it landed.
+        var turned = _host.TakeTurned();
+
         // [S-25127] Let go where it can't be: nothing happened, and no step of undo.
         if (_move is { Refused: true } refused && ReferenceEquals(refused.Anchor, card))
         {
             CancelMove(card);
             HandedMove = null;
+            _host.TurnBack(turned);
             return;
         }
 
         var move = _move is { } session && ReferenceEquals(session.Anchor, card)
             ? session
-            : new MoveSession(card, [(card, card.LiveRect)], null, Block([(card, card.LiveRect)]));
+            : new MoveSession(card, [(card, card.LiveRect)], null, Block([(card, card.LiveRect)])) { ViewId = CurrentViewId };
+        var away = HoldsFromAway;
+        var at = HeldAt;
         _move = null;
         LetGoFencing();
         try
         {
-            LandMove(card, move);
+            LandMove(card, move, away ? at : null, turned);
         }
         finally
         {
             EndFencing();
+            _host.EndEdgeHold();
 
             // [S-23581] The bar, the grid and the other widgets' marks come back.
             _host.SyncHolds();
         }
     }
 
-    /// <summary>[S-1584] What <see cref="CommitMove"/> does with the move let go.</summary>
-    private void LandMove(WidgetCard card, MoveSession move)
+    /// <summary>[S-1584] What <see cref="CommitMove"/> does with the move let go; [S-25040] <paramref name="away"/>: where, when this display shows another view than it began on.</summary>
+    private void LandMove(WidgetCard card, MoveSession move, Win32.Point? away, IReadOnlyList<KeyValuePair<string, string>> turned)
     {
         _host.EndHandOffPreview();
         ShowLocalGrid(null);
@@ -625,7 +667,19 @@ internal sealed partial class DesktopWindow
 
         EndMoveLook(move);
 
-        if (move.Payload is { } payload && TryHandOff(payload))
+        if (away is { } at)
+        {
+            // The held cards stood for widgets of another view; what lands is built on this one.
+            DropAloft();
+            if (!HandOffTo(_host.SurfaceAt(at.X, at.Y) ?? this, at, move.Payload!, card))
+            {
+                _host.TurnBack(turned);
+            }
+
+            return;
+        }
+
+        if (move.Payload is { } payload && TryHandOff(payload, card))
         {
             return;
         }
@@ -653,15 +707,14 @@ internal sealed partial class DesktopWindow
     /// one, whose centre lands on the pointer. The drop point, not the dragged rects, decides: those
     /// are clamped to this screen ([S-09]) and can never reach across the boundary.
     /// </summary>
-    private bool TryHandOff(PlacementPayload payload)
-    {
-        if (_host.HandOffTarget(this, out var cursor) is not { } target)
-        {
-            return false;
-        }
+    private bool TryHandOff(PlacementPayload payload, WidgetCard held)
+        => _host.HandOffTarget(this, out var cursor) is { } target && HandOffTo(target, cursor, payload, held);
 
+    /// <summary>The widgets of <paramref name="payload"/> land on <paramref name="target"/>, the held one at <paramref name="cursor"/>. False when they may not.</summary>
+    private bool HandOffTo(DesktopWindow target, Win32.Point cursor, PlacementPayload payload, WidgetCard held)
+    {
         var targetViewId = target.CurrentViewId;
-        if (!_host.Land(target.PlanAt(cursor, payload), target))
+        if (!_host.Land(target.PlanAt(cursor, payload), target, held: held.Model.Id, pointer: target.FractionOf(cursor)))
         {
             return false;
         }
@@ -725,13 +778,18 @@ internal sealed partial class DesktopWindow
 
     private void OnRootPointerReleased(object sender, PointerRoutedEventArgs e)
     {
+        TouchReleased(e);
         if (EndBand(e))
         {
             e.Handled = true;
         }
     }
 
-    private void OnRootPointerCaptureLost(object sender, PointerRoutedEventArgs e) => EndBand(null);
+    private void OnRootPointerCaptureLost(object sender, PointerRoutedEventArgs e)
+    {
+        TouchReleased(e);
+        _ = EndBand(null); // ignore: whether there was one
+    }
 
     /// <summary>[S-1582] Ctrl+A: select every widget the grid places on this display.</summary>
     public void SelectAll()

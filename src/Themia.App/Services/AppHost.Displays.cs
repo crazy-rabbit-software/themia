@@ -548,11 +548,19 @@ internal sealed partial class AppHost
 
     /// <summary>
     /// [S-76]/[S-77] The display a drag released now would hand its widgets to: the one under the
-    /// pointer, when it is not the source and shows a different view. Null otherwise.
+    /// pointer, when it is not the source and shows a different view ([S-25040] or the source, where it shows another view
+    /// than the drag began on). Null otherwise.
     /// </summary>
     public DesktopWindow? HandOffTarget(DesktopWindow source, out Win32.Point cursor)
     {
         ArgumentNullException.ThrowIfNull(source);
+
+        // [S-25040] What is held left its view: whatever is shown under the pointer takes it, over no display the one it is held on.
+        if (source.HoldsFromAway)
+        {
+            cursor = source.HeldAt;
+            return SurfaceAt(cursor.X, cursor.Y) ?? source;
+        }
 
         if (Win32.GetCursorPos(out cursor)
             && SurfaceAt(cursor.X, cursor.Y) is { } under

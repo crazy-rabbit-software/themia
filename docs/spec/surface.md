@@ -538,8 +538,8 @@ Keys everywhere outside a widget's own view: edit mode on the desktop surface, t
 edit bar's menus. Rules in Core `EditKeys`, `KeyboardNudge`, `SelectionRules.Cycle` and the widgets'
 `TypeAhead` ([S-1980], one implementation for every list; tests `ShellKeyboardTests`); carried out by
 `DesktopWindow.Keys.cs` and `ViewBar.cs`. Widget views' keys are the lease's ([S-800]..[S-812]).
-The surface keeps `WS_EX_NOACTIVATE` outside edit mode ([S-20]), so none of the surface keys exist
-there: Themia never takes a key from the app the user is typing in.
+The surface keeps `WS_EX_NOACTIVATE` outside edit mode ([S-20]) until the desktop is clicked: Themia never takes a
+key from the app the user is typing in.
 
 | Where | Key | Does |
 |---|---|---|
@@ -559,7 +559,8 @@ there: Themia never takes a key from the app the user is typing in.
 | Edit mode | Ctrl+Shift+C / V | Copy style: the selected widget's, then a click gives it ([S-24994]); paste it on the selection |
 | Edit mode | Ctrl+A | Select all on the display under the pointer ([S-1582]) |
 | Edit mode, the desktop's keys | Ctrl+Z / Ctrl+Y, Ctrl+Shift+Z | Undo / redo ([S-885]; a desktop delete's items back from the Recycle Bin, [S-5597]) |
-| Edit mode | Ctrl+1..9 | Show the n-th view ([S-904]) |
+| Edit mode, the desktop's or a widget's keys | Ctrl+1..9 | Show the n-th view ([S-904]) |
+| Edit mode, the desktop's or a widget's keys | Alt+Left / Alt+Right | Show the view before / after ([S-25035]) |
 | Edit mode | Escape | Placing, then copying a style ([S-24997]), then the selection, then edit mode ([S-1583]) |
 | View bar (edit mode) | Arrows, Home / End; Enter / Space | Move between chips; show the view ([S-1979]) |
 | Settings | F6 / Shift+F6 | Title bar → navigation → page ([S-1977]) |
@@ -592,7 +593,7 @@ there: Themia never takes a key from the app the user is typing in.
   and it may grow past the work-area edge. Shift was
   chosen over a bigger step because one modifier per meaning (Ctrl = far, Alt = fine) combines.
 - **[S-1972]** **Ctrl** makes the step ten cells. **Alt+arrow is no nudge**: nothing moves off the grid
-  ([S-06]; until 2026-11-15 it moved one DIP). Ctrl+Alt is never a shortcut (AltGr). One press-and-hold is
+  ([S-06]; until 2026-11-15 it moved one DIP); sideways it shows another view ([S-25035]). Ctrl+Alt is never a shortcut (AltGr). One press-and-hold is
   **one undo step**: the geometry is committed when the arrow comes up, before any other edit key,
   and when the surface loses activation.
 - **[S-1973]** **Tab / Shift+Tab** selects the next / previous widget of the display in reading
@@ -627,7 +628,7 @@ there: Themia never takes a key from the app the user is typing in.
   snap override there and would open key tips mid-drag.
 
 Not built: placing a new widget from the keyboard (the placement ghost follows the pointer,
-[S-1587]); the view bar outside edit mode (the surface has no keyboard then). Not live-verified:
+[S-1587]); moving between the view bar's chips outside edit mode ([S-25035] switches from anywhere). Not live-verified:
 focus after F6, focus rings, the foreground handling of edit mode, Narrator (see the report).
 
 ## Multi-select and the placement session (MULTISELECT-PLACEMENT)

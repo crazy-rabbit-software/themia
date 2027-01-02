@@ -25,7 +25,7 @@ internal static partial class DeskSelectCheck
     /// [S-20221] <paramref name="key"/> down and up as Windows posts it, to the surface's own windows alone: WinUI's input window among
     /// them makes the key event of it, off the screen too. Nothing goes to another program and no real key is pressed.
     /// </summary>
-    private static void PressKey(DesktopWindow surface, Windows.System.VirtualKey key)
+    internal static void PressKey(DesktopWindow surface, Windows.System.VirtualKey key)
     {
         const uint wmKeyDown = 0x0100, wmKeyUp = 0x0101;
         surface.DebugRoot.Focus(Microsoft.UI.Xaml.FocusState.Programmatic);

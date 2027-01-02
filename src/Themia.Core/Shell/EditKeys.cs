@@ -21,6 +21,9 @@ public enum EditCommand
     /// <summary>[S-904] Ctrl+1..9: the view number is <see cref="EditKeyAction.ViewNumber"/>.</summary>
     ShowView,
 
+    /// <summary>[S-25035] Alt+Left / Alt+Right: the view before or after the one shown.</summary>
+    StepView,
+
     /// <summary>[S-1583] Escape backs out one step.</summary>
     Back,
 
@@ -83,7 +86,7 @@ public static class KeyboardNudgeDefaults
 /// <param name="Direction">For <see cref="EditCommand.Move"/> and <see cref="EditCommand.Resize"/>.</param>
 /// <param name="Step">For <see cref="EditCommand.Move"/> and <see cref="EditCommand.Resize"/>.</param>
 /// <param name="ViewNumber">For <see cref="EditCommand.ShowView"/>: 1..9.</param>
-/// <param name="Backwards">For <see cref="EditCommand.Cycle"/> and <see cref="EditCommand.SwitchPane"/>.</param>
+/// <param name="Backwards">For <see cref="EditCommand.StepView"/>, <see cref="EditCommand.Cycle"/> and <see cref="EditCommand.SwitchPane"/>.</param>
 public readonly record struct EditKeyAction(
     EditCommand Command,
     NudgeDirection Direction = NudgeDirection.Left,
@@ -109,8 +112,6 @@ public static class EditKeys
     private const int VkRight = 0x27;
     private const int VkDown = 0x28;
     private const int VkDelete = 0x2E;
-    private const int Vk1 = 0x31;
-    private const int Vk9 = 0x39;
     private const int VkA = 0x41;
     private const int VkC = 0x43;
     private const int VkN = 0x4E;
@@ -119,8 +120,6 @@ public static class EditKeys
     private const int VkY = 0x59;
     private const int VkZ = 0x5A;
     private const int VkApps = 0x5D;
-    private const int VkNumpad1 = 0x61;
-    private const int VkNumpad9 = 0x69;
     private const int VkF6 = 0x75;
     private const int VkF10 = 0x79;
 
@@ -129,6 +128,14 @@ public static class EditKeys
         if (ctrl && alt)
         {
             return EditKeyAction.None;
+        }
+
+        // [S-904] [S-25035] The keys that show another view are the same outside edit mode.
+        if (ViewKeys.Decide(virtualKey, shift, ctrl, alt) is { } view)
+        {
+            return view.Number > 0
+                ? new EditKeyAction(EditCommand.ShowView, ViewNumber: view.Number)
+                : new EditKeyAction(EditCommand.StepView, Backwards: view.Step < 0);
         }
 
         // [S-1972] [S-06] The grid is always on: Alt moves nothing off it, so Alt+arrow is no nudge.
@@ -149,8 +156,6 @@ public static class EditKeys
                 VkN when !shift => new(EditCommand.AddWidget),
                 VkZ => new(shift ? EditCommand.Redo : EditCommand.Undo),
                 VkY when !shift => new(EditCommand.Redo),
-                >= Vk1 and <= Vk9 when !shift => new(EditCommand.ShowView, ViewNumber: virtualKey - Vk1 + 1),
-                >= VkNumpad1 and <= VkNumpad9 when !shift => new(EditCommand.ShowView, ViewNumber: virtualKey - VkNumpad1 + 1),
                 _ => EditKeyAction.None,
             };
         }

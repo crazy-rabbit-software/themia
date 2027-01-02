@@ -131,8 +131,10 @@ public sealed class ShellKeyboardTests
     {
         Assert.Equal(new EditKeyAction(EditCommand.Move, NudgeDirection.Left, NudgeStep.Cell), EditKeys.Decide(VkLeft, false, false, false));
         Assert.Equal(new EditKeyAction(EditCommand.Move, NudgeDirection.Up, NudgeStep.Far), EditKeys.Decide(VkUp, false, true, false));
-        // [S-06] Alt+arrow is no nudge: nothing moves off the grid.
-        Assert.Equal(EditKeyAction.None, EditKeys.Decide(VkRight, false, false, true));
+        // [S-06] Alt+arrow is no nudge: nothing moves off the grid. [S-25035] Sideways it shows another view.
+        Assert.Equal(new EditKeyAction(EditCommand.StepView), EditKeys.Decide(VkRight, false, false, true));
+        Assert.Equal(new EditKeyAction(EditCommand.StepView, Backwards: true), EditKeys.Decide(VkLeft, false, false, true));
+        Assert.Equal(EditKeyAction.None, EditKeys.Decide(VkDown, false, false, true));
         Assert.Equal(new EditKeyAction(EditCommand.Resize, NudgeDirection.Down, NudgeStep.Cell), EditKeys.Decide(VkDown, true, false, false));
         Assert.Equal(new EditKeyAction(EditCommand.Resize, NudgeDirection.Down, NudgeStep.Far), EditKeys.Decide(VkDown, true, true, false));
         Assert.Equal(EditKeyAction.None, EditKeys.Decide(VkRight, true, false, true));

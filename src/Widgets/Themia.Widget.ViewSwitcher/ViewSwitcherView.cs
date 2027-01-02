@@ -118,7 +118,7 @@ internal sealed partial class ViewSwitcherView : Grid, IWidgetView, IWidgetSizeA
         var entries = new List<ItemMenuEntry>();
         if (viewId is null)
         {
-            entries.AddRange(Views.Select(v => new ItemMenuEntry(null, v.Name, () => SwitchTo(v.Id), Checked: v.Shown, Group: "views")));
+            entries.AddRange(Views.Select(v => new ItemMenuEntry(null, v.Name, () => SwitchTo(v.Id), Checked: v.Shown, Group: "views", Shortcut: ViewSwitchRules.NumberKey(v.Number))));
         }
 
         if ((viewId ?? Views.FirstOrDefault(v => v.Shown)?.Id) is { } id)

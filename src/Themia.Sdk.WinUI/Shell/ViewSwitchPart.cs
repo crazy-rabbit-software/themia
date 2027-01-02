@@ -21,7 +21,8 @@ namespace Themia.App.Shell;
 /// <summary>One view on a view switch.</summary>
 /// <param name="IsDefault">The view new displays start on ([S-847]); its name is drawn bold, as in the original.</param>
 /// <param name="Color">[S-3812] The view's own colour for its icon or initials (<c>#RRGGBB</c>), or null for the theme's.</param>
-public sealed record ViewBarItem(string Id, string Name, string? Icon, bool Shown, bool IsDefault, string? Color = null);
+/// <param name="Number">[S-25041] Where it stands among all views, from 1: Ctrl and that number show it. 0: no key.</param>
+public sealed record ViewBarItem(string Id, string Name, string? Icon, bool Shown, bool IsDefault, string? Color = null, int Number = 0);
 
 /// <summary>How a view switch is drawn: its size, [S-5405] labels, direction, edit-mode state and [S-5400] type.</summary>
 public sealed record ViewBarLook(ViewBarSize Size, ViewBarLabels Labels, bool Vertical, bool Editing, bool Preview, ViewBarType Type = ViewBarType.Inline)
@@ -272,8 +273,8 @@ public abstract partial class ViewSwitchPart : Grid
         // and, in edit mode, what a click, a drag and a right-click do, always.
         var note = item.IsDefault ? Str.Shell_ViewBar_DefaultTip.Format(("name", item.Name)) : null;
         var tip = look.Editing
-            ? Str.Shell_ViewBar_EditTip.Format(("name", note ?? item.Name))
-            : ViewSwitchRules.ChipTip(look.Labels, item.Name, note);
+            ? Str.Shell_ViewBar_EditTip.Format(("name", ViewSwitchRules.WithKey(note ?? item.Name, ViewSwitchRules.NumberKey(item.Number))))
+            : ViewSwitchRules.ChipTip(look.Labels, item.Name, note, item.Number);
         ToolTipService.SetToolTip(chip, tip);
         AutomationProperties.SetName(chip, item.Name);
         AutomationProperties.SetItemStatus(chip, item.Shown ? Str.Shell_ViewBar_Showing.Text() : string.Empty);
@@ -402,7 +403,8 @@ public abstract partial class ViewSwitchPart : Grid
         };
 
         var note = item.IsDefault ? Str.Shell_ViewBar_DefaultTip.Format(("name", item.Name)) : null;
-        ToolTipService.SetToolTip(chip, look.Editing ? Str.Shell_ViewBar_EditTip.Format(("name", note ?? item.Name)) : note ?? item.Name);
+        var tip = ViewSwitchRules.WithKey(note ?? item.Name, ViewSwitchRules.NumberKey(item.Number));
+        ToolTipService.SetToolTip(chip, look.Editing ? Str.Shell_ViewBar_EditTip.Format(("name", tip)) : tip);
         AutomationProperties.SetName(chip, item.Name);
         AutomationProperties.SetItemStatus(chip, item.Shown ? Str.Shell_ViewBar_Showing.Text() : string.Empty);
         HoverFill(chip, shown: false);
@@ -541,7 +543,7 @@ public abstract partial class ViewSwitchPart : Grid
         };
 
         var target = StepTarget(delta) ?? ShownItem();
-        ToolTipService.SetToolTip(button, (delta < 0 ? Str.Shell_ViewBar_PreviousTip : Str.Shell_ViewBar_NextTip).Format(("name", target.Name)));
+        ToolTipService.SetToolTip(button, ViewSwitchRules.WithKey((delta < 0 ? Str.Shell_ViewBar_PreviousTip : Str.Shell_ViewBar_NextTip).Format(("name", target.Name)), ViewSwitchRules.StepKey(delta)));
         AutomationProperties.SetName(button, delta < 0 ? Str.Shell_ViewBar_Previous.Text() : Str.Shell_ViewBar_Next.Text());
         HoverFill(button, shown: false);
         Clicks(button, look, name, _ => Step(delta));
@@ -591,7 +593,7 @@ public abstract partial class ViewSwitchPart : Grid
         };
 
         var next = StepTarget(1) ?? shown;
-        var tip = Str.Shell_ViewBar_CycleTip.Format(("name", shown.Name), ("next", next.Name));
+        var tip = Str.Shell_ViewBar_CycleTip.Format(("name", shown.Name), ("next", ViewSwitchRules.WithKey(next.Name, ViewSwitchRules.StepKey(1))));
         ToolTipService.SetToolTip(button, tip);
         AutomationProperties.SetName(button, shown.Name);
         AutomationProperties.SetHelpText(button, tip);
@@ -645,6 +647,11 @@ public abstract partial class ViewSwitchPart : Grid
             button.UseSystemFocusVisuals = true;
             button.KeyDown += (_, e) =>
             {
+                if (AltHeld)
+                {
+                    return;
+                }
+
                 var delta = e.Key switch
                 {
                     Windows.System.VirtualKey.Left or Windows.System.VirtualKey.Up => -1,
@@ -670,6 +677,10 @@ public abstract partial class ViewSwitchPart : Grid
         Presses(button, click);
         button.RightTapped += (_, e) => ButtonMenu(button, look, e);
     }
+
+    /// <summary>[S-25035] With Alt the arrows are the surface's: they show another view, wherever the keyboard is on it.</summary>
+    private static bool AltHeld
+        => Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(Windows.System.VirtualKey.Menu).HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down);
 
     /// <summary>A right-click on the button a one-view style has: the menu of every view on the bar.</summary>
     protected virtual void ButtonMenu(Border button, ViewBarLook look, RightTappedRoutedEventArgs e)
@@ -805,6 +816,12 @@ public abstract partial class ViewSwitchPart : Grid
         foreach (var view in views)
         {
             var item = new MenuFlyoutItem { Text = view.Name };
+            if (ViewSwitchRules.NumberKey(view.Number) is { } key)
+            {
+                // [S-25041] Shown in the menu's key column, never registered here.
+                item.KeyboardAcceleratorTextOverride = KeyChordText.Format(key);
+            }
+
             if (ticks && view.Shown)
             {
                 // [S-12952] The shown view: the choice's dot in the slot its mark stands in on the others.
@@ -916,6 +933,11 @@ public abstract partial class ViewSwitchPart : Grid
     /// </summary>
     private bool OnKey(Border self, string? viewId, Windows.System.VirtualKey key)
     {
+        if (AltHeld)
+        {
+            return false;
+        }
+
         if (key is Windows.System.VirtualKey.Enter or Windows.System.VirtualKey.Space)
         {
             if (viewId is null)

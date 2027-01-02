@@ -316,6 +316,7 @@ internal sealed partial class DesktopWindow
     private void OnRootPointerMoved(object sender, PointerRoutedEventArgs e)
     {
         var position = e.GetCurrentPoint(_root).Position;
+        TouchMoved(e, position);
 
         if (_host.Placing is { } payload)
         {
@@ -338,6 +339,11 @@ internal sealed partial class DesktopWindow
 
     private void OnRootPointerPressed(object sender, PointerRoutedEventArgs e)
     {
+        if (_host.Placing is null && TouchPressed(e))
+        {
+            return;
+        }
+
         if (!EditMode)
         {
             OnDesktopPressed(e);

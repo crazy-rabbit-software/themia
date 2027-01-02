@@ -12,13 +12,16 @@ public enum ChordModifiers
     Shift = 4,
 }
 
-/// <summary>The key of a <see cref="KeyChord"/>: a letter, a function key, or one of the named keys a menu shows.</summary>
+/// <summary>The key of a <see cref="KeyChord"/>: a letter, a function key, a digit, or one of the named keys a menu shows.</summary>
 public enum ChordKey
 {
     A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z,
     F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12,
     Enter,
     Delete,
+    D1, D2, D3, D4, D5, D6, D7, D8, D9,
+    Left,
+    Right,
 }
 
 /// <summary>
@@ -79,6 +82,12 @@ public static class KeyChordText
         {
             ChordKey.Enter => Strings.Get(locale, Str.Shell_Key_Enter),
             ChordKey.Delete => Strings.Get(locale, Str.Shell_Key_Delete),
+
+            >= ChordKey.D1 and <= ChordKey.D9 => ((char)('1' + (chord.Key - ChordKey.D1))).ToString(),
+
+            // As on the key itself, in every language.
+            ChordKey.Left => "\u2190",
+            ChordKey.Right => "\u2192",
 
             // Letters and F1..F12 read the same in every language: they are what the key says.
             >= ChordKey.F1 => "F" + ((chord.Key - ChordKey.F1) + 1).ToString(System.Globalization.CultureInfo.InvariantCulture),

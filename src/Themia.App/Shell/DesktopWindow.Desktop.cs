@@ -151,7 +151,19 @@ internal sealed partial class DesktopWindow
     /// </summary>
     private void OnDesktopWheel(object sender, PointerRoutedEventArgs e)
     {
-        if (_closed || EditMode)
+        if (_closed)
+        {
+            return;
+        }
+
+        // [S-25036] [S-25037] Another view: in edit mode too.
+        if (ViewWheel(e))
+        {
+            e.Handled = true;
+            return;
+        }
+
+        if (EditMode)
         {
             return;
         }
@@ -168,18 +180,8 @@ internal sealed partial class DesktopWindow
             return;
         }
 
-        var onDesktop = ReferenceEquals(e.OriginalSource, _root);
-        for (var at = e.OriginalSource as DependencyObject; !onDesktop && at is not null; at = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(at))
-        {
-            if (at is WidgetCard card)
-            {
-                onDesktop = card.Model.Config is Themia.Core.Model.IDesktopItemConfig;
-                break;
-            }
-        }
-
         var delta = e.GetCurrentPoint(_root).Properties.MouseWheelDelta;
-        if (!onDesktop || delta == 0)
+        if (!OnDesktop(e.OriginalSource, fenced: true) || delta == 0)
         {
             return;
         }

@@ -21,6 +21,9 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Clock: give it a name, like Mum or Office New York. It stands in the city's place, and under a clock on your own time. Point at it to see the city.
 - Settings from Themia 1 bring the labels of your clocks with them.
 - Weather summary: choose its alignment under Layout. With Right the icon is rightmost and the text stands left of it; with Centre all of it is in the middle.
+- Switch views without the view bar: on the desktop, press Alt+Left or Alt+Right for the view before or after, or Ctrl+1 to Ctrl+9 for one by its number. Alt and the mouse wheel over the empty desktop, a sideways swipe with two fingers on a touchpad or a touch screen, or a wheel that tilts do it too.
+- Drag an icon or widget to another view: hold it at the left or right edge of the display for a moment and the next view comes. Let go to put it there; Esc takes you back.
+- The view bar's tooltips and menus show the key of each view.
 
 ### Changed
 

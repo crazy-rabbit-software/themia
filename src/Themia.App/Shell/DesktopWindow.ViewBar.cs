@@ -45,7 +45,7 @@ internal sealed partial class DesktopWindow : IViewBarOwner
 
         var anchor = _barDragAnchor ?? settings.Anchor;
         var items = ViewBarRules.VisibleViews(state.Views, settings)
-            .Select(ViewItem)
+            .Select(v => ViewItem(v, state.Views.IndexOf(v) + 1))
             .ToList();
 
         // [S-917] The chips that fit along this display's work area at this anchor; the rest go
@@ -64,14 +64,15 @@ internal sealed partial class DesktopWindow : IViewBarOwner
     }
 
     /// <summary>A view as this display's bar and switchers offer it.</summary>
-    private ViewBarItem ViewItem(ViewState view)
+    private ViewBarItem ViewItem(ViewState view, int number)
         => new(
             view.Id,
             view.Name,
             string.IsNullOrEmpty(view.Icon) ? null : view.Icon,
             view.Id == CurrentViewId,
             view.Id == _host.State.DefaultViewForNewDisplays,
-            view.Color);
+            view.Color,
+            number);
 
     private SurfaceViews? _views;
 
@@ -102,7 +103,7 @@ internal sealed partial class DesktopWindow : IViewBarOwner
             }
         }
 
-        private static List<ViewBarItem> Now(DesktopWindow surface) => [.. surface._host.State.Views.Select(surface.ViewItem)];
+        private static List<ViewBarItem> Now(DesktopWindow surface) => [.. surface._host.State.Views.Select((v, i) => surface.ViewItem(v, i + 1))];
     }
 
     /// <summary>[S-909] Put the bar at its anchor in the work area, clear of the edit bar.</summary>

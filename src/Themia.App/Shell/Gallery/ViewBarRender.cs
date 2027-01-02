@@ -227,7 +227,8 @@ internal static class ViewBarRender
                 i % 3 == 0 ? icons[i / 3 % icons.Length] : null,
                 Shown: i == shown,
                 IsDefault: i == 1,
-                Color: i % 2 == 0 ? colours[i / 2 % colours.Length] : null)),
+                Color: i % 2 == 0 ? colours[i / 2 % colours.Length] : null,
+                Number: i + 1)),
         ];
     }
 

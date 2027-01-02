@@ -33,6 +33,7 @@ internal sealed partial class DesktopWindow
         if (!EditMode)
         {
             RouteLeaseKey(args, KeyPhase.Bubble);
+            RouteViewKey(args);
             return;
         }
 
@@ -64,23 +65,16 @@ internal sealed partial class DesktopWindow
             IsDown(Windows.System.VirtualKey.Control),
             IsDown(Windows.System.VirtualKey.Menu));
 
+        // [S-25035] A view key held down is one step, never a run through the views.
+        if (action.Command == EditCommand.StepView && args.KeyStatus.WasKeyDown)
+        {
+            args.Handled = true;
+            return;
+        }
+
         if (action.Command != EditCommand.None && RunEditKey(action))
         {
             args.Handled = true;
-        }
-    }
-
-    /// <summary>
-    /// [S-904] Show the n-th view on the display under the pointer — the same display a paste lands
-    /// on ([S-74]) — or on this one when the pointer is on none.
-    /// </summary>
-    private void ShowViewByNumber(int number)
-    {
-        if (ViewOps.ForShortcut(_host.State.Views, number) is { } viewId)
-        {
-            var surface = _host.SurfaceUnderCursor() ?? this;
-            surface.ForgetPress();
-            _host.ShowView(surface.Monitor.Id, viewId);
         }
     }
 
@@ -101,7 +95,9 @@ internal sealed partial class DesktopWindow
         // [S-20221] Escape while a move is held gives the move up, before it is anything else's.
         if (args.Key == Windows.System.VirtualKey.Escape && _move is { Moved: true } move)
         {
+            var turned = _host.TakeTurned();
             move.Anchor.GiveUpMove();
+            _host.TurnBack(turned);
             args.Handled = true;
             return;
         }

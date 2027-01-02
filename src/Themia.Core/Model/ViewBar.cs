@@ -187,6 +187,19 @@ public static class ViewBarRules
     }
 
     /// <summary>
+    /// [S-25036] The view <paramref name="step"/> away from the one the display <paramref name="monitorId"/> shows, by key, wheel, swipe or a
+    /// hold at its edge: as the bar's own wheel steps ([S-13404]), through the views on its bar, round at the ends. With the bar
+    /// hidden nothing says which it leaves out, so every view counts. Null where there is nowhere to go.
+    /// </summary>
+    public static string? StepOn(AppState state, string monitorId, int step)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        var bar = For(state, monitorId);
+        var views = bar.Hidden ? state.Views : VisibleViews(state.Views, bar);
+        return ViewSwitchRules.Step([.. views.Select(v => v.Id)], state.ViewForMonitor(monitorId).Id, step);
+    }
+
+    /// <summary>
     /// [S-907] Whether the bar is drawn. Outside edit mode: not when the user hid it, and not when
     /// the only thing it could offer is one view — unless the user picked that single view on
     /// purpose. In edit mode it is always there, so it can be dragged and its chips reordered; a bar
