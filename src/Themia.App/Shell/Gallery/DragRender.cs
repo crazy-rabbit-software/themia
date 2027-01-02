@@ -224,6 +224,8 @@ internal static class DragRender
             card.ShowMoveMarks(borders.TryGetValue(card.Model.Id, out var alpha) ? alpha : null);
         }
 
+        WidgetCard.CoverMarks(cards, scale, editMode: false);
+
         screen.Children.Add(markers.Halos);
         screen.Children.Add(markers.Inks);
 

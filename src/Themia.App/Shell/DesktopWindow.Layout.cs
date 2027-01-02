@@ -200,6 +200,9 @@ internal sealed partial class DesktopWindow
             card.ApplyEditMode(editing);
         }
 
+        // [S-25120] A widget hidden in use is drawn now, or no longer.
+        CoverMarks();
+
         FadeLeaving();
         SyncFrame();
 
@@ -257,6 +260,9 @@ internal sealed partial class DesktopWindow
             }
         }
     }
+
+    /// <summary>[S-25120] No card's marks over a card in front of it, as the cards stand now.</summary>
+    private void CoverMarks() => WidgetCard.CoverMarks(_cards, RasterScale, EditMode);
 
     /// <summary>The card showing widget <paramref name="widgetId"/> on this surface, if any.</summary>
     internal WidgetCard? CardFor(string widgetId)
@@ -563,6 +569,7 @@ internal sealed partial class DesktopWindow
     private void JoinCards()
     {
         WidgetCard.Join(_cards, Metrics, RasterScale, EditMode, JoinSet);
+        CoverMarks();
 
         // [S-2460] The selection's frame round where its cards now stand.
         SyncFrame();
@@ -657,6 +664,7 @@ internal sealed partial class DesktopWindow
         }
 
         ShowMoveBorders(EditMode ? null : target, held ?? [], atHome);
+        CoverMarks();
         DragProfile.Lap(DragStage.Marks);
     }
 }

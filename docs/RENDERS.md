@@ -79,6 +79,8 @@ Themia.exe --check view-background <outDir> [--theme light|dark] [--at-100]   # 
 Themia.exe --check editmode <outDir> [--theme light|dark]   # edit mode through a real host: coming and going step by step, what
            # a move, a resize and a placement leave on the screen, the clicks that open and close a widget's settings, and the
            # corners of what is dragged after a page, a pause, a display gone and back, measured, PASS or FAIL [S-23580] [S-24580]
+Themia.exe --check corner-order <outDir> [--theme light|dark] [--raster 100]   # two widgets that overlap, in every style, in use and in edit mode: nothing
+           # of the one behind is drawn over the one in front, a selected one behind shows its marks faintly; PASS or FAIL, a PNG of each [S-25120] [S-25121]
 Themia.exe --check links <outDir>   # what is pointed at in one widget is marked in the others: a day, an event, a task, an app, a person and a drive
            # pointed at by hit test on two stand-in displays with a view each; who answers, nothing moved, all back when the pointer
            # leaves, a menu opens, edit mode begins, the view changes; what one change costs; PASS or FAIL, a PNG of each [S-24557]

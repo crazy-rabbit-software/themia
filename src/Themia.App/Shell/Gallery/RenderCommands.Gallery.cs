@@ -25,6 +25,7 @@ internal static partial class RenderCommands
         FullScreenCheck.Command,
         StayBehindCheck.Command,
         EditModeCheck.Command,
+        CornerOrderCheck.Command,
         AddViewCheck.Command,
         ViewBackgroundCheck.Command,
         ScaledRender.Command,

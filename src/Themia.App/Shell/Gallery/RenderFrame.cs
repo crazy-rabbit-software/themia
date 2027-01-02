@@ -36,6 +36,7 @@ internal static class RenderFrame
             card.ApplySelection();
         }
 
+        WidgetCard.CoverMarks([.. drawn.Select(d => d.Card)], scale, editMode: true);
         if (members.Count == 0)
         {
             markers.Frame.Hide();

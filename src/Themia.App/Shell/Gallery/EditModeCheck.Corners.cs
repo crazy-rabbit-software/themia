@@ -224,7 +224,7 @@ internal static partial class EditModeCheck
     }
 
     /// <summary>How far the pixels at the middle of the eight corner bars round <paramref name="cell"/> (the surface's DIPs) are from the marks' ink, the worst bar's mean of a channel.</summary>
-    private static async Task<double> InkOffAsync(DesktopWindow surface, DipRect cell, bool selected)
+    internal static async Task<double> InkOffAsync(DesktopWindow surface, DipRect cell, bool selected)
     {
         var root = surface.DebugRoot;
         var bitmap = new RenderTargetBitmap();

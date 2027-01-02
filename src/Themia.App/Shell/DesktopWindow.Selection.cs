@@ -448,6 +448,7 @@ internal sealed partial class DesktopWindow
         }
 
         ApplyPaintOrder(Layout);
+        CoverMarks();
     }
 
     /// <summary>

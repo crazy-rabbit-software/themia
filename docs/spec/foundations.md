@@ -261,7 +261,7 @@ State, geometry, the grid, views, storage, memory, failures. How the tags work: 
   1-DIP contrast halo (`SolidBackgroundFillColorBase`) so it reads on any wallpaper. Two widgets that
   meet on an edge or a corner draw their marks there on the same pixels: one line, a T or a cross,
   never two marks with a seam. So the surface draws every card's ink on one layer above all cards
-  (`EditMarkerLayer`: every halo, then every bar; the grips stay on the cards), a selected widget's
+  (`EditMarkerLayer`: every halo, then every bar; the grips stay on the cards; what lies in front is cut out, [S-25120]), a selected widget's
   bars over an unselected neighbour's, and the neutral bars in the strong stroke as it shows over the
   halo, made opaque (`EditMarkers.Over`), so overlapping bars do not brighten. A side too short for two arms, a bar and
   4-DIP gaps shrinks the arms and bar alike (never below half the thickness). Every edge lands on a device pixel at the window's scale. A handle's grip is
@@ -272,6 +272,15 @@ State, geometry, the grid, views, storage, memory, failures. How the tags work: 
   Two or more selected on a display show none of their own: the selection's frame round them alone marks them
   ([S-14310], [S-2460]). `--render editbar` (`--only marks`) writes `marks-<theme>-r4.png`, `-r16.png` (one selected) and
   `-multi.png` (three selected: the frame, no member's brackets).
+- **[S-25120]** **No mark of a widget is drawn over one in front of it** (owner, 2027-01-02: "the corners of the widgets get drawn in front of other
+  widgets even if the widget is infront of the other"). The marks of all cards stand on one layer over the cards ([S-31b]), so what a card in front
+  covers is cut out of them (`MarkCovers`: its box and the room its own marks take round it), in the drawing order, a held widget's lift
+  included, whatever its background. Widgets that only meet cover nothing of each other: their marks stay one line. An icon never covers the marks of
+  the fence it stands in. Worked out again with each layout, step of a move or resize and change of order (`WidgetCard.CoverMarks`). Tests
+  `MarkCoversTests.S25120_`; `--check corner-order`: every style, in use and in edit mode, measured on the picture.
+- **[S-25121]** **A selected widget behind another shows its covered marks faintly** (0.4 of the accent, no halo) where the other lies over them: its
+  grips take the press there ([S-1597]), so they can be seen, and the widget still reads as the one behind. One not selected shows nothing there.
+  The frame round several selected ([S-2460]) marks the selection, no one widget, and stays whole. `--check corner-order`.
 
 ## Defaults & placement
 

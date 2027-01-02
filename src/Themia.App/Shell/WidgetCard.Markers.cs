@@ -17,7 +17,8 @@ namespace Themia.App.Shell;
 /// at each corner and a short bar at the centre of each edge. They are the eight resize handles too;
 /// <see cref="EditMarkers"/> places them, this paints them. The grips (which take the presses) are the
 /// card's own; the ink is on two plates the surface's <see cref="EditMarkerLayer"/> draws above every
-/// card, every halo under every bar, so where two widgets meet their marks are one line. [S-1597] A
+/// card, every halo under every bar, so where two widgets meet their marks are one line; [S-25120] what a card in front
+/// covers of them is cut out (<see cref="MarkCovers"/>). [S-1597] A
 /// selected card's grips and its move area are lifted onto a third plate above every card
 /// (<see cref="MarkerLift"/>), so a selected card under another is still resized and moved by all of it
 /// (<see cref="SelectionRules.PressTarget"/>); the cards' drawing order stays. [S-14310] A card that is one of a selection's
@@ -122,39 +123,26 @@ internal sealed partial class WidgetCard
         }
     }
 
-    /// <summary>One handle: its grip, the contrast stroke under each bar (on the halo plate), and the bars (on the ink plate).</summary>
-    private sealed record Marker(ResizeHandle Handle, ResizeHandleDot Grip, Rectangle[] Halos, Rectangle[] Inks);
+    /// <summary>One handle: its grip, its bars in the card's own coordinates, and whether they are drawn.</summary>
+    private sealed record Marker(ResizeHandle Handle, ResizeHandleDot Grip)
+    {
+        public IReadOnlyList<DipRect> Bars { get; set; } = [];
+
+        public bool Inked { get; set; } = true;
+    }
 
     private Canvas BuildMarkers()
     {
         var canvas = new Canvas { Visibility = Visibility.Collapsed };
-        var halo = MarkerHalo;
 
         foreach (var handle in Enum.GetValues<ResizeHandle>())
         {
-            var bars = IsCorner(handle) ? 2 : 1;
-
             // Transparent, not null: the whole grip takes the press, not just its ink.
             var grip = new ResizeHandleDot { Background = Family.Brush(ColourRole.Clear), Tag = handle };
             grip.SetCursorShape(CursorFor(handle));
 
-            // Every halo under every bar (two plates), so an L's two strokes merge instead of crossing its
-            // joint, and a neighbour's halo never cuts this card's bar. Neither takes input: the press must
-            // land on the grip, whose Tag names the handle.
-            var halos = Enumerable.Range(0, bars).Select(_ => new Rectangle { Fill = halo, IsHitTestVisible = false }).ToArray();
-            var inks = Enumerable.Range(0, bars).Select(_ => new Rectangle { IsHitTestVisible = false }).ToArray();
-            foreach (var part in halos)
-            {
-                MarkerHalos.Children.Add(part);
-            }
-
-            foreach (var part in inks)
-            {
-                MarkerInks.Children.Add(part);
-            }
-
             canvas.Children.Add(grip);
-            _markerParts.Add(new Marker(handle, grip, halos, inks));
+            _markerParts.Add(new Marker(handle, grip));
         }
 
         // [S-1597] The lift plate: the move area first, the grips over it while lifted.
@@ -305,23 +293,97 @@ internal sealed partial class WidgetCard
             part.Grip.Height = marker.Hit.Height;
 
             // The plates are in the card's coordinates, so each bar is offset by its grip's corner.
-            for (var i = 0; i < part.Inks.Length; i++)
-            {
-                var bar = marker.Bars[i];
-                var onCard = new DipRect(marker.Hit.X + bar.X, marker.Hit.Y + bar.Y, bar.Width, bar.Height);
-                Place(part.Inks[i], onCard);
-                Place(part.Halos[i], EditMarkers.Haloed(onCard, scale));
-            }
+            part.Bars = [.. marker.Bars.Select(bar => new DipRect(marker.Hit.X + bar.X, marker.Hit.Y + bar.Y, bar.Width, bar.Height))];
         }
 
-        static void Place(Rectangle shape, DipRect box)
+        DrawBars();
+    }
+
+    /// <summary>[S-25120] What lies in front of this card, in its own coordinates.</summary>
+    private IReadOnlyList<DipRect> _covers = [];
+
+    /// <summary>[S-25121] How strongly a selected card's bars are drawn where another lies in front of them.</summary>
+    private const double CoveredStrength = 0.4;
+
+    /// <summary>
+    /// [S-25120] Cut out of every card's marks what the cards in front of it cover, by where <paramref name="cards"/> stand and their drawing
+    /// order now. For the surface to call once cards have moved, come, gone or been put in another order.
+    /// </summary>
+    public static void CoverMarks(IReadOnlyList<WidgetCard> cards, double scale, bool editMode)
+    {
+        ArgumentNullException.ThrowIfNull(cards);
+        var boxes = cards.Select(card => new MarkCard(
+            new DipRect(Canvas.GetLeft(card), Canvas.GetTop(card), card.Width, card.Height),
+            Canvas.GetZIndex(card),
+            card.Visibility == Visibility.Visible && card.IsShown(editMode),
+            Icon: card.View is IDesktopIconView,
+            HoldsIcons: card.Model.Config is IHoldsDesktopItems)).ToList();
+        for (var i = 0; i < cards.Count; i++)
         {
-            Canvas.SetLeft(shape, box.X);
-            Canvas.SetTop(shape, box.Y);
-            shape.Width = box.Width;
-            shape.Height = box.Height;
+            var covers = MarkCovers.Of(i, boxes, scale);
+            if (!covers.SequenceEqual(cards[i]._covers))
+            {
+                cards[i]._covers = covers;
+                cards[i].DrawBars();
+            }
         }
     }
+
+    /// <summary>
+    /// The bars on the ink plate and the contrast stroke under each on the halo plate: every halo under every bar, so an L's two strokes merge
+    /// instead of crossing its joint, and a neighbour's halo never cuts this card's bar. [S-25120] Nothing of them over a card in front,
+    /// [S-25121] but a selected card's bars faintly, as its grips take the press there ([S-1597]).
+    /// </summary>
+    private void DrawBars()
+    {
+        // Asked for while the marks are still being built, too.
+        if (_markerParts.Count == 0)
+        {
+            return;
+        }
+
+        var scale = XamlRoot?.RasterizationScale ?? 1.0;
+        var ink = _markedSelected ? SelectedInk() : NeutralInk();
+        var bars = _markerParts.Where(static p => p.Inked).SelectMany(static p => p.Bars).ToList();
+        Fill(MarkerHalos, bars.SelectMany(b => MarkCovers.Open(EditMarkers.Haloed(b, scale), _covers)).Select(static b => (b, 1.0)), MarkerHalo);
+        var open = bars.SelectMany(b => MarkCovers.Open(b, _covers)).Select(static b => (b, 1.0));
+
+        // See-through, so an L's joint is drawn by one of its two strokes alone.
+        var covered = _markedSelected
+            ? bars.SelectMany((b, i) => MarkCovers.Covered(b, _covers).SelectMany(c => MarkCovers.Open(c, bars[..i]))).Select(static b => (b, CoveredStrength))
+            : [];
+        Fill(MarkerInks, open.Concat(covered), ink);
+
+        // The shapes stay and are used again; the ones left over are hidden. None takes input: the press must land on the grip, whose Tag names the handle.
+        static void Fill(Canvas plate, IEnumerable<(DipRect Box, double Strength)> boxes, Brush brush)
+        {
+            var used = 0;
+            foreach (var (box, strength) in boxes)
+            {
+                if (used == plate.Children.Count)
+                {
+                    plate.Children.Add(new Rectangle { IsHitTestVisible = false });
+                }
+
+                var shape = (Rectangle)plate.Children[used++];
+                Canvas.SetLeft(shape, box.X);
+                Canvas.SetTop(shape, box.Y);
+                shape.Width = box.Width;
+                shape.Height = box.Height;
+                shape.Fill = brush;
+                shape.Opacity = strength;
+                shape.Visibility = Visibility.Visible;
+            }
+
+            for (; used < plate.Children.Count; used++)
+            {
+                plate.Children[used].Visibility = Visibility.Collapsed;
+            }
+        }
+    }
+
+    /// <summary>Whether the bars are drawn in a selected card's ink.</summary>
+    private bool _markedSelected;
 
     /// <summary>
     /// [S-31c] Selected, the bars take the accent; otherwise a neutral strong stroke, so every widget in
@@ -331,13 +393,18 @@ internal sealed partial class WidgetCard
     private void PaintMarkers(bool selected)
     {
         Canvas.SetZIndex(MarkerInks, selected ? 1 : 0);
-        var ink = selected ? SelectedInk() : NeutralInk();
-        foreach (var part in _markerParts)
+        if (_markedSelected != selected)
         {
-            foreach (var bar in part.Inks)
-            {
-                bar.Fill = ink;
-            }
+            _markedSelected = selected;
+            DrawBars();
+            return;
+        }
+
+        // The accent may be another one since.
+        var ink = selected ? SelectedInk() : NeutralInk();
+        foreach (var bar in MarkerInks.Children.OfType<Rectangle>())
+        {
+            bar.Fill = ink;
         }
     }
 
@@ -352,6 +419,7 @@ internal sealed partial class WidgetCard
     public void ApplyResizable()
     {
         var limits = Limits;
+        var redraw = false;
         var (freeW, freeH) = (limits is not { Width.Fixed: true }, limits is not { Height.Fixed: true });
         foreach (var part in _markerParts)
         {
@@ -361,11 +429,14 @@ internal sealed partial class WidgetCard
             part.Grip.SetCursorShape(CursorFor(part.Handle, w, h));
 
             // [S-11877] Outside edit mode a selected card shows its four corners alone.
-            var inked = IsCorner(part.Handle) || (resizes && (_host.EditMode || _editLook) && !_cornersAlone) ? Visibility.Visible : Visibility.Collapsed;
-            foreach (var bar in part.Inks.Concat(part.Halos))
-            {
-                bar.Visibility = inked;
-            }
+            var inked = IsCorner(part.Handle) || (resizes && (_host.EditMode || _editLook) && !_cornersAlone);
+            redraw |= part.Inked != inked;
+            part.Inked = inked;
+        }
+
+        if (redraw)
+        {
+            DrawBars();
         }
     }
 
