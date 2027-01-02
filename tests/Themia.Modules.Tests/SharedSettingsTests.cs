@@ -269,7 +269,9 @@ public sealed class SharedSettingsTests
         var model = SelectionPage.Of(state, Selecting(view, "now", "facts", "days", "rain"), view.Design)!;
 
         Assert.Equal(SelectionKind.Several, model.Kind);
-        Assert.Equal([SelectionSection.Shared, SelectionSection.Appearance], SelectionPage.Sections(model, ownLines: true, styleLines: false));
+
+        // [S-25150] The weather summary among them aligns: that is on Layout.
+        Assert.Equal([SelectionSection.Shared, SelectionSection.Style, SelectionSection.Appearance], SelectionPage.Sections(model, ownLines: true, styleLines: false));
 
         var place = Assert.Single(model.Shared, r => r.Setting == SharedSettings.Place);
         Assert.Equal(["now", "facts", "days", "rain"], place.Holders);
