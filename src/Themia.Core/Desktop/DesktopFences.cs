@@ -73,7 +73,10 @@ public static partial class DesktopFences
         }
 
         // [S-24431] A view seen first is as it was made: its boxes came with its look.
-        view.LaidIn ??= view.IconLook;
+        if (view.LaidIn is null)
+        {
+            view.Laid();
+        }
 
         var changed = false;
         foreach (var icon in view.Widgets.Select(w => w.Config).OfType<IDesktopItemConfig>())

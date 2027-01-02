@@ -162,6 +162,7 @@ internal sealed partial class DesktopWindow
         => OwnMetrics is { IsUsable: true } metrics
             ? new NewViewDesk(ScaleScreen.Of(metrics), SizesNow.Scale, ViewForThisMonitor(_host.State).IconLook)
             {
+                Grid = ViewForThisMonitor(_host.State).IconGrid,
                 Name = Str.App_ViewN.Format(("n", _host.State.Views.Count + 1)),
             }
             : null;

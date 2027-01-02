@@ -373,7 +373,7 @@ public sealed class DesktopIconLayoutTests
         Assert.Equal(
             [DesktopMenuCommand.LargeIcons, DesktopMenuCommand.MediumIcons, DesktopMenuCommand.SmallIcons, null,
              DesktopMenuCommand.TextBelowIcons, DesktopMenuCommand.TextBesideIcons, DesktopMenuCommand.IconsOnly, null,
-             DesktopMenuCommand.AutoArrangeIcons, DesktopMenuCommand.ShowIcons],
+             DesktopMenuCommand.AutoArrangeIcons, DesktopMenuCommand.AlignIconsToGrid, DesktopMenuCommand.ShowIcons],
             view.Children.Select(c => c.Command));
 
         // One dot in each set: the size in force and the layout in force.

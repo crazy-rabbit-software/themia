@@ -47,12 +47,17 @@ public sealed class Settling
     private readonly AxisWant _across, _down;
     private readonly ScaleScreen _design;
     private readonly ScaleScreen _there;
+
+    /// <summary>[S-25106] What the free icons are laid by, and the cells of their grid in the design and there; null where they stand free.</summary>
+    private readonly IconLaw _law;
+    private readonly (IconCells Design, IconCells There)? _cells;
     private bool _done;
     private (CellBox[] Cells, CellBox[] Got) _found;
 
-    private Settling(Fact[] facts, ScaleScreen design, ScaleScreen there)
+    private Settling(Fact[] facts, ScaleScreen design, ScaleScreen there, IconLaw law)
     {
-        (_facts, _design, _there) = (facts, design, there);
+        (_facts, _design, _there, _law) = (facts, design, there, law);
+        _cells = IconCells.Of(law, design.Metrics) is { } made && IconCells.Of(law, there.Metrics) is { } shown ? (made, shown) : null;
         _across = IconColumns.Of([.. Enumerable.Range(0, facts.Length).Where(i => facts[i] is { Held: false, Icon: true, Edited: false }).Select(i => Item(i, facts[i].Made!.Value))], design, there).Want.Back;
         _down = new AxisWant(there.Down, design.Down);
         _wanted = [.. facts.Select((_, i) => Wanted(i))];
@@ -82,7 +87,8 @@ public sealed class Settling
                     item.KeepsHeight ? FenceCells.HeadRows(w.Config, WidgetScale.For(w, on.Scale)) : 0, FenceCells.AtFoot(w.Config), item.Icon, Held: false);
             })],
             ArrangementScreens.Made(design, on.Screen),
-            on.Screen);
+            on.Screen,
+            design.View.IconLaw);
     }
 
     /// <summary>How often the view was scaled for it.</summary>
@@ -92,7 +98,7 @@ public sealed class Settling
     public bool Done => _done;
 
     /// <summary>Whether <paramref name="other"/> asks the same: the same boxes, sizes and screens. Its answer is this one's then.</summary>
-    internal bool Asks(Settling other) => _design == other._design && _there == other._there && _facts.AsSpan().SequenceEqual(other._facts);
+    internal bool Asks(Settling other) => _design == other._design && _there == other._there && _law == other._law && _facts.AsSpan().SequenceEqual(other._facts);
 
     /// <summary>[S-20904] The search to its end, once.</summary>
     public void Finish()
@@ -160,6 +166,16 @@ public sealed class Settling
                 nearer = lined[i] with { X = Math.Clamp(lined[i].X, made.X - (made.W / 3), made.X + made.W - 1), Y = Math.Clamp(lined[i].Y, made.Y - (made.H / 3), made.Y + made.H - 1) };
             }
 
+            if (icon && _cells is { } cells)
+            {
+                // [S-25106] The cell that is shown there; the one as far from the icon next to it as there, which goes where that goes.
+                var at = cells.There.Nearest(now);
+                lined[i] = cells.Design.Box(cells.There.Back(cells.Design, at));
+                beside[i] = NextTo(at, cells.There) is var (other, acrossIt, downIt) ? Stepped(cells.Design, facts[other].Made!.Value, acrossIt, downIt) : lined[i];
+                plain[i] = cells.Design.Box(cells.Design.Nearest(plain[i]));
+                continue;
+            }
+
             beside[i] = icon && By(i) is { } j ? plain[i] with { X = facts[j].Made!.Value.X + now.X - facts[j].Now.X, Y = facts[j].Made!.Value.Y + now.Y - facts[j].Now.Y } : nearer ?? lined[i];
         }
 
@@ -179,6 +195,15 @@ public sealed class Settling
             foreach (var i in free)
             {
                 var (now, got) = (_wanted[i], at.Got[i]);
+                if (facts[i].Icon && _cells is { } grid)
+                {
+                    // By as many cells as it is off there.
+                    var (from, to) = (grid.There.Nearest(got), grid.There.Nearest(now));
+                    var high = grid.There.Rows;
+                    cells[i] = Stepped(grid.Design, cells[i], (to / high) - (from / high), (to % high) - (from % high));
+                    continue;
+                }
+
                 var (left, right) = (Off(now.X - got.X, _design.Area.Cols, _there.Area.Cols), Off(now.Right - got.Right, _design.Area.Cols, _there.Area.Cols));
                 var (top, bottom) = (Off(now.Y - got.Y, _design.Area.Rows, _there.Area.Rows), Off(now.Bottom - got.Bottom, _design.Area.Rows, _there.Area.Rows));
                 cells[i] = Pushed(cells[i], left, Whole(i, wide: true) ? left : right, top, Whole(i, wide: false) ? top : bottom);
@@ -210,6 +235,12 @@ public sealed class Settling
                 var cells = (CellBox[])best.Cells.Clone();
                 foreach (var i in free)
                 {
+                    if (facts[i].Icon && _cells is { } grid)
+                    {
+                        cells[i] = Stepped(grid.Design, cells[i], left, top);
+                        continue;
+                    }
+
                     cells[i] = Pushed(cells[i], left, Whole(i, wide: true) ? left : right, top, Whole(i, wide: false) ? top : bottom);
                 }
 
@@ -222,7 +253,7 @@ public sealed class Settling
 
         // [S-11887] Never an icon on an icon in the design: the nearest free cells there instead.
         var clear = (CellBox[])best.Cells.Clone();
-        foreach (var i in free.Where(i => facts[i].Icon && Array.Exists(desk, j => facts[j] is { Icon: true, Edited: false, Made: { } other } && clear[i].Overlaps(other) && !facts[i].Now.Overlaps(facts[j].Now))))
+        foreach (var i in free.Where(i => _cells is null && facts[i].Icon && Array.Exists(desk, j => facts[j] is { Icon: true, Edited: false, Made: { } other } && clear[i].Overlaps(other) && !facts[i].Now.Overlaps(facts[j].Now))))
         {
             var screen = _design.Metrics;
             var taken = Occupancy.Of([.. desk.Where(j => j != i).Select(j => _design.Grid.Frac(facts[j].Edited ? clear[j] : facts[j].Made!.Value))], screen);
@@ -249,8 +280,22 @@ public sealed class Settling
             cells[i] = ArrangementScale.Reached(cells[i], _facts[i].Icon, _design);
         }
 
+        if (_cells is { } grid)
+        {
+            // [S-25103] [S-25106] An icon in a cell of the design that nothing has: what the drop leaves is in one there and here.
+            var icons = desk.Where(i => _facts[i].Icon).ToList();
+            var kept = grid.Design.Keep([.. icons.Select(At)], k => _facts[icons[k]].Edited, grid.Design.Touched(desk.Where(i => !_facts[i].Icon).Select(i => _facts[i].Stands(At(i)))));
+            for (var k = 0; k < icons.Count; k++)
+            {
+                if (_facts[icons[k]].Edited)
+                {
+                    cells[icons[k]] = kept[k];
+                }
+            }
+        }
+
         var boxes = ArrangementScale.Boxes(
-            [.. desk.Select(i => Item(i, At(i)))], _design, _there);
+            [.. desk.Select(i => Item(i, At(i)))], _design, _there, _law);
         var got = new CellBox[cells.Length];
         for (var k = 0; k < desk.Length; k++)
         {
@@ -263,6 +308,29 @@ public sealed class Settling
             desk.Where(i => !_facts[i].Edited).Sum(i => Miss(got[i], _facts[i].Now))));
 
         CellBox At(int i) => _facts[i].Edited ? cells[i] : _facts[i].Made!.Value;
+    }
+
+    /// <summary>[S-25106] The cell <paramref name="across"/> columns and <paramref name="down"/> rows on from the one <paramref name="icon"/> is in.</summary>
+    private static CellBox Stepped(IconCells cells, CellBox icon, int across, int down)
+        => cells.Nearest(icon) is var at ? cells.Box(cells.Cell((at / cells.Rows) + across, (at % cells.Rows) + down)) : icon;
+
+    /// <summary>[S-25106] The icon left alone that stands nearest to cell <paramref name="at"/> of the display, and how many columns and rows the cell is from it.</summary>
+    private (int Icon, int Across, int Down)? NextTo(int at, IconCells there)
+    {
+        (int Icon, int Across, int Down)? next = null;
+        for (var j = 0; j < _facts.Length; j++)
+        {
+            if (_facts[j] is { Held: false, Icon: true, Edited: false, Made: not null } other && there.On(other.Now) is { } cell)
+            {
+                var (across, down) = ((at / there.Rows) - (cell / there.Rows), (at % there.Rows) - (cell % there.Rows));
+                if (next is not { } so || Math.Abs(across) + Math.Abs(down) < Math.Abs(so.Across) + Math.Abs(so.Down))
+                {
+                    next = (j, across, down);
+                }
+            }
+        }
+
+        return next;
     }
 
     private ScaleItem Item(int i, CellBox design) => new(_facts[i].Stands(design), _facts[i].LeastW, _facts[i].LeastH) { Icon = _facts[i].Icon, KeepsHeight = _facts[i].Head > 0 };

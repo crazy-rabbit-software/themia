@@ -28,7 +28,7 @@ public static class ViewOps
         var copy = ViewState.Create($"{source.Name} (Copy)");
         copy.Icon = source.Icon;
         copy.Color = source.Color;
-        copy.IconLook = source.IconLook;
+        copy.IconLaw = source.IconLaw;
         copy.BackgroundImage = source.BackgroundImage;
 
         // [S-19612] Every widget under a fresh id, then the arrangement copied whole through the old ids' new ones: its grid,

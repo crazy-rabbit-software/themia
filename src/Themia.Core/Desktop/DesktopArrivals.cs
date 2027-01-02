@@ -41,7 +41,7 @@ public sealed class DesktopArrivals
         }
 
         var size = DesktopGrid.IconSize(_cellOf(view), screen);
-        var icon = create(DesktopGrid.Arrive(Room(on), size, x, y, screen) ?? DesktopGrid.LastSpot(size, screen));
+        var icon = create(DesktopGrid.Arrive(Room(on), size, x, y, screen, IconCells.Of(on, screen)) ?? DesktopGrid.LastSpot(size, screen));
         view.Add(icon);
         return icon;
     }

@@ -18,6 +18,7 @@ namespace Themia.App.Shell.Gallery;
 /// [S-2328] The Views and Display pages open from their entries on the stand-in display, over the busy
 /// wallpaper, hung as the surface hangs them: <c>page-&lt;theme&gt;-views.png</c> (five views, every one a card),
 /// <c>-views-open</c> (Work's card opened), <c>-views-icon</c> (scrolled to its icon picker), <c>-views-colour</c>,
+/// <c>-views-icon-grid</c> (its icon grid on, [S-25101]),
 /// <c>-views-icons</c> (its Desktop icons choice open: Work shows Chosen ones), <c>-views-chosen</c> (Work's list of the
 /// icons' size and layout), <c>-views-delete</c> (its Delete's "are you sure?" in
 /// place in its card, [S-2351]), <c>-views-many</c> (40 views: the page scrolls),
@@ -39,6 +40,7 @@ internal static partial class EditBarRender
             ("-open", 5, work, null),
             ("-icon", 5, ViewsMenu.Keys.Icon("work"), null),
             ("-colour", 5, ViewsMenu.Keys.Colour("work"), null),
+            ("-icon-grid", 5, ViewsMenu.Keys.IconSize("work"), null),
             ("-picture", 5, work, null),
             ("-picture-gone", 5, work, null),
             ("-few", 2, null, null),
@@ -53,6 +55,12 @@ internal static partial class EditBarRender
             {
                 // [S-24433] Windows' own picture, on every PC.
                 host.State.FindView("work")!.BackgroundImage = @"C:\Windows\Web\4K\Wallpaper\Windows\img0_1920x1200.jpg";
+            }
+
+            if (name == "-icon-grid")
+            {
+                // [S-25101] Switched on, with the space it keeps under it.
+                host.State.FindView("work")!.AlignIcons = true;
             }
 
             var view = new PageView(() => PageRows.Of(SettingsPages.Views(host)));

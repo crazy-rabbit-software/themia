@@ -182,7 +182,7 @@ internal sealed partial class AppHost
         var made = new List<WidgetInstance>(icons.Count);
         foreach (var icon in icons)
         {
-            var rect = DesktopGrid.Arrive(taken, size, null, null, screen) ?? new FracRect(0, 0, size.W, size.H);
+            var rect = DesktopGrid.Arrive(taken, size, null, null, screen, IconCells.Of(view.IconLaw, screen)) ?? new FracRect(0, 0, size.W, size.H);
             taken.Add(rect);
             made.Add(NewIconWidget(kind.Id, icon, rect));
         }

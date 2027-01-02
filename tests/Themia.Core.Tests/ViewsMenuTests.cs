@@ -1,6 +1,7 @@
 using Themia.App.Shell;
 using Themia.Core.Geometry;
 using Themia.Core.Localization;
+using Themia.Core.Desktop;
 using Themia.Core.Model;
 using Themia.Core.Settings;
 using Themia.Sdk;
@@ -152,7 +153,7 @@ public sealed class ViewsMenuTests
     {
         var host = new FakeHost();
         string[] own = [ViewsMenu.Keys.Name("work"), ViewsMenu.Keys.Icon("work"), ViewsMenu.Keys.Colour("work"),
-            ViewsMenu.Keys.IconSize("work"), ViewsMenu.Keys.IconLayout("work"), ViewsMenu.Keys.Image("work")];
+            ViewsMenu.Keys.IconSize("work"), ViewsMenu.Keys.IconLayout("work"), ViewsMenu.Keys.IconGrid("work"), ViewsMenu.Keys.Image("work")];
 
         // [S-20899] No layouts: a view has one arrangement and nothing here names a screen size.
         Assert.Equal(own, Card(host, "work").Lines.Select(l => l.Key));
@@ -341,6 +342,26 @@ public sealed class ViewsMenuTests
 
         // A copy of the view looks as the view does.
         Assert.Equal(host.State.FindView("work")!.IconLook, ViewOps.Duplicate(host.State, "work")!.IconLook);
+    }
+
+    [Fact]
+    public void S25100_a_views_card_switches_its_icon_grid_and_has_the_space_only_while_it_is_on()
+    {
+        var host = new FakeHost();
+        bool Space() => Card(host, "work").Lines.Any(l => l.Key == ViewsMenu.Keys.IconSpacing("work"));
+        Assert.False(In<SettingsToggle>(host, "work", ViewsMenu.Keys.IconGrid("work")).On);
+        Assert.False(Space());
+
+        In<SettingsToggle>(host, "work", ViewsMenu.Keys.IconGrid("work")).Set(true);
+        Assert.True(Space());
+        In<SettingsChoice>(host, "work", ViewsMenu.Keys.IconSpacing("work")).Options.Single(o => o.Key.EndsWith("/wide", StringComparison.Ordinal)).Pick();
+        Assert.Equal(new IconGrid(true, IconSpacing.Wide), host.State.FindView("work")!.IconGrid);
+        Assert.Equal(default, host.State.FindView("home")!.IconGrid);
+        Assert.Equal(2, host.Mutations);
+        Assert.Equal(host.State.FindView("work")!.IconGrid, ViewOps.Duplicate(host.State, "work")!.IconGrid);
+
+        In<SettingsToggle>(host, "work", ViewsMenu.Keys.IconGrid("work")).Set(false);
+        Assert.False(Space());
     }
 
     [Fact]

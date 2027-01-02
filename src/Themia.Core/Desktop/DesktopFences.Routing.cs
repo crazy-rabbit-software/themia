@@ -205,7 +205,7 @@ public static partial class DesktopFences
                 continue;
             }
 
-            if (DesktopGrid.Arrive(occupied, size, x, y, screen) is { } spot)
+            if (DesktopGrid.Arrive(occupied, size, x, y, screen, IconCells.Of(layout, screen)) is { } spot)
             {
                 layout.View.Add(create(item, spot));
             }
@@ -303,7 +303,7 @@ public static partial class DesktopFences
         var room = Occupancy.Of(DesktopGrid.Occupied(layout, away.Select(p => p.Icon.Id).ToHashSet(StringComparer.Ordinal)), screen);
         foreach (var (icon, x, y) in away)
         {
-            if (DesktopGrid.Arrive(room, size, x, y, screen) is { } spot)
+            if (DesktopGrid.Arrive(room, size, x, y, screen, IconCells.Of(layout, screen)) is { } spot)
             {
                 icon.Rect = spot;
             }

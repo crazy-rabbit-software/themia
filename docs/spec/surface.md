@@ -584,7 +584,8 @@ key from the app the user is typing in.
   ([S-06b]) as one block, by the drag's rules ([S-1584]): the block's corner snapped when the grid
   is on, the block free to hang over an edge until a widget would keep less than the visible
   minimum ([S-6608]), never pulled apart at an edge. An off-grid widget lands
-  on the next line in the arrow's direction, never back where it was. Nothing selected, or a ghost
+  on the next line in the arrow's direction, never back where it was. With a free icon of a view with its icon grid on among them a press is one
+  cell of that grid instead ([S-25109]). Nothing selected, or a ghost
   being placed: the arrows do nothing.
 - **[S-1971]** **Shift** + arrow resizes instead, always by the **right or bottom edge** (Right / Down grow,
   Left / Up shrink), so the top-left corner stays put: one widget selected, that widget; several, the block of them

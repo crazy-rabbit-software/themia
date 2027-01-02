@@ -10,8 +10,8 @@ namespace Themia.Core.Geometry;
 /// </summary>
 public static class KeyboardNudge
 {
-    /// <summary>One press as a fractional delta on each axis.</summary>
-    public static (double Dx, double Dy) Delta(NudgeDirection direction, NudgeStep step, ScreenMetrics screen)
+    /// <summary>One press as a fractional delta on each axis; <paramref name="cell"/>: [S-25109] the tiles it goes, a cell of the icon grid's (null: one).</summary>
+    public static (double Dx, double Dy) Delta(NudgeDirection direction, NudgeStep step, ScreenMetrics screen, (int Across, int Down)? cell = null)
     {
         if (!screen.IsUsable)
         {
@@ -20,7 +20,8 @@ public static class KeyboardNudge
 
         var grid = GridGeometry.GridDims(screen);
         var cells = step == NudgeStep.Far ? KeyboardNudgeDefaults.FarCells : 1;
-        var (dx, dy) = (grid.X(cells), grid.Y(cells));
+        var (across, down) = cell ?? (1, 1);
+        var (dx, dy) = (grid.X(cells * across), grid.Y(cells * down));
 
         return direction switch
         {
@@ -57,7 +58,7 @@ public static class KeyboardNudge
     /// <summary>
     /// [S-1970] Move a block of rects one press. The block keeps its shape, on the grid ([S-06]).
     /// </summary>
-    public static List<FracRect> Move(IReadOnlyList<FracRect> rects, NudgeDirection direction, NudgeStep step, ScreenMetrics screen)
+    public static List<FracRect> Move(IReadOnlyList<FracRect> rects, NudgeDirection direction, NudgeStep step, ScreenMetrics screen, (int Across, int Down)? cell = null)
     {
         ArgumentNullException.ThrowIfNull(rects);
 
@@ -66,7 +67,7 @@ public static class KeyboardNudge
             return [.. rects];
         }
 
-        var (dx, dy) = Delta(direction, step, screen);
+        var (dx, dy) = Delta(direction, step, screen, cell);
         var delta = BlockGeometry.Move(rects, dx, dy, screen);
 
         return [.. rects.Select(r => BlockGeometry.Apply(r, delta, screen))];

@@ -464,6 +464,7 @@ internal sealed partial class AppHost
     private const string SizeGroup = "desktop-icon-size";
     private const string LayoutGroup = "desktop-icon-layout";
     private const string SortGroup = "desktop-sort";
+    private const string SpacingGroup = "desktop-icon-spacing";
 
     internal static List<ItemMenuEntry> DesktopBackgroundEntries(
         IReadOnlyList<DesktopMenuEntry> lines, IReadOnlyList<ShellNewTemplate> templates, Action<DesktopMenuCommand> run, Action<ShellNewTemplate> newFile,
@@ -503,6 +504,11 @@ internal sealed partial class AppHost
 
                 // [S-5594] A one-shot: it arranges now, no check mark.
                 DesktopMenuCommand.AutoArrangeIcons => new(null, Str.Desktop_Icons_AutoArrange.Text(), Run),
+                // [S-25100] [S-25101] A switch, and while it is on the space it keeps.
+                DesktopMenuCommand.AlignIconsToGrid => new(null, Str.Desktop_Icons_Align.Text(), Run, Checked: line.Checked),
+                DesktopMenuCommand.CompactSpacing => new(null, Str.Desktop_Icons_SpacingCompact.Text(), Run, Checked: line.Chosen, Group: SpacingGroup),
+                DesktopMenuCommand.NormalSpacing => new(null, Str.Desktop_Icons_SpacingNormal.Text(), Run, Checked: line.Chosen, Group: SpacingGroup),
+                DesktopMenuCommand.WideSpacing => new(null, Str.Desktop_Icons_SpacingWide.Text(), Run, Checked: line.Chosen, Group: SpacingGroup),
                 DesktopMenuCommand.ShowEverything => new(Glyphs.Show, Str.Desktop_Click_ShowEverything.Text(), Run),
                 DesktopMenuCommand.ShowIcons => new(null, Str.Desktop_Icons_Show.Text(), Run, Checked: line.Checked),
                 DesktopMenuCommand.SortByName => new(null, Str.Desktop_Menu_Sort_Name.Text(), Run, Checked: line.Chosen, Group: SortGroup),
@@ -579,8 +585,19 @@ internal sealed partial class AppHost
             return;
         }
 
+        if (DesktopBackground.SpacingOf(command) is { } spacing)
+        {
+            // [S-25101] A spacing line sets the space between the icons of the view in sight here.
+            SetIconSpacing(surface.CurrentViewId, spacing);
+            return;
+        }
+
         switch (command)
         {
+            case DesktopMenuCommand.AlignIconsToGrid:
+                // [S-25100] The view's in sight here, on or off.
+                SetIconGrid(surface.CurrentViewId, State.FindView(surface.CurrentViewId)?.AlignIcons != true);
+                break;
             case DesktopMenuCommand.AutoArrangeIcons:
                 // [S-5594] Packs the icons once, now: one undo step, no setting.
                 AutoArrangeDesktopIcons();

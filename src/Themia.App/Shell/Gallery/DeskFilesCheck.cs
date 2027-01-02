@@ -37,7 +37,7 @@ internal static partial class DeskFilesCheck
     public static RenderCommand Command { get; } = new(
         RenderVerb.Check,
         "desk-files",
-        "<out.txt> [--part rename|files|parity|drags|clicks|views] [--displays 1|2] [--theme light|dark]",
+        "<out.txt> [--part rename|files|parity|drags|clicks|views|grid] [--displays 1|2] [--theme light|dark]",
         """
         the desktop's file work through the real host and the shell, on a folder and a clipboard of the check's own, PASS or
         FAIL [S-23200]: every way into a rename and out of it, new, delete, copy, cut, paste and their undo, the keys
@@ -57,9 +57,9 @@ internal static partial class DeskFilesCheck
             var other => throw run.Usage($"--displays {other}: 1 or 2"),
         };
         var part = run.Option("--part");
-        if (part is not (null or "rename" or "files" or "parity" or "drags" or "clicks" or "views"))
+        if (part is not (null or "rename" or "files" or "parity" or "drags" or "clicks" or "views" or "grid"))
         {
-            throw run.Usage($"--part {part}: rename, files, parity, drags, clicks or views");
+            throw run.Usage($"--part {part}: rename, files, parity, drags, clicks, views or grid");
         }
 
         var report = new CheckReport(Scope, outPath);
@@ -121,6 +121,19 @@ internal static partial class DeskFilesCheck
                     Before(state, at);
                 }).ConfigureAwait(true);
                 await ViewsPartAsync(desk, Path.GetDirectoryName(outPath)!).ConfigureAwait(true);
+            }
+
+            if (part is null or "grid")
+            {
+                // On the view's own screen at 100 %, then at this PC's scaling, where the view is shown scaled.
+                var theme = run.Option("--theme") is "light" ? AppTheme.Light : AppTheme.Dark;
+                foreach (var unscaled in new[] { true, false })
+                {
+                    desk?.Dispose();
+                    desk = null;
+                    desk = await Desk.OpenAsync(Path.Combine(folder, "grid" + (unscaled ? "-100" : string.Empty)), twice: false, report, unscaled, (state, _) => state.Design.Theme = theme).ConfigureAwait(true);
+                    await GridPartAsync(desk, Path.GetDirectoryName(outPath)!, $"{(theme == AppTheme.Light ? "light" : "dark")}{(unscaled ? "-100" : string.Empty)}").ConfigureAwait(true);
+                }
             }
         }
         catch (Exception ex)

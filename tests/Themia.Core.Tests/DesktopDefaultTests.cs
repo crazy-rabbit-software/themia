@@ -6,7 +6,7 @@ using Xunit;
 namespace Themia.Core.Tests;
 
 /// <summary>
-/// [S-5500] [S-5594] [S-5595] The desktop's icons always show and always stand on the icon grid; Auto arrange
+/// [S-5500] [S-5594] [S-5595] The desktop's icons always show and always stand on the widget grid; the icon grid is a view's ([S-25100]); Auto arrange
 /// icons is a one-shot command: none of them is a preference.
 /// </summary>
 public sealed class DesktopDefaultTests

@@ -107,6 +107,8 @@ public static class ViewsMenu
             Keys.IconSize(id) + "/" + value.ToString().ToLowerInvariant(), text.Text(), view.IconSize == value, () => Set(target => target.IconSize = value));
         SettingsRadio Layout(DesktopIconLayout value, Str text) => new(
             Keys.IconLayout(id) + "/" + value.ToString().ToLowerInvariant(), text.Text(), view.IconLayout == value, () => Set(target => target.IconLayout = value));
+        SettingsRadio Space(Desktop.IconSpacing value, Str text) => new(
+            Keys.IconSpacing(id) + "/" + value.ToString().ToLowerInvariant(), text.Text(), view.IconSpacing == value, () => Set(target => target.IconSpacing = value));
         void Set(Action<ViewState> set) => host.Mutate(s =>
         {
             if (s.FindView(id) is { } target)
@@ -152,6 +154,20 @@ public static class ViewsMenu
                 Layout(DesktopIconLayout.Beside, Str.Desktop_Icons_TextBeside),
                 Layout(DesktopIconLayout.IconOnly, Str.Desktop_Icons_IconOnly),
             ]),
+
+            // [S-25100] [S-25101] Whether they stand in an icon grid, and while they do the space it keeps.
+            new SettingsToggle(Keys.IconGrid(id), Str.Desktop_Icons_Align.Text(), null, view.AlignIcons,
+                on => Set(target => Desktop.DesktopIconGrid.Switch(target, on, TextDirection.IsRightToLeft(Strings.Current)))),
+            .. view.AlignIcons
+                ? (SettingsLine[])
+                [
+                    new SettingsChoice(Keys.IconSpacing(id), Str.Desktop_ViewIcons_Spacing.Text(), null,
+                    [
+                        Space(Desktop.IconSpacing.Compact, Str.Desktop_Icons_SpacingCompact),
+                        Space(Desktop.IconSpacing.Normal, Str.Desktop_Icons_SpacingNormal),
+                        Space(Desktop.IconSpacing.Wide, Str.Desktop_Icons_SpacingWide),
+                    ]),
+                ] : [],
 
             // [S-24433] The picture it stands on: chosen and taken away by its two buttons, so the card still opens in place.
             BackgroundImageRow.Of(Keys.Image(id), view.BackgroundImage ?? string.Empty, gone,
@@ -263,6 +279,12 @@ public static class ViewsMenu
 
         /// <summary>[S-24430] How a view's desktop icons lay out their names.</summary>
         public static string IconLayout(string viewId) => View(viewId) + "/icon-layout";
+
+        /// <summary>[S-25100] Whether a view's desktop icons stand in an icon grid.</summary>
+        public static string IconGrid(string viewId) => View(viewId) + "/icon-grid";
+
+        /// <summary>[S-25101] The space that grid keeps.</summary>
+        public static string IconSpacing(string viewId) => View(viewId) + "/icon-spacing";
 
         /// <summary>[S-24433] The picture a view stands on.</summary>
         public static string Image(string viewId) => View(viewId) + "/image";

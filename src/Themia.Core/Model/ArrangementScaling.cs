@@ -53,7 +53,7 @@ public static class ArrangementScaling
         var held = HeldIcons(design);
         var free = Enumerable.Range(0, placed.Count).Where(i => !held.Contains(design.Widgets[i])).ToList();
         var items = free.Select(i => Item(design.Widgets[i], design.Grid, on)).ToList();
-        var boxes = (kept ?? new ScaleSolution()).Boxes(items, from, on.Screen);
+        var boxes = (kept ?? new ScaleSolution()).Boxes(items, from, on.Screen, design.View.IconLaw);
         for (var k = 0; k < free.Count; k++)
         {
             placed[free[k]].Rect = on.Screen.Grid.Frac(Open(design.Widgets[free[k]], boxes[k], from, on));

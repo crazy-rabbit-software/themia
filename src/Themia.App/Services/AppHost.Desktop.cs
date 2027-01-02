@@ -1,11 +1,13 @@
 using Themia.App.Interop;
 using Themia.App.Services.Files;
+using Themia.App.Shell;
 using Themia.Core.Desktop;
 using Themia.Core.Diagnostics;
 using Themia.Core.Geometry;
 using Themia.Core.Model;
 using Themia.Core.Shell;
 using Themia.Sdk;
+using Themia.Core.Localization;
 
 namespace Themia.App.Services;
 
@@ -63,10 +65,54 @@ internal sealed partial class AppHost
     {
         foreach (var view in State.Views)
         {
-            if (DesktopViews.FollowLook(view, ArrangementMetricsOf(view.Arrangement)))
+            // [S-25104] The cells of an icon grid are the view's own, laid on its design whatever display shows it.
+            if (DesktopViews.FollowsGrid(view)
+                ? _scaled.OnDesign(State, view, () => DesktopViews.FollowLook(view, ArrangementMetricsOf(view.Design)))
+                : DesktopViews.FollowLook(view, ArrangementMetricsOf(view.Arrangement)))
             {
-                Log.Info(Scope, $"view '{view.Name}': desktop icons are {view.IconSize}, {view.IconLayout} now");
+                Log.Info(Scope, $"view '{view.Name}': desktop icons are {view.IconSize}, {view.IconLayout} now, {(view.AlignIcons ? $"in a grid ({view.IconSpacing})" : "no icon grid")}");
             }
+        }
+    }
+
+    /// <summary>
+    /// [S-25103] In every change, once all else of it is laid: the free icons of a view with its icon grid on in cells of their own, one the
+    /// change put somewhere in the cell under it or the nearest free one.
+    /// </summary>
+    private void KeepIconCells()
+    {
+        foreach (var view in State.Views.Where(v => v.AlignIcons))
+        {
+            var on = ArrangementMetricsOf(view.Arrangement);
+            if (on.Writable)
+            {
+                var layout = view.Arrangement;
+                _ = DesktopIconGrid.Keep(layout, on.Screen, w => _scaled.Edited(layout, w)); // ignore: a drop beside its cell is the usual case
+            }
+        }
+    }
+
+    /// <summary>[S-25109] The cells the icons among <paramref name="held"/> would land in on <paramref name="surface"/>, let go there now (<see cref="DesktopIconGrid.Landing"/>); none with the icon grid off.</summary>
+    internal static IReadOnlyDictionary<string, FracRect> IconLanding(DesktopWindow surface, IReadOnlyDictionary<string, FracRect> held, IReadOnlySet<string>? fenced = null, IReadOnlyCollection<string>? joining = null)
+        => DesktopIconGrid.Landing(surface.Layout, surface.Metrics, held, fenced, joining);
+
+    /// <summary>[S-25100] The icon grid of the view <paramref name="viewId"/> on or off, one undo step with what it moves; its first column where the language begins.</summary>
+    public void SetIconGrid(string viewId, bool on)
+    {
+        if (State.FindView(viewId) is { } now && now.AlignIcons != on)
+        {
+            Mutate(s => DesktopIconGrid.Switch(s.FindView(viewId)!, on, TextDirection.IsRightToLeft(Strings.Current)));
+            SettingsOutdated?.Invoke();
+        }
+    }
+
+    /// <summary>[S-25101] Another space between the icons of the view <paramref name="viewId"/>, one undo step.</summary>
+    public void SetIconSpacing(string viewId, IconSpacing spacing)
+    {
+        if (Enum.IsDefined(spacing) && State.FindView(viewId) is { } now && now.IconSpacing != spacing)
+        {
+            Mutate(s => s.FindView(viewId)!.IconSpacing = spacing);
+            SettingsOutdated?.Invoke();
         }
     }
 

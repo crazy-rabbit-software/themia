@@ -374,7 +374,7 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   display") and its widgets; at its head's end **Show on this display** ([S-20334]), **Duplicate view** ([S-900]) and **Delete view** (Delete; asked first
   with what goes with it, in Windows' dialog, [S-3727]; greyed on the last view, [S-12]) and the grip ([S-901]: dragged or Ctrl+Up / Down,
   `AppHost.ReorderView`). Opened: **Name** (a text box, `ViewOps.Rename`, [S-1707]), **Icon** (the icon picker, its
-  default the initials, [S-903]), **Colour** ([S-3810]), **Desktop icon size** and **Desktop icon layout** ([S-24430]), **Background image** ([S-24433]), nothing about screen sizes ([S-20890]). Then **Add a
+  default the initials, [S-903]), **Colour** ([S-3810]), **Desktop icon size** and **Desktop icon layout** ([S-24430]), **Align icons to grid** and, while it is on, **Space between icons** ([S-25100], [S-25101]), **Background image** ([S-24433]), nothing about screen sizes ([S-20890]). Then **Add a
   view**, one button that leads into add-view mode ([S-24390]). A view chip's View settings opens the page at that view's card ([S-3546]). Keys hold the ids
   (`view:<id>/name`).
 - **[S-2314]** **Display** (Karpo's Displays, `DisplayThing`): under **Displays** every connected display in Windows'
@@ -387,8 +387,8 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   during full-screen apps and, under Desktop, Open items with ([S-24971]) and the double-click on the empty desktop ([S-24967]) ([S-3525]; no Quit Themia, [S-3532]; there is no Snap to grid, [S-06]); then **Data** ([S-24374]): the settings file ([S-3575]), the backups ([S-24989]). The regional
   formats are the widgets' ([S-24372]). Motion is the Appearance's ([S-2316]).
 - **[S-23643]** **The desktop icons have no line on the General page** (owner, 2026-12-25: "desktop icon settings should be removed
-  from the general settings as they are already accessible via right click"): their size ([S-5593]) and their layout ([S-13970])
-  are the view's ([S-24430]): the desktop's own menu, View › ([S-5557]), sets the view in sight (what clicks do is in no menu and has its section, [S-24967]), every value of each a line there, and the view's card any view. Tests `SettingsMenuTests.S23643_`.
+  from the general settings as they are already accessible via right click"): their size ([S-5593]), their layout ([S-13970])
+  and their grid ([S-25100]) are the view's ([S-24430]): the desktop's own menu, View › ([S-5557]), sets the view in sight (what clicks do is in no menu and has its section, [S-24967]), every value of each a line there, and the view's card any view. Tests `SettingsMenuTests.S23643_`.
 - **[S-2317]** **Karpo's components, one to one** (`karpo-app` `Karpo.Dock/SettingsPanel.Layout.cs` `PanelMetrics`,
   `SettingsPanel.Paint.cs`, `SettingsPanel.Picker.cs`; docs/widgets.md §548, §551, §578, §592, §670), drawn with
   Themia's tokens (`ShellMetrics.Page`, `Fluent`, `ShellRole`), checked against Karpo's code 2026-11-15:

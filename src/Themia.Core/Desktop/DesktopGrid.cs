@@ -8,8 +8,8 @@ namespace Themia.Core.Desktop;
 /// [S-11875] [S-11876] Desktop icons placed as widgets are (owner, 2026-11-15: "the desktop icons should
 /// follow the same behaviour, they dont have to follow how windows does it anymore"): on the one widget
 /// grid ([S-06]), each icon a whole number of its cells, and every rule that puts an icon somewhere the
-/// widget grid's. There is no icon grid of Explorer's: no column-first order, no cell an icon holds, no
-/// pass that pulls icons back onto it. Pure; fractions of the display.
+/// widget grid's. Where a view has its icon grid on ([S-25100]), they take the cells of it
+/// (<see cref="IconCells"/>) instead of any spot. Pure; fractions of the display.
 /// <list type="bullet">
 /// <item><see cref="IconSize"/>: Explorer's cell at the icon size in force (<see cref="DesktopCell.Grid"/>)
 /// plus the gap round every card, rounded <b>up</b> to whole cells on each axis, as any widget's sizing is
@@ -179,10 +179,11 @@ public static class DesktopGrid
     /// the nearest free spot; with none, the first free spot (<see cref="FirstFree"/>). The spot is added to
     /// <paramref name="occupied"/>, so the arrivals of one pass never share one. Null when nothing is free.
     /// </summary>
-    public static FracRect? Arrive(List<FracRect> occupied, (double W, double H) size, double? cx, double? cy, ScreenMetrics screen)
+    /// <param name="cells">[S-25103] The cells the view's icons stand in; null where they stand free.</param>
+    public static FracRect? Arrive(List<FracRect> occupied, (double W, double H) size, double? cx, double? cy, ScreenMetrics screen, IconCells? cells = null)
     {
         ArgumentNullException.ThrowIfNull(occupied);
-        var spot = Arrive(Occupancy.Of(occupied, screen), size, cx, cy, screen);
+        var spot = Arrive(Occupancy.Of(occupied, screen), size, cx, cy, screen, cells);
         if (spot is { } placed)
         {
             occupied.Add(placed);
@@ -192,10 +193,12 @@ public static class DesktopGrid
     }
 
     /// <summary>[S-15667] <see cref="Arrive(List{FracRect}, ValueTuple{double, double}, double?, double?, ScreenMetrics)"/> over the room looked up by cell, the spot taken there.</summary>
-    public static FracRect? Arrive(Occupancy occupied, (double W, double H) size, double? cx, double? cy, ScreenMetrics screen)
+    public static FracRect? Arrive(Occupancy occupied, (double W, double H) size, double? cx, double? cy, ScreenMetrics screen, IconCells? cells = null)
     {
         ArgumentNullException.ThrowIfNull(occupied);
-        var spot = cx is { } px && cy is { } py
+        var spot = cells is { } grid
+            ? InCell(grid, occupied, size, cx, cy, screen)
+            : cx is { } px && cy is { } py
             ? NearestFree(size, px - (size.W / 2), py - (size.H / 2), occupied, screen)
             : FirstFree(size, occupied, screen);
         if (spot is { } placed)
@@ -206,6 +209,17 @@ public static class DesktopGrid
         return spot;
     }
 
+    /// <summary>[S-25102] [S-25103] The cell an icon that arrives takes: the free one nearest to its box round the point, else the first free one in the order they fill.</summary>
+    private static FracRect? InCell(IconCells cells, Occupancy occupied, (double W, double H) size, double? cx, double? cy, ScreenMetrics screen)
+    {
+        var tiles = GridGeometry.GridDims(screen);
+        bool Free(int cell) => occupied.IsFree(tiles.Frac(cells.Box(cell)));
+        var cell = cx is { } px && cy is { } py
+            ? cells.NearestFree(GridBoxes.Cells(new FracRect(px - (size.W / 2), py - (size.H / 2), size.W, size.H), tiles).Box, Free)
+            : cells.First(Free);
+        return cell is { } at ? tiles.Frac(cells.Box(at)) : null;
+    }
+
     /// <summary>
     /// [S-5594] [S-11876] Auto arrange icons, once: every icon packed by <see cref="FirstFree"/> round the
     /// other widgets, in the reading order of where they stand now (by grid row, then left to right; two in
@@ -213,19 +227,23 @@ public static class DesktopGrid
     /// new rectangle, or null where it already stands there (or no room is left for it): packing a packed
     /// desktop changes nothing.
     /// </summary>
-    public static IReadOnlyList<FracRect?> Pack(IReadOnlyList<FracRect> icons, IReadOnlyList<FracRect> others, (double W, double H) size, ScreenMetrics screen)
+    /// <param name="cells">[S-25102] The cells the icons stand in, taken in the order they fill and read in it too; null where they stand free.</param>
+    public static IReadOnlyList<FracRect?> Pack(IReadOnlyList<FracRect> icons, IReadOnlyList<FracRect> others, (double W, double H) size, ScreenMetrics screen, IconCells? cells = null)
     {
         ArgumentNullException.ThrowIfNull(icons);
         ArgumentNullException.ThrowIfNull(others);
         var result = new FracRect?[icons.Count];
         var grid = GridGeometry.GridDims(screen);
         var occupied = Occupancy.Of(others, screen);
-        foreach (var i in Enumerable.Range(0, icons.Count)
+        var order = cells is { } standing
+            ? Enumerable.Range(0, icons.Count).OrderBy(i => standing.Nearest(GridBoxes.Cells(icons[i], grid).Box)).ThenBy(i => i)
+            : Enumerable.Range(0, icons.Count)
             .OrderBy(i => grid.Row(icons[i].Y))
             .ThenBy(i => Math.Round(icons[i].X, 6))
-            .ThenBy(i => i))
+            .ThenBy(i => i);
+        foreach (var i in order)
         {
-            if (Arrive(occupied, size, null, null, screen) is not { } packed)
+            if (Arrive(occupied, size, null, null, screen, cells) is not { } packed)
             {
                 break;
             }
@@ -264,7 +282,7 @@ public static class DesktopGrid
             }
 
             var others = layout.Widgets.Where(w => w.Config is not IDesktopItemConfig).Select(w => FenceCells.Standing(w, layout.Grid)).ToList();
-            var packed = Pack([.. icons.Select(w => w.Rect)], others, IconSize(layout.View.IconLook.Cell, surface.Screen), surface.Screen);
+            var packed = Pack([.. icons.Select(w => w.Rect)], others, IconSize(layout.View.IconLook.Cell, surface.Screen), surface.Screen, IconCells.Of(layout, surface.Screen));
             for (var i = 0; i < icons.Count; i++)
             {
                 if (packed[i] is { } rect)
@@ -581,7 +599,7 @@ public static class DesktopGrid
     /// less <see cref="EdgeInset"/> cells on every side ([S-11888]); the allowed area itself where the inset
     /// leaves no room; null when not even that holds the box.
     /// </summary>
-    private static (int C0, int C1, int R0, int R1, int Cols, int Rows)? Range((double W, double H) size, ScreenMetrics screen)
+    internal static (int C0, int C1, int R0, int R1, int Cols, int Rows)? Range((double W, double H) size, ScreenMetrics screen)
     {
         if (!screen.IsUsable || !(size.W > 0) || !(size.H > 0))
         {

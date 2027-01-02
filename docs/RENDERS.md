@@ -48,9 +48,9 @@ Themia.exe --check desk-select <out.txt> [--live] [--twice] [--glass] [--icon-la
            # mid-move to <out>.move-fence.png / .move-free.png [S-13046], and two icons on the free desktop and into the fence,
            # nothing under the pointer (<out>.move-several-free.png / .move-several-fence.png, [S-13048], [S-16460]), two into
            # the fence with one icon's box entering first (.move-several-first*.png, [S-16461], [S-16463])
-python scripts/own-desktop.py <log> <timeout s> Themia.exe --check desk-files <out.txt> [--part rename|files|parity|drags|clicks|views] [--displays 1|2] [--theme light|dark]   # the desktop's
+python scripts/own-desktop.py <log> <timeout s> Themia.exe --check desk-files <out.txt> [--part rename|files|parity|drags|clicks|views|grid] [--displays 1|2] [--theme light|dark]   # the desktop's
            # file work through a real host and the shell, on a folder and a clipboard of its own: every way into a rename and out
-           # of it, select, new, delete, copy, cut, paste, undo, menus, views; PASS or FAIL [S-23200]. own-desktop.py runs any
+           # of it, select, new, delete, copy, cut, paste, undo, menus, views, the icon grid (icon-grid-*.png, [S-25100]..[S-25109]); PASS or FAIL [S-23200]. own-desktop.py runs any
            # check on a Windows desktop nobody sees, so nothing takes the user's screen or focus
 Themia.exe --check deselect <out.txt> [--kinds a,b]   # what is selected in a widget ends with a press on empty desktop, another
            # widget or another app, and stays with a right-click or Themia's own window: every kind with keys, PASS or FAIL [S-24250]

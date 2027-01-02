@@ -41,6 +41,14 @@ public static class DesktopDisplays
             // [S-11887] The view's icons settled by the one rule: valid ones stay, an icon outside the visible area the view
             // was made on, of another box or on another icon is laid round them and the widgets.
             var own = ArrangementScreens.Own(view.Layout);
+
+            // [S-25103] With the icon grid on a free icon stands in a cell of it.
+            if (IconCells.Of(view.Layout, own) is not null)
+            {
+                moves.AddRange(DesktopIconGrid.Strays(view.Layout, own));
+                continue;
+            }
+
             var size = DesktopGrid.IconSize(cellOf(held), own);
             // [S-13042] A fence's icons are its own to lay: the settle moves the free ones.
             var icons = DesktopFences.FreeIcons(view.Layout);

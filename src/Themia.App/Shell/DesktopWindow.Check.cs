@@ -166,6 +166,9 @@ internal sealed partial class DesktopWindow
     /// <summary>[S-24997] The selection's entry on the bar, pressed.</summary>
     internal void PressSelectionEntryForCheck() => PressSelectionEntry();
 
+    /// <summary>[S-25109] The cells of the icon grid outlined now.</summary>
+    internal IReadOnlyList<Themia.Core.Geometry.FracRect> IconCellsForCheck => _iconCells.ShownForCheck;
+
     /// <summary>[S-1972] The arrow keys let go: the run of nudges lands as one step.</summary>
     internal void KeysUpForCheck() => FlushNudge();
 }

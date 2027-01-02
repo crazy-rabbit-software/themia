@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
+using Themia.App.Services;
 using Themia.App.Shell.Motion;
 using Themia.Core.Geometry;
 using Themia.Core.Model;
@@ -425,7 +426,11 @@ internal sealed partial class DesktopWindow
         }
 
         _ghostGrid = true;
-        ShowLocalGrid(BlockGeometry.Bounds([.. outlines.Select(o => o.Rect)]));
+
+        // [S-25109] Icons about to be placed where the view's stand in cells: those they land in.
+        var held = Enumerable.Range(0, outlines.Count).ToDictionary(i => "ghost:" + i, i => outlines[i].Rect, StringComparer.Ordinal);
+        var cells = AppHost.IconLanding(this, held, joining: [.. held.Keys.Where((_, i) => outlines[i].Config is IDesktopItemConfig)]);
+        ShowLocalGrid(BlockGeometry.Bounds([.. outlines.Select(o => o.Rect)]), cells: [.. cells.Values], rest: Rest(held, cells));
     }
 
     private void HideGhostGrid()

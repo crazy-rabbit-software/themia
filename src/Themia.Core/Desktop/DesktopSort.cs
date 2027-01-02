@@ -58,22 +58,23 @@ public static class DesktopSort
     /// are no desktop icon and stay where they are). Null from the first item on that finds no free spot:
     /// those stay where they were.
     /// </summary>
-    public static IReadOnlyList<FracRect?> Arrange(int count, IReadOnlyList<FracRect> others, (double W, double H) size, ScreenMetrics screen)
+    /// <param name="cells">[S-25102] The cells the view's icons stand in, in the order they fill; null where they stand free.</param>
+    public static IReadOnlyList<FracRect?> Arrange(int count, IReadOnlyList<FracRect> others, (double W, double H) size, ScreenMetrics screen, IconCells? cells = null)
     {
         ArgumentNullException.ThrowIfNull(others);
-        var cells = new FracRect?[Math.Max(0, count)];
+        var spots = new FracRect?[Math.Max(0, count)];
         var occupied = new List<FracRect>(others);
-        for (var i = 0; i < cells.Length; i++)
+        for (var i = 0; i < spots.Length; i++)
         {
-            if (DesktopGrid.Arrive(occupied, size, null, null, screen) is not { } free)
+            if (DesktopGrid.Arrive(occupied, size, null, null, screen, cells) is not { } free)
             {
                 break;
             }
 
-            cells[i] = free;
+            spots[i] = free;
         }
 
-        return cells;
+        return spots;
     }
 
     private static int Rank(DesktopItemKind kind) => kind switch

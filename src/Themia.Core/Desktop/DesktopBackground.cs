@@ -54,6 +54,18 @@ public enum DesktopMenuCommand
     /// <summary>[S-5594] View › Auto arrange icons: once, now: the icons packed from the top-left corner in column order.</summary>
     AutoArrangeIcons,
 
+    /// <summary>[S-25100] View › Align icons to grid: the icons of the view in sight in the cells of an icon grid, or free.</summary>
+    AlignIconsToGrid,
+
+    /// <summary>[S-25101] View › Compact spacing.</summary>
+    CompactSpacing,
+
+    /// <summary>[S-25101] View › Normal spacing.</summary>
+    NormalSpacing,
+
+    /// <summary>[S-25101] View › Wide spacing.</summary>
+    WideSpacing,
+
     /// <summary>[S-24803] View › Show desktop icons: all of them on this display, or none.</summary>
     ShowIcons,
 
@@ -139,6 +151,7 @@ public sealed record DesktopMenuEntry(DesktopMenuCommand? Command, DesktopMenuGr
 /// <param name="MoreOptions">[S-24806] Windows' menus offer Show more options.</param>
 /// <param name="ManyViews">[S-24959] There is a view besides the one in sight.</param>
 /// <param name="EverythingHidden">[S-24969] A double-click hid everything on this display.</param>
+/// <param name="Grid">[S-25100] The view's icon grid.</param>
 public readonly record struct DesktopBackgroundFacts(
     bool ClipboardHasFiles,
     bool HasTerminal,
@@ -149,14 +162,15 @@ public readonly record struct DesktopBackgroundFacts(
     bool IconsShown = true,
     bool MoreOptions = true,
     bool ManyViews = false,
-    bool EverythingHidden = false)
+    bool EverythingHidden = false,
+    IconGrid Grid = default)
 {
     /// <summary>The facts of <paramref name="state"/> on the display <paramref name="displayId"/> the menu opens on, which shows <paramref name="view"/>: how its icons are drawn ([S-24430]) and the last sort.</summary>
     public static DesktopBackgroundFacts Of(AppState state, ViewState view, string displayId, bool clipboardHasFiles, bool hasTerminal, DesktopUndoName? undo = null)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(view);
-        return new(clipboardHasFiles, hasTerminal, view.IconSize, state.Desktop.Sort, undo, view.IconLayout, DesktopViews.IconsOn(state, displayId));
+        return new(clipboardHasFiles, hasTerminal, view.IconSize, state.Desktop.Sort, undo, view.IconLayout, DesktopViews.IconsOn(state, displayId), Grid: view.IconGrid);
     }
 }
 
@@ -174,7 +188,7 @@ public static class DesktopBackground
     /// **View ›** ([S-5593], [S-5594]: Large, Medium and Small icons, the one in force carrying the dot; [S-13970] Text
     /// below icons, Text beside icons and Icons only, a set of their own after a separator, as File Explorer's View
     /// lists its layouts after its sizes; Auto arrange icons, which packs the icons once, now: no setting, no check mark; [S-24803] Show desktop icons,
-    /// checked while this display shows them; the icons always stand on the icon grid, [S-5595]), **Sort by ›** (Name, Size, Item type, Date
+    /// checked while this display shows them; before it [S-25100] Align icons to grid, checked while the view has its icon grid on, and then the space it keeps, a set), **Sort by ›** (Name, Size, Item type, Date
     /// modified, the last sort carrying the dot, [S-5596]) and
     /// **Refresh**, before it [S-24959] **Find icon** while there are several views; **Paste** and **Paste shortcut** while the clipboard holds files, and **New ›**
     /// (Folder, Shortcut; the host appends the shell's file types); **Display settings**,
@@ -190,6 +204,7 @@ public static class DesktopBackground
         {
             DesktopMenuEntry.Sub(
                 DesktopMenuGroup.View,
+                [
                 DesktopMenuEntry.Radio(DesktopMenuCommand.LargeIcons, facts.IconSize == DesktopIconSize.Large),
                 DesktopMenuEntry.Radio(DesktopMenuCommand.MediumIcons, facts.IconSize == DesktopIconSize.Medium),
                 DesktopMenuEntry.Radio(DesktopMenuCommand.SmallIcons, facts.IconSize == DesktopIconSize.Small),
@@ -199,7 +214,10 @@ public static class DesktopBackground
                 DesktopMenuEntry.Radio(DesktopMenuCommand.IconsOnly, facts.IconLayout == DesktopIconLayout.IconOnly),
                 DesktopMenuEntry.Separator,
                 DesktopMenuEntry.Of(DesktopMenuCommand.AutoArrangeIcons),
-                DesktopMenuEntry.Of(DesktopMenuCommand.ShowIcons) with { Checked = facts.IconsShown }),
+                DesktopMenuEntry.Of(DesktopMenuCommand.AlignIconsToGrid) with { Checked = facts.Grid.On },
+                .. Spacing(facts.Grid),
+                DesktopMenuEntry.Of(DesktopMenuCommand.ShowIcons) with { Checked = facts.IconsShown },
+                ]),
             DesktopMenuEntry.Sub(
                 DesktopMenuGroup.SortBy,
                 DesktopMenuEntry.Radio(DesktopMenuCommand.SortByName, facts.Sort == DesktopSortBy.Name),
@@ -256,6 +274,17 @@ public static class DesktopBackground
         return lines;
     }
 
+    /// <summary>[S-25101] The space the icon grid keeps, a set of its own between separators; none with the grid off, where there is nothing to space.</summary>
+    private static DesktopMenuEntry[] Spacing(IconGrid grid)
+        => !grid.On ? [] :
+        [
+            DesktopMenuEntry.Separator,
+            DesktopMenuEntry.Radio(DesktopMenuCommand.CompactSpacing, grid.Spacing == IconSpacing.Compact),
+            DesktopMenuEntry.Radio(DesktopMenuCommand.NormalSpacing, grid.Spacing == IconSpacing.Normal),
+            DesktopMenuEntry.Radio(DesktopMenuCommand.WideSpacing, grid.Spacing == IconSpacing.Wide),
+            DesktopMenuEntry.Separator,
+        ];
+
     /// <summary>
     /// [S-23692] The background menu as the Desktop submenu of a widget's menu holds it: without Edit mode and Add widget, which
     /// that menu has itself, and without Show more options, which is Windows' classic menu of a file, a folder or the empty
@@ -289,6 +318,15 @@ public static class DesktopBackground
         DesktopMenuCommand.TextBelowIcons => DesktopIconLayout.Below,
         DesktopMenuCommand.TextBesideIcons => DesktopIconLayout.Beside,
         DesktopMenuCommand.IconsOnly => DesktopIconLayout.IconOnly,
+        _ => null,
+    };
+
+    /// <summary>[S-25101] The space between icons a View › spacing line sets; null for any other command.</summary>
+    public static IconSpacing? SpacingOf(DesktopMenuCommand command) => command switch
+    {
+        DesktopMenuCommand.CompactSpacing => IconSpacing.Compact,
+        DesktopMenuCommand.NormalSpacing => IconSpacing.Normal,
+        DesktopMenuCommand.WideSpacing => IconSpacing.Wide,
         _ => null,
     };
 

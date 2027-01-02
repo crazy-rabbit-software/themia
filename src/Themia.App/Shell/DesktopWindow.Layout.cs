@@ -433,6 +433,7 @@ internal sealed partial class DesktopWindow
         // [S-11890] The local grid's lines for this screen, drawn now so the first move draws nothing.
         var screen = Metrics;
         AtLayoutCorner(_localGrid, screen);
+        AtLayoutCorner(_iconCells, screen);
         AtLayoutCorner(_galleryLayer, screen);
         _localGrid.Prepare(screen.Local(), RasterScale);
 
@@ -695,9 +696,12 @@ internal sealed partial class DesktopWindow
     /// [S-11874] The local grid round <paramref name="target"/> while a block moves or is resized, on the locked desktop and in edit
     /// mode alike ([S-23581]: its whole grid is away then), or faded out with null.
     /// </summary>
-    private void ShowLocalGrid(FracRect? target, IReadOnlyCollection<WidgetCard>? held = null, bool atHome = false)
+    /// <param name="cells">[S-25109] The cells of the icon grid the icons among them land in, outlined; the local grid is round <paramref name="rest"/> then, what no cell takes.</param>
+    private void ShowLocalGrid(FracRect? target, IReadOnlyCollection<WidgetCard>? held = null, bool atHome = false, IReadOnlyCollection<FracRect>? cells = null, FracRect? rest = null)
     {
-        _localGrid.Show(target, Metrics.Local(), RasterScale);
+        var inCells = target is not null && cells is { Count: > 0 };
+        _localGrid.Show(inCells ? rest : target, Metrics.Local(), RasterScale);
+        _iconCells.Show(inCells ? [.. cells!] : [], Metrics.Local(), RasterScale);
         DragProfile.Lap(DragStage.LocalGrid);
         if (EditMode && target is { } box)
         {

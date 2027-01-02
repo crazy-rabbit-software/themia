@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using Themia.App.Services;
 using Themia.App.Shell.Motion;
 using Themia.Core.Desktop;
 using Themia.Core.Geometry;
@@ -309,19 +310,25 @@ internal sealed partial class DesktopWindow
         ShowDeskLanding(
             landing is { } free && _refused is null ? BlockGeometry.Bounds([.. free.Landed.Values]) : null,
             landing is { Here: true } own ? [.. _cards.Where(c => own.Landed.ContainsKey(c.Model.Id))] : [],
-            atHome: true);
+            atHome: true,
+            landing);
     }
 
     /// <summary>Where the local grid of the shell's drag stands; null while it shows none.</summary>
     private FracRect? _deskLanding;
 
     /// <summary>[S-24780] The local grid at <paramref name="target"/> with the corners of what is near it, for the shell's drag; null takes away what it showed.</summary>
-    private void ShowDeskLanding(FracRect? target, IReadOnlyCollection<WidgetCard> held, bool atHome)
+    private void ShowDeskLanding(FracRect? target, IReadOnlyCollection<WidgetCard> held, bool atHome,
+        (IReadOnlyDictionary<string, FracRect> Landed, string Held, bool Here, IReadOnlyList<string> Icons)? free = null)
     {
         if (target != _deskLanding)
         {
             _deskLanding = target;
-            ShowLocalGrid(target, held, atHome);
+
+            // [S-25109] On the free desktop of a view with its icon grid on, the cells they land in.
+            var landed = target is null ? null : free?.Landed;
+            var cells = landed is null ? null : AppHost.IconLanding(this, landed, joining: free!.Value.Icons);
+            ShowLocalGrid(target, held, atHome, cells is null ? null : [.. cells.Values], cells is null ? null : Rest(landed!, cells));
         }
     }
 

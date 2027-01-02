@@ -221,12 +221,16 @@ internal sealed partial class AppHost
         // [S-13040] [S-13042] Every fence laid on its display's grid, its icons on its cells, in the same step.
         LayFencesOrSay();
 
+        // [S-25103] The icons of a view with its icon grid on in its cells, round where everything stands now.
+        KeepIconCells();
+
         // [S-20895] What the change left on a screen of another grid goes into the views' designs, once the outermost change
         // is done; a display of a design's own grid then settles it as any change.
         if (_writing == 1)
         {
             CloseShown();
             FollowEveryView();
+            KeepIconCells();
             NoteHomes(State);
         }
     }

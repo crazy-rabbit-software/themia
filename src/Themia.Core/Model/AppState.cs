@@ -272,6 +272,34 @@ public sealed partial class ViewState : IJsonOnDeserialized
         set => (IconSize, IconLayout) = (value.Size, value.Layout);
     }
 
+    /// <summary>[S-25100] Whether this view's free icons stand in the cells of an icon grid; off by default (left out of the file). Set where the size is.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool AlignIcons { get; set; }
+
+    /// <summary>[S-25101] The space that grid keeps between the icons; kept while it is off.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Desktop.IconSpacing IconSpacing { get; set; }
+
+    /// <summary>[S-25102] Whether that grid's first column is the rightmost, as the language was when it was switched on.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool IconsFromRight { get; set; }
+
+    /// <summary>[S-25100] This view's icon grid.</summary>
+    [JsonIgnore]
+    public Desktop.IconGrid IconGrid
+    {
+        get => new(AlignIcons, IconSpacing, IconsFromRight);
+        set => (AlignIcons, IconSpacing, IconsFromRight) = (value.On, value.Spacing, value.FromRight);
+    }
+
+    /// <summary>[S-24431] What this view's free icons are laid by: their look and their grid.</summary>
+    [JsonIgnore]
+    public Desktop.IconLaw IconLaw
+    {
+        get => new(IconLook, IconGrid);
+        set => (IconLook, IconGrid) = (value.Look, value.Grid);
+    }
+
     /// <summary>
     /// [S-24433] The picture this view stands on, a file's full path; null, the default (left out of the file), for the desktop
     /// background Windows shows. Set through <see cref="ViewOps.SetBackgroundImage"/>, brought inside the widgets' own rule on load
@@ -280,11 +308,21 @@ public sealed partial class ViewState : IJsonOnDeserialized
     public string? BackgroundImage { get; set; }
 
     /// <summary>
-    /// [S-24431] The look the free icons' boxes were last laid in, or null where the boxes came with the look (a file, an undo): what
-    /// tells a change of the look from a view that was made in it (<see cref="Desktop.DesktopViews.FollowLook"/>). Never stored.
+    /// [S-24431] The look and the grid the free icons' boxes were last laid by, or null where the boxes came with them (a file, an undo): what
+    /// tells a change of them from a view that was made so (<see cref="Desktop.DesktopViews.FollowLook"/>). Never stored.
     /// </summary>
     [JsonIgnore]
-    internal DesktopLook? LaidIn { get; set; }
+    internal Desktop.IconLaw? LaidIn { get; private set; }
+
+    /// <summary>[S-25104] Where the icons stood before their size or spacing changed, while they stand where that put them: what going back gives. Never stored.</summary>
+    [JsonIgnore]
+    internal Desktop.IconsBefore? Before { get; private set; }
+
+    /// <summary>[S-24431] The free icons are laid by the view's law now, from where <paramref name="before"/> has them.</summary>
+    internal void Laid(Desktop.IconsBefore? before = null) => (LaidIn, Before) = (IconLaw, before);
+
+    /// <summary>[S-24431] The boxes came with the law: nothing is known of how they were laid.</summary>
+    internal void CameLaid() => (LaidIn, Before) = (null, null);
 
     /// <summary>
     /// [S-20890] The view's stored arrangement: every one of <see cref="Widgets"/> placed, on the grid it was made on. What the
@@ -329,8 +367,9 @@ public sealed partial class ViewState : IJsonOnDeserialized
         Color = source.Color;
         IconSize = source.IconSize;
         IconLayout = source.IconLayout;
+        IconGrid = source.IconGrid;
         BackgroundImage = source.BackgroundImage;
-        LaidIn = null;
+        CameLaid();
     }
 
     /// <summary>The widget <paramref name="id"/> of this view, its shared part, or null. Its box is the arrangement's (<see cref="Model.Arrangement.Find"/>).</summary>

@@ -1105,11 +1105,11 @@ internal sealed partial class AppHost : IDesktopDesk
 
     /// <summary>
     /// [S-20220] What letting the desktop's drag go at <paramref name="dip"/> of <paramref name="target"/> would give: the icons it
-    /// moves there by id, the held one, and whether they are of the view shown there (another view's are not drawn there); null when it moves nothing.
+    /// moves there by id, the held one, whether they are of the view shown there (another view's are not drawn there), and which of them are icons; null when it moves nothing.
     /// </summary>
-    internal (IReadOnlyDictionary<string, FracRect> Landed, string Held, bool Here)? DeskDragLanding(DesktopWindow target, Point dip)
+    internal (IReadOnlyDictionary<string, FracRect> Landed, string Held, bool Here, IReadOnlyList<string> Icons)? DeskDragLanding(DesktopWindow target, Point dip)
         => DeskDragSpots(target, dip) is { } at
-            ? (Enumerable.Range(0, at.Moving.Count).ToDictionary(i => at.Moving[i].Id, i => at.Spots[i], StringComparer.Ordinal), at.Moving[at.Held].Id, ReferenceEquals(at.From, at.To))
+            ? (Enumerable.Range(0, at.Moving.Count).ToDictionary(i => at.Moving[i].Id, i => at.Spots[i], StringComparer.Ordinal), at.Moving[at.Held].Id, ReferenceEquals(at.From, at.To), [.. at.Moving.Where(w => w.Config is IDesktopItemConfig).Select(w => w.Id)])
             : null;
 
     /// <summary>[S-5546] [S-13041] Where the running drag's icons land at <paramref name="dip"/> of <paramref name="target"/>: one computation for the drop and what is shown before it.</summary>
@@ -1220,7 +1220,7 @@ internal sealed partial class AppHost : IDesktopDesk
         // An own icon sorts with the files, by its name as drawn.
         var ordered = DesktopSort.Order(widgets.Keys.Select(ItemOf), by, SortFacts);
         var others = layout.Widgets.Where(w => w.Config is not IDesktopItemConfig).Select(w => w.Rect).ToList();
-        var cells = DesktopSort.Arrange(ordered.Count, others, DeskIconSize(layout.View, metrics), metrics);
+        var cells = DesktopSort.Arrange(ordered.Count, others, DeskIconSize(layout.View, metrics), metrics, IconCells.Of(layout, metrics));
 
         Mutate(state =>
         {

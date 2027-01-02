@@ -158,6 +158,35 @@ public sealed class ScaledArrangements
     }
 
     /// <summary>
+    /// [S-25104] <paramref name="change"/> lays <paramref name="view"/>'s design itself, not what a display shows of it: what is laid by a rule over the whole
+    /// view comes out the same whichever display is on. What the change that is open did on a scaled one so far is written into the
+    /// design first, and the view is worked on as that display shows it again, scaled from the design as it is then.
+    /// </summary>
+    public T OnDesign<T>(AppState state, ViewState view, Func<T> change)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(change);
+        if (_open.Find(w => ReferenceEquals(w.On.Arrangement.View, view)) is not { } work)
+        {
+            return change();
+        }
+
+        _ = WriteBack(state, work); // ignore: the view works on its design from here, whatever it took
+        _open.Remove(work);
+        var done = change();
+        var shown = work.On.Arrangement;
+        if (!ShowsDesign(view, work.On.Target))
+        {
+            ArrangementScaling.Derive(view.Design, shown, work.On.Target, FenceShows, work.On.Solution);
+            _open.Add(new Work(work.On, Boxes(shown)));
+            view.WorkOn(shown);
+        }
+
+        return done;
+    }
+
+    /// <summary>
     /// [S-20904] Where the widgets of <paramref name="places"/> (id to the box a gesture on <paramref name="surface"/> has each stand in, rolled up its
     /// head) will stand there once it lands: the search its landing stores the outcome of (<see cref="Close"/>), the same one while the
     /// same is asked, so what is shown and what is stored cannot differ. Null where they land just where they are, on a display of the

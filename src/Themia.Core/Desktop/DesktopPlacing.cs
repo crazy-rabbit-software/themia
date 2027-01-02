@@ -83,7 +83,7 @@ public static class DesktopPlacing
             foreach (var widget in placed)
             {
                 // With no free spot left it stands where it was dropped, over what is there.
-                var spot = DesktopGrid.Arrive(room, box, at?.X, at?.Y, screen) ?? held ?? new FracRect(0, 0, box.W, box.H);
+                var spot = DesktopGrid.Arrive(room, box, at?.X, at?.Y, screen, IconCells.Of(layout, screen)) ?? held ?? new FracRect(0, 0, box.W, box.H);
                 widget.Rect = spot;
             }
         }

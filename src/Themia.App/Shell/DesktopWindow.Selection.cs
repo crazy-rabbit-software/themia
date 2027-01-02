@@ -390,12 +390,20 @@ internal sealed partial class DesktopWindow
     private void ShowLanding(MoveSession move, bool away)
     {
         var target = !away ? BlockGeometry.Bounds([.. move.Cards.Where(c => _fencing?.Hidden.Contains(c.Card.Model.Id) != true).Select(c => c.Card.LiveRect)]) : (FracRect?)null;
-        ShowLocalGrid(target, [.. move.Cards.Select(c => c.Card)]);
+
+        // [S-25109] Where the view's icons stand in cells, those the icons land in.
+        var shown = move.Cards.Where(c => _fencing?.Hidden.Contains(c.Card.Model.Id) != true).ToDictionary(c => c.Card.Model.Id, c => c.Card.LiveRect, StringComparer.Ordinal);
+        var cells = AppHost.IconLanding(this, shown, _fencing?.Landed);
+        ShowLocalGrid(target, [.. move.Cards.Select(c => c.Card)], cells: [.. cells.Values], rest: Rest(shown, cells));
         if (target is null)
         {
             MarkNear(null);
         }
     }
+
+    /// <summary>[S-25109] The box round what of <paramref name="held"/> lands in none of <paramref name="cells"/>; null where all of it does.</summary>
+    private static FracRect? Rest(IReadOnlyDictionary<string, FracRect> held, IReadOnlyDictionary<string, FracRect> cells)
+        => held.Where(h => !cells.ContainsKey(h.Key)).Select(h => h.Value).ToList() is { Count: > 0 } rest ? BlockGeometry.Bounds(rest) : null;
 
     /// <summary>
     /// [S-11890] The moving cards where the block lands, [S-24502] in the pointer's cell on every display; [S-20220] where a fence is in it, as letting go now would leave them, the

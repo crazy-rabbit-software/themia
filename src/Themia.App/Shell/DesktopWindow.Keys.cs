@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Media;
 using Themia.App.Services;
 using Themia.App.Shell.Config;
 using Themia.App.Widgets;
+using Themia.Core.Desktop;
 using Themia.Core.Diagnostics;
 using Themia.Core.Geometry;
 using Themia.Core.Model;
@@ -210,9 +211,12 @@ internal sealed partial class DesktopWindow
             return false;
         }
 
+        // [S-25109] With an icon of the icon grid among them a press is one of its cells.
+        var cell = DesktopIconGrid.Press(layout, metrics, [.. cards.Select(c => c.Model.Id)]);
+
         // [S-2464] Several resized by the keys are one block, as the selection's frame resizes them.
         IReadOnlyList<FracRect> Press(IReadOnlyList<FracRect> from) => action.Command == EditCommand.Move
-            ? KeyboardNudge.Move(from, action.Direction, action.Step, metrics)
+            ? KeyboardNudge.Move(from, action.Direction, action.Step, metrics, cell)
             : cards.Count > 1
                 ? BlockResize.Nudge(from, [.. cards.Select(c => c.Limits)], action.Direction, action.Step, metrics)
                 : [.. from.Select((rect, i) => KeyboardNudge.Resize(rect, action.Direction, action.Step, metrics, cards[i].Limits))];
@@ -233,11 +237,12 @@ internal sealed partial class DesktopWindow
             _nudged[cards[i].Model.Id] = rects[i];
         }
 
+        _nudging = action.Command == EditCommand.Move ? UndoAction.Move : UndoAction.Resize;
+
         // [S-2244] A nudge is no drag: the nudged cards join where they now stand.
         StandNudged();
         JoinCards();
 
-        _nudging = action.Command == EditCommand.Move ? UndoAction.Move : UndoAction.Resize;
         return true;
     }
 
@@ -270,6 +275,8 @@ internal sealed partial class DesktopWindow
         }
 
         FollowFences(_cards.Where(c => _nudged.ContainsKey(c.Model.Id)).ToList());
+        _iconCells.Show(
+            _nudging == UndoAction.Resize ? [] : [.. AppHost.IconLanding(this, _nudged, _host.FencePreview(this, _nudged, null, null)?.Landed).Values], Metrics.Local(), RasterScale);
     }
 
     /// <summary>[S-1972] The run of nudges ends: persist it as one undo step.</summary>
@@ -284,6 +291,7 @@ internal sealed partial class DesktopWindow
         var landings = _nudged.Select(n => new Landing(n.Key, n.Value)).ToList();
         var refused = action == UndoAction.Move ? _host.NudgeRefused(this, new Dictionary<string, FracRect>(_nudged, StringComparer.Ordinal)) : null;
         _nudged.Clear();
+        _iconCells.Show([], Metrics, RasterScale);
         LetGoFences();
 
         // [S-25130] The keys took an icon out of a fence that takes it back: it stands where it was, and the reason is said.

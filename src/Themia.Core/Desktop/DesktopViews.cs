@@ -112,7 +112,7 @@ public static class DesktopViews
         foreach (var (icon, held) in moving.OrderBy(m => m.Held))
         {
             var (cx, cy) = held ? ((double?)null, (double?)null) : (icon.Rect.X + (icon.Rect.W / 2), icon.Rect.Y + (icon.Rect.H / 2));
-            icon.Rect = DesktopGrid.Arrive(occupied, size, cx, cy, screen) ?? DesktopGrid.LastSpot(size, screen);
+            icon.Rect = DesktopGrid.Arrive(occupied, size, cx, cy, screen, IconCells.Of(to.Arrangement, screen)) ?? DesktopGrid.LastSpot(size, screen);
             to.Add(icon);
         }
 
@@ -172,19 +172,32 @@ public static class DesktopViews
         return key.Length > 0 && Shown(view).Contains(key);
     }
 
+    /// <summary>[S-25104] Whether <see cref="FollowLook"/> has an icon grid to lay, which it does on the view's design: one that is on, or was, and is another now.</summary>
+    public static bool FollowsGrid(ViewState view)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        return view.LaidIn is { } was && was != view.IconLaw && (was.Grid.On || view.AlignIcons);
+    }
+
     /// <summary>
     /// [S-24431] The view's icon size or layout is another than its free icons were laid in: every one of them keeps its place in the
     /// arrangement, which grows or shrinks with the icon's box (<see cref="DesktopGrid.Rebox"/>: no two overlap, none on a widget),
     /// on <paramref name="on"/>, the metrics what the change works on is laid out on; nothing is written on provisional ones ([S-854]).
-    /// A fence and the icons it holds keep their own ([S-19950]). Whether the look changed.
+    /// A fence and the icons it holds keep their own ([S-19950]). With the icon grid on or switched ([S-25104], [S-25105]) by its own rule
+    /// (<see cref="DesktopIconGrid.Follow"/>). Whether the look or the grid changed.
     /// </summary>
     public static bool FollowLook(ViewState view, ArrangementMetrics on)
     {
         ArgumentNullException.ThrowIfNull(view);
-        var now = view.IconLook;
-        if (view.LaidIn is not { } was || was == now)
+        if (view.LaidIn is not { } was)
         {
-            view.LaidIn = now;
+            view.Laid();
+            return false;
+        }
+
+        var now = view.IconLaw;
+        if (was == now)
+        {
             return false;
         }
 
@@ -193,8 +206,18 @@ public static class DesktopViews
             return false;
         }
 
-        _ = DesktopGrid.Rebox(view.Arrangement, was.Cell, now.Cell, on.Screen); // ignore: whether an icon moved; the look changed whatever stood there
-        view.LaidIn = now;
+        if (was.Grid.On || now.Grid.On)
+        {
+            DesktopIconGrid.Follow(view.Arrangement, was, on.Screen);
+            return true;
+        }
+
+        if (was.Look != now.Look)
+        {
+            _ = DesktopGrid.Rebox(view.Arrangement, was.Look.Cell, now.Look.Cell, on.Screen); // ignore: whether an icon moved; the look changed whatever stood there
+        }
+
+        view.Laid();
         return true;
     }
 
@@ -216,6 +239,13 @@ public static class DesktopViews
         {
             view.IconLayout = DesktopIconLayout.Below;
             repairs.Add($"view '{view.Id}' had an unknown desktop icon layout; text below the icons");
+        }
+
+        // [S-25101] The space of its icon grid alike.
+        if (!Enum.IsDefined(view.IconSpacing))
+        {
+            view.IconSpacing = IconSpacing.Normal;
+            repairs.Add($"view '{view.Id}' had an unknown space between its desktop icons; normal");
         }
 
         // [S-24433] Its picture, by the widgets' own rule.

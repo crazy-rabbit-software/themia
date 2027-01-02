@@ -138,7 +138,7 @@ public sealed class DesktopSortTests
     }
 
     [Fact]
-    public void S5594_view_holds_the_sizes_then_auto_arrange_a_one_shot_then_show_and_no_align_line()
+    public void S5594_view_holds_the_sizes_then_auto_arrange_a_one_shot_then_align_and_show()
     {
         var view = Top()[0];
 
@@ -148,16 +148,15 @@ public sealed class DesktopSortTests
         Assert.Equal(
             [DesktopMenuCommand.LargeIcons, DesktopMenuCommand.MediumIcons, DesktopMenuCommand.SmallIcons, null,
              DesktopMenuCommand.TextBelowIcons, DesktopMenuCommand.TextBesideIcons, DesktopMenuCommand.IconsOnly, null,
-             DesktopMenuCommand.AutoArrangeIcons, DesktopMenuCommand.ShowIcons],
+             DesktopMenuCommand.AutoArrangeIcons, DesktopMenuCommand.AlignIconsToGrid, DesktopMenuCommand.ShowIcons],
             view.Children.Select(c => c.Command));
 
         // A new state: medium icons carry the dot. Auto arrange acts once: no check mark, no dot.
         Assert.Equal([false, true, false], view.Children.Take(3).Select(c => c.Chosen));
-        var arrange = view.Children[^2];
+        var arrange = view.Children[^3];
         Assert.False(arrange.Checked);
         Assert.Null(arrange.Chosen);
         Assert.Empty(arrange.Children);
-        Assert.DoesNotContain("AlignIconsToGrid", Enum.GetNames<DesktopMenuCommand>());
     }
 
     [Theory]

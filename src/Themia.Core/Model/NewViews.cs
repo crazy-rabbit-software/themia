@@ -8,6 +8,9 @@ public sealed record NewViewDesk(ScaleScreen On, double Scale, DesktopLook Look)
 {
     /// <summary>What the view is called when no template names it.</summary>
     public string Name { get; init; } = string.Empty;
+
+    /// <summary>[S-25100] The icon grid of the view the user is on, which the new one takes.</summary>
+    public Desktop.IconGrid Grid { get; init; }
 }
 
 /// <summary>
@@ -24,7 +27,7 @@ public static class NewViews
         var view = template is null
             ? ViewState.Create(desk.Name, desk.On.Grid, desk.On.Area)
             : ViewTemplates.View(template, desk.On, ViewTemplates.Size(template, desk.On, desk.Scale));
-        view.IconLook = desk.Look;
+        view.IconLaw = new Desktop.IconLaw(desk.Look, desk.Grid);
         return view;
     }
 }

@@ -297,7 +297,7 @@ internal static class MenuRender
         // own has no bar, so one MenuFlyout whose View, Sort by and New are sub items), each sub
         // item opened in its place: the dot of the icon size and of the sort, and New's own icons.
         var live = AppHost.DesktopBackgroundEntries(
-            DesktopBackground.Menu(new DesktopBackgroundFacts(ClipboardHasFiles: false, HasTerminal: true, DesktopIconSize.Medium, DesktopSortBy.ItemType)),
+            DesktopBackground.Menu(new DesktopBackgroundFacts(ClipboardHasFiles: false, HasTerminal: true, DesktopIconSize.Medium, DesktopSortBy.ItemType, Grid: new IconGrid(true))),
             templates,
             static _ => { },
             static _ => { });

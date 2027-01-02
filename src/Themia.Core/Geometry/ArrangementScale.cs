@@ -40,23 +40,23 @@ public readonly record struct ScaleItem(CellBox Box, int LeastW, int LeastH)
 /// </summary>
 public sealed class ScaleSolution
 {
-    private (ScaleItem[] Items, ScaleScreen From, ScaleScreen To, CellBox[] Boxes)? _last;
+    private (ScaleItem[] Items, ScaleScreen From, ScaleScreen To, IconLaw Law, CellBox[] Boxes)? _last;
 
     /// <summary>How often it was worked out.</summary>
     internal int Solved { get; private set; }
 
     /// <summary><see cref="ArrangementScale.Boxes"/>, worked out where an item or a screen is another than the last time.</summary>
-    public IReadOnlyList<CellBox> Boxes(IReadOnlyList<ScaleItem> items, ScaleScreen from, ScaleScreen to)
+    public IReadOnlyList<CellBox> Boxes(IReadOnlyList<ScaleItem> items, ScaleScreen from, ScaleScreen to, IconLaw law = default)
     {
         ArgumentNullException.ThrowIfNull(items);
-        if (_last is { } last && last.From == from && last.To == to && last.Items.AsSpan().SequenceEqual([.. items]))
+        if (_last is { } last && last.From == from && last.To == to && last.Law == law && last.Items.AsSpan().SequenceEqual([.. items]))
         {
             return last.Boxes;
         }
 
         Solved++;
-        CellBox[] boxes = [.. ArrangementScale.Boxes(items, from, to)];
-        _last = ([.. items], from, to, boxes);
+        CellBox[] boxes = [.. ArrangementScale.Boxes(items, from, to, law)];
+        _last = ([.. items], from, to, law, boxes);
         return boxes;
     }
 }
@@ -75,7 +75,8 @@ public static class ArrangementScale
     private const int MostRounds = 6;
 
     /// <summary>[S-20891] The box of each of <paramref name="items"/> on <paramref name="to"/>; as they are where the two are one, grid and visible area.</summary>
-    public static IReadOnlyList<CellBox> Boxes(IReadOnlyList<ScaleItem> items, ScaleScreen from, ScaleScreen to)
+    /// <param name="law">[S-25106] What the view's free icons are laid by: with its grid on they stand in the cells of it there too.</param>
+    public static IReadOnlyList<CellBox> Boxes(IReadOnlyList<ScaleItem> items, ScaleScreen from, ScaleScreen to, IconLaw law = default)
     {
         ArgumentNullException.ThrowIfNull(items);
         if (from == to || items.Count == 0)
@@ -115,8 +116,27 @@ public static class ArrangementScale
             }
         }
 
+        if (IconCells.Of(law, from.Metrics) is { } were && IconCells.Of(law, to.Metrics) is { } cells)
+        {
+            InCells(items, boxes, were, cells);
+            return boxes;
+        }
+
         SettleIcons(items, boxes, columns, to);
         return boxes;
+    }
+
+    /// <summary>[S-25106] The icons in the cells of their grid there, in the order they had; one that lay under a widget may under it still.</summary>
+    private static void InCells(IReadOnlyList<ScaleItem> items, CellBox[] boxes, IconCells from, IconCells to)
+    {
+        var icons = Enumerable.Range(0, items.Count).Where(i => items[i].Icon).ToList();
+        var widgets = Enumerable.Range(0, items.Count).Where(i => !items[i].Icon).ToList();
+        var laid = to.Flow(from, [.. icons.Select(i => items[i].Box)], to.Touched(widgets.Select(i => boxes[i])),
+            (i, cell) => widgets.Exists(w => items[w].Box.Overlaps(items[icons[i]].Box)) && widgets.TrueForAll(w => !boxes[w].Overlaps(to.Box(cell)) || items[w].Box.Overlaps(items[icons[i]].Box)));
+        for (var k = 0; k < icons.Count; k++)
+        {
+            boxes[icons[k]] = laid[k];
+        }
     }
 
     /// <summary>

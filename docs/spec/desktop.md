@@ -692,7 +692,8 @@ module's own.
 - **[S-5521]** **The first free spot** (`DesktopGrid.FirstFree`, through `DesktopGrid.Arrive`, [S-11876]): an icon's
   box ([S-11875]) on the widget grid from the work area's top-left corner one grid cell in ([S-11888]), **in reading
   order** (each grid row from the top, along it from the left), the box whole inside the work area, overlapping no
-  widget and no icon of the view. A view with no free spot takes it at the last one ([S-24801]).
+  widget and no icon of the view. A view with no free spot takes it at the last one ([S-24801]). With the view's icon grid on it is
+  the first free cell, down the columns ([S-25102]).
   New items of one read take spots in `DesktopItemOrder` (shell items first, then folders, then files, each by name
   ignoring case), never two in one.
 - **[S-5522]** The known set is `desktop.known` in the state document: the keys of every item the
@@ -898,7 +899,8 @@ module's own.
   grid**, or the free spot nearest to it when that one is taken (fewest cells away; among equals further up, then
   further left); one pass's arrivals share one picture of the room, so no two take one spot. Auto arrange ([S-5594])
   and Sort by ([S-5556]) pack in the same reading order round the other widgets. A drag on the desktop is the move
-  ([S-5546]): no room is looked for. Tests `DesktopGridTests.S11876_`, `DesktopLayerTests.S5520_`, `S5591_`.
+  ([S-5546]): no room is looked for. All of it is with the view's icon grid off; with it on an icon stands in a cell of its own, however it
+  came there ([S-25103]). Tests `DesktopGridTests.S11876_`, `DesktopLayerTests.S5520_`, `S5591_`.
 - **[S-11887]** **Icons keep their arrangement and never overlap** (owner's desktop, 2026-11-15: a clean column of
   seven icons at 48 × 64 came out of the first start on the widget grid at 80 × 100 boxes 70 apart, overlapping, at
   the work area's edge, one thrown to the clock's side: each icon had been fitted at its own corner, none looking
@@ -954,8 +956,8 @@ module's own.
   Add icon's page shows the layout of its own switch ([S-24040]). Tests `DesktopIconLayoutTests.S13970_`.
 - **[S-24430]** **How desktop icons are drawn is the view's** (owner, 2026-12-26: "the desktop icon style/size/etc should be scoped per
   view and not global"): their size ([S-5593]) and their layout ([S-13970]) are two fields of the view (`ViewState.IconLook`), left out of the
-  file where they are Explorer's. What else there is of an icon's look is the icon's own (its name lines, [S-11204]) or the design's; the grid is
-  every widget's. **Set** by the desktop's right-click View › and Ctrl + wheel for the view in sight on that display, and in the view's card on the
+  file where they are Explorer's. What else there is of an icon's look is the icon's own (its name lines, [S-11204]) or the design's; the grid of
+  tiles is every widget's, and whether the icons stand in cells of several is the view's again ([S-25100]). **Set** by the desktop's right-click View › and Ctrl + wheel for the view in sight on that display, and in the view's card on the
   Views page (**Desktop icon size**, **Desktop icon layout**) for any view. Two displays with different views each draw their own; switching the
   view switches the look with it. A fence keeps its own item size and style ([S-19950]) and Add icon its own preview ([S-24041]). A new view starts
   with the look of the view the user is on (`NewViewDesk.Look`), a duplicate with its original's. **No value in force anywhere**: the host writes the
@@ -966,7 +968,7 @@ module's own.
   (`AppHost.FollowIconLooks`), compares the look with the one the free icons were last laid in (`ViewState.LaidIn`, never stored) and re-lays them by
   [S-13972] on the display that shows the view, or, shown on none, on the screen it was made on. A view that arrives with its look (a load, an import,
   a new view, an undo) is as it was laid: nothing is laid twice. A display not settled yet ([S-854]) writes nothing; it follows at the next change.
-  Tests `DesktopViewTests.S24431_`.
+  Its icon grid and the space that keeps are followed the same way ([S-25104]). Tests `DesktopViewTests.S24431_`.
 - **[S-24432]** **A file from before keeps its look**: 1.0.1 and every build until 2026-12-26 wrote one size and one layout for the whole app
   (`preferences.desktopIconSize`, `desktopIconLayout`). A file that names them gives them to every view that names none of its own, then drops them, said
   in the log (`StateUpgrade.GiveViewsTheIconLook`; the schema number did not change with the keys, so it runs on any file this build reads).
@@ -1014,9 +1016,52 @@ module's own.
   mark) packs the desktop icons of every shown view once, now, on the widget grid **from the work area's top-left
   corner (one cell in, [S-11888]) in reading order** round the other widgets (`DesktopGrid.Pack`, [S-11876]; `AppHost.AutoArrangeDesktopIcons`),
   each view for the first settled display showing it ([S-854]); their order is the reading order of where they stood.
-  One undo step (`UndoAction.Move`). Nothing stays packed. No setting, no General row. Tests
+  One undo step (`UndoAction.Move`). Nothing stays packed. No setting, no General row. In a view with its icon grid on it fills the
+  cells down the columns ([S-25102]). Tests
   `DesktopGridTests.S11876_`, `SettledMetricsTests.S854_`. *(Retired 2026-11-15: the setting
   `Preferences.DesktopAutoArrange`; Explorer's column order.)*
+- **[S-25100]** **The icon grid** (owner, 2027-01-02: "you should have the option to enable a grid that is layed over ontop of our existing grid
+  (same base tiling) and with that it should place and move the icons like windows natively does it. this is something that can be switched on or
+  off"): with it on, the free desktop icons of a view stand in cells of several tiles, one icon a cell. **Align icons to grid** in the desktop's
+  View › ([S-5557]) switches the view in sight on that display, the same row in the view's card on the Views page any view. **It is the view's**
+  (`ViewState.AlignIcons`, `IconSpacing`, `IconsFromRight`), as the size and the layout its cells are made of ([S-24430]) and by the same owner's words;
+  so it has no line under General ([S-23643]). **Off by default**, left out of the file then: a file from before loads with it off and no icon
+  moves. A new view takes the grid of the view the user is on, a duplicate its original's. An unknown space in a file is repaired to Normal, logged. In both
+  editions. Tests `IconGridTests.S25100_`, `ViewsMenuTests.S25100_`.
+- **[S-25101]** **A cell is an icon's box and the space to the next** (`IconCells`, Core): the box is the one icons always have, whole tiles that hold the icon
+  with its name at the view's icon size and layout ([S-11875]), and the space is **Compact** 0, **Normal** 1 (the default) or **Wide** 3 tiles, the
+  same across and down. Compact is as near as Explorer has its icons. One choice for both directions: Windows' own two numbers are two because its
+  cell is a number of pixels; here the cell already follows the icon. The first cell stands one tile in from the work area's top corner ([S-11888]), and the
+  last is the last that fits whole. The space is a choice only while the grid is on, and is kept while it is off. Tests `IconGridTests.S25101_` (every size,
+  layout and space at 100, 125, 150 and 200 %).
+- **[S-25102]** **Icons fill the cells down the first column, then the next**, as Explorer's do: a new icon, a paste with no point, Sort by and Auto arrange
+  (`DesktopGrid.Arrive`, `Pack`, `DesktopSort.Arrange`, given the cells). The first column is the left one; in a right-to-left language the right one. The side is
+  stored when the grid is switched on, so changing the language turns no desktop over. With the grid off all of them fill row by row as
+  before ([S-5521]). Tests `IconGridTests.S25102_`.
+- **[S-25103]** **One icon a cell, whatever put it there**: at the end of every change (`AppHost.KeepIconCells` → `DesktopIconGrid.Keep`) an icon that was moved goes to the cell
+  under it, or, where that is taken, to the free one nearest to it; the icon that stood there stays. Several let go together keep their arrangement: those
+  whose cell is free take it first, and only the others look for one. A cell that a widget or a fence touches is taken (a rolled-up fence by its title
+  rows). A widget put over an icon later moves nothing: the icon stays under it, as with the grid off. What stands right is never written.
+  Tests `IconGridTests.S25103_`.
+- **[S-25104]** **Another size, layout or space keeps the order** (`IconCells.Flow`): the icons take the new cells in the order they had, columns that stood together
+  stay together, and an icon whose cell is gone goes on to the next. **Going back gives the old places** (`ViewState.Before`, held while Themia
+  runs, never stored): an icon nobody moved in between returns to its own cell, one that was moved keeps its new one. The cells are laid on the
+  view's own arrangement, whichever display shows it (`ScaledArrangements.OnDesign`). Tests `IconGridTests.S25104_`, `IconGridHostTests.S25104_`.
+- **[S-25105]** **On is one undo step, off moves nothing**: switched on, every free icon goes to its nearest free cell; the undo brings back the switch and every
+  place. Switched off, the icons stay where they are and move freely from there; on a display that shows the view scaled they are then scaled as any
+  view's icons are, which may be some tiles from the cell they had there ([S-25106]). Tests `IconGridTests.S25105_`, `IconGridHostTests.S25105_`.
+- **[S-25106]** **On a display of another size or scaling** the view is scaled as ever ([S-20891]), and its icons stand in that display's own cells in the same order; nothing of
+  it is stored, so coming back gives the old places. Columns that stand together move as one, and so do icons below each other, by their share of the room
+  beside them (`IconCells.Wanted`), so an arrangement is about where it was. An icon moved there lands in the cell it was let go over there, and in a cell of the view's
+  own arrangement (`Settling`, which begins at the cell beside the same neighbour); the run it left or joined may shift by a cell. On an upright display with
+  more rows than the view's own screen, a few cells have none in the arrangement: the icon stands in the one next to it. Tests `IconGridHostTests.S25106_`.
+- **[S-25107]** **More icons than cells**: those without one stand on the last cells, from the end backwards, a tile further in than the icon under them, so a strip of both
+  is in sight and takes a click. Each goes to a cell as soon as one is free. Nothing leaves the screen and nothing is hidden. Tests `IconGridTests.S25107_`.
+- **[S-25108]** **A fence's icons are the fence's** to lay, grid on or off ([S-19950]). Tests `IconGridTests.S25108_`.
+- **[S-25109]** **The cells are outlined while icons are held** (`IconCellsOverlay`): a quiet accent outline for each, in place of the tile grid round a move ([S-11890]), at the
+  cell the drop will take (`DesktopIconGrid.Landing`, the same rule). In and out of edit mode, for icons dragged from another view or display and
+  for icons being placed. The icons themselves follow the pointer in tiles as ever. A widget held with them keeps the tile grid. **In edit mode an arrow moves by a
+  cell** ([S-1970]) when a free icon is among the selected, all of them together. Tests `IconGridTests.S25109_`; `--check desk-files --part grid` runs all of it on the real desktop window and draws it.
 - **[S-5596]** **The sort is remembered** (`Desktop.Sort` in the state document, a `DesktopSortBy`, Name in
   a new state: the order new items are laid out in; a number that names none repaired to Name, logged):
   a Sort by line stores it in the change that arranges the icons, and **Sort by › marks it with
@@ -1229,8 +1274,11 @@ module's own.
   a set: the size in force carries Explorer's dot; choosing one sets the icon size of the view in sight there, [S-5593], [S-24430]), a separator, **Text below icons**, **Text beside
   icons** and **Icons only** (a set of their own, the layout in force with the dot, [S-13970]; as File Explorer's
   View lists its layouts after its sizes), a separator and **Auto arrange icons**, a
-  one-shot with no check mark that packs the icons now ([S-5594]). Last **Show desktop icons**, checked while this display
-  shows them ([S-24803]). No Align icons to grid line (2026-11-15: the icons always align, [S-5595]); Sort by › is always
+  one-shot with no check mark that packs the icons now ([S-5594]); then **Align icons to grid**, checked while the view in sight has its icon
+  grid on ([S-25100]), and only then the space it keeps, a set of its own between separators: **Compact spacing**, **Normal spacing**, **Wide
+  spacing** ([S-25101]). Last **Show desktop icons**, checked while this display
+  shows them ([S-24803]). *(From 2026-11-15 until 2027-01-02 there was no Align icons to grid line: every icon stands on the tiles,
+  which is still so, [S-5595].)* Sort by › is always
   there. A line is a command with its check mark or its dot, a submenu with its
   own title of such lines, or a separator (`DesktopMenuEntry`: `Checked`, `Chosen`; `DesktopMenuGroup`;
   `DesktopBackgroundFacts.Of` reads the icon size and the sort from the state). Their

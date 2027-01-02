@@ -34,10 +34,11 @@ public sealed class NewViewsTests
             foreach (var side in new[] { false, true })
             {
                 var what = $"{id} on {name}{(side ? " taskbar left" : "")}";
-                var desk = new NewViewDesk(Screen(width, height, side), 1, new DesktopLook(DesktopIconSize.Large, DesktopIconLayout.Beside)) { Name = "View 2" };
+                var desk = new NewViewDesk(Screen(width, height, side), 1, new DesktopLook(DesktopIconSize.Large, DesktopIconLayout.Beside)) { Name = "View 2", Grid = new IconGrid(true, IconSpacing.Wide) };
                 var view = NewViews.Make(ViewTemplates.Find(id), desk);
 
                 Assert.True(view.IconLook == desk.Look, $"{what}: drawn {view.IconLook}, not as the view the user is on");
+                Assert.True(view.IconGrid == desk.Grid, $"{what}: [S-25100] icon grid {view.IconGrid}, not as the view the user is on");
                 Assert.Empty(view.CheckInvariants());
                 Assert.Empty(DesktopViews.Shown(view));
                 Assert.Equal(ViewTemplates.Find(id)?.Count ?? 0, view.Widgets.Count);
