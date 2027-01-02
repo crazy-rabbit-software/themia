@@ -2,6 +2,7 @@
   "clock.ahead": "{time} ileri",
   "clock.behind": "{time} geri",
   "clock.dayAndOffset": "{day}, {offset}",
+  "clock.nameLabel": "Ad",
   "clock.offsetLabel": "Fark",
   "clock.secondsLabel": "Saniyeleri göster",
   "clock.styleAnalog": "Analog",

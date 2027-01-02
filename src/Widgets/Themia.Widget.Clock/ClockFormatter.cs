@@ -65,8 +65,7 @@ public static class ClockFormatter
 
     /// <summary>
     /// [S-1482] The label over the time: the city of a chosen zone ("Tokyo"), else nothing: a clock on
-    /// the machine's own zone stays label-free, the classic look. There is no label of the user's own
-    /// (retired, user request 2026-10-19). (The original also dropped the label when the chosen zone <i>was</i> the local one; a
+    /// the machine's own zone stays label-free, the classic look; a name of the user's own stands in its place (<see cref="City"/>). (The original also dropped the label when the chosen zone <i>was</i> the local one; a
     /// Windows zone covers many cities, so here choosing any city labels the clock with it.)
     /// </summary>
     public static string? Label(ClockConfig config)
@@ -79,17 +78,41 @@ public static class ClockFormatter
     /// <summary>
     /// [S-15802] [S-21474] The city of a world clock (<see cref="Label"/>) with what its line says of it (<see cref="Relations"/>); for a
     /// zone chosen that this Windows does not resolve, why the face tells local time, in the city's place (WR-10: the face stays and
-    /// says why, in the longest wording that stands whole). Null for a clock on this PC's own zone: it has no such line.
+    /// says why, in the longest wording that stands whole). [S-25141] The clock's name stands where the city's would, before the same words, and alone
+    /// on this PC's own zone. Null for a clock without a name on this PC's own zone: it has no such line.
     /// </summary>
     public static ClockCity? City(DateTimeOffset utcNow, ClockConfig config, Locale locale)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return Label(config) is { } city ? new ClockCity(city, Relations(utcNow, config.ResolveTimeZone(), TimeZoneInfo.Local, config.OffsetMode, locale))
+        return (Isolated(config.Name) ?? Label(config)) is { } said && !config.ZoneMissing
+            ? new ClockCity(said, config.IsWorldClock ? Relations(utcNow, config.ResolveTimeZone(), TimeZoneInfo.Local, config.OffsetMode, locale) : [])
             : config.ZoneMissing ? new ClockCity(ClockStr.Clock_ZoneMissing.Text(locale), [])
             {
                 Shorter = [ClockStr.Clock_ZoneMissingShort.Text(locale), ClockStr.Clock_ZoneMissingShortest.Text(locale)],
             }
             : null;
+    }
+
+    /// <summary>[S-25143] What opens and closes a text whose direction is its own.</summary>
+    private const string Opens = "\u2068", Closes = "\u2069";
+
+    /// <summary>[S-25143] A name in a direction of its own: its letters do not draw the figures of "8h ahead" to their side.</summary>
+    private static string? Isolated(string? name) => name is null ? null : Opens + name + Closes;
+
+    /// <summary>
+    /// [S-25142] What the clock's line says when it is pointed at, where the name stands in the city's place: the city; <paramref name="cut"/>: the
+    /// whole name too. Null: the line says it all itself.
+    /// </summary>
+    public static string? Tip(ClockConfig config, bool cut)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        if (config.Name is not { } name || config.ZoneMissing)
+        {
+            return null;
+        }
+
+        var city = string.Equals(Label(config), name, StringComparison.OrdinalIgnoreCase) ? null : Label(config);
+        return !cut ? city : city is null ? name : name + "\n" + city;
     }
 
     /// <summary>

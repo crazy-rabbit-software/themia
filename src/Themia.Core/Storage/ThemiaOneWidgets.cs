@@ -349,6 +349,12 @@ internal sealed class ThemiaOneWidgets(ThemiaOnePlaces? places, IReadOnlyList<Ke
             clock["timeZoneId"] = zone;
         }
 
+        // [S-25144] A label that only repeated the city would stay behind when the zone is changed.
+        if (Text(from, "customLabel")?.Trim() is { Length: > 0 } name && !string.Equals(name, ZoneCatalog.Find(Text(from, "timezone"))?.City, StringComparison.OrdinalIgnoreCase))
+        {
+            clock["name"] = name;
+        }
+
         clock["offsetMode"] = Text(from, "offsetMode") switch { "utc" => "Utc", "local" => "Local", _ => "None" };
         clock["hiddenParts"] = List(Flag(from, "showSeconds") == false ? ["seconds"] : []);
         return clock;

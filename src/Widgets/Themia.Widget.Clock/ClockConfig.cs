@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using System.Text.Json.Serialization;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
@@ -107,6 +109,36 @@ public sealed class ClockConfig : WidgetConfig, IStyled, IShownSettings<ClockSet
     /// <summary>[S-6015] [S-19002] Words come in five-minute steps and draw no seconds.</summary>
     bool IHasParts<ClockPart>.Offers(ClockPart part) => Style != ClockStyle.Word;
 
+    /// <summary>[S-25140] The most UTF-16 characters a name holds, as an alarm's: a longer one is a sentence, not a name.</summary>
+    public const int MaxName = 40;
+
+    /// <summary>[S-25140] The name the user gave this clock ("Mum", "Office New York"), as <see cref="CleanName"/> keeps it; null: none, the new clock's.</summary>
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// [S-25140] A name as it is kept: one line, no spaces round it, at most <see cref="MaxName"/> long and never cut inside a letter with its marks or
+    /// an emoji; null where nothing is left to read.
+    /// </summary>
+    public static string? CleanName(string? typed)
+    {
+        var line = new StringBuilder();
+        foreach (var letter in typed ?? string.Empty)
+        {
+            line.Append(char.IsControl(letter) || char.GetUnicodeCategory(letter) is UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator ? ' ' : letter);
+        }
+
+        var whole = line.ToString().Trim();
+        var kept = 0;
+        while (kept < whole.Length && kept + StringInfo.GetNextTextElementLength(whole, kept) is var next && next <= MaxName)
+        {
+            kept = next;
+        }
+
+        // Marks that are not seen alone (a zero-width joiner, a direction mark) are no name.
+        var name = whole[..kept].TrimEnd();
+        return name.Any(c => char.GetUnicodeCategory(c) is not (UnicodeCategory.Format or UnicodeCategory.SpaceSeparator)) ? name : null;
+    }
+
     /// <summary>
     /// [S-1480] IANA id of the zone to show ("Asia/Tokyo"), or null for the machine's own zone. Resolved
     /// through <see cref="ZoneCatalog"/> (IANA ids do not resolve under <c>InvariantGlobalization</c>).
@@ -119,6 +151,7 @@ public sealed class ClockConfig : WidgetConfig, IStyled, IShownSettings<ClockSet
     {
         Style = Style,
         HiddenParts = [.. HiddenParts ?? []],
+        Name = Name,
         TimeZoneId = TimeZoneId,
         OffsetMode = OffsetMode,
     };
@@ -175,7 +208,7 @@ public sealed class ClockConfig : WidgetConfig, IStyled, IShownSettings<ClockSet
 
     /// <summary>
     /// [S-1486] Back inside the invariants after a hand edit: an enum value outside its set falls back
-    /// to the default (the style is the registry's, [S-6004]) and an id the catalog does not know means "local".
+    /// to the default (the style is the registry's, [S-6004]), an id the catalog does not know means "local" and a name is made one ([S-25140]).
     /// </summary>
     public override IReadOnlyList<string> Repair()
     {
@@ -185,6 +218,12 @@ public sealed class ClockConfig : WidgetConfig, IStyled, IShownSettings<ClockSet
         {
             repairs.Add($"clock offset mode {(int)OffsetMode} unknown; none");
             OffsetMode = ClockOffsetMode.None;
+        }
+
+        if (CleanName(Name) is var name && name != Name)
+        {
+            repairs.Add("clock name was not a kept name; cleaned");
+            Name = name;
         }
 
         if (!string.IsNullOrWhiteSpace(TimeZoneId) && ZoneCatalog.Find(TimeZoneId) is null)

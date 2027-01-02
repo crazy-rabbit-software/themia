@@ -2,6 +2,7 @@
   "clock.ahead": "{time} စော",
   "clock.behind": "{time} နောက်ကျ",
   "clock.dayAndOffset": "{day}၊ {offset}",
+  "clock.nameLabel": "အမည်",
   "clock.offsetLabel": "အချိန် ကွာခြားချက်",
   "clock.secondsLabel": "စက္ကန့်ကို ပြရန်",
   "clock.styleAnalog": "အန်နာလော့",

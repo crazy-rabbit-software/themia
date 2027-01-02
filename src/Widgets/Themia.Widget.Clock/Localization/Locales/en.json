@@ -3,6 +3,7 @@
   "clock.ahead": "{time} ahead",
   "clock.behind": "{time} behind",
   "clock.dayAndOffset": "{day}, {offset}",
+  "clock.nameLabel": "Name",
   "clock.offsetLabel": "Offset",
   "clock.secondsLabel": "Show seconds",
   "clock.styleAnalog": "Analog",

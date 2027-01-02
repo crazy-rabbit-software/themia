@@ -2,6 +2,7 @@
   "clock.ahead": "cu {time} înainte",
   "clock.behind": "cu {time} în urmă",
   "clock.dayAndOffset": "{day}, {offset}",
+  "clock.nameLabel": "Nume",
   "clock.offsetLabel": "Decalaj",
   "clock.secondsLabel": "Arată secundele",
   "clock.styleAnalog": "Analogic",

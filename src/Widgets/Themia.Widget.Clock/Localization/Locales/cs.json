@@ -3,6 +3,7 @@
   "clock.ahead": "{time} napřed",
   "clock.behind": "{time} pozadu",
   "clock.dayAndOffset": "{day}, {offset}",
+  "clock.nameLabel": "Název",
   "clock.offsetLabel": "Posun",
   "clock.secondsLabel": "Zobrazit sekundy",
   "clock.styleAnalog": "Analogové",

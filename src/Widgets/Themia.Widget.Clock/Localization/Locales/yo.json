@@ -2,6 +2,7 @@
   "clock.ahead": "{time} síwájú",
   "clock.behind": "{time} sẹ́yìn",
   "clock.dayAndOffset": "{day}, {offset}",
+  "clock.nameLabel": "Orúkọ",
   "clock.offsetLabel": "Ìyàtọ̀ àkókò",
   "clock.secondsLabel": "Fi ìṣẹ́jú-àáyá hàn",
   "clock.styleAnalog": "Alábẹ́rẹ́",

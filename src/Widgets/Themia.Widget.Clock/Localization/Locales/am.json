@@ -2,6 +2,7 @@
   "clock.ahead": "{time} ቀድሞ",
   "clock.behind": "{time} ዘግይቶ",
   "clock.dayAndOffset": "{day}፣ {offset}",
+  "clock.nameLabel": "ስም",
   "clock.offsetLabel": "ልዩነት",
   "clock.secondsLabel": "ሰከንዶችን አሳይ",
   "clock.styleAnalog": "አናሎግ",

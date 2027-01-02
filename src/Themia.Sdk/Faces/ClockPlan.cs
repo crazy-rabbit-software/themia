@@ -3,7 +3,7 @@ using Themia.Sdk.Kit;
 
 namespace Themia.Sdk.Faces;
 
-/// <summary>[S-21474] The city of a clock of another zone: its name and what it says beside it, the longest wording first (none: the name alone).</summary>
+/// <summary>[S-21474] The city of a clock of another zone, or the clock's own name in its place ([S-25141]): its name and what it says beside it, the longest wording first (none: the name alone).</summary>
 public sealed record ClockCity(string Name, IReadOnlyList<string> Relations)
 {
     /// <summary>Shorter ways to say <see cref="Name"/>, the longest first, where it is a sentence of the app's: the first that fits is said, or none. A city has none: its name alone may be cut.</summary>
@@ -50,6 +50,9 @@ public enum ClockShown
 /// </summary>
 public static class ClockFace
 {
+    /// <summary>The line that holds the city's name, or the clock's own in its place ([S-25141]).</summary>
+    public const string NamePart = "city";
+
     /// <summary>The widest a card shows the mark alone: two hands.</summary>
     private const double Mark = 40;
 
@@ -351,7 +354,7 @@ public static class ClockFace
                         yield return (Detail(true, meridiem, grade, seconds), step, seconds, () =>
                         {
                             var wide = relation is null ? Math.Min(left, measure(said, name)) : named;
-                            List<FaceLine> lines = FaceRules.Column([new("city", [new(said, name, row ? ColourRole.TextPrimary : ColourRole.TextSecondary)], wide)], edge, wide, h, FacePlace.Start);
+                            List<FaceLine> lines = FaceRules.Column([new(NamePart, [new(said, name, row ? ColourRole.TextPrimary : ColourRole.TextSecondary)], wide)], edge, wide, h, FacePlace.Start);
                             if (relation is not null)
                             {
                                 lines.AddRange(FaceRules.Column([new("relation", [new(relation, FamilyType.Caption, ColourRole.TextSecondary)], measure(relation, FamilyType.Caption))], edge + named + FamilySpace.S2, left - named - FamilySpace.S2, h, FacePlace.Start));
@@ -625,7 +628,7 @@ public static class ClockFace
             }
 
             named = Math.Min(named, left);
-            List<FaceItem> words = [new("city", [new(name, step)], named)];
+            List<FaceItem> words = [new(NamePart, [new(name, step)], named)];
             if (two)
             {
                 words.Add(new("relation", [new(relation!, step, ColourRole.TextSecondary)], measure(relation!, step)));
@@ -712,7 +715,7 @@ public static class ClockFace
                     var title = step == FamilyType.Title;
                     foreach (var (time, seconds, meridiem) in Rich(step, _inner - (title ? FamilySpace.S2 : 0), title ? 6 : FamilySpace.S1))
                     {
-                        FaceItem[] items = [new("city", [new(said, FamilyType.Caption, ColourRole.TextSecondary)], Math.Min(_inner, measure(said, FamilyType.Caption))), time];
+                        FaceItem[] items = [new(NamePart, [new(said, FamilyType.Caption, ColourRole.TextSecondary)], Math.Min(_inner, measure(said, FamilyType.Caption))), time];
                         if (FaceRules.Height(items) <= h - (2 * (bare ? 0 : FamilySpace.S1)))
                         {
                             yield return (Detail(true, meridiem, grade, seconds), step, seconds, () => FaceRules.Column(items, _side, _inner, h, place));
@@ -733,7 +736,7 @@ public static class ClockFace
                     foreach (var (time, seconds, meridiem) in Rich(step, _inner - named - Gap))
                     {
                         var left = _inner - time.Held - Gap;
-                        List<FaceItem> words = [new("city", [new(said, FamilyType.Body)], Math.Min(left, named))];
+                        List<FaceItem> words = [new(NamePart, [new(said, FamilyType.Body)], Math.Min(left, named))];
                         if (relation is not null)
                         {
                             words.Add(new("relation", [new(relation, FamilyType.Caption, ColourRole.TextSecondary)], measure(relation, FamilyType.Caption)));
@@ -763,7 +766,7 @@ public static class ClockFace
                     var named = measure(called, FamilyType.Body) <= _inner ? FamilyType.Body : small;
                     var after = !Twelve ? said : said is null ? says.Meridiem : $"{says.Meridiem}, {said}";
                     var held = after is null ? 0 : measure(!Twelve ? said! : said is null ? says.WidestMeridiem! : $"{says.WidestMeridiem}, {said}", small);
-                    List<FaceItem> items = [new("city", [new(called, named)], Math.Min(_inner, measure(called, named))), time];
+                    List<FaceItem> items = [new(NamePart, [new(called, named)], Math.Min(_inner, measure(called, named))), time];
                     if (after is not null)
                     {
                         items.Add(new("relation", [new(after, small, ColourRole.TextSecondary)], held, 6));
@@ -824,7 +827,7 @@ public static class ClockFace
                 runs.Add(new(Point + relation, step, ColourRole.TextSecondary));
             }
 
-            return new FaceItem("city", runs, Math.Min(room, FaceRules.Wide(runs, measure)), gap);
+            return new FaceItem(NamePart, runs, Math.Min(room, FaceRules.Wide(runs, measure)), gap);
         }
 
         // ---------------------------------------------------------------- the dial

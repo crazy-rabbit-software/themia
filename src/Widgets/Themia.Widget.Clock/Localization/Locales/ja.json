@@ -2,6 +2,7 @@
   "clock.ahead": "{time}進んでいます",
   "clock.behind": "{time}遅れています",
   "clock.dayAndOffset": "{day}、{offset}",
+  "clock.nameLabel": "名前",
   "clock.offsetLabel": "時差",
   "clock.secondsLabel": "秒を表示",
   "clock.styleAnalog": "アナログ",

@@ -2,6 +2,7 @@
   "clock.ahead": "{time} μπροστά",
   "clock.behind": "{time} πίσω",
   "clock.dayAndOffset": "{day}, {offset}",
+  "clock.nameLabel": "Όνομα",
   "clock.offsetLabel": "Διαφορά",
   "clock.secondsLabel": "Εμφάνιση δευτερολέπτων",
   "clock.styleAnalog": "Αναλογικό",

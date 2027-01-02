@@ -90,11 +90,12 @@ holds of each face) and `Faces/DialPlan.cs`. Tests: `Tests/`, and `ClockPlanTest
   labelled as it reads ("UTC-12"; the id's own sign, `Etc/GMT+12`, is the other way round).
 - **[S-1482]** The label (original S-07/S-18/S-19): the city of a chosen zone, else none (a clock on
   the machine's own zone has no label), the first part of the line under the time ([S-21474]).
-  Deliberate difference: choosing any city labels the clock, even one in the machine's own Windows
+  A name of the user's own stands in its place ([S-25141]). Deliberate difference: choosing any city labels the clock, even one in the machine's own Windows
   zone (a Windows zone covers many cities).
   *(Retired, user request 2026-10-19: a label of the user's own over the time, `customLabel`, its
-  menu line and its 40-character cap. A stored `customLabel` is an unknown property and is not
-  read.)*
+  menu line and its 40-character cap. Back as the clock's name on his word of 2027-01-02, [S-25140]: on the line that is there, not as a
+  line of its own over the time. A stored `customLabel` is an unknown property and is not read: no release of this app wrote one, and who had
+  one saw it go; a file of Themia 1 brings its own, [S-25144].)*
 - **[S-1483]** The AM/PM marker counts towards the readout's width by its own glyphs (`ClockFormatter.WidestMeridiem`): Tamil's
   "பிற்பகல்" is about four times as wide as "PM".
 - **[S-1484]** Alignment Left / Centre / Right for the whole face and its line (original S-25/S-26),
@@ -108,7 +109,7 @@ holds of each face) and `Faces/DialPlan.cs`. Tests: `Tests/`, and `ClockPlanTest
   has no settings page. Under Style, what the style draws ([S-6074]): its parts' card, Details, holding Seconds
   ([S-19003], no Size, [S-2449] retired); then
   Appearance ([S-3723]), a divider, and **Timezone**, a search
-  ([S-3722]): the machine's own zone first as "Current: …", the cities that match after it (40 at
+  ([S-3722]), after the clock's **Name** ([S-25140]): the machine's own zone first as "Current: …", the cities that match after it (40 at
   most, each with its offset now), the chosen one with the dot, a pick stores the IANA id; after it
   on the same level Offset (None / From UTC / From local; user request 2026-10-19: what is shown is
   chosen on the first level, never inside a search). The 12- or 24-hour clock every widget tells time
@@ -140,7 +141,19 @@ holds of each face) and `Faces/DialPlan.cs`. Tests: `Tests/`, and `ClockPlanTest
   city. The day is one comparison of the two dates (`ClockFormatter.Relations`). In a low card the city stands at the left inset and the time ends at the right one.
   A name too long for 14 is 12 before it is cut, and in the least row (from 80 by 20) it is cut to what the time leaves before it is left out. A zone this Windows does not know is said in the longest wording that stands whole ("Zone not found, local time",
   "Zone not found", "No zone"), or not at all; a larger card never has a shorter wording, and beside a dial a sentence may stand on two lines. A clock on
-  this PC's own zone has no such line. Tests `ClockCityTests.S21474_`.
+  this PC's own zone has no such line unless it has a name ([S-25141]). Tests `ClockCityTests.S21474_`.
+- **[S-25140]** **A clock may have a name** (owner, 2027-01-02: "you should also have the option go give a clock a name that is shown somewhere,
+  optionally"): `ClockConfig.Name`, typed on the Content tab before the zone, empty on a new clock, and then everything is as without it. The
+  empty box says what stands there instead, the city or None. Kept on one line (a break is a space), trimmed, at most 40 UTF-16 characters, cut
+  between letters, never inside an emoji or a letter with its marks (`CleanName`); one with nothing to see in it is none. Tests `ClockNameTests.S25140_`.
+- **[S-25141]** **It stands where the city does**, in every style and at every size by that line's own rules ([S-21474], [S-21473]): what the line says
+  after it stays ("Mum · tomorrow, 8h ahead"), a long one is cut, a card too small for a city has none. A clock on this PC's own zone has the name alone.
+  A zone that is not found is said in its place ([S-15802]). Like an alarm's name it is the widget's own words, on no list and no page's head. Tests `ClockNameTests.S25141_`.
+- **[S-25142]** **The city is not lost under a name**: it is the line's tip, and a screen reader says it after the line; a name that is cut is whole in the tip,
+  the city under it. None where the name is the city's. Tests `ClockNameTests.S25142_`.
+- **[S-25143]** **A name has a direction of its own** (Unicode's isolate round it), so the figures of "8h ahead" stay with their words beside it. A line that begins with a
+  right-to-left name is read from the right as a whole, the name first. Test `ClockNameTests.S25143_`.
+- **[S-25144]** **The label of a Themia 1 clock comes over as its name** ([S-24713]), unless it only said the city. Test `ThemiaOneImportTests.S25144_`.
 - **[S-21481]** **A Transparent clock is fitted to its box** (owner: "the clock widget does not respect the no padding rule when showing with transparent
   background"): with no card drawn, the room a step leaves reads as padding. The steps still decide what is said there, as on a card; the time then stands on the
   largest whole size at which it is whole with its AM or PM and its seconds, on one line, over two, or beside its city, whichever is the largest

@@ -28,14 +28,16 @@ public sealed class ClockMenuTests
             Build(new ClockConfig { Style = ClockStyle.Digital }).StyleLines.Select(l => l.Text));
 
     [Fact]
-    public void S1478_the_zone_and_beside_a_city_its_offset_and_no_link_to_the_time_format()
+    public void S1478_the_name_the_zone_and_beside_a_city_its_offset_and_no_link_to_the_time_format()
     {
         // [S-3590] The 12- or 24-hour clock is the settings': the clock just follows it, no link row ([S-3749]).
         Assert.Collection(Build(new ClockConfig()).Lines,
             divider => Assert.True(divider.IsSeparator),
+            name => Assert.Equal(ClockStr.Clock_NameLabel.Text(), name.Text),
             zone => Assert.Empty(zone.Search!.Fixed));
         Assert.Collection(Build(new ClockConfig { TimeZoneId = "Asia/Tokyo" }).Lines,
             divider => Assert.True(divider.IsSeparator),
+            name => Assert.Equal(ClockStr.Clock_NameLabel.Text(), name.Text),
             zone => Assert.NotNull(zone.Search),
             offset => Assert.Equal(ClockStr.Clock_OffsetLabel.Text(), offset.Text));
     }

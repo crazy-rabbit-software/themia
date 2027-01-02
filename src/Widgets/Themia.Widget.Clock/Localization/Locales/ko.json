@@ -2,6 +2,7 @@
   "clock.ahead": "{time} 빠름",
   "clock.behind": "{time} 느림",
   "clock.dayAndOffset": "{day}, {offset}",
+  "clock.nameLabel": "이름",
   "clock.offsetLabel": "시차",
   "clock.secondsLabel": "초 표시",
   "clock.styleAnalog": "아날로그",

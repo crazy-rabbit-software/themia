@@ -3,6 +3,7 @@
   "clock.ahead": "{time} lebih awal",
   "clock.behind": "{time} lebih lewat",
   "clock.dayAndOffset": "{day}, {offset}",
+  "clock.nameLabel": "Nama",
   "clock.offsetLabel": "Ofset",
   "clock.secondsLabel": "Tunjukkan saat",
   "clock.styleAnalog": "Analog",

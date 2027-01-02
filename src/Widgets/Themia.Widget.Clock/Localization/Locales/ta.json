@@ -2,6 +2,7 @@
   "clock.ahead": "{time} முன்னால்",
   "clock.behind": "{time} பின்னால்",
   "clock.dayAndOffset": "{day}, {offset}",
+  "clock.nameLabel": "பெயர்",
   "clock.offsetLabel": "வேறுபாடு",
   "clock.secondsLabel": "விநாடிகளைக் காட்டு",
   "clock.styleAnalog": "அனலாக்",

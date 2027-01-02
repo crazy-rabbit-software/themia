@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Themia.Core.Widgets;
 using Themia.Sdk.Faces;
@@ -24,8 +25,11 @@ public sealed partial class FacePanel : PlacedPanel
     /// <summary>The width of a text on a step as it is drawn, its figures all of one width.</summary>
     public double Wide(string text, TypeStep step) => _ruler.Wide(text, step);
 
-    /// <summary>Draw <paramref name="lines"/> and stand <paramref name="others"/> in their boxes; a part no longer named is not drawn.</summary>
-    public void Show(IReadOnlyList<FaceLine> lines, IReadOnlyList<(FrameworkElement Part, GraphBox Box)>? others = null)
+    /// <summary>
+    /// Draw <paramref name="lines"/> and stand <paramref name="others"/> in their boxes; a part no longer named is not drawn. <paramref name="tip"/>: what a
+    /// line leaves unsaid, for who points at it and for a screen reader, asked with whether the line is cut ([S-25142]).
+    /// </summary>
+    public void Show(IReadOnlyList<FaceLine> lines, IReadOnlyList<(FrameworkElement Part, GraphBox Box)>? others = null, Func<FaceLine, bool, string?>? tip = null)
     {
         ArgumentNullException.ThrowIfNull(lines);
         _lines = lines;
@@ -46,9 +50,21 @@ public sealed partial class FacePanel : PlacedPanel
                 Set(_texts[i], lines[i]);
                 _drawn[i] = lines[i];
             }
+
+            Tell(_texts[i], tip?.Invoke(lines[i], _texts[i].TextTrimming != TextTrimming.None));
         }
 
         Again();
+    }
+
+    /// <summary>[S-25142] The tip of a line, which a screen reader says after the line itself; null: the line alone.</summary>
+    private static void Tell(TextBlock text, string? tip)
+    {
+        if (ToolTipService.GetToolTip(text) as string != tip)
+        {
+            ToolTipService.SetToolTip(text, tip);
+            AutomationProperties.SetHelpText(text, tip ?? string.Empty);
+        }
     }
 
     private void Set(TextBlock text, FaceLine line)

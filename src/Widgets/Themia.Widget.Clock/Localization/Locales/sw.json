@@ -2,6 +2,7 @@
   "clock.ahead": "{time} mbele",
   "clock.behind": "{time} nyuma",
   "clock.dayAndOffset": "{day}, {offset}",
+  "clock.nameLabel": "Jina",
   "clock.offsetLabel": "Tofauti ya saa",
   "clock.secondsLabel": "Onyesha sekunde",
   "clock.styleAnalog": "Analogi",

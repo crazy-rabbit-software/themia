@@ -2,6 +2,7 @@
   "clock.ahead": "{time} lebih cepat",
   "clock.behind": "{time} lebih lambat",
   "clock.dayAndOffset": "{day}, {offset}",
+  "clock.nameLabel": "Nama",
   "clock.offsetLabel": "Selisih",
   "clock.secondsLabel": "Tampilkan detik",
   "clock.styleAnalog": "Analog",

@@ -2,6 +2,7 @@
   "clock.ahead": "{time} पुढे",
   "clock.behind": "{time} मागे",
   "clock.dayAndOffset": "{day}, {offset}",
+  "clock.nameLabel": "नाव",
   "clock.offsetLabel": "ऑफसेट",
   "clock.secondsLabel": "सेकंद दाखवा",
   "clock.styleAnalog": "अ‍ॅनालॉग",

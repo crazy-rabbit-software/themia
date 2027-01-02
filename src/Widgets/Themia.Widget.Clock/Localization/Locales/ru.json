@@ -2,6 +2,7 @@
   "clock.ahead": "на {time} вперед",
   "clock.behind": "на {time} назад",
   "clock.dayAndOffset": "{day}, {offset}",
+  "clock.nameLabel": "Название",
   "clock.offsetLabel": "Смещение",
   "clock.secondsLabel": "Показывать секунды",
   "clock.styleAnalog": "Стрелочные",

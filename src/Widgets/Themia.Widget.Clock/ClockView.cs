@@ -145,6 +145,6 @@ public sealed partial class ClockView : UserControl, IWidgetView, IWidgetSizeAwa
             parts.Add((_leaves[i].Root, new(leaf.X, leaf.Y, leaf.Width, leaf.Height)));
         }
 
-        _face.Show(_plan.Lines, parts);
+        _face.Show(_plan.Lines, parts, (line, cut) => line.Part == ClockFace.NamePart ? ClockFormatter.Tip(_config, cut) : null);
     }
 }

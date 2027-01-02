@@ -2,6 +2,7 @@
   "clock.ahead": "{time} ಮುಂದೆ",
   "clock.behind": "{time} ಹಿಂದೆ",
   "clock.dayAndOffset": "{day}, {offset}",
+  "clock.nameLabel": "ಹೆಸರು",
   "clock.offsetLabel": "ಅಂತರ",
   "clock.secondsLabel": "ಸೆಕೆಂಡುಗಳನ್ನು ತೋರಿಸು",
   "clock.styleAnalog": "ಅನಲಾಗ್",

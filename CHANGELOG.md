@@ -18,6 +18,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Open items with a single click: Settings, General follows what Windows is set to, or you choose one click or two. It holds for desktop icons, fences and file lists.
 - A folder on the desktop can show its contents: right-click it and choose Show as widget.
 - Copy style: give one widget's look to others. In edit mode, right-click a widget and choose Copy style, or press Ctrl+Shift+C, then click the widgets that should look like it. Esc stops.
+- Clock: give it a name, like Mum or Office New York. It stands in the city's place, and under a clock on your own time. Point at it to see the city.
+- Settings from Themia 1 bring the labels of your clocks with them.
 
 ### Changed
 

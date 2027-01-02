@@ -2,6 +2,7 @@
   "clock.ahead": "เร็วกว่า {time}",
   "clock.behind": "ช้ากว่า {time}",
   "clock.dayAndOffset": "{day}, {offset}",
+  "clock.nameLabel": "ชื่อ",
   "clock.offsetLabel": "ส่วนต่างเวลา",
   "clock.secondsLabel": "แสดงวินาที",
   "clock.styleAnalog": "อนาล็อก",

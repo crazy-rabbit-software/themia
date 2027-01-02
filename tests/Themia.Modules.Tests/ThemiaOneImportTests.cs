@@ -206,6 +206,17 @@ public sealed class ThemiaOneImportTests : IDisposable
         }
     }
 
+    /// <summary>[S-25144] A clock's label is its name here, unless it only said the city.</summary>
+    [Theory]
+    [InlineData("Mum", "Mum")]
+    [InlineData("Tokyo", null)]
+    [InlineData(" ", null)]
+    public void S25144_the_label_of_a_clock_is_its_name(string label, string? name)
+    {
+        var read = Import(File1($$$"""{"id":"a","type":"clock","x":0,"y":0,"w":0.2,"h":0.3,"config":{"timezone":"Asia/Tokyo","customLabel":"{{{label}}}"}}"""));
+        Assert.Equal(name, (string?)Assert.Single(Configs(read, "default", "clock"))["name"]);
+    }
+
     /// <summary>[S-24894] The apps of Themia 1 are the apps of this one, in its style and without those that were hidden.</summary>
     [Fact]
     public void S24894_the_apps_widget_keeps_its_style_and_its_hidden_apps()

@@ -13,7 +13,7 @@ namespace Themia.App.Shell.Config;
 /// <summary>
 /// [S-1480] The Clock's options, all on its page ([S-3719]): under Style what the look
 /// draws (its parts, [S-19003]: the seconds, only where the style draws them); then
-/// Appearance ([S-3723]) and the time zone, a search ([S-3722]), with the city's offset after it on the
+/// Appearance ([S-3723]), the clock's name ([S-25140]) and the time zone, a search ([S-3722]), with the city's offset after it on the
 /// same level (what is shown is chosen on the first level, not inside a search). The 12- or 24-hour clock is
 /// the settings' and the clock just follows it ([S-3590]).
 /// It has no settings page.
@@ -31,8 +31,12 @@ internal static class ClockMenu
         // How big the face is is the card's: no Size line ([S-2449], retired). [S-19003] Its parts: the seconds, where the face ticks them.
         PartLines.Add<ClockPart, ClockParts>(menu, clock);
 
-        // [S-1478] The look (Style, Appearance), a divider, then what time it tells.
+        // [S-1478] The look (Style, Appearance), a divider, then what it is called and what time it tells.
         menu.Lines.Add(SettingsLine.Separator);
+
+        // [S-25140] The empty box says what stands in the name's place: the city, or nothing.
+        menu.Lines.Add(menu.Text(Glyphs.Rename, ClockStr.Clock_NameLabel.Text(), clock.Name ?? string.Empty,
+            typed => clock.Name = ClockConfig.CleanName(typed), ClockFormatter.Label(clock) ?? Str.Common_None.Text()));
         menu.Lines.Add(Zone(menu, clock));
         if (clock.Offers(ClockSetting.Offset))
         {

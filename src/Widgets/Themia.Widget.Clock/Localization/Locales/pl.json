@@ -2,6 +2,7 @@
   "clock.ahead": "{time} do przodu",
   "clock.behind": "{time} do tyłu",
   "clock.dayAndOffset": "{day}, {offset}",
+  "clock.nameLabel": "Nazwa",
   "clock.offsetLabel": "Przesunięcie",
   "clock.secondsLabel": "Pokaż sekundy",
   "clock.styleAnalog": "Analogowy",

@@ -2,6 +2,7 @@
   "clock.ahead": "nhanh hơn {time}",
   "clock.behind": "chậm hơn {time}",
   "clock.dayAndOffset": "{day}, {offset}",
+  "clock.nameLabel": "Tên",
   "clock.offsetLabel": "Chênh lệch",
   "clock.secondsLabel": "Hiện giây",
   "clock.styleAnalog": "Kim",

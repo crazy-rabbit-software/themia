@@ -2,6 +2,7 @@
   "clock.ahead": "早 {time}",
   "clock.behind": "晚 {time}",
   "clock.dayAndOffset": "{day}，{offset}",
+  "clock.nameLabel": "名称",
   "clock.offsetLabel": "时差",
   "clock.secondsLabel": "显示秒数",
   "clock.styleAnalog": "指针",
