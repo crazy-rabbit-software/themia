@@ -198,31 +198,6 @@ public static class SettingsTransfer
         _ => Str.Shell_Transfer_Unrecognised,
     });
 
-    /// <summary>The occasion an import's backup is named for: <c>state.before-import-….json</c>.</summary>
-    public const string ImportOccasion = "import";
-
-    /// <summary>[S-892] The occasion a reset's backup is named for: <c>state.before-reset-….json</c>.</summary>
-    public const string ResetOccasion = "reset";
-
-    /// <summary>[S-24051] The occasion the file of Themia 1.0.1 is kept for before the first save over it: <c>state.before-upgrade-….json</c>.</summary>
-    public const string UpgradeOccasion = "upgrade";
-
-    /// <summary>
-    /// [S-497] Where the settings the user has now are kept when an import (or [S-892] a reset)
-    /// replaces them: beside the state file, named for the occasion and the moment, never
-    /// overwriting an earlier one.
-    /// </summary>
-    public static string BackupPath(string statePath, DateTime now, string occasion = ImportOccasion)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(statePath);
-        ArgumentException.ThrowIfNullOrWhiteSpace(occasion);
-
-        var dir = Path.GetDirectoryName(statePath) ?? string.Empty;
-        var name = Path.GetFileNameWithoutExtension(statePath);
-        var stamp = now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
-        return Path.Combine(dir, $"{name}.before-{occasion}-{stamp}.json");
-    }
-
     /// <summary>
     /// [S-498] Replace <paramref name="target"/>'s contents with <paramref name="incoming"/>'s, in
     /// place, so everything holding the live state sees the new one: every stored property, the

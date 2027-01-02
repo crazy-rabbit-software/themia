@@ -1,0 +1,16 @@
+{
+  "backups.title": "備份",
+  "backups.about": "每天儲存一次，並在重大變更前儲存",
+  "backups.now": "立即備份",
+  "backups.saved": "備份已儲存。",
+  "backups.restore": "還原",
+  "backups.restoreTitle": "要還原此備份嗎？",
+  "backups.restoreBody": "它會取代您目前的檢視、小工具和設定。這些會先儲存，因此可以復原。",
+  "backups.restored": "備份已還原。先前的狀態也在清單中。",
+  "backups.reasonDaily": "每日備份",
+  "backups.reasonAsked": "由您儲存",
+  "backups.reasonImport": "匯入之前",
+  "backups.reasonReset": "重設之前",
+  "backups.reasonUpgrade": "更新之前",
+  "backups.reasonRestore": "還原之前"
+}

@@ -1,0 +1,16 @@
+{
+  "backups.title": "ಬ್ಯಾಕಪ್‌ಗಳು",
+  "backups.about": "ದಿನಕ್ಕೊಮ್ಮೆ ಮತ್ತು ದೊಡ್ಡ ಬದಲಾವಣೆಗಳ ಮೊದಲು ಉಳಿಸಲಾಗುತ್ತದೆ",
+  "backups.now": "ಈಗ ಬ್ಯಾಕಪ್ ಮಾಡು",
+  "backups.saved": "ಬ್ಯಾಕಪ್ ಉಳಿಸಲಾಗಿದೆ.",
+  "backups.restore": "ಮರುಸ್ಥಾಪಿಸು",
+  "backups.restoreTitle": "ಈ ಬ್ಯಾಕಪ್ ಮರುಸ್ಥಾಪಿಸಬೇಕೇ?",
+  "backups.restoreBody": "ಇದು ನಿನ್ನ ಪ್ರಸ್ತುತ ವೀಕ್ಷಣೆಗಳು, ವಿಜೆಟ್‌ಗಳು ಮತ್ತು ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಬದಲಾಯಿಸುತ್ತದೆ. ಅವುಗಳನ್ನು ಮೊದಲು ಉಳಿಸಲಾಗುತ್ತದೆ, ಆದ್ದರಿಂದ ನೀನು ಹಿಂದಿರುಗಬಹುದು.",
+  "backups.restored": "ಬ್ಯಾಕಪ್ ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ. ಹಿಂದಿನ ಸ್ಥಿತಿಯೂ ಪಟ್ಟಿಯಲ್ಲಿದೆ.",
+  "backups.reasonDaily": "ದೈನಂದಿನ ಬ್ಯಾಕಪ್",
+  "backups.reasonAsked": "ನೀನು ಉಳಿಸಿದ್ದು",
+  "backups.reasonImport": "ಆಮದಿನ ಮೊದಲು",
+  "backups.reasonReset": "ಮರುಹೊಂದಿಕೆಯ ಮೊದಲು",
+  "backups.reasonUpgrade": "ನವೀಕರಣದ ಮೊದಲು",
+  "backups.reasonRestore": "ಮರುಸ್ಥಾಪನೆಯ ಮೊದಲು"
+}

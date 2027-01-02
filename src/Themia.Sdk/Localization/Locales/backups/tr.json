@@ -1,0 +1,16 @@
+{
+  "backups.title": "Yedekler",
+  "backups.about": "Günde bir kez ve büyük değişikliklerden önce kaydedilir",
+  "backups.now": "Şimdi yedekle",
+  "backups.saved": "Yedek kaydedildi.",
+  "backups.restore": "Geri yükle",
+  "backups.restoreTitle": "Bu yedek geri yüklensin mi?",
+  "backups.restoreBody": "Geçerli görünümlerinizin, pencere öğelerinizin ve ayarlarınızın yerini alır. Önce onlar kaydedilir, böylece geri dönebilirsiniz.",
+  "backups.restored": "Yedek geri yüklendi. Önceki durum da listede.",
+  "backups.reasonDaily": "Günlük yedek",
+  "backups.reasonAsked": "Sizin kaydettiğiniz",
+  "backups.reasonImport": "İçeri aktarmadan önce",
+  "backups.reasonReset": "Sıfırlamadan önce",
+  "backups.reasonUpgrade": "Güncellemeden önce",
+  "backups.reasonRestore": "Geri yüklemeden önce"
+}

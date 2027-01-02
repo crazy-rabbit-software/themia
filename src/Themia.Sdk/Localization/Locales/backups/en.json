@@ -1,0 +1,16 @@
+{
+  "backups.title": "Backups",
+  "backups.about": "Saved once a day and before big changes",
+  "backups.now": "Back up now",
+  "backups.saved": "Backup saved.",
+  "backups.restore": "Restore",
+  "backups.restoreTitle": "Restore this backup?",
+  "backups.restoreBody": "It replaces your current views, widgets and settings. They are saved first, so you can go back.",
+  "backups.restored": "Backup restored. What you had before is in the list too.",
+  "backups.reasonDaily": "Daily backup",
+  "backups.reasonAsked": "Saved by you",
+  "backups.reasonImport": "Before an import",
+  "backups.reasonReset": "Before a reset",
+  "backups.reasonUpgrade": "Before an update",
+  "backups.reasonRestore": "Before a restore"
+}

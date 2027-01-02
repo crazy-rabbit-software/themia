@@ -32,11 +32,11 @@ public sealed partial class SettingsMenuTests
         Assert.Equal([SettingsMenu.Keys.General, SettingsMenu.Keys.Backup], page.Tabs[0].Sections);
         Assert.Equal("Data", page.Sections.Single(s => s.Key == SettingsMenu.Keys.Backup).Heading);
         Assert.Equal(
-            ["language/display", "startup", "gameMode", "backup/file", "uninstall"],
+            ["language/display", "startup", "gameMode", "backup/file", "backup/list", "uninstall"],
             On(SettingsMenu.Keys.General).Where(l => l is not SettingsSeparator && !l.Key.EndsWith("/outcome", StringComparison.Ordinal)).Select(l => l.Key));
 
-        // [S-24375] Nothing is folded away but the data sources, in a card of About.
-        Assert.Equal(["about/sources"], page.Sections.SelectMany(s => s.Lines).OfType<SettingsSubmenu>().Select(s => s.Key));
+        // [S-24375] [S-24989] Nothing is folded away but the two long lists: the backups, and the data sources in a card of About.
+        Assert.Equal(["backup/list", "about/sources"], page.Sections.SelectMany(s => s.Lines).OfType<SettingsSubmenu>().Select(s => s.Key));
         Assert.All(On(SettingsMenu.Keys.About).OfType<SettingsSubmenu>(), s => Assert.Equal(SettingsRowKind.Expander, SettingsRows.KindOf(s)));
         Assert.DoesNotContain(SettingsPages.Lines(page), l => l.Key.StartsWith(SettingsMenu.Keys.Motion, StringComparison.Ordinal));
     }

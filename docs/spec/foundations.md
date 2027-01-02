@@ -868,7 +868,7 @@ step, pure, on the parsed JSON), `Storage/StateDocument.cs`, `Storage/AppStateSt
   widget whose kind changed. A setting nothing stands for is dropped by the load, by name, as any unknown key. What was upgraded
   loads again without a repair. A damaged file is refused or mended as any other.
 - **[S-24051]** The old file is never lost: before the first save over it, a copy goes beside it as `state.before-upgrade-<stamp>.json`
-  (whole or not at all, `AtomicFile`). Where that fails nothing is saved over the old file, an error is logged, and the next
+  (whole or not at all; one of the backups, [S-24985]). Where that fails nothing is saved over the old file, an error is logged, and the next
   save tries again. Loading writes nothing.
 - **[S-24566]** **A drawing leaves the state file** ([S-24565]): 1.0.1 and every build until 2026-12-26 kept a scratchpad's strokes in its widget.
   Each drawing, and each scratchpad the user named, goes to the drawings' own store as it stands in the file (`StateUpgrade.MoveDrawingsOut`,

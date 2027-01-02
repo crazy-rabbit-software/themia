@@ -1,0 +1,16 @@
+{
+  "backups.title": "پشتیبان‌ها",
+  "backups.about": "روزی یک بار و پیش از تغییرات بزرگ ذخیره می‌شود",
+  "backups.now": "اکنون پشتیبان بگیر",
+  "backups.saved": "پشتیبان ذخیره شد.",
+  "backups.restore": "بازیابی",
+  "backups.restoreTitle": "این پشتیبان بازیابی شود؟",
+  "backups.restoreBody": "جایگزین نماها، ویجت‌ها و تنظیمات فعلی شما می‌شود. آن‌ها ابتدا ذخیره می‌شوند، پس می‌توانید برگردید.",
+  "backups.restored": "پشتیبان بازیابی شد. وضعیت قبلی هم در فهرست است.",
+  "backups.reasonDaily": "پشتیبان روزانه",
+  "backups.reasonAsked": "ذخیره‌شده توسط شما",
+  "backups.reasonImport": "پیش از وارد کردن",
+  "backups.reasonReset": "پیش از بازنشانی",
+  "backups.reasonUpgrade": "پیش از به‌روزرسانی",
+  "backups.reasonRestore": "پیش از بازیابی"
+}

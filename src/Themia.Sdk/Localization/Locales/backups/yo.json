@@ -1,0 +1,16 @@
+{
+  "backups.title": "Àwọn àdàkọ ìpamọ́",
+  "backups.about": "A ń pa wọ́n mọ́ lẹ́ẹ̀kan lójúmọ́ àti ṣáájú àwọn ìyípadà ńlá",
+  "backups.now": "Ṣe àdàkọ nísinsìnyí",
+  "backups.saved": "A ti pa àdàkọ mọ́.",
+  "backups.restore": "Dá padà",
+  "backups.restoreTitle": "Dá àdàkọ yìí padà?",
+  "backups.restoreBody": "Yóò rọ́pò àwọn ìwò, wíjẹ́ẹ̀tì àti ètò rẹ lọ́wọ́lọ́wọ́. A ó kọ́kọ́ pa wọ́n mọ́, nítorí náà o lè padà.",
+  "backups.restored": "A ti dá àdàkọ padà. Èyí tí o ní tẹ́lẹ̀ náà wà nínú àkójọ.",
+  "backups.reasonDaily": "Àdàkọ ojoojúmọ́",
+  "backups.reasonAsked": "Ìwọ ni ó pa á mọ́",
+  "backups.reasonImport": "Ṣáájú ìgbéwọlé",
+  "backups.reasonReset": "Ṣáájú àtúntò",
+  "backups.reasonUpgrade": "Ṣáájú ìmúdójúìwọ̀n",
+  "backups.reasonRestore": "Ṣáájú ìdápadà"
+}

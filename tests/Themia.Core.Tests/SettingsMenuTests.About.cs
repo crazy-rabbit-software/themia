@@ -43,6 +43,12 @@ public sealed partial class SettingsMenuTests
         public void Import() => Asked.Add("import");
 
         public void AskReset() => Asked.Add("reset");
+
+        public IReadOnlyList<LayoutBackup> Kept { get; set; } = [];
+
+        public void BackUpNow() => Asked.Add("now");
+
+        public void AskRestore(LayoutBackup backup) => Asked.Add("restore " + Path.GetFileName(backup.Path));
     }
 
     /// <summary>An install of the test's own: what was opened, and how often the uninstall was asked for.</summary>
@@ -295,7 +301,7 @@ public sealed partial class SettingsMenuTests
         var backup = At<SettingsSubmenu>(host, SettingsMenu.Keys.Backup);
 
         Assert.Equal("Data", backup.Text);
-        Assert.Equal(["backup/file", "backup/import/outcome", "backup/export/outcome", "backup/reset/outcome", "-", "uninstall"], KeysOf(backup));
+        Assert.Equal(["backup/file", "backup/import/outcome", "backup/export/outcome", "backup/reset/outcome", "backup/list", "-", "uninstall"], KeysOf(backup));
         var row = At<SettingsReading>(host, "backup", "backup/file");
         Assert.Equal(
             [("Import", "Import settings"), ("Export", "Export settings"), ("Reset", "Reset all settings…")],
@@ -310,6 +316,50 @@ public sealed partial class SettingsMenuTests
 
         Assert.Equal(["import", "export", "reset"], host.FakeBackup.Asked);
         Assert.Equal(0, host.Mutations);
+    }
+
+    [Fact]
+    public void S24989_the_backups_row_saves_one_now_and_lists_each_with_its_moment_its_reason_and_restore()
+    {
+        var host = new FakeHost();
+        host.FakeBackup.Kept =
+        [
+            new LayoutBackup(Path.Combine("x", "state.daily-20270102-140300.json"), new DateTime(2027, 1, 2, 14, 3, 0), BackupReason.Daily),
+            new LayoutBackup(Path.Combine("x", "state.before-import-20261004-090507.json"), new DateTime(2026, 10, 4, 9, 5, 7), BackupReason.Import),
+        ];
+
+        var row = At<SettingsSubmenu>(host, "backup", "backup/list");
+        Assert.Equal(("Backups", "2"), (row.Text, row.Value));
+        var lines = row.Lines.OfType<SettingsReading>().ToList();
+        Assert.Equal(["Back up now", "Restore", "Restore"], lines.Select(l => Assert.Single(l.Beside).Text));
+        Assert.Equal(("Jan 2, 2027 · 2:03 PM", "Daily backup"), (lines[1].Text, lines[1].Caption));
+        Assert.Equal("Before an import", lines[2].Caption);
+        foreach (var line in lines)
+        {
+            line.Beside[0].Run();
+        }
+
+        Assert.Equal(["now", "restore state.daily-20270102-140300.json", "restore state.before-import-20261004-090507.json"], host.FakeBackup.Asked);
+
+        // While a dialog of the settings file is up, nothing else of it is started.
+        host.Outcomes.Say(SettingsMenu.Keys.BackupImport, new MenuOutcome(string.Empty, Busy: true));
+        Assert.All(At<SettingsSubmenu>(host, "backup", "backup/list").Lines.OfType<SettingsReading>(), l => Assert.True(l.Beside[0].Disabled));
+    }
+
+    [Fact]
+    public void S24988_a_restore_asks_with_the_moment_what_is_saved_first_and_what_changes()
+    {
+        var done = 0;
+        var backup = new LayoutBackup("x", new DateTime(2027, 1, 2, 14, 3, 0), BackupReason.Daily);
+        var question = SettingsMenu.RestoreQuestion(backup, [.. Enumerable.Range(1, 8).Select(i => $"change {i}")], () => done++);
+
+        Assert.Equal(("Restore this backup?", "Restore"), (question.Question, question.Accept));
+        Assert.StartsWith("Jan 2, 2027 · 2:03 PM\n\nIt replaces", question.Detail, StringComparison.Ordinal);
+        Assert.Contains("They are saved first", question.Detail, StringComparison.Ordinal);
+        Assert.Contains("• change 6", question.Detail, StringComparison.Ordinal);
+        Assert.DoesNotContain("change 7", question.Detail, StringComparison.Ordinal);
+        question.Done();
+        Assert.Equal(1, done);
     }
 
     [Fact]

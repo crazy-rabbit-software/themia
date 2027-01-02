@@ -9,6 +9,7 @@ using Themia.Core.Model;
 using Themia.Core.Motion;
 using Themia.Core.Settings;
 using Themia.Core.Shell;
+using Themia.Core.Storage;
 using Windows.Foundation;
 
 namespace Themia.App.Shell.Gallery;
@@ -250,6 +251,18 @@ internal static partial class EditBarRender
         public void AskReset()
         {
             // ignore: a render resets nothing.
+        }
+
+        public IReadOnlyList<LayoutBackup> Kept { get; init; } = [];
+
+        public void BackUpNow()
+        {
+            // ignore: a render saves nothing.
+        }
+
+        public void AskRestore(LayoutBackup backup)
+        {
+            // ignore: a render restores nothing.
         }
 
         // ---- [S-3583] a made-up install --------------------------------------------------------------

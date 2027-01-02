@@ -1,0 +1,16 @@
+{
+  "backups.title": "Cadangan",
+  "backups.about": "Disimpan sekali sehari dan sebelum perubahan besar",
+  "backups.now": "Cadangkan sekarang",
+  "backups.saved": "Cadangan disimpan.",
+  "backups.restore": "Pulihkan",
+  "backups.restoreTitle": "Pulihkan cadangan ini?",
+  "backups.restoreBody": "Ini mengganti tampilan, widget, dan pengaturan Anda saat ini. Semuanya disimpan dulu, jadi Anda bisa kembali.",
+  "backups.restored": "Cadangan dipulihkan. Keadaan sebelumnya juga ada di daftar.",
+  "backups.reasonDaily": "Cadangan harian",
+  "backups.reasonAsked": "Disimpan oleh Anda",
+  "backups.reasonImport": "Sebelum impor",
+  "backups.reasonReset": "Sebelum atur ulang",
+  "backups.reasonUpgrade": "Sebelum pembaruan",
+  "backups.reasonRestore": "Sebelum pemulihan"
+}

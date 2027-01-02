@@ -213,10 +213,10 @@ public sealed class NoticesBootTests : IDisposable
     [Fact]
     public void S892_a_reset_keeps_the_current_settings_under_their_own_name()
     {
-        var path = SettingsTransfer.BackupPath(
+        var path = LayoutBackups.PathFor(
             Path.Combine("C:", "data", "state.json"),
             new DateTime(2026, 10, 4, 9, 5, 7),
-            SettingsTransfer.ResetOccasion);
+            BackupReason.Reset);
 
         Assert.Equal(Path.Combine("C:", "data", "state.before-reset-20261004-090507.json"), path);
     }

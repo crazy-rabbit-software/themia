@@ -1,0 +1,16 @@
+{
+  "backups.title": "النسخ الاحتياطية",
+  "backups.about": "تُحفظ مرة كل يوم وقبل التغييرات الكبيرة",
+  "backups.now": "نسخ احتياطي الآن",
+  "backups.saved": "تم حفظ النسخة الاحتياطية.",
+  "backups.restore": "استعادة",
+  "backups.restoreTitle": "هل تريد استعادة هذه النسخة الاحتياطية؟",
+  "backups.restoreBody": "تستبدل مشاهدك وأدواتك وإعداداتك الحالية. تُحفظ هذه أولًا، لذا يمكنك الرجوع إليها.",
+  "backups.restored": "تمت استعادة النسخة. ما كان لديك من قبل موجود في القائمة أيضًا.",
+  "backups.reasonDaily": "نسخة يومية",
+  "backups.reasonAsked": "حفظتها بنفسك",
+  "backups.reasonImport": "قبل استيراد",
+  "backups.reasonReset": "قبل إعادة تعيين",
+  "backups.reasonUpgrade": "قبل تحديث",
+  "backups.reasonRestore": "قبل استعادة"
+}

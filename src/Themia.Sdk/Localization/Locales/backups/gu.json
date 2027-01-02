@@ -1,0 +1,16 @@
+{
+  "backups.title": "બૅકઅપ",
+  "backups.about": "દિવસમાં એકવાર અને મોટા ફેરફારો પહેલાં સચવાય છે",
+  "backups.now": "હમણાં બૅકઅપ લો",
+  "backups.saved": "બૅકઅપ સચવાયું.",
+  "backups.restore": "પુનઃસ્થાપિત કરો",
+  "backups.restoreTitle": "આ બૅકઅપ પુનઃસ્થાપિત કરીએ?",
+  "backups.restoreBody": "આ તમારા વર્તમાન વ્યૂ, વિજેટ અને સેટિંગ્સને બદલે છે. તે પહેલાં સચવાય છે, તેથી તમે પાછા જઈ શકો છો.",
+  "backups.restored": "બૅકઅપ પુનઃસ્થાપિત થયું. પહેલાંની સ્થિતિ પણ સૂચિમાં છે.",
+  "backups.reasonDaily": "દૈનિક બૅકઅપ",
+  "backups.reasonAsked": "તમે સાચવેલું",
+  "backups.reasonImport": "આયાત પહેલાં",
+  "backups.reasonReset": "રીસેટ પહેલાં",
+  "backups.reasonUpgrade": "અપડેટ પહેલાં",
+  "backups.reasonRestore": "પુનઃસ્થાપના પહેલાં"
+}

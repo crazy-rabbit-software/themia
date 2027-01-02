@@ -9,6 +9,10 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ## [Unreleased]
 
+### Added
+
+- Backups: Themia saves your views, widgets and settings by itself once a day, and before an import, a reset or an update changes them. Settings, General lists them under Data: restore one with a click, or back up now.
+
 ### Changed
 
 - Weather summary shows the weather now and nothing else: a large icon, the temperature, the sky in words and your place, with what it feels like, the wind and the humidity where there is room. Its graph and its title bar are gone.

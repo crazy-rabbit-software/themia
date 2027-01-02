@@ -1,0 +1,16 @@
+{
+  "backups.title": "बैकअप",
+  "backups.about": "दिन में एक बार और बड़े बदलावों से पहले सहेजे जाते हैं",
+  "backups.now": "अभी बैकअप लें",
+  "backups.saved": "बैकअप सहेजा गया।",
+  "backups.restore": "पुनर्स्थापित करें",
+  "backups.restoreTitle": "यह बैकअप पुनर्स्थापित करें?",
+  "backups.restoreBody": "यह आपके वर्तमान व्यू, विजेट और सेटिंग्स को बदल देता है। वे पहले सहेजे जाते हैं, इसलिए आप वापस जा सकते हैं।",
+  "backups.restored": "बैकअप पुनर्स्थापित हुआ। पहले की स्थिति भी सूची में है।",
+  "backups.reasonDaily": "दैनिक बैकअप",
+  "backups.reasonAsked": "आपने सहेजा",
+  "backups.reasonImport": "आयात से पहले",
+  "backups.reasonReset": "रीसेट से पहले",
+  "backups.reasonUpgrade": "अपडेट से पहले",
+  "backups.reasonRestore": "पुनर्स्थापना से पहले"
+}

@@ -104,6 +104,18 @@ public sealed partial class SettingOwnershipTests
             // ignore: nothing is reset here.
         }
 
+        public IReadOnlyList<Themia.Core.Storage.LayoutBackup> Kept => [];
+
+        public void BackUpNow()
+        {
+            // ignore: nothing is saved here.
+        }
+
+        public void AskRestore(Themia.Core.Storage.LayoutBackup backup)
+        {
+            // ignore: nothing is restored here.
+        }
+
         public string Version => "1.0.0";
 
         public string Runtime => ".NET";

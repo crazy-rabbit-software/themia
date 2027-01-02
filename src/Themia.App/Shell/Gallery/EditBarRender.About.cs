@@ -167,6 +167,24 @@ internal static partial class EditBarRender
         done.Outcomes.Say(SettingsMenu.Keys.BackupImport, new MenuOutcome(Str.SettingsMenu_Imported.Format(("backup", "state.before-import-20261025-104200.json"))));
         done.Outcomes.Say(SettingsMenu.Keys.BackupReset, new MenuOutcome(Str.Shell_Transfer_NotAllowed.Text(), Failed: true));
         await SettingsShot(screen, outDir, theme, "general-backup-done", done, b).ConfigureAwait(true);
+
+        // [S-24989] The backups, opened, one just saved.
+        var kept = new RenderSettingsHost
+        {
+            Kept =
+            [
+                .. new (string At, Core.Storage.BackupReason Why)[]
+                {
+                    ("2027-01-02 14:03", Core.Storage.BackupReason.Asked),
+                    ("2027-01-02 08:12", Core.Storage.BackupReason.Daily),
+                    ("2027-01-01 17:45", Core.Storage.BackupReason.Import),
+                    ("2027-01-01 09:20", Core.Storage.BackupReason.Daily),
+                    ("2026-12-29 10:05", Core.Storage.BackupReason.Upgrade),
+                }.Select(b => new Core.Storage.LayoutBackup(b.At, DateTime.Parse(b.At, System.Globalization.CultureInfo.InvariantCulture), b.Why)),
+            ],
+        };
+        kept.Outcomes.Say(SettingsMenu.Keys.Backups, new MenuOutcome(Str.Backups_Saved.Text()));
+        await SettingsShot(screen, outDir, theme, "general-backups", kept, SettingsMenu.Keys.Backups).ConfigureAwait(true);
     }
 
     private static async Task AboutShots(Grid screen, string outDir, string theme)

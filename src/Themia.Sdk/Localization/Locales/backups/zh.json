@@ -1,0 +1,16 @@
+{
+  "backups.title": "备份",
+  "backups.about": "每天保存一次，并在重大更改前保存",
+  "backups.now": "立即备份",
+  "backups.saved": "备份已保存。",
+  "backups.restore": "恢复",
+  "backups.restoreTitle": "要恢复此备份吗？",
+  "backups.restoreBody": "它会替换你当前的视图、小组件和设置。这些会先保存下来，因此可以恢复原状。",
+  "backups.restored": "备份已恢复。之前的状态也在列表中。",
+  "backups.reasonDaily": "每日备份",
+  "backups.reasonAsked": "由你保存",
+  "backups.reasonImport": "导入之前",
+  "backups.reasonReset": "重置之前",
+  "backups.reasonUpgrade": "更新之前",
+  "backups.reasonRestore": "恢复之前"
+}

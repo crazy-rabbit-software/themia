@@ -384,7 +384,7 @@ metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App `Shell/EditBar.cs
   bar** ([S-3544]). Then under **All displays** what they share ([S-3545]). Every line names its display
   (`display:<id>/scale`); the host's writes take the display (`SetScale(displayId, …)`, `Show(displayId, …)`).
 - **[S-2315]** The **General** tab ([S-20310]): first the app's own rows, the Language (a lookup, [S-24374]), Start with Windows, Pause
-  during full-screen apps ([S-3525]; no Quit Themia, [S-3532]; there is no Snap to grid, [S-06]); then **Data** ([S-24374]). The regional
+  during full-screen apps ([S-3525]; no Quit Themia, [S-3532]; there is no Snap to grid, [S-06]); then **Data** ([S-24374]): the settings file ([S-3575]), the backups ([S-24989]). The regional
   formats are the widgets' ([S-24372]). Motion is the Appearance's ([S-2316]).
 - **[S-23643]** **The desktop icons have no line on the General page** (owner, 2026-12-25: "desktop icon settings should be removed
   from the general settings as they are already accessible via right click"): their size ([S-5593]) and their layout ([S-13970])
@@ -2537,7 +2537,7 @@ rules in Core `Model/QuickSet.cs` and `Shell/SelectionPage.cs`
 
 The settings file's export, import and their rules, run from ⚙ › General ([S-3575]); About
 itself is ⚙ › General › About ([S-3580]). Owning files: `Themia.Core/Storage/SettingsTransfer.cs`,
-`Services/SettingsBackup.cs`.
+`Themia.Core/Storage/LayoutBackups.cs`, `Services/SettingsBackup.cs`.
 
 - **[S-494]** Export writes the state document — the same JSON as `state.json` — to a file picked
   with `Microsoft.Windows.Storage.Pickers` (window id, works unpackaged; the window of the display
@@ -2561,6 +2561,28 @@ itself is ⚙ › General › About ([S-3580]). Owning files: `Themia.Core/Stora
   it in the same mutation: a reset's empty known set lays every icon on the fresh views, as a new state does. *(Until
   2026-11-20 it was kept: the known set named every item while the views held none of them, so after a reset no icon
   arrived again.)*
+
+**Backups by themselves** (owner, 2027-01-02, of Fences' list: "5", automatic backups).
+
+- **[S-24985]** A **backup** is the settings document as an export writes it ([S-494]), so no sign-in and no secret is in one, in a file beside the
+  state file named for its reason and its moment (`state.daily-…`, `state.asked-…`, `state.before-import-…`, `-reset-`, `-upgrade-`, `-restore-`
+  `<yyyyMMdd-HHmmss>.json`). One class saves, lists and removes them (`LayoutBackups`, the store's `AppStateStore.Backups`), whatever asks:
+  the day ([S-24986]), the user ([S-24989]), an import ([S-497]), a reset ([S-892]), an older layout turned into this version's ([S-24051]), a
+  restore ([S-24988]). Code that is about to rewrite the whole layout calls `Keep(state, reason, …)` first and leaves the layout alone where that
+  says why it could not. Written whole or not at all, never over another. The list is the files' names alone, those of the versions before
+  too: a file cut short is listed and refused when it is restored, and nothing else in the folder is ever listed or removed.
+- **[S-24986]** **Once a day**, before the first save over the state file, the file is kept as it stands: the layout from before anything was changed that
+  day. None on a day nothing was saved, and none where the newest backup holds the same. One that cannot be written is logged and holds no
+  save up; the next day, or the next start, tries again.
+- **[S-24987]** Each backup thins out the old ones (`BackupThinning`): of the daily ones the last seven stay, then one a week for eight weeks; of the others
+  the last ten, and always the last of each reason. Together they take 50 MB at most, the oldest go first; the one just saved stays.
+- **[S-24988]** **Restore** reads the backup through the import's gate ([S-495]), asks in Windows' dialog ("Restore this backup?": its moment, that what is
+  there now is saved first, what changes, [S-496]), then saves what is there now and replaces it as an import does ([S-498]). So a restore is
+  taken back by restoring the backup it made. Where that one cannot be saved nothing is restored.
+- **[S-24989]** **Backups**, a row under the settings' in Data ([S-3575]), how many there are at its end. Opened: **Back up now**, then every backup, the newest
+  first: its day and time, why it was saved, and Restore. How a save or a restore went stands over the list, in sight however long that is; its buttons are greyed while a dialog of the
+  settings file is up, as Import's are ([S-3576]). The list is folded, as Data sources is ([S-24375]). What stands beside Back up now says when one comes by itself,
+  which nothing else on the page would ([S-20313]).
 
 **A settings file of Themia 1** (owner, 2026-12-29: "write a themia 1 file importer to migrate over as much data / layouts / views as
 possible"). `Themia.Core/Storage/ThemiaOneImport.cs`, `ThemiaOneWidgets.cs`, `ThemiaOneData.cs`; pinned by

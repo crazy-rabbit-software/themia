@@ -1,0 +1,16 @@
+{
+  "backups.title": "بیک اپ",
+  "backups.about": "دن میں ایک بار اور بڑی تبدیلیوں سے پہلے محفوظ ہوتے ہیں",
+  "backups.now": "ابھی بیک اپ لیں",
+  "backups.saved": "بیک اپ محفوظ ہو گیا۔",
+  "backups.restore": "بحال کریں",
+  "backups.restoreTitle": "یہ بیک اپ بحال کریں؟",
+  "backups.restoreBody": "یہ آپ کے موجودہ منظر، ویجیٹس اور ترتیبات کی جگہ لے لے گا۔ وہ پہلے محفوظ ہوں گے، اس لیے آپ واپس جا سکتے ہیں۔",
+  "backups.restored": "بیک اپ بحال ہو گیا۔ پہلے والی حالت بھی فہرست میں ہے۔",
+  "backups.reasonDaily": "روزانہ بیک اپ",
+  "backups.reasonAsked": "آپ نے محفوظ کیا",
+  "backups.reasonImport": "درآمد سے پہلے",
+  "backups.reasonReset": "ری سیٹ سے پہلے",
+  "backups.reasonUpgrade": "اپ ڈیٹ سے پہلے",
+  "backups.reasonRestore": "بحالی سے پہلے"
+}

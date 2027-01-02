@@ -1,0 +1,16 @@
+{
+  "backups.title": "ምትኬዎች",
+  "backups.about": "በቀን አንድ ጊዜ እና ከትልልቅ ለውጦች በፊት ይቀመጣሉ",
+  "backups.now": "አሁን ምትኬ አስቀምጥ",
+  "backups.saved": "ምትኬው ተቀምጧል።",
+  "backups.restore": "ወደነበረበት መልስ",
+  "backups.restoreTitle": "ይህ ምትኬ ወደነበረበት ይመለስ?",
+  "backups.restoreBody": "ይህ የአሁን እይታዎችዎን፣ ዊጀቶችዎን እና ቅንብሮችዎን ይተካል። እነሱ አስቀድመው ይቀመጣሉ፣ ስለዚህ መመለስ ይችላሉ።",
+  "backups.restored": "ምትኬው ተመልሷል። ከዚህ በፊት የነበረዎትም በዝርዝሩ ውስጥ አለ።",
+  "backups.reasonDaily": "ዕለታዊ ምትኬ",
+  "backups.reasonAsked": "እርስዎ ያስቀመጡት",
+  "backups.reasonImport": "ከማስመጣት በፊት",
+  "backups.reasonReset": "ዳግም ከማስጀመር በፊት",
+  "backups.reasonUpgrade": "ከማዘመን በፊት",
+  "backups.reasonRestore": "ከመመለስ በፊት"
+}

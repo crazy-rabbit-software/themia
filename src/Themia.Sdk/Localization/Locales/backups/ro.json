@@ -1,0 +1,16 @@
+{
+  "backups.title": "Copii de rezervă",
+  "backups.about": "Salvate o dată pe zi și înainte de schimbări mari",
+  "backups.now": "Fă o copie acum",
+  "backups.saved": "Copia de rezervă a fost salvată.",
+  "backups.restore": "Restaurează",
+  "backups.restoreTitle": "Restaurezi această copie de rezervă?",
+  "backups.restoreBody": "Înlocuiește vizualizările, widgeturile și setările actuale. Acestea sunt salvate mai întâi, deci poți reveni.",
+  "backups.restored": "Copia a fost restaurată. Ce aveai înainte este și în listă.",
+  "backups.reasonDaily": "Copie zilnică",
+  "backups.reasonAsked": "Salvată de tine",
+  "backups.reasonImport": "Înainte de un import",
+  "backups.reasonReset": "Înainte de o resetare",
+  "backups.reasonUpgrade": "Înainte de o actualizare",
+  "backups.reasonRestore": "Înainte de o restaurare"
+}

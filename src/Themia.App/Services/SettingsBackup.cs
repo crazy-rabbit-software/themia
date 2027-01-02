@@ -101,13 +101,13 @@ internal sealed class SettingsBackup(AppHost host, SettingsOutcomes outcomes)
 
             await Ask(row, Win32Interop.GetWindowFromWindowId(owner), SettingsMenu.ImportQuestion(SettingsTransfer.Compare(host.State, incoming), () =>
             {
-                if (host.ImportState(incoming, read, out var backup) is { } problem)
+                if (host.ImportState(incoming, read, BackupReason.Import, out var backup) is { } problem)
                 {
                     outcomes.Say(row, new MenuOutcome(problem, Failed: true));
                     return;
                 }
 
-                outcomes.Say(row, new MenuOutcome(Str.SettingsMenu_Imported.Format(("backup", Path.GetFileName(backup)))));
+                outcomes.Say(row, new MenuOutcome(Str.SettingsMenu_Imported.Format(("backup", backup))));
             }, read.FromThemiaOne)).ConfigureAwait(true);
         }
         catch (Exception ex)
@@ -160,9 +160,49 @@ internal sealed class SettingsBackup(AppHost host, SettingsOutcomes outcomes)
             return;
         }
 
-        outcomes.Say(row, new MenuOutcome(Str.SettingsMenu_ResetDone.Format(("backup", Path.GetFileName(backup)))));
+        outcomes.Say(row, new MenuOutcome(Str.SettingsMenu_ResetDone.Format(("backup", backup))));
+    }
+
+    /// <summary>[S-24989] Save a backup of the settings as they are now.</summary>
+    public void BackUpNow()
+    {
+        var problem = host.Backups.Keep(host.State, BackupReason.Asked, out _);
+        outcomes.Say(SettingsMenu.Keys.Backups, problem is null ? new MenuOutcome(Str.Backups_Saved.Text()) : new MenuOutcome(problem, Failed: true));
+    }
+
+    /// <summary>[S-24988] Read <paramref name="backup"/> as an import is read, ask in Windows' dialog, and only then keep the current settings and take it.</summary>
+    public async void AskRestore(WindowId owner, LayoutBackup backup)
+    {
+        if (Busy)
+        {
+            return;
+        }
+
+        const string row = SettingsMenu.Keys.Backups;
+        outcomes.Say(row, new MenuOutcome(string.Empty, Busy: true));
+        try
+        {
+            var read = SettingsTransfer.ReadFile(backup.Path);
+            if (read.State is not { } incoming)
+            {
+                outcomes.Say(row, new MenuOutcome(read.Problem ?? Str.Shell_Transfer_Unreadable.Text(), Failed: true));
+                return;
+            }
+
+            await Ask(row, Win32Interop.GetWindowFromWindowId(owner), SettingsMenu.RestoreQuestion(backup, SettingsTransfer.Compare(host.State, incoming), () =>
+            {
+                var problem = host.ImportState(incoming, read, BackupReason.Restore, out _);
+                outcomes.Say(row, problem is null ? new MenuOutcome(Str.Backups_Restored.Text()) : new MenuOutcome(problem, Failed: true));
+            })).ConfigureAwait(true);
+        }
+        catch (Exception ex)
+        {
+            // An async void: nothing may escape it.
+            Log.Error(Scope, "restoring a backup failed", ex);
+            outcomes.Say(row, new MenuOutcome(Str.Shell_About_ImportFailed.Text(), Failed: true));
+        }
     }
 
     /// <summary>[S-3576] One of Windows' dialogs is up: nothing else of the file is started.</summary>
-    private bool Busy => outcomes.Busy(SettingsMenu.Keys.BackupExport) || outcomes.Busy(SettingsMenu.Keys.BackupImport) || outcomes.Busy(SettingsMenu.Keys.BackupReset);
+    private bool Busy => outcomes.Busy(SettingsMenu.Keys.BackupExport) || outcomes.Busy(SettingsMenu.Keys.BackupImport) || outcomes.Busy(SettingsMenu.Keys.BackupReset) || outcomes.Busy(SettingsMenu.Keys.Backups);
 }

@@ -5,6 +5,7 @@ using Themia.Core.Model;
 using Themia.Core.Motion;
 using Themia.Core.Settings;
 using Themia.Core.Shell;
+using Themia.Core.Storage;
 using Themia.Sdk;
 
 namespace Themia.App.Shell;
@@ -207,6 +208,12 @@ internal sealed partial class DesktopWindow
         public void Import() => Host.Backup.Import(surface.WindowId);
 
         public void AskReset() => Host.Backup.AskReset(surface.WindowId);
+
+        public IReadOnlyList<LayoutBackup> Kept => Host.Backups.All();
+
+        public void BackUpNow() => Host.Backup.BackUpNow();
+
+        public void AskRestore(LayoutBackup backup) => Host.Backup.AskRestore(surface.WindowId, backup);
 
         // ---- [S-3580] About -----------------------------------------------------------------------
 

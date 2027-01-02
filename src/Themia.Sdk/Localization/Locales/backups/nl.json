@@ -1,0 +1,16 @@
+{
+  "backups.title": "Back-ups",
+  "backups.about": "Eén keer per dag en vóór grote wijzigingen opgeslagen",
+  "backups.now": "Nu back-up maken",
+  "backups.saved": "Back-up opgeslagen.",
+  "backups.restore": "Terugzetten",
+  "backups.restoreTitle": "Deze back-up terugzetten?",
+  "backups.restoreBody": "Hij vervangt je huidige weergaven, widgets en instellingen. Die worden eerst opgeslagen, dus je kunt terug.",
+  "backups.restored": "Back-up teruggezet. Wat je eerst had, staat ook in de lijst.",
+  "backups.reasonDaily": "Dagelijkse back-up",
+  "backups.reasonAsked": "Door jou opgeslagen",
+  "backups.reasonImport": "Vóór een import",
+  "backups.reasonReset": "Vóór opnieuw instellen",
+  "backups.reasonUpgrade": "Vóór een update",
+  "backups.reasonRestore": "Vóór terugzetten"
+}

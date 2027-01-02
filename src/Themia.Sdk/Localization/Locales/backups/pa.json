@@ -1,0 +1,16 @@
+{
+  "backups.title": "ਬੈਕਅੱਪ",
+  "backups.about": "ਦਿਨ ਵਿੱਚ ਇੱਕ ਵਾਰ ਅਤੇ ਵੱਡੀਆਂ ਤਬਦੀਲੀਆਂ ਤੋਂ ਪਹਿਲਾਂ ਸੰਭਾਲੇ ਜਾਂਦੇ ਹਨ",
+  "backups.now": "ਹੁਣੇ ਬੈਕਅੱਪ ਲਓ",
+  "backups.saved": "ਬੈਕਅੱਪ ਸੰਭਾਲਿਆ ਗਿਆ।",
+  "backups.restore": "ਬਹਾਲ ਕਰੋ",
+  "backups.restoreTitle": "ਇਹ ਬੈਕਅੱਪ ਬਹਾਲ ਕਰਨਾ ਹੈ?",
+  "backups.restoreBody": "ਇਹ ਤੁਹਾਡੇ ਮੌਜੂਦਾ ਵਿਊ, ਵਿਜੇਟ ਅਤੇ ਸੈਟਿੰਗਾਂ ਦੀ ਥਾਂ ਲੈਂਦਾ ਹੈ। ਉਹ ਪਹਿਲਾਂ ਸੰਭਾਲੇ ਜਾਂਦੇ ਹਨ, ਇਸ ਲਈ ਤੁਸੀਂ ਵਾਪਸ ਜਾ ਸਕਦੇ ਹੋ।",
+  "backups.restored": "ਬੈਕਅੱਪ ਬਹਾਲ ਹੋ ਗਿਆ। ਪਹਿਲਾਂ ਵਾਲੀ ਹਾਲਤ ਵੀ ਸੂਚੀ ਵਿੱਚ ਹੈ।",
+  "backups.reasonDaily": "ਰੋਜ਼ਾਨਾ ਬੈਕਅੱਪ",
+  "backups.reasonAsked": "ਤੁਸੀਂ ਸੰਭਾਲਿਆ",
+  "backups.reasonImport": "ਆਯਾਤ ਤੋਂ ਪਹਿਲਾਂ",
+  "backups.reasonReset": "ਰੀਸੈੱਟ ਤੋਂ ਪਹਿਲਾਂ",
+  "backups.reasonUpgrade": "ਅੱਪਡੇਟ ਤੋਂ ਪਹਿਲਾਂ",
+  "backups.reasonRestore": "ਬਹਾਲੀ ਤੋਂ ਪਹਿਲਾਂ"
+}

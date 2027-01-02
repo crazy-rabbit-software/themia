@@ -1,0 +1,16 @@
+{
+  "backups.title": "Nakala rudufu",
+  "backups.about": "Huhifadhiwa mara moja kwa siku na kabla ya mabadiliko makubwa",
+  "backups.now": "Hifadhi nakala sasa",
+  "backups.saved": "Nakala rudufu imehifadhiwa.",
+  "backups.restore": "Rejesha",
+  "backups.restoreTitle": "Rejesha nakala rudufu hii?",
+  "backups.restoreBody": "Inabadilisha mionekano, wijeti na mipangilio yako ya sasa. Hizo huhifadhiwa kwanza, hivyo unaweza kurudi.",
+  "backups.restored": "Nakala imerejeshwa. Hali uliyokuwa nayo pia ipo kwenye orodha.",
+  "backups.reasonDaily": "Nakala ya kila siku",
+  "backups.reasonAsked": "Umehifadhi wewe",
+  "backups.reasonImport": "Kabla ya kuleta",
+  "backups.reasonReset": "Kabla ya kuweka upya",
+  "backups.reasonUpgrade": "Kabla ya sasisho",
+  "backups.reasonRestore": "Kabla ya kurejesha"
+}

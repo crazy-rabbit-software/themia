@@ -1,0 +1,16 @@
+{
+  "backups.title": "Backups",
+  "backups.about": "Salvos uma vez por dia e antes de grandes mudanças",
+  "backups.now": "Fazer backup agora",
+  "backups.saved": "Backup salvo.",
+  "backups.restore": "Restaurar",
+  "backups.restoreTitle": "Restaurar este backup?",
+  "backups.restoreBody": "Ele substitui suas visualizações, widgets e configurações atuais. Eles são salvos antes, então você pode voltar atrás.",
+  "backups.restored": "Backup restaurado. O que você tinha antes também está na lista.",
+  "backups.reasonDaily": "Backup diário",
+  "backups.reasonAsked": "Salvo por você",
+  "backups.reasonImport": "Antes de uma importação",
+  "backups.reasonReset": "Antes de uma redefinição",
+  "backups.reasonUpgrade": "Antes de uma atualização",
+  "backups.reasonRestore": "Antes de uma restauração"
+}

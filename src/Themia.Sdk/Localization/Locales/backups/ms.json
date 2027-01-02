@@ -1,0 +1,16 @@
+{
+  "backups.title": "Sandaran",
+  "backups.about": "Disimpan sekali sehari dan sebelum perubahan besar",
+  "backups.now": "Sandarkan sekarang",
+  "backups.saved": "Sandaran disimpan.",
+  "backups.restore": "Pulihkan",
+  "backups.restoreTitle": "Pulihkan sandaran ini?",
+  "backups.restoreBody": "Ini menggantikan paparan, widget dan tetapan semasa anda. Semuanya disimpan dahulu, jadi anda boleh kembali.",
+  "backups.restored": "Sandaran dipulihkan. Keadaan sebelumnya juga ada dalam senarai.",
+  "backups.reasonDaily": "Sandaran harian",
+  "backups.reasonAsked": "Disimpan oleh anda",
+  "backups.reasonImport": "Sebelum import",
+  "backups.reasonReset": "Sebelum set semula",
+  "backups.reasonUpgrade": "Sebelum kemas kini",
+  "backups.reasonRestore": "Sebelum pemulihan"
+}

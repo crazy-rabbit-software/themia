@@ -137,6 +137,9 @@ public static partial class SettingsMenu
         public const string BackupExport = "backup/export";
         public const string BackupImport = "backup/import";
         public const string BackupReset = "backup/reset";
+
+        /// <summary>[S-24989] The backups' row: its list, and how the last save or restore went.</summary>
+        public const string Backups = "backup/list";
         public const string About = "about";
         public const string Uninstall = "uninstall";
     }

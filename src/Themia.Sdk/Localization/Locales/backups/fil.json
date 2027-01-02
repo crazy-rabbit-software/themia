@@ -1,0 +1,16 @@
+{
+  "backups.title": "Mga backup",
+  "backups.about": "Sine-save isang beses sa isang araw at bago ang malalaking pagbabago",
+  "backups.now": "Mag-back up ngayon",
+  "backups.saved": "Na-save ang backup.",
+  "backups.restore": "I-restore",
+  "backups.restoreTitle": "I-restore ang backup na ito?",
+  "backups.restoreBody": "Papalitan nito ang mga kasalukuyan mong view, widget at setting. Ise-save muna ang mga iyon, kaya makakabalik ka.",
+  "backups.restored": "Na-restore ang backup. Nasa listahan din ang dati mong ayos.",
+  "backups.reasonDaily": "Araw-araw na backup",
+  "backups.reasonAsked": "Ikaw ang nag-save",
+  "backups.reasonImport": "Bago ang pag-import",
+  "backups.reasonReset": "Bago ang pag-reset",
+  "backups.reasonUpgrade": "Bago ang update",
+  "backups.reasonRestore": "Bago ang pag-restore"
+}

@@ -1,0 +1,16 @@
+{
+  "backups.title": "बॅकअप",
+  "backups.about": "दिवसातून एकदा आणि मोठ्या बदलांपूर्वी जतन होतात",
+  "backups.now": "आता बॅकअप घ्या",
+  "backups.saved": "बॅकअप जतन झाला.",
+  "backups.restore": "पुनर्संचयित करा",
+  "backups.restoreTitle": "हा बॅकअप पुनर्संचयित करायचा?",
+  "backups.restoreBody": "हे तुमची सध्याची दृश्ये, विजेट आणि सेटिंग्ज बदलते. ती आधी जतन होतात, त्यामुळे तुम्ही परत जाऊ शकता.",
+  "backups.restored": "बॅकअप पुनर्संचयित झाला. आधीची स्थितीही यादीत आहे.",
+  "backups.reasonDaily": "दैनिक बॅकअप",
+  "backups.reasonAsked": "तुम्ही जतन केलेला",
+  "backups.reasonImport": "आयातीपूर्वी",
+  "backups.reasonReset": "रीसेटपूर्वी",
+  "backups.reasonUpgrade": "अपडेटपूर्वी",
+  "backups.reasonRestore": "पुनर्संचयनापूर्वी"
+}

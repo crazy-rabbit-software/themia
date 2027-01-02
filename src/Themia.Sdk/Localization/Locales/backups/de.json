@@ -1,0 +1,16 @@
+{
+  "backups.title": "Sicherungen",
+  "backups.about": "Einmal täglich und vor großen Änderungen gespeichert",
+  "backups.now": "Jetzt sichern",
+  "backups.saved": "Sicherung gespeichert.",
+  "backups.restore": "Wiederherstellen",
+  "backups.restoreTitle": "Diese Sicherung wiederherstellen?",
+  "backups.restoreBody": "Sie ersetzt deine aktuellen Ansichten, Widgets und Einstellungen. Diese werden vorher gesichert, du kannst also zurück.",
+  "backups.restored": "Sicherung wiederhergestellt. Der Stand davor ist auch in der Liste.",
+  "backups.reasonDaily": "Tägliche Sicherung",
+  "backups.reasonAsked": "Von dir gespeichert",
+  "backups.reasonImport": "Vor einem Import",
+  "backups.reasonReset": "Vor einem Zurücksetzen",
+  "backups.reasonUpgrade": "Vor einem Update",
+  "backups.reasonRestore": "Vor einer Wiederherstellung"
+}

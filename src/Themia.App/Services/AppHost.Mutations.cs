@@ -598,11 +598,12 @@ internal sealed partial class AppHost
     /// </para>
     /// </summary>
     /// <param name="read">What the file holds beside the settings: [S-24566] the drawings of its widgets, [S-24714] the local data of a Themia 1 file.</param>
-    public string? ImportState(AppState incoming, in ParseResult read, out string backup)
+    /// <param name="reason">What the backup of the current settings is for: an import, or [S-24988] another backup restored.</param>
+    public string? ImportState(AppState incoming, in ParseResult read, BackupReason reason, out string backup)
     {
         // Before the widgets that show it are built, and only once the current settings are kept.
         var old = read.FromThemiaOne;
-        var problem = ReplaceState(incoming, SettingsTransfer.ImportOccasion, out backup, old is null ? null : () => TakeThemiaOne(old));
+        var problem = ReplaceState(incoming, reason, out backup, old is null ? null : () => TakeThemiaOne(old));
         if (problem is null)
         {
             // The cards that name them hear of them.
@@ -614,21 +615,22 @@ internal sealed partial class AppHost
 
     /// <summary>
     /// Replace the whole state, keeping the current one beside the state file under
-    /// <paramref name="occasion"/>'s name first (<paramref name="backup"/>): an import ([S-497]) or a reset ([S-892]). The undo
+    /// <paramref name="reason"/>'s name first (<paramref name="backup"/>): an import ([S-497]) or a reset ([S-892]). The undo
     /// history starts again: there is no step from one whole profile to another.
     /// </summary>
     /// <param name="kept">Run once the current settings are kept and before they are replaced.</param>
-    private string? ReplaceState(AppState incoming, string occasion, out string backup, Action? kept = null)
+    private string? ReplaceState(AppState incoming, BackupReason reason, out string backup, Action? kept = null)
     {
         ArgumentNullException.ThrowIfNull(incoming);
 
-        backup = SettingsTransfer.BackupPath(_store.Path, DateTime.Now, occasion);
-        if (SettingsTransfer.WriteFile(State, backup) is { } problem)
+        backup = string.Empty;
+        if (_store.Backups.Keep(State, reason, out var saved) is { } problem)
         {
-            Log.Error(Scope, $"{occasion} cancelled: could not keep the current settings at {backup}");
+            Log.Error(Scope, $"{reason} cancelled: could not keep the current settings");
             return Str.Shell_Notice_BackupFailed.Format(("reason", problem));
         }
 
+        backup = Path.GetFileName(saved?.Path) ?? string.Empty;
         kept?.Invoke();
         Select(null);
         Clipboard.Clear();
@@ -654,14 +656,14 @@ internal sealed partial class AppHost
         // [S-889] The replacement threw and was taken back: the settings are the ones there were.
         if (!replaced)
         {
-            Log.Error(Scope, $"{occasion} failed and was taken back; the settings are as they were");
+            Log.Error(Scope, $"{reason} failed and was taken back; the settings are as they were");
             return Str.Shell_Notice_ChangeTakenBackBody.Text();
         }
 
         // The imported file carries its own per-display switches ([S-845]).
         ReconcileDisplays();
         _history?.Clear(State);
-        Log.Info(Scope, $"replaced the settings ({occasion}); the previous ones are at {backup}");
+        Log.Info(Scope, $"replaced the settings ({reason}); the previous ones are at {backup}");
         return null;
     }
 

@@ -1,0 +1,16 @@
+{
+  "backups.title": "బ్యాకప్‌లు",
+  "backups.about": "రోజుకు ఒకసారి, పెద్ద మార్పులకు ముందు సేవ్ అవుతాయి",
+  "backups.now": "ఇప్పుడే బ్యాకప్ చేయి",
+  "backups.saved": "బ్యాకప్ సేవ్ చేయబడింది.",
+  "backups.restore": "పునరుద్ధరించు",
+  "backups.restoreTitle": "ఈ బ్యాకప్‌ను పునరుద్ధరించాలా?",
+  "backups.restoreBody": "ఇది మీ ప్రస్తుత వీక్షణలు, విడ్జెట్‌లు, సెట్టింగ్‌లను భర్తీ చేస్తుంది. అవి ముందుగా సేవ్ అవుతాయి కాబట్టి మీరు తిరిగి వెళ్లవచ్చు.",
+  "backups.restored": "బ్యాకప్ పునరుద్ధరించబడింది. మునుపటి స్థితి కూడా జాబితాలో ఉంది.",
+  "backups.reasonDaily": "రోజువారీ బ్యాకప్",
+  "backups.reasonAsked": "మీరు సేవ్ చేసినది",
+  "backups.reasonImport": "దిగుమతికి ముందు",
+  "backups.reasonReset": "రీసెట్‌కు ముందు",
+  "backups.reasonUpgrade": "అప్‌డేట్‌కు ముందు",
+  "backups.reasonRestore": "పునరుద్ధరణకు ముందు"
+}

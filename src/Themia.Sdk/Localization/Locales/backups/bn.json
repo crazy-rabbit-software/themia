@@ -1,0 +1,16 @@
+{
+  "backups.title": "ব্যাকআপ",
+  "backups.about": "দিনে একবার এবং বড় পরিবর্তনের আগে সংরক্ষিত হয়",
+  "backups.now": "এখনই ব্যাকআপ নিন",
+  "backups.saved": "ব্যাকআপ সংরক্ষিত হয়েছে।",
+  "backups.restore": "পুনরুদ্ধার করুন",
+  "backups.restoreTitle": "এই ব্যাকআপ পুনরুদ্ধার করবেন?",
+  "backups.restoreBody": "এটি আপনার বর্তমান ভিউ, উইজেট ও সেটিংস প্রতিস্থাপন করে। সেগুলো আগে সংরক্ষিত হয়, তাই আপনি ফিরে যেতে পারবেন।",
+  "backups.restored": "ব্যাকআপ পুনরুদ্ধার হয়েছে। আগের অবস্থাও তালিকায় আছে।",
+  "backups.reasonDaily": "দৈনিক ব্যাকআপ",
+  "backups.reasonAsked": "আপনি সংরক্ষণ করেছেন",
+  "backups.reasonImport": "ইমপোর্টের আগে",
+  "backups.reasonReset": "রিসেটের আগে",
+  "backups.reasonUpgrade": "আপডেটের আগে",
+  "backups.reasonRestore": "পুনরুদ্ধারের আগে"
+}

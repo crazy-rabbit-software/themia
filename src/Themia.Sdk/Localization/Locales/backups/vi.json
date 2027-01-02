@@ -1,0 +1,16 @@
+{
+  "backups.title": "Bản sao lưu",
+  "backups.about": "Được lưu mỗi ngày một lần và trước các thay đổi lớn",
+  "backups.now": "Sao lưu ngay",
+  "backups.saved": "Đã lưu bản sao lưu.",
+  "backups.restore": "Khôi phục",
+  "backups.restoreTitle": "Khôi phục bản sao lưu này?",
+  "backups.restoreBody": "Bản này thay thế các dạng xem, tiện ích và cài đặt hiện tại của bạn. Chúng được lưu trước nên bạn có thể quay lại.",
+  "backups.restored": "Đã khôi phục. Trạng thái trước đó cũng có trong danh sách.",
+  "backups.reasonDaily": "Sao lưu hằng ngày",
+  "backups.reasonAsked": "Do bạn lưu",
+  "backups.reasonImport": "Trước khi nhập",
+  "backups.reasonReset": "Trước khi đặt lại",
+  "backups.reasonUpgrade": "Trước khi cập nhật",
+  "backups.reasonRestore": "Trước khi khôi phục"
+}

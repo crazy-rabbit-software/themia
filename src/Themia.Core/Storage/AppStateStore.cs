@@ -65,6 +65,7 @@ public sealed class AppStateStore : IAsyncDisposable
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         _path = path;
         _persists = persists;
+        Backups = new LayoutBackups(path, persists);
     }
 
     /// <summary>
@@ -83,6 +84,9 @@ public sealed class AppStateStore : IAsyncDisposable
 
     /// <summary>False for a <see cref="Detached"/> store: whatever is built over it must not touch the disk either ([S-2601]).</summary>
     public bool Persists => _persists;
+
+    /// <summary>[S-24985] The backups beside <see cref="Path"/>: whatever is about to rewrite the whole layout saves one first.</summary>
+    public LayoutBackups Backups { get; }
 
     /// <summary>
     /// [S-24322] True once <see cref="Load"/> found a file it was not let read. Nothing is written over it by this store: the
@@ -262,11 +266,7 @@ public sealed class AppStateStore : IAsyncDisposable
 
         if (File.Exists(_path))
         {
-            var backup = SettingsTransfer.BackupPath(_path, DateTime.Now, SettingsTransfer.UpgradeOccasion);
-            var temp = $"{backup}.tmp";
-            File.Copy(_path, temp, overwrite: true);
-            AtomicFile.Replace(temp, backup);
-            Log.Info(Scope, $"the state file of Themia 1.0.1 is kept at {backup}");
+            Backups.KeepFile(BackupReason.Upgrade);
         }
 
         _holdsOldFile = false;
@@ -285,6 +285,7 @@ public sealed class AppStateStore : IAsyncDisposable
 
             // Inside the same try: what cannot be kept is not written over, and the next save tries again.
             KeepOldFile();
+            Backups.BeforeWrite();
             await File.WriteAllBytesAsync(temp, snapshot.Json).ConfigureAwait(false);
 
             // Atomic swap: readers see either the old document or the new one, never a partial write.

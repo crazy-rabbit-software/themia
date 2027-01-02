@@ -1,0 +1,16 @@
+{
+  "backups.title": "Kwafin ajiya",
+  "backups.about": "Ana ajiyewa sau ɗaya a rana da kuma kafin manyan canje-canje",
+  "backups.now": "Ajiye kwafi yanzu",
+  "backups.saved": "An ajiye kwafin.",
+  "backups.restore": "Maido",
+  "backups.restoreTitle": "A maido da wannan kwafin?",
+  "backups.restoreBody": "Zai maye duba, widget da saitunanka na yanzu. Ana ajiye su tukuna, don haka za ka iya komawa.",
+  "backups.restored": "An maido da kwafin. Abin da kake da shi a da ma yana cikin jerin.",
+  "backups.reasonDaily": "Kwafin kullum",
+  "backups.reasonAsked": "Kai ka ajiye",
+  "backups.reasonImport": "Kafin shigo da fayil",
+  "backups.reasonReset": "Kafin sake saitawa",
+  "backups.reasonUpgrade": "Kafin sabuntawa",
+  "backups.reasonRestore": "Kafin maidowa"
+}

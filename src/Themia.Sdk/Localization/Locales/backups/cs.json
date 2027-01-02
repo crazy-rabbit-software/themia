@@ -1,0 +1,16 @@
+{
+  "backups.title": "Zálohy",
+  "backups.about": "Ukládají se jednou denně a před velkými změnami",
+  "backups.now": "Zálohovat teď",
+  "backups.saved": "Záloha uložena.",
+  "backups.restore": "Obnovit",
+  "backups.restoreTitle": "Obnovit tuto zálohu?",
+  "backups.restoreBody": "Nahradí tvoje současné pohledy, widgety a nastavení. Ty se předtím uloží, takže se můžeš vrátit.",
+  "backups.restored": "Záloha obnovena. Předchozí stav je také v seznamu.",
+  "backups.reasonDaily": "Denní záloha",
+  "backups.reasonAsked": "Uloženo tebou",
+  "backups.reasonImport": "Před importem",
+  "backups.reasonReset": "Před obnovením nastavení",
+  "backups.reasonUpgrade": "Před aktualizací",
+  "backups.reasonRestore": "Před obnovením zálohy"
+}

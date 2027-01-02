@@ -1,0 +1,16 @@
+{
+  "backups.title": "バックアップ",
+  "backups.about": "1 日 1 回と大きな変更の前に保存されます",
+  "backups.now": "今すぐバックアップ",
+  "backups.saved": "バックアップを保存しました。",
+  "backups.restore": "復元",
+  "backups.restoreTitle": "このバックアップを復元しますか?",
+  "backups.restoreBody": "現在のビュー、ウィジェット、設定が置き換えられます。先に保存されるので、元に戻せます。",
+  "backups.restored": "バックアップを復元しました。以前の状態も一覧にあります。",
+  "backups.reasonDaily": "毎日のバックアップ",
+  "backups.reasonAsked": "手動で保存",
+  "backups.reasonImport": "インポートの前",
+  "backups.reasonReset": "リセットの前",
+  "backups.reasonUpgrade": "更新の前",
+  "backups.reasonRestore": "復元の前"
+}

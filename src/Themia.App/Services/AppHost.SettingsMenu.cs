@@ -2,6 +2,7 @@ using Themia.App.Interop;
 using Themia.Core.Diagnostics;
 using Themia.Core.Model;
 using Themia.Core.Shell;
+using Themia.Core.Storage;
 using Themia.Core.Widgets;
 
 namespace Themia.App.Services;
@@ -51,6 +52,9 @@ internal sealed partial class AppHost
     /// <summary>[S-3575] What settings › Back up &amp; reset does to the settings file.</summary>
     public SettingsBackup Backup { get; }
 
+    /// <summary>[S-24985] The backups of the settings: whatever rewrites the whole layout saves one here first.</summary>
+    public LayoutBackups Backups => _store.Backups;
+
     /// <summary>[S-3572] [S-3576] How what the settings' lines started went, said under each, on every display.</summary>
     public Themia.Core.Settings.SettingsOutcomes SettingsOutcomes { get; } = new();
 
@@ -64,6 +68,7 @@ internal sealed partial class AppHost
     public void SettingsMenuOpened()
     {
         _settingsMenus++;
+        Backups.Forget();
         ReadStartup();
         AccountsMenu.Opened();
         LicenceMenu.Opened();
@@ -138,7 +143,7 @@ internal sealed partial class AppHost
         }
         else if (!_dispatcher.TryEnqueue(() => action()))
         {
-            Log.Warn(Scope, "a change of start with Windows was not shown: the dispatcher is shutting down");
+            Log.Warn(Scope, "a change of what the settings show was not drawn: the dispatcher is shutting down");
         }
     }
 

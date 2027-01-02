@@ -223,9 +223,10 @@ public sealed class SettingsTransferTests : IDisposable
     [Fact]
     public void S497_the_backup_sits_beside_the_state_file_named_for_the_moment()
     {
-        var path = SettingsTransfer.BackupPath(
+        var path = LayoutBackups.PathFor(
             Path.Combine("C:", "data", "state.json"),
-            new DateTime(2026, 10, 4, 9, 5, 7));
+            new DateTime(2026, 10, 4, 9, 5, 7),
+            BackupReason.Import);
 
         Assert.Equal(Path.Combine("C:", "data", "state.before-import-20261004-090507.json"), path);
     }

@@ -1,0 +1,16 @@
+{
+  "backups.title": "Резервні копії",
+  "backups.about": "Зберігаються раз на день і перед великими змінами",
+  "backups.now": "Створити копію зараз",
+  "backups.saved": "Резервну копію збережено.",
+  "backups.restore": "Відновити",
+  "backups.restoreTitle": "Відновити цю резервну копію?",
+  "backups.restoreBody": "Вона замінить твої поточні вигляди, віджети й параметри. Спершу їх буде збережено, тож можна повернутися.",
+  "backups.restored": "Копію відновлено. Те, що було раніше, теж є в списку.",
+  "backups.reasonDaily": "Щоденна копія",
+  "backups.reasonAsked": "Збережено тобою",
+  "backups.reasonImport": "Перед імпортом",
+  "backups.reasonReset": "Перед скиданням",
+  "backups.reasonUpgrade": "Перед оновленням",
+  "backups.reasonRestore": "Перед відновленням"
+}

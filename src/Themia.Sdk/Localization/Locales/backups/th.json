@@ -1,0 +1,16 @@
+{
+  "backups.title": "ข้อมูลสำรอง",
+  "backups.about": "บันทึกวันละครั้งและก่อนการเปลี่ยนแปลงใหญ่",
+  "backups.now": "สำรองตอนนี้",
+  "backups.saved": "บันทึกข้อมูลสำรองแล้ว",
+  "backups.restore": "กู้คืน",
+  "backups.restoreTitle": "กู้คืนข้อมูลสำรองนี้หรือไม่",
+  "backups.restoreBody": "ข้อมูลนี้จะแทนที่มุมมอง วิดเจ็ต และการตั้งค่าปัจจุบันของคุณ ซึ่งจะถูกบันทึกไว้ก่อน คุณจึงย้อนกลับได้",
+  "backups.restored": "กู้คืนแล้ว สิ่งที่คุณมีก่อนหน้านี้อยู่ในรายการด้วย",
+  "backups.reasonDaily": "สำรองรายวัน",
+  "backups.reasonAsked": "คุณบันทึกเอง",
+  "backups.reasonImport": "ก่อนนำเข้า",
+  "backups.reasonReset": "ก่อนรีเซ็ต",
+  "backups.reasonUpgrade": "ก่อนอัปเดต",
+  "backups.reasonRestore": "ก่อนกู้คืน"
+}

@@ -1,0 +1,16 @@
+{
+  "backups.title": "Sauvegardes",
+  "backups.about": "Enregistrées une fois par jour et avant les grands changements",
+  "backups.now": "Sauvegarder maintenant",
+  "backups.saved": "Sauvegarde enregistrée.",
+  "backups.restore": "Restaurer",
+  "backups.restoreTitle": "Restaurer cette sauvegarde ?",
+  "backups.restoreBody": "Elle remplace vos vues, widgets et paramètres actuels. Ils sont d’abord sauvegardés, vous pouvez donc revenir en arrière.",
+  "backups.restored": "Sauvegarde restaurée. L’état précédent est aussi dans la liste.",
+  "backups.reasonDaily": "Sauvegarde quotidienne",
+  "backups.reasonAsked": "Enregistrée par vous",
+  "backups.reasonImport": "Avant une importation",
+  "backups.reasonReset": "Avant une réinitialisation",
+  "backups.reasonUpgrade": "Avant une mise à jour",
+  "backups.reasonRestore": "Avant une restauration"
+}

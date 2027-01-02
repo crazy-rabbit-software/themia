@@ -1,0 +1,16 @@
+{
+  "backups.title": "Kopie zapasowe",
+  "backups.about": "Zapisywane raz dziennie i przed dużymi zmianami",
+  "backups.now": "Utwórz kopię teraz",
+  "backups.saved": "Kopia zapasowa zapisana.",
+  "backups.restore": "Przywróć",
+  "backups.restoreTitle": "Przywrócić tę kopię zapasową?",
+  "backups.restoreBody": "Zastąpi bieżące widoki, widżety i ustawienia. Najpierw zostaną one zapisane, więc można do nich wrócić.",
+  "backups.restored": "Kopia przywrócona. Poprzedni stan też jest na liście.",
+  "backups.reasonDaily": "Kopia codzienna",
+  "backups.reasonAsked": "Zapisana przez ciebie",
+  "backups.reasonImport": "Przed importem",
+  "backups.reasonReset": "Przed zresetowaniem",
+  "backups.reasonUpgrade": "Przed aktualizacją",
+  "backups.reasonRestore": "Przed przywróceniem"
+}
