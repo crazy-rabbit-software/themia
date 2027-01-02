@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Themia.App.Widgets;
 using Themia.Core.Geometry;
+using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Settings;
 using Themia.Core.Storage;
@@ -147,7 +148,9 @@ public sealed class SizeFollowsCardTests
 
         // The walk reads the widgets' menus at all: a vocabulary change that hid them would pass empty.
         Assert.True(built > 100, $"only {built} menus built");
-        var found = lines.Where(l => SizeWords.Any(w => l.EndsWith(" › " + w, StringComparison.Ordinal))).ToList();
+
+        // [S-25001] A fence's rule by a file's size is no size of the widget.
+        var found = lines.Where(l => SizeWords.Any(w => l.EndsWith(" › " + w, StringComparison.Ordinal)) && !(l.StartsWith("fence", StringComparison.Ordinal) && l.EndsWith(" › " + Str.Desktop_Menu_Sort_Size.Text(), StringComparison.Ordinal))).ToList();
         Assert.True(found.Count == 0, "a widget's menu sets its size (the card's size is the user's): " + string.Join("; ", found));
     }
 
