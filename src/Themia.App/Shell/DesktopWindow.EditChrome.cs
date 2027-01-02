@@ -416,8 +416,8 @@ internal sealed partial class DesktopWindow
         }
     }
 
-    /// <summary>[S-23581] The local grid round where a placement's or a hand-off's widgets would land here, as round a move's; gone with the ghost.</summary>
-    private void ShowGhostGrid(IReadOnlyList<GhostOutline> outlines)
+    /// <summary>[S-23581] The local grid round where a placement's or a hand-off's widgets would land here, as round a move's; gone with the ghost. <paramref name="fenced"/>: a fence takes its icons.</summary>
+    private void ShowGhostGrid(IReadOnlyList<GhostOutline> outlines, bool fenced)
     {
         if (outlines.Count == 0)
         {
@@ -427,9 +427,9 @@ internal sealed partial class DesktopWindow
 
         _ghostGrid = true;
 
-        // [S-25109] Icons about to be placed where the view's stand in cells: those they land in.
+        // [S-25109] Icons about to be placed where the view's stand in cells: those they land in, none in a fence.
         var held = Enumerable.Range(0, outlines.Count).ToDictionary(i => "ghost:" + i, i => outlines[i].Rect, StringComparer.Ordinal);
-        var cells = AppHost.IconLanding(this, held, joining: [.. held.Keys.Where((_, i) => outlines[i].Config is IDesktopItemConfig)]);
+        var cells = AppHost.IconLanding(this, held, joining: fenced ? [] : [.. held.Keys.Where((_, i) => outlines[i].Config is IDesktopItemConfig)]);
         ShowLocalGrid(BlockGeometry.Bounds([.. outlines.Select(o => o.Rect)]), cells: [.. cells.Values], rest: Rest(held, cells));
     }
 

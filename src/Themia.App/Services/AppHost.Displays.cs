@@ -535,7 +535,7 @@ internal sealed partial class AppHost
             window.ShowHandOffRefused(ReferenceEquals(window, target) ? refused : null, cursor);
             if (ReferenceEquals(window, target) && refused is null)
             {
-                window.AimAt(cursor, payload);
+                window.AimAt(cursor, payload, dragged: true);
             }
             else
             {

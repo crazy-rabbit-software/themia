@@ -498,4 +498,114 @@ public sealed class IconGridTests
         var down = KeyboardNudge.Move(right, NudgeDirection.Down, NudgeStep.Cell, Screen, step);
         Assert.Equal(cells.Box(cells.Cell(1, 1)), GridBoxes.Cells(down[0], view.Design.Grid).Box);
     }
+
+    // ---- where the other ways to move icons meet it ------------------------------------------------------------------
+
+    private static string Key(string name) => @"C:\Desk\" + name;
+
+    private static IEnumerable<WidgetInstance> Loose(ViewState view) => DesktopFences.FreeIcons(view.Design);
+
+    /// <summary>Every free icon in a cell of its own.</summary>
+    private static void AssertInCells(ViewState view)
+    {
+        var cells = IconCells.Of(view.Design, Screen)!.Value;
+        var on = Loose(view).Select(w => cells.On(Box(w, view))).ToList();
+        Assert.DoesNotContain(null, on);
+        Assert.Equal(on.Count, on.Distinct().Count());
+    }
+
+    [Fact]
+    public void S25108_a_fence_made_from_selected_icons_moves_none_of_the_others_out_of_its_cell()
+    {
+        var random = new Random(25163);
+        foreach (var spacing in Spacings)
+        {
+            foreach (var size in Sizes)
+            {
+                for (var round = 0; round < 12; round++)
+                {
+                    var view = View();
+                    (view.IconSpacing, view.IconSize) = (spacing, size);
+                    var cells = IconCells.Of(view.Design, Screen)!.Value;
+                    var at = Enumerable.Range(0, Math.Min(40, cells.Count)).OrderBy(_ => random.Next()).Take(18).ToList();
+                    foreach (var cell in at)
+                    {
+                        Icon(view, "i" + cell, cells.Box(cell));
+                    }
+
+                    Settled(view);
+                    AssertInCells(view);
+                    List<string> keys = [.. at.Take(2 + (round % 6)).Select(cell => Key("i" + cell))];
+                    var others = Boxes(view).Where(b => !keys.Contains(Key(b.Key))).ToDictionary(StringComparer.Ordinal);
+
+                    var config = new FenceFake();
+                    var fence = new WidgetInstance { Id = "made", Config = config, Rect = DesktopFences.RoundSelection(view.Design, keys, keys[0], (0.5, 0.5), config, WidgetGround.Card, Screen)!.Value };
+                    var ordered = DesktopFences.AsTheyStand(view.Design, keys);
+                    view.Add(fence);
+                    DesktopFences.MoveIn(view.Design, fence.Id, ordered, 0);
+                    DesktopFences.StepAside(view.Design, fence.Id, Screen);
+                    DesktopFences.Lay(view.Design, Screen);
+                    Settled(view, null, fence.Id);
+
+                    Assert.Equal(keys.Order(StringComparer.Ordinal), config.Items.Order(StringComparer.Ordinal));
+                    Assert.Equal(others, Boxes(view).Where(b => others.ContainsKey(b.Key)).ToDictionary(StringComparer.Ordinal));
+                    AssertInCells(view);
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S25108_icons_a_fence_sorts_in_leave_their_cells_and_the_rest_stay_in_theirs()
+    {
+        var view = View();
+        var cells = Cells(Screen);
+        foreach (var (name, cell) in new[] { ("a.png", 0), ("b.txt", 1), ("c.png", 2), ("d.txt", 3) })
+        {
+            Icon(view, name, cells.Box(cell));
+        }
+
+        var fence = Card(view, "pictures", new CellBox(100, 20, 40, 30));
+        ((FenceFake)fence.Config).Rules = new FenceRuleSet { Types = [FenceFileType.Images] };
+        Settled(view);
+        var before = Boxes(view);
+        var state = new AppState { Views = [view], ActiveViewId = view.Id };
+        IReadOnlyList<DesktopItem> listing = [.. new[] { "a.png", "b.txt", "c.png", "d.txt" }.Select(n => new DesktopItem(Key(n), n, DesktopItemKind.File))];
+
+        Assert.Equal([(view, 2)], DesktopFences.SortNow(state, view.Arrangement, "pictures", listing, key => DesktopViews.Take(state, key)));
+        DesktopFences.Lay(view.Design, Screen);
+        Settled(view);
+
+        Assert.Equal(["b.txt", "d.txt"], Loose(view).Select(w => w.Id).Order(StringComparer.Ordinal));
+        Assert.All(Loose(view), w => Assert.Equal(before[w.Id], Box(w, view)));
+
+        // A new file takes the first cell they left.
+        var spot = DesktopGrid.Arrive(DesktopGrid.Occupied(view.Design), DesktopGrid.IconSize(view.IconLook.Cell, Screen), null, null, Screen, IconCells.Of(view.Design, Screen));
+        Assert.Equal(cells.Box(0), GridBoxes.Cells(spot!.Value, view.Design.Grid).Box);
+    }
+
+    [Fact]
+    public void S25103_icons_moved_to_a_view_with_the_grid_on_stand_in_its_free_cells()
+    {
+        var (from, to) = (View(on: false), View());
+        var cells = Cells(Screen);
+        Icon(to, "there", cells.Box(0));
+        Settled(to);
+
+        // One over the icon that is there, one beside a cell, and one a fence held.
+        Icon(from, "over", cells.Box(0));
+        Icon(from, "beside", new CellBox(cells.Box(20).X + 3, cells.Box(20).Y + 2, cells.Box(20).W, cells.Box(20).H));
+        Icon(from, "held", new CellBox(103, 24, 8, 10));
+        ((FenceFake)Card(from, "fence", new CellBox(100, 20, 40, 30)).Config).Items.Add(Key("held"));
+        var state = new AppState { Views = [from, to], ActiveViewId = from.Id };
+
+        Assert.Equal(3, DesktopViews.MoveTo(state, to, [Key("over"), Key("beside"), Key("held")], Screen));
+        Settled(to, null, "over", "beside", "held");
+
+        Assert.Empty(Loose(from));
+        Assert.Equal(4, Loose(to).Count());
+        Assert.Equal(cells.Box(0), Box(to.Design.Find("there")!, to));
+        Assert.Equal(20, cells.On(Box(to.Design.Find("beside")!, to)));
+        AssertInCells(to);
+    }
 }

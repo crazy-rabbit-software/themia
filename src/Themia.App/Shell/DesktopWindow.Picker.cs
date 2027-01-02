@@ -174,13 +174,16 @@ internal sealed partial class DesktopWindow
     internal PlacementSizes SizesNow
         => new(WidgetScale.Effective(_host.State.MonitorScales.TryGetValue(_monitor.Id, out var own) ? own : 1.0, 1.0));
 
-    /// <summary>[S-423] The ghost of <paramref name="payload"/> with the pointer at a physical screen point of this display.</summary>
-    public void AimAt(Win32.Point cursor, PlacementPayload payload)
+    /// <summary>
+    /// [S-423] The ghost of <paramref name="payload"/> with the pointer at a physical screen point of this display.
+    /// <paramref name="dragged"/>: a move let go here lands in the fence under the pointer ([S-25040]), which a placement does not.
+    /// </summary>
+    public void AimAt(Win32.Point cursor, PlacementPayload payload, bool dragged = false)
     {
         ArgumentNullException.ThrowIfNull(payload);
 
         var (x, y) = FractionOf(cursor);
-        _ = Aim(payload, x, y); // ignore: drawn
+        _ = Aim(payload, x, y, fenced: dragged && FenceUnder(ToContent(cursor.X, cursor.Y)) is not null); // ignore: drawn
     }
 
     /// <summary>Where the ghost was last aimed.</summary>
@@ -189,7 +192,7 @@ internal sealed partial class DesktopWindow
     /// <summary>
     /// [S-423] The ghost of <paramref name="payload"/> aimed at a point of the layout shown here; [S-14916] off the gallery its own cards are the ghost. What it drew.
     /// </summary>
-    private IReadOnlyList<GhostOutline> Aim(PlacementPayload payload, double x, double y)
+    private IReadOnlyList<GhostOutline> Aim(PlacementPayload payload, double x, double y, bool fenced = false)
     {
         var outlines = payload.Outlines(x, y, Metrics, SizesNow);
         _aimed = (x, y);
@@ -199,7 +202,7 @@ internal sealed partial class DesktopWindow
         }
 
         // [S-23581] The local grid round where they would land, as round a move.
-        ShowGhostGrid(outlines);
+        ShowGhostGrid(outlines, fenced);
         return outlines;
     }
 

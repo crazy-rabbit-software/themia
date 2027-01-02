@@ -14,7 +14,8 @@ namespace Themia.App.Shell.Gallery;
 /// <summary>
 /// [S-25035] [S-25039] [S-25040] Debug only: <c>--check switch 1 &lt;out.txt&gt; --hold</c>. On a real host with two displays side by
 /// side, off-screen: what is held at a side edge goes on to another view with the display, lands there as one undo step, goes back
-/// with Escape and goes round to where it began; the edge beside the other display is none. The wait is skipped, not waited for.
+/// with Escape and goes round to where it began; the edge beside the other display is none. [S-25109] Where that view has its icon grid on, the
+/// cell outlined is the one it lands in, and over a fence, here or on the other display, none is. The wait is skipped, not waited for.
 /// </summary>
 internal static class HoldOnCheck
 {
@@ -158,6 +159,67 @@ internal static class HoldOnCheck
             host.Undo();
             await Ready("the icon undone").ConfigureAwait(true);
             report.Expect(On(icon.Id) == "Home", $"one undo brings it back to {On(icon.Id)}");
+
+            // [S-25109] The same onto a view with its icon grid on: its cell outlined, none over a fence, which takes the icon.
+            host.SetIconGrid(views[1].Id, true);
+            await Ready("the icon grid on").ConfigureAwait(true);
+            var (fenceX, fenceY) = ((0.60 + 0.12) * 1920, (0.50 + 0.15) * 1032);
+            async Task HoldOnToAsync(int edges, string view)
+            {
+                host.ShowView(left, views[0].Id);
+                await Ready("the first view again").ConfigureAwait(true);
+                Hold(icon.Id);
+                To(900, 300);
+                To(4, 300);
+                for (var i = 0; i < edges; i++)
+                {
+                    _ = await OnAsync().ConfigureAwait(true);
+                }
+
+                report.Expect(Shown() == view, $"held on, the display shows {Shown()}");
+            }
+
+            CellBox Cell(FracRect rect) => GridBoxes.Cells(rect, surface.Layout.Grid).Box;
+            bool InFence(int display) => Themia.Core.Desktop.DesktopFences.FenceAt(stand.Surfaces[display].Layout, icon.Id) is not null;
+
+            await HoldOnToAsync(2, "Work").ConfigureAwait(true);
+            To(fenceX, fenceY);
+            var over = surface.IconCellsForCheck.Count;
+            To(700, 420);
+            var outlined = surface.IconCellsForCheck;
+            if (outPath is not null)
+            {
+                await RenderHarness.SaveAsync(surface.DebugRoot, Path.ChangeExtension(outPath, ".grid.png"), Scope).ConfigureAwait(true);
+            }
+
+            surface.CommitMove(held);
+            await Ready("the icon let go over a cell").ConfigureAwait(true);
+            var stands = surface.CardFor(icon.Id)?.Model.Rect;
+            report.Expect(over == 0 && outlined is [var one] && stands is { } lies && Cell(one) == Cell(lies) && On(icon.Id) == "Work",
+                $"[S-25109] over a fence {over} cells are outlined, beside it {string.Join(" ", outlined.Select(Cell))}, and let go it stands in {(stands is { } s ? Cell(s) : null)}");
+            host.Undo();
+
+            await HoldOnToAsync(2, "Work").ConfigureAwait(true);
+            To(fenceX, fenceY);
+            surface.CommitMove(held);
+            await Ready("the icon let go over the fence").ConfigureAwait(true);
+            report.Expect(On(icon.Id) == "Work" && InFence(0) && surface.IconCellsForCheck.Count == 0, $"[S-25108] let go over the fence it is in it {InFence(0)}, on {On(icon.Id)}");
+            host.Undo();
+
+            await HoldOnToAsync(1, "Music").ConfigureAwait(true);
+            To(1920 + 700, 420);
+            var (beside, here) = (stand.Surfaces[1].IconCellsForCheck.Count, surface.IconCellsForCheck.Count);
+            To(1920 + fenceX, fenceY);
+            over = stand.Surfaces[1].IconCellsForCheck.Count;
+            surface.CommitMove(held);
+            await Ready("the icon let go on the other display's fence").ConfigureAwait(true);
+            report.Expect((beside, here, over) is (1, 0, 0) && On(icon.Id) == "Work" && InFence(1),
+                $"[S-25109] on the other display {beside} cell is outlined beside its fence ({here} on this one) and {over} over it; let go there it is in the fence {InFence(1)}, on {On(icon.Id)}");
+            host.Undo();
+            await Ready("the last undone").ConfigureAwait(true);
+            report.Expect(On(icon.Id) == "Home", $"one undo brings it back to {On(icon.Id)}");
+            host.ShowView(left, views[1].Id);
+            await Ready("the next view again").ConfigureAwait(true);
 
             // The keys: they stay where they are, view after view.
             host.DesktopTakeKeys(surface);

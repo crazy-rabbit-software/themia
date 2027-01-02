@@ -1057,11 +1057,12 @@ module's own.
   more rows than the view's own screen, a few cells have none in the arrangement: the icon stands in the one next to it. Tests `IconGridHostTests.S25106_`.
 - **[S-25107]** **More icons than cells**: those without one stand on the last cells, from the end backwards, a tile further in than the icon under them, so a strip of both
   is in sight and takes a click. Each goes to a cell as soon as one is free. Nothing leaves the screen and nothing is hidden. Tests `IconGridTests.S25107_`.
-- **[S-25108]** **A fence's icons are the fence's** to lay, grid on or off ([S-19950]). Tests `IconGridTests.S25108_`.
+- **[S-25108]** **A fence's icons are the fence's** to lay, grid on or off ([S-19950]). A fence made from selected icons ([S-13008]) or sorting some in ([S-25006]) moves
+  none of the others out of its cell. Tests `IconGridTests.S25108_`.
 - **[S-25109]** **The cells are outlined while icons are held** (`IconCellsOverlay`): a quiet accent outline for each, in place of the tile grid round a move ([S-11890]), at the
   cell the drop will take (`DesktopIconGrid.Landing`, the same rule). In and out of edit mode, for icons dragged from another view or display and
-  for icons being placed. The icons themselves follow the pointer in tiles as ever. A widget held with them keeps the tile grid. **In edit mode an arrow moves by a
-  cell** ([S-1970]) when a free icon is among the selected, all of them together. Tests `IconGridTests.S25109_`; `--check desk-files --part grid` runs all of it on the real desktop window and draws it.
+  for icons being placed. Over a fence none is outlined, on another view or display either: the fence takes them ([S-25040]). The icons themselves follow the pointer in tiles as ever. A widget held with them keeps the tile grid. **In edit mode an arrow moves by a
+  cell** ([S-1970]) when a free icon is among the selected, all of them together. Tests `IconGridTests.S25109_`; `--check desk-files --part grid` runs all of it on the real desktop window and draws it; `--check switch 1 <out> --hold` onto another view and another display, beside a fence and over it.
 - **[S-5596]** **The sort is remembered** (`Desktop.Sort` in the state document, a `DesktopSortBy`, Name in
   a new state: the order new items are laid out in; a number that names none repaired to Name, logged):
   a Sort by line stores it in the change that arranges the icons, and **Sort by › marks it with
