@@ -1,5 +1,6 @@
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
+using Themia.App.Services;
 using Themia.Core.Diagnostics;
 using Themia.Core.Model;
 using Themia.Core.Shell;
@@ -103,7 +104,7 @@ internal static partial class RenderCommands
         _ = dispatcher.TryEnqueue(async () =>
         {
             Environment.ExitCode = RenderCommandLine.Outcome(await RunAsync(app, dispatcher, asked).ConfigureAwait(true), _unhandled);
-            app.Exit();
+            AppEnd.Exit(app);
         });
         return true;
     }

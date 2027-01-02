@@ -1084,6 +1084,9 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
   flyout opened from code goes through `FlyoutShow.At`: refused, it is tried once more on the next frame (`SecondTry`), then given up with a line in the log, and whoever waits for
   it to close is told. Tests `SecondTryTests.S25165_`.
 - **[S-25166]** **A menu leaves nothing behind**: closed, one with a bar lets its lines go, which held it and the two windows it stood in for as long as Themia ran. `--check menu-handles` opens one with a bar, one with a search box and one without 200 times each and counts the windows and handles.
+- **[S-25167]** **Themia ends when it is told to** (`AppEnd`, the one way out of the app and of a check): WinUI waits on its way out for its own work in the background, and one
+  begun as the last widgets went may never end. Everything is saved by then, so after 5 s the process ends by itself, with a line in the log. `--check desk-files --part clicks`
+  stood for good there.
 - **[S-25163]** **Create fence from selection in edit mode** (owner, 2027-01-02: "create fence from selection is not available in edit mode"): in the menu
   of a selected widget while several desktop icons are among the selected, by the code and the rules of the locked desktop's ([S-13008], [S-24965],
   [S-24966]). Other widgets selected with them stay where they are, as an area drawn over both takes the icons alone ([S-13018]). One undo step; the
@@ -1263,7 +1266,8 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
   quite a while until the topbar divider shows up for example"): the bar of icons and the list under it are two windows, and WinUI slid the list
   out from under the bar for a quarter of a second, their dividing line last, and the bar in by itself. A menu with a bar now opens and closes with
   no move at all (`ItemMenu`'s `BarMenu`, the one place such a menu is built); a plain list keeps Windows' one move of the whole menu.
-  `--check menu-ground` opens each kind three times in windows of its own and compares every picture from the first to the last, PASS or FAIL;
+  `--check menu-ground` opens each kind three times in windows of its own and compares every picture from the first to the last, PASS or FAIL
+  (the first is taken a frame after the bar's window stands: WinUI makes the list's one in the frame after);
   the ring that says where the keys go is left out, Windows draws it a frame after the menu took them.
 - **[S-1757]** A picture costs kilobytes: it is rasterized at the 16-DIP icon slot at its screen's scale, rounded up
   and at most 64 px (`MenuArtRules.RasterPixels`), and decoded once per theme and raster size into one source every

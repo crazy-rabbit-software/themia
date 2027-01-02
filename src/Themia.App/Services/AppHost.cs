@@ -514,7 +514,7 @@ internal sealed partial class AppHost : IDisposable
                 }
             }
 
-            Microsoft.UI.Xaml.Application.Current.Exit();
+            AppEnd.Exit(Microsoft.UI.Xaml.Application.Current);
         });
     }
 
