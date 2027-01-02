@@ -45,7 +45,7 @@ public sealed partial class AppPreferences
     public OpenItemsWith OpenItems { get; set; } = OpenItemsWith.Windows;
 
     /// <summary>[S-25086] The system-wide key that shows the desktop over the open windows.</summary>
-    public PeekKey PeekKey { get; set; } = PeekKey.WinShiftW;
+    public PeekKey PeekKey { get; set; } = PeekKey.WinCtrlW;
 
     public AppPreferences Clone() => new()
     {

@@ -370,7 +370,7 @@
     "desktopOpens": "",
     "desktopOpensWith": "",
     "openItems": "Windows",
-    "peekKey": "WinShiftW"
+    "peekKey": "WinCtrlW"
   },
   "disabledMonitors": [],
   "displaysWithoutIcons": [],

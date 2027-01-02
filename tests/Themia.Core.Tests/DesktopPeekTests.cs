@@ -90,7 +90,7 @@ public sealed class DesktopPeekTests
     [Fact]
     public void S25086_every_key_is_registered_as_it_is_written_and_off_takes_none()
     {
-        Assert.Equal(PeekKey.WinShiftW, new AppPreferences().PeekKey);
+        Assert.Equal(PeekKey.WinCtrlW, new AppPreferences().PeekKey);
         Assert.Null(PeekKeys.Binding(PeekKey.Off));
         Assert.Null(PeekKeys.Chord(PeekKey.Off));
 
@@ -112,12 +112,12 @@ public sealed class DesktopPeekTests
     {
         var preferences = new AppPreferences { PeekKey = (PeekKey)99 };
         Assert.Single(preferences.Repair());
-        Assert.Equal(PeekKey.WinShiftW, preferences.PeekKey);
+        Assert.Equal(PeekKey.WinCtrlW, preferences.PeekKey);
 
         var incoming = AppState.CreateDefault();
         incoming.Preferences.PeekKey = PeekKey.Off;
         Assert.Contains(SettingsTransfer.Compare(Locale.En, AppState.CreateDefault(), incoming),
-            line => line.Contains("Show the desktop over windows", StringComparison.Ordinal) && line.Contains("Win+Shift+W", StringComparison.Ordinal) && line.Contains("Off", StringComparison.Ordinal));
+            line => line.Contains("Show the desktop over windows", StringComparison.Ordinal) && line.Contains("Win+Ctrl+W", StringComparison.Ordinal) && line.Contains("Off", StringComparison.Ordinal));
     }
 
     [Fact]

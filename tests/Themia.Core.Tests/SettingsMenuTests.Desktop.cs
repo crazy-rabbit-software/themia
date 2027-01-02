@@ -69,8 +69,8 @@ public sealed partial class SettingsMenuTests
     {
         var host = new FakeHost();
         var line = DesktopLine<SettingsChoice>(host, SettingsMenu.Keys.PeekKey);
-        Assert.Equal("Win+Shift+W", line.Value);
-        Assert.Equal(["Win+Shift+W", "Win+Shift+D", "Win+Ctrl+W", "Win+F9", "Ctrl+Alt+D", "Off"], line.Options.Select(o => o.Text));
+        Assert.Equal("Win+Ctrl+W", line.Value);
+        Assert.Equal(["Win+Ctrl+W", "Win+Shift+W", "Win+Shift+D", "Win+F9", "Ctrl+Alt+D", "Off"], line.Options.Select(o => o.Text));
         Assert.DoesNotContain(SettingsMenu.General(host), l => l.Key == SettingsMenu.Keys.PeekKey + "/taken");
 
         host.PeekKeyTaken = true;

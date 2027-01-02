@@ -36,7 +36,7 @@ public sealed partial class AppPreferences
 
         if (!Enum.IsDefined(PeekKey))
         {
-            PeekKey = PeekKey.WinShiftW;
+            PeekKey = PeekKey.WinCtrlW;
             repairs.Add("unknown key for the desktop over the windows; the default");
         }
 

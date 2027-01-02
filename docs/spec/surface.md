@@ -545,7 +545,7 @@ key from the app the user is typing in, but the global hotkeys below.
 |---|---|---|
 | Anywhere | Ctrl+Alt+W | Toggle edit mode ([S-65], global hotkey) |
 | Anywhere | Ctrl+Alt+Shift+W | Edit mode with the add menu open ([S-1998], global hotkey) |
-| Anywhere | Win+Shift+W | The desktop over the windows, and back; the user's to change ([S-25086], global hotkey) |
+| Anywhere | Win+Ctrl+W | The desktop over the windows, and back; the user's to change ([S-25086], global hotkey) |
 | Edit mode | Ctrl+N | Open the add menu ([S-1998]) |
 | Edit mode | Arrows | Move the selection one grid cell ([S-1970]) |
 | Edit mode | Ctrl+Arrows | Move ten cells ([S-1972]) |

@@ -287,8 +287,8 @@ The desktop layer, its icons, fences, drops. How the tags work: [SPEC.md](../../
   search, another view, opening. The view bar has no line for it: it holds views alone. What a double-click hid ([S-24969]) is shown
   meanwhile and hidden again after. Widgets draw what is true now right after the first frame ([S-23906]). Tests
   `DesktopPeekTests.S25085_`, `--check peek`.
-- **[S-25086]** **The key** is General, Desktop's **Show the desktop over windows** (`AppPreferences.PeekKey`): **Win+Shift+W** at first, or
-  Win+Shift+D, Win+Ctrl+W, Win+F9, Ctrl+Alt+D, or Off. Fences' Win+Space is Windows' own for the keyboard language; Win+Shift+W is in no
+- **[S-25086]** **The key** is General, Desktop's **Show the desktop over windows** (`AppPreferences.PeekKey`): **Win+Ctrl+W** at first, or
+  Win+Shift+W, Win+Shift+D, Win+F9, Ctrl+Alt+D, or Off. Fences' Win+Space is Windows' own for the keyboard language; Win+Ctrl+W is in no
   list of Microsoft's (read 2027-01-02) and stands beside Ctrl+Alt+W ([S-65]). It is registered with `RegisterHotKey`, never hooked: another
   program that has it keeps it, the settings say so under the line (and explain nothing there, [S-20313]), and it is asked for again when the settings open. **A short press** leaves
   the desktop up; **held 0.4 s or longer** it goes as the key is let go. Windows tells of no release, so the key's state is looked at every

@@ -6,9 +6,9 @@ namespace Themia.Core.Model;
 [JsonConverter(typeof(JsonStringEnumConverter<PeekKey>))]
 public enum PeekKey
 {
-    WinShiftW = 0,
-    WinShiftD = 1,
-    WinCtrlW = 2,
+    WinCtrlW = 0,
+    WinShiftW = 1,
+    WinShiftD = 2,
     WinF9 = 3,
     CtrlAltD = 4,
 

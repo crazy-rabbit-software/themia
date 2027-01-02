@@ -11,9 +11,9 @@ public static class PeekKeys
     /// </summary>
     public static KeyChord? Chord(PeekKey key) => key switch
     {
+        PeekKey.WinCtrlW => new(ChordModifiers.Win | ChordModifiers.Ctrl, ChordKey.W),
         PeekKey.WinShiftW => new(ChordModifiers.Win | ChordModifiers.Shift, ChordKey.W),
         PeekKey.WinShiftD => new(ChordModifiers.Win | ChordModifiers.Shift, ChordKey.D),
-        PeekKey.WinCtrlW => new(ChordModifiers.Win | ChordModifiers.Ctrl, ChordKey.W),
         PeekKey.WinF9 => new(ChordModifiers.Win, ChordKey.F9),
         PeekKey.CtrlAltD => new(ChordModifiers.Ctrl | ChordModifiers.Alt, ChordKey.D),
         _ => null,
