@@ -185,6 +185,13 @@ public sealed class ContextMenuTests
     public void S25162_the_room_grows_with_windows_text_size_to_half_as_much_again(double text, double room)
         => Assert.Equal(MenuRowWidths.Room * room, MenuRowWidths.RoomAt(text), 6);
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(1.25)]
+    [InlineData(2.25)]
+    public void S25164_the_list_may_be_wider_than_the_bar_above_it_at_every_text_size(double text)
+        => Assert.True(MenuRowWidths.ListAt(text) > MenuRowWidths.RoomAt(text));
+
     [Fact]
     public void S14772_a_texts_bar_is_cut_copy_paste_bold_and_italic_its_other_formats_the_lists()
     {

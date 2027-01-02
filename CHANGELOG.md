@@ -52,6 +52,9 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Create fence from selection: the fence stands where the icons were, shows all of them and covers nothing else. Icons far apart no longer make a fence over most of the screen. One icon alone no longer offers it.
 - An icon on the desktop keeps its place when a program saves its file.
 - A transparent widget no longer gets an orange or red background, and nothing in it moves, when its value gets high: only the value and its graph change colour.
+- Right-click menus: a long line is no longer cut off, in any language.
+- Themia no longer uses a little more memory with every right-click menu you open.
+- Apps widget: the menu of an app from the Microsoft Store no longer offers Show more options, which Windows has none of for it.
 - Edit mode: the corners of a widget are no longer drawn over a widget in front of it. A selected widget behind another shows them faintly there, so you can still resize it.
 
 ## [2.5.0] - 2027-01-01

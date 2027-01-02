@@ -464,7 +464,7 @@ internal sealed partial class WidgetCard
                 },
             };
 
-            Motion.StillParts.Flyout(new Flyout { Content = content, Placement = FlyoutPlacementMode.Bottom, ShouldConstrainToRootBounds = false }).ShowAt(anchor);
+            FlyoutShow.At(Motion.StillParts.Flyout(new Flyout { Content = content, Placement = FlyoutPlacementMode.Bottom, ShouldConstrainToRootBounds = false }), anchor);
         }
     }
 }

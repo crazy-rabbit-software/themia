@@ -170,6 +170,9 @@ internal static class MenusCheck
             var card = menu.Where.StartsWith("card", StringComparison.Ordinal);
             var file = !card && slots.Contains(QuickCommand.Cut);
 
+            // [S-24891] An app's menu is the file rule's without what would change its shortcut: no Cut to know it by, its lines in that rule's order.
+            var ruled = file || (menu.Kind == "apps" && !card);
+
             // [S-23690] The bar.
             if (bar.Count == 0)
             {
@@ -220,7 +223,7 @@ internal static class MenusCheck
             }
 
             // [S-23691] [S-23692] The groups, and the shared lines the same and last.
-            if (!file && menu.Where != "background")
+            if (!ruled && menu.Where != "background")
             {
                 foreach (var loose in lines.Where(e => e.Section is null && e.Quick is null))
                 {

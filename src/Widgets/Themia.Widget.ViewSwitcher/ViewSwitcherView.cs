@@ -104,7 +104,7 @@ internal sealed partial class ViewSwitcherView : Grid, IWidgetView, IWidgetSizeA
     public void ShowViewMenu(FrameworkElement button, IReadOnlyList<ViewBarItem> views, ViewBarLabels labels)
     {
         var menu = ViewSwitchPart.ViewMenu(views, labels, SwitchTo, (XamlRoot?.Size.Height ?? double.PositiveInfinity) * MenuShare);
-        menu.ShowAt(button, new FlyoutShowOptions { ShowMode = FlyoutShowMode.Standard, Placement = FlyoutPlacementMode.Bottom });
+        FlyoutShow.At(menu, button, new FlyoutShowOptions { ShowMode = FlyoutShowMode.Standard, Placement = FlyoutPlacementMode.Bottom });
     }
 
     /// <summary>

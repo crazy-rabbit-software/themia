@@ -204,7 +204,7 @@ internal sealed partial class DesktopWindow : IViewBarOwner
 
         var side = ViewBarRules.MenuSide(_barDragAnchor ?? ViewBarRules.For(_host.State, _monitor.Id).Anchor);
         var menu = ViewBar.ViewMenu(views, labels, SwitchTo, ViewBarRules.MenuHeight(WorkArea, bar, side));
-        menu.ShowAt(button, new FlyoutShowOptions { ShowMode = FlyoutShowMode.Standard, Placement = ViewBar.MenuPlacement(side) });
+        FlyoutShow.At(menu, button, new FlyoutShowOptions { ShowMode = FlyoutShowMode.Standard, Placement = ViewBar.MenuPlacement(side) });
     }
 
     /// <inheritdoc />

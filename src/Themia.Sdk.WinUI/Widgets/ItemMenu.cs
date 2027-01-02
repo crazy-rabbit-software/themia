@@ -336,7 +336,7 @@ public static partial class ItemMenu
     /// <summary>
     /// Open the menu at a point of <paramref name="target"/> (or against its edge when null, for a
     /// menu opened from the keyboard). False, and nothing shown, when there is nothing in it.
-    /// <paramref name="closed"/> runs once when the menu closes, for an anchor that must stay while it is open.
+    /// <paramref name="closed"/> runs once when the menu closes, for an anchor that must stay while it is open; where Windows never opens it ([S-25165]) too.
     /// <paramref name="shown"/> gets a menu that is a plain list once it stands ([S-25125]).
     /// </summary>
     public static bool ShowAt(DependencyObject target, Point? at, IEnumerable<ItemMenuEntry> entries, Action? closed = null, Action<ShownMenu>? shown = null)
@@ -398,7 +398,7 @@ public static partial class ItemMenu
         }
 
         Opened?.Invoke();
-        menu.ShowAt(target, options);
+        FlyoutShow.At(menu, target, options, gaveUp: () => Run(closed));
         return true;
     }
 
@@ -497,7 +497,7 @@ public static partial class ItemMenu
             box.TakeKeys();
         });
         menu.Closed += (_, _) => Run(() => keys(false));
-        menu.ShowAt(anchor, new FlyoutShowOptions { ShowMode = FlyoutShowMode.Standard, Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft, Position = at });
+        FlyoutShow.At(menu, anchor, new FlyoutShowOptions { ShowMode = FlyoutShowMode.Standard, Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft, Position = at }, gaveUp: () => Run(() => keys(false)));
         return true;
     }
 
@@ -867,6 +867,19 @@ public static partial class ItemMenu
         /// <summary>What Windows' bar has beside its buttons: their margin, the strip its "…" stands in, its outline.</summary>
         private const double BarEdges = 12;
 
+        /// <summary>
+        /// [S-25166] Closed, it lets its lines go: each holds the menu it closes, and Windows holds the lines for the menu, so the two kept each
+        /// other and the two windows they stood in for as long as Themia ran.
+        /// </summary>
+        public BarMenu() => Closed += static (sender, _) =>
+        {
+            if (sender is BarMenu closed)
+            {
+                closed.PrimaryCommands.Clear();
+                closed.SecondaryCommands.Clear();
+            }
+        };
+
         protected override Control CreatePresenter()
         {
             var presenter = base.CreatePresenter();
@@ -876,10 +889,17 @@ public static partial class ItemMenu
                 // Themia's theme first, or they are Windows' app mode's (black on the dark theme's ground).
                 presenter.RequestedTheme = bar.RequestedTheme = ThemeBrush.Theme;
 
-                // [S-25162] A bar that is narrower than its buttons moves the last ones into the list: with its edges it has their room.
-                bar.MaxWidth = MenuRowWidths.RoomAt(TextScale) + BarEdges;
+                // [S-25162] A bar that is narrower than its buttons moves the last ones into the list: it has their room and its edges'. [S-25164] The list may be wider.
+                bar.MaxWidth = Math.Max(MenuRowWidths.RoomAt(TextScale) + BarEdges, MenuRowWidths.ListAt(TextScale));
                 // Its template is made now, not as it comes on screen: by then the slide has begun.
                 bar.Style ??= Application.Current.Resources[typeof(CommandBarFlyoutCommandBar)] as Style;
+
+                // [S-25164] Windows' list ends at 440, which cut the longest lines.
+                bar.CommandBarOverflowPresenterStyle = new Style(typeof(CommandBarOverflowPresenter))
+                {
+                    BasedOn = bar.CommandBarOverflowPresenterStyle,
+                    Setters = { new Setter(FrameworkElement.MaxWidthProperty, bar.MaxWidth) },
+                };
                 _ = bar.ApplyTemplate(); // ignore: false where it is made already
                 if (VisualTreeHelper.GetChildrenCount(bar) > 0 && VisualTreeHelper.GetChild(bar, 0) is FrameworkElement root)
                 {

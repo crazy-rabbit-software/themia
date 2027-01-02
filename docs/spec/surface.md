@@ -1078,6 +1078,12 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
   longest words give way first and end in an ellipsis. With several widgets selected the bar says Cut, Copy and Delete by the one word (`ItemMenuEntry.Word`).
   The whole words are the tooltip, as ever. Tests `ContextMenuTests.S25162_`; `--check menu-row` opens every menu of the shell in all forty languages at
   the normal and the largest text size: one line of buttons, one line a word, none cut at the normal size.
+- **[S-25164]** **No line of a menu is cut**: the list under the bar may be 600 wide (`MenuRowWidths.List`), more than the bar; Windows ends it at 440, which cut the longest lines, in Malayalam
+  and Tamil "Create fence from selection". `--check menu-row` measures every line of the lists and submenus in all forty languages at the normal text size.
+- **[S-25165]** **A menu that will not open never ends Themia**: Windows refuses one now and then (E_FAIL, seen among hundreds opened one after another). Every menu and
+  flyout opened from code goes through `FlyoutShow.At`: refused, it is tried once more on the next frame (`SecondTry`), then given up with a line in the log, and whoever waits for
+  it to close is told. Tests `SecondTryTests.S25165_`.
+- **[S-25166]** **A menu leaves nothing behind**: closed, one with a bar lets its lines go, which held it and the two windows it stood in for as long as Themia ran. `--check menu-handles` opens one with a bar, one with a search box and one without 200 times each and counts the windows and handles.
 - **[S-25163]** **Create fence from selection in edit mode** (owner, 2027-01-02: "create fence from selection is not available in edit mode"): in the menu
   of a selected widget while several desktop icons are among the selected, by the code and the rules of the locked desktop's ([S-13008], [S-24965],
   [S-24966]). Other widgets selected with them stay where they are, as an area drawn over both takes the icons alone ([S-13018]). One undo step; the

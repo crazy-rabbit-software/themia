@@ -1419,6 +1419,6 @@ internal sealed class MarkdownEditor
             MenuSide.Left => (FlyoutPlacementMode.LeftEdgeAlignedTop, new Windows.Foundation.Point(local.Left - FamilySpace.S1, local.Top)),
             _ => (FlyoutPlacementMode.BottomEdgeAlignedLeft, new Windows.Foundation.Point(x, local.Bottom)),
         };
-        menu.ShowAt(Box, new FlyoutShowOptions { ShowMode = FlyoutShowMode.Standard, Placement = placement, Position = position });
+        FlyoutShow.At(menu, Box, new FlyoutShowOptions { ShowMode = FlyoutShowMode.Standard, Placement = placement, Position = position });
     }
 }

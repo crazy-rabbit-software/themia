@@ -221,6 +221,12 @@ public static class MenuRowWidths
     /// <summary>What the buttons of a bar share, at Windows' normal text size: five of the longest words of any language Themia has (Malayalam).</summary>
     public const double Room = 460;
 
+    /// <summary>[S-25164] The widest a menu's list may be, at Windows' normal text size: the longest line of any language Themia has (Malayalam) with its icon and key.</summary>
+    public const double List = 600;
+
+    /// <summary>[S-25164] The same at Windows' text size <paramref name="textScale"/>, as <see cref="RoomAt"/>.</summary>
+    public static double ListAt(double textScale) => List / Room * RoomAt(textScale);
+
     /// <summary>The room at Windows' text size <paramref name="textScale"/> (1 to 2.25): it grows with the words, to half as much again.</summary>
     public static double RoomAt(double textScale) => Room * Math.Clamp(double.IsFinite(textScale) ? textScale : 1, 1, 1.5);
 

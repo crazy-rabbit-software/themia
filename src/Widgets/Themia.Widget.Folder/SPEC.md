@@ -384,7 +384,7 @@ The kind `apps` (`Themia.Core.Model.AppsConfig`), Themia 1's Apps. The host read
 
 - **[S-24891]** Every app of this PC, the Start menu's and the Store's (owner, 2026-12-31: "implement and add the apps widget again where you can see all
   the windows apps."): the file list ([S-20250]) over them, by name, each with its own icon, as a Grid in a new one, else a List or Details. One click starts an app (Always open with one click is the user's, as in every
-  file list). It is a list of shortcuts, not a folder: no cut, copy, rename, delete, drop or paste, so nothing done here removes an app. A Store app is started by its id and has no file: none of Explorer's menu, not dragged out.
+  file list). It is a list of shortcuts, not a folder: no cut, copy, rename, delete, drop or paste, so nothing done here removes an app. A Store app is started by its id and has no file: none of Explorer's menu (no Show more options either, and Shift+F10 opens its own menu), not dragged out.
 - **[S-24892]** **Hide from list** in an app's menu takes it out of this widget; **Hidden apps** on the Content tab names them, each brought back by its row. The config holds what was hidden by its target and name
   (`HiddenApp`), so one that is uninstalled still has its name there. The app itself is never touched.
 - `--state sample` is a set of apps every PC has; `empty`, `loading`. Its page: `--render editbar <dir> --only select --case apps`.

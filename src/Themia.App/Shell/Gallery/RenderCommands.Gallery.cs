@@ -89,6 +89,7 @@ internal static partial class RenderCommands
         MenusCheck.Command,
         MenuGroundCheck.Command,
         MenuRowCheck.Command,
+        MenuHandlesCheck.Command,
         StillPartsCheck.Command,
         KeptTypesCheck.Command,
         InstalledAppsCheck.Command,

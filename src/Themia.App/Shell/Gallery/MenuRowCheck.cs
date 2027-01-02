@@ -21,7 +21,7 @@ namespace Themia.App.Shell.Gallery;
 /// <summary>
 /// [S-25160] [S-25162] Debug only: <c>Themia.exe --check menu-row &lt;out.txt&gt; [--lang &lt;code&gt;]</c>. The bar of every menu of the shell, opened for
 /// real in every language Themia has (or the one named) and at Windows' normal and largest text size: no more commands than it holds, all
-/// beside each other, each word on one line. At the normal size no word is cut.
+/// beside each other, each word on one line. At the normal size no word is cut, [S-25164] and no line of the list nor of a submenu either.
 /// </summary>
 internal static class MenuRowCheck
 {
@@ -35,7 +35,7 @@ internal static class MenuRowCheck
         "<out.txt> [--lang <code>]",
         """
         the bar of every menu of the shell in every language, at Windows' normal and largest text size: five commands at most, in one
-        line, each word on one line and whole at the normal size; PASS or FAIL [S-25160] [S-25162]
+        line, each word on one line and whole at the normal size, and every line of the lists and submenus whole; PASS or FAIL [S-25160] [S-25162] [S-25164]
         """,
         RunAsync);
 
@@ -76,6 +76,10 @@ internal static class MenuRowCheck
                     {
                         await MeasureAsync(root, $"{name} at {scale:0.##}", entries, scale, wrong, cut).ConfigureAwait(true);
                         bars++;
+                        foreach (var sub in entries.Where(e => scale <= 1 && e.Children is { Count: > 0 }))
+                        {
+                            await ListAsync(root, $"{name} › {sub.Text}", [.. sub.Children!], wrong).ConfigureAwait(true);
+                        }
                     }
                 }
 
@@ -131,22 +135,12 @@ internal static class MenuRowCheck
         }
 
         menu.ShouldConstrainToRootBounds = true;
-        for (var tries = 1; ; tries++)
+        await OpenAsync(root, menu, what).ConfigureAwait(true);
+        if (scale <= 1)
         {
-            try
-            {
-                menu.ShowAt(root, new FlyoutShowOptions { Position = new Point(16, 16), ShowMode = FlyoutShowMode.Standard });
-                break;
-            }
-            catch (COMException ex) when (tries < 5)
-            {
-                // Among hundreds opened one after another Windows refuses one now and then (E_FAIL), its own buttons alone in it too.
-                Log.Warn(Scope, $"{what}: Windows did not open the menu, try {tries}: {ex.HResult:X8}");
-                await RenderSettle.IdleAsync().ConfigureAwait(true);
-            }
+            wrong.AddRange(menu.SecondaryCommands.OfType<AppBarButton>().Select(b => (b.Label, By: Cut(b, "OverflowTextLabel"))).Where(static b => b.By > 0).Select(b => $"{what}: the line '{b.Label}' is {b.By:0.#} too short"));
         }
 
-        _ = await RenderSettle.PopupsAsync(root.XamlRoot, 1, what).ConfigureAwait(true);
         var buttons = menu.PrimaryCommands.OfType<AppBarButton>().ToList();
         if (buttons.Count is 0 or > ContextMenuLayout.MostInRow)
         {
@@ -196,12 +190,63 @@ internal static class MenuRowCheck
         _ = await RenderSettle.PopupsClosedAsync(root.XamlRoot, what).ConfigureAwait(true);
     }
 
-    private static TextBlock? Word(DependencyObject under)
+    /// <summary>[S-25164] A menu without a bar, a submenu above all: none of its lines is cut.</summary>
+    private static async Task ListAsync(Grid root, string what, List<ItemMenuEntry> entries, List<string> wrong)
+    {
+        // With a bar its lines are measured as any bar menu's.
+        if (ItemMenu.Build([.. entries.Select(static e => e with { Quick = null })]) is not MenuFlyout menu)
+        {
+            return;
+        }
+
+        menu.ShouldConstrainToRootBounds = true;
+        await OpenAsync(root, menu, what).ConfigureAwait(true);
+        wrong.AddRange(menu.Items.Select(i => (Text: (i as MenuFlyoutItem)?.Text ?? (i as MenuFlyoutSubItem)?.Text, By: Cut(i, "TextBlock"))).Where(static i => i.By > 0).Select(i => $"{what}: the line '{i.Text}' is {i.By:0.#} too short"));
+        menu.Hide();
+        _ = await RenderSettle.PopupsClosedAsync(root.XamlRoot, what).ConfigureAwait(true);
+    }
+
+    private static async Task OpenAsync(Grid root, FlyoutBase menu, string what)
+    {
+        for (var tries = 1; ; tries++)
+        {
+            try
+            {
+                menu.ShowAt(root, new FlyoutShowOptions { Position = new Point(16, 16), ShowMode = FlyoutShowMode.Standard });
+                break;
+            }
+            catch (COMException ex) when (tries < 5)
+            {
+                // Among hundreds opened one after another Windows refuses one now and then (E_FAIL), its own buttons alone in it too.
+                Log.Warn(Scope, $"{what}: Windows did not open the menu, try {tries}: {ex.HResult:X8}");
+                await RenderSettle.IdleAsync().ConfigureAwait(true);
+            }
+        }
+
+        _ = await RenderSettle.PopupsAsync(root.XamlRoot, 1, what).ConfigureAwait(true);
+    }
+
+    /// <summary>By how much the words of a menu line, the text <paramref name="named"/> of its template, have less room than they take; 0 where they stand whole.</summary>
+    private static double Cut(DependencyObject line, string named)
+    {
+        if (Word(line, named) is not { ActualWidth: > 0 } shown)
+        {
+            return 0;
+        }
+
+        var whole = new TextBlock { Text = shown.Text, FontFamily = shown.FontFamily, FontSize = shown.FontSize, FontWeight = shown.FontWeight, FlowDirection = shown.FlowDirection, Language = shown.Language };
+        whole.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+
+        // Windows' list is its outline narrower than its longest line: a pixel or two beside the last letter, not of it.
+        return whole.DesiredSize.Width - shown.ActualWidth is > 3 and var over ? over : 0;
+    }
+
+    private static TextBlock? Word(DependencyObject under, string named = "TextLabel")
     {
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(under); i++)
         {
             var child = VisualTreeHelper.GetChild(under, i);
-            if ((child is TextBlock { Name: "TextLabel" } word ? word : Word(child)) is { } found)
+            if ((child is TextBlock word && word.Name == named ? word : Word(child, named)) is { } found)
             {
                 return found;
             }

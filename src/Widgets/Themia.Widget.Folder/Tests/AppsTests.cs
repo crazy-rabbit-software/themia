@@ -52,14 +52,15 @@ public sealed class AppsTests
         var desktop = Commands(Paint);
         Assert.Contains(FileCommand.Open, desktop);
         Assert.Contains(FileCommand.OpenFileLocation, desktop);
+        Assert.Contains(FileCommand.ShowMoreOptions, desktop);
         Assert.Contains(FileCommand.RemoveFromList, desktop);
         Assert.Empty(desktop.Intersect(never));
 
-        // One from the Store has no file whose place or properties there are.
+        // One from the Store has no file whose place, properties or menu of Explorer's there are.
         var store = Commands(Calculator);
         Assert.Contains(FileCommand.Open, store);
         Assert.Contains(FileCommand.RemoveFromList, store);
-        Assert.Empty(store.Intersect([.. never, FileCommand.OpenFileLocation, FileCommand.Properties]));
+        Assert.Empty(store.Intersect([.. never, FileCommand.OpenFileLocation, FileCommand.Properties, FileCommand.ShowMoreOptions]));
     }
 
     /// <summary>[S-24891] By the extension of its name every app was the same blank page, "Paint.NET" a file of the type ".net".</summary>

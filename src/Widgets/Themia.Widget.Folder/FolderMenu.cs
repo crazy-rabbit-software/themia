@@ -32,7 +32,7 @@ public static class FolderMenu
             [.. selected.Select(e => new FileMenuItem(e.Name, e.IsDirectory, CloudBadges.State(e.Attributes) != CloudState.None))],
             new FileMenuFacts(FileMenuPlace.Folder, navigates, clipboardHasFiles))
             .Where(line => Offers(line.Command, use) || (Stays(line.Command) && !use.HasFlag(FileListUse.Launch)))
-            .Where(line => !selected.Any(e => PackagedApps.InAppsFolder(e.FullPath)) || line.Command is not (FileCommand.OpenFileLocation or FileCommand.Properties))
+            .Where(line => !selected.Any(e => PackagedApps.InAppsFolder(e.FullPath)) || line.Command is not (FileCommand.OpenFileLocation or FileCommand.Properties or FileCommand.ShowMoreOptions))
             .Select(line => Offers(line.Command, use) ? line : line with { Enabled = false })
             .ToList();
 

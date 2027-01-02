@@ -328,7 +328,7 @@ internal partial class FolderView
                 flyout.Hide();
             }
         };
-        flyout.ShowAt(visual.Root);
+        FlyoutShow.At(flyout, visual.Root);
     }
 
     /// <summary>What a rename selects: the stem, the extension left alone, as Explorer does.</summary>
@@ -412,7 +412,7 @@ internal partial class FolderView
         try
         {
             // [S-1500] Its own popup, kept in the display's work area by the framework wherever the card sits.
-            StillParts.Flyout(new Flyout { Content = text, ShouldConstrainToRootBounds = false }).ShowAt(at);
+            FlyoutShow.At(StillParts.Flyout(new Flyout { Content = text, ShouldConstrainToRootBounds = false }), at);
         }
         catch (Exception ex)
         {
@@ -471,6 +471,13 @@ internal partial class FolderView
     /// <summary>[S-6417] Shift+F10: the shell's full menu for the selection (or the folder), at the focused item.</summary>
     private void ShowShellMenuFromKeyboard()
     {
+        // [S-24891] An app of the Store has no file for the shell to show a menu of: its own.
+        if (_selection.Selected.Any(PackagedApps.InAppsFolder))
+        {
+            ShowMenuFromKeyboard();
+            return;
+        }
+
         var focus = _selection.FocusIndex;
         FrameworkElement anchor = focus >= 0 && focus < _visuals.Count ? _visuals[focus].Root : this;
         RememberMenuPoint(anchor, new Windows.Foundation.Point(anchor.ActualWidth / 2, anchor.ActualHeight / 2));

@@ -188,7 +188,7 @@ internal sealed partial class ScratchpadView
 
         UpdateTools();
         flyout.Closed += (_, _) => _flyoutSet.Marks.Clear();
-        flyout.ShowAt(at);
+        FlyoutShow.At(flyout, at);
     }
 
     private void PickInk(ColorPreset ink)
