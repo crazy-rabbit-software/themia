@@ -59,6 +59,10 @@ public sealed class TitleLookTests
         => Assert.All(ModuleCatalog.Widgets.Where(d => d.Traits.HasFlag(WidgetTraits.TitleButtons)), d => Assert.True(TitleLook.Has(Of(d.Id.Value)), d.Id.Value));
 
     [Fact]
+    public void S25028_a_countdown_has_no_buttons_to_show_on_hover()
+        => Assert.False(TitleLook.HasButtons(Of("countdown")));
+
+    [Fact]
     public void S25025_several_that_differ_read_mixed_and_take_one_together()
     {
         var (state, view, selection) = Selected("fence", "tasks", "clock");

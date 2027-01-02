@@ -32,7 +32,6 @@ public sealed class CountdownModule : IWidgetModule
         Description = CountdownStr.WidgetsA_Catalog_Countdown_Description.Local(),
         Glyph = Glyphs.Countdown,
         Sizing = static config => TimeFrameLayout.Natural(((CountdownConfig)config).Head),
-        Traits = WidgetTraits.TitleButtons,
         Colours = static _ => [CommonSlots.Progress],
         Links = LinkUse.Of([LinkTopicId.HoveredDate], []),
         Add = new(AddFolderId.Time, 0, 2),
