@@ -1,5 +1,6 @@
 using Themia.Core.Geometry;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 
 namespace Themia.Core.Model;
 
@@ -22,8 +23,15 @@ namespace Themia.Core.Model;
 /// [S-24620] The id it stands on every view by (<see cref="IOnEveryView"/>; empty before it has one), null where it stands on one
 /// view alone: which views have it is the arrangement, so an undo puts it back with them.
 /// </param>
-public sealed record WidgetShape(ViewWidget Look, IReadOnlyList<string>? Held, DesktopLook? HeldLook = null, string? EveryView = null)
+/// <param name="Head">
+/// [S-24996] Where its title bar stands (<see cref="HeadConfig.Place"/>), null for a widget that has none: a style given to it sets that with the
+/// rest of its look, so an undo takes all of it back.
+/// </param>
+public sealed record WidgetShape(ViewWidget Look, IReadOnlyList<string>? Held, DesktopLook? HeldLook = null, string? EveryView = null, HeadPlace? Head = null)
 {
+    /// <summary>[S-24996] What <see cref="Head"/> is for a config as it stands.</summary>
+    internal static HeadPlace? HeadOf(WidgetConfig config) => config is IHeaded { Head: { } head } ? head.Place : null;
+
     /// <summary>[S-24620] What <see cref="EveryView"/> is for a config as it stands.</summary>
     internal static string? EveryViewOf(WidgetConfig config) => config is IOnEveryView { EveryView: true } every ? every.EveryViewId ?? string.Empty : null;
 
@@ -37,14 +45,14 @@ public sealed record WidgetShape(ViewWidget Look, IReadOnlyList<string>? Held, D
 
         var look = new ViewWidget { Id = widget.Id, Config = widget.Config };
         look.CopyLookFrom(widget);
-        return new(look, widget.Config is IHoldsDesktopItems fence ? [.. fence.Items] : null, widget.Config is IHoldsDesktopItems own ? DesktopLook.Of(own) : null, EveryViewOf(widget.Config));
+        return new(look, widget.Config is IHoldsDesktopItems fence ? [.. fence.Items] : null, widget.Config is IHoldsDesktopItems own ? DesktopLook.Of(own) : null, EveryViewOf(widget.Config), HeadOf(widget.Config));
     }
 
     /// <summary>Everything but the config: see <see cref="LayoutShape"/> for why content is not compared.</summary>
     public bool SameLayout(WidgetShape other)
     {
         ArgumentNullException.ThrowIfNull(other);
-        return Id == other.Id && Kind == other.Kind && Look.SameLook(other.Look) && HeldLook == other.HeldLook && EveryView == other.EveryView
+        return Id == other.Id && Kind == other.Kind && Look.SameLook(other.Look) && HeldLook == other.HeldLook && EveryView == other.EveryView && Head == other.Head
             && (Held is null ? other.Held is null : other.Held is not null && Held.SequenceEqual(other.Held, StringComparer.Ordinal));
     }
 }
@@ -245,6 +253,12 @@ public sealed class LayoutShape
                             fence.Density = look.Density;
                         }
                     }
+                }
+
+                // [S-24996] And where its title bar stands.
+                if (w.Head is { } place && widget.Config is IHeaded { Head: { } head } && head.Place != place)
+                {
+                    RollUps.Stand(head, place);
                 }
 
                 // [S-24620] And whether it stands on every view, with the views' own ones.

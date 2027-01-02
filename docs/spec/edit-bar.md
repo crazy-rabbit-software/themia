@@ -2951,7 +2951,7 @@ What needs a manual pass is BAR-MENUS' ([S-3548]).
 - **[S-886]** A step restores the arrangement (`LayoutShape`): views (id, name, icon, colour, which desktop icons they
   show, order) and every widget's z-order and whole instance but its config (`WidgetShape`: a copy keeping its id, so its
   kind, geometry and its own look: background, background image, item background, item text colour, scale and
-  alignment; a fence's items, [S-13010]). One copy does it, `WidgetInstance.CopyArrangementFrom` (the snapshot, its
+  alignment; a fence's items, [S-13010]; where its title bar stands, [S-24996]). One copy does it, `WidgetInstance.CopyArrangementFrom` (the snapshot, its
   restore and `Clone`), and one comparison, `SameArrangement`; `StateCopyGuardTests.S886_` walk the stored properties
   and fail on one either leaves out. Not content: a widget that
   survives keeps its current config (text typed after a move is not taken back) and its instance

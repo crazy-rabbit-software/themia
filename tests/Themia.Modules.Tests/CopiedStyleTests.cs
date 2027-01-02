@@ -133,6 +133,36 @@ public sealed class CopiedStyleTests
         Assert.True(pairs > 0);
     }
 
+    /// <summary>A title bar's place is kept in the config, which an undo leaves alone but for it: found by --check paint-style.</summary>
+    [Fact]
+    public void S24996_one_undo_takes_the_whole_style_back_the_title_bars_place_too_and_what_is_shown_stays()
+    {
+        var (from, to) = (Dressed("cpu"), New("calendarAgenda"));
+        var view = ViewState.Create("Home", new GridSpace(192, 108));
+        view.Add(to);
+        var state = new AppState { Views = [view] };
+        var history = new LayoutHistory(state);
+        var marks = StateMarks.Of(state);
+        var widget = view.Find(to.Id)!;
+        var was = ((IHeaded)widget.Config).Head.Place;
+        Assert.NotEqual(HeadPlace.Bottom, was);
+
+        // The title bar alone is a change of the arrangement, so a step.
+        ((IHeaded)widget.Config).Head.Place = HeadPlace.Bottom;
+        Assert.True(StateMarks.Of(state).Since(marks).Arranged);
+        ((IHeaded)widget.Config).Head.Place = was;
+
+        Assert.True(CopiedStyle.Apply(from, new WidgetInstance(widget)));
+        Assert.True(history.Commit(state, UndoAction.Change));
+        ((IHeaded)widget.Config).OwnTitle = "Typed since";
+        Assert.NotNull(history.Undo(state));
+
+        Assert.Equal((was, "Typed since"), (((IHeaded)widget.Config).Head.Place, ((IHeaded)widget.Config).OwnTitle));
+        Assert.True(widget.Background.SameAs(new FillChoice()));
+        Assert.NotNull(history.Redo(state));
+        Assert.Equal(HeadPlace.Bottom, ((IHeaded)widget.Config).Head.Place);
+    }
+
     /// <summary>Every kind onto every other: nothing throws, the box stays, and of the config only what a part names changes.</summary>
     [Fact]
     public void S24991_any_kinds_style_goes_onto_any_other_and_changes_nothing_it_shows()

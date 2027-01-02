@@ -1111,7 +1111,7 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
 - **[S-24995]** **It says that it is on**: every display's bar has the brush and "Click widgets, Esc to stop" as its lit entry in the selection's room,
   and the pointer over a widget is a cross. What hung from the bar closes as it begins, and no widget's page opens by itself meanwhile.
 - **[S-24996]** A left press on a widget, its grips and with Ctrl too, gives the style and nothing else: no selection, no move, no resize. One change and one
-  undo step a press; none where the widget has it all already. It goes on across displays and views.
+  undo step a press, where the title bar stands with it; none where the widget has it all already. It goes on across displays and views.
 - **[S-24997]** **It ends** with Esc (edit mode and the selection stay), a press on the bar's entry, a widget being placed, a view being added, and with edit mode.
 - **[S-24998]** Debug: `--check paint-style <out.txt>` runs all of it on a real surface off-screen; renders `editbar-<theme>-painting`, `-painting-narrow`.
 - **[S-1758]** Outside edit mode the card menu is for using the widget, not arranging it ([S-23692]): no Delete (a widget is
